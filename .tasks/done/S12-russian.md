@@ -1,5 +1,7 @@
 # S12: the site in Russian, for the one review (D23)
 
+**Approved by the owner on 2026-11-28, as written** ("Да, всё"). Live in version 34, released 2026-11-28 18:53 UTC.
+
 Every Russian line that migration 0042 writes, beside the English it translates, in the order of the pages. What isn't listed stays as English writes it: names, company and project names, technology names, job titles (as on the CV), numbers, addresses and terminal commands. The first post stays in English; `/ru/writing/baked-content` shows it with a note.
 
 Conventions, as decided on 2026-11-28: the reader is «вы», technology names stay in Latin script, terms are Russian where Russian developers say them in Russian.

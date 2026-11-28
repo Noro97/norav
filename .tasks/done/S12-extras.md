@@ -1,11 +1,14 @@
 # S12: Extras
 
-**Status:** in progress, 2026-11-28.
+**Status:** done, 2026-11-28. Milestone 2's last planned session.
 
-- #152, the snapshot out of the entry chunk, merged at `7692d32`.
-- #153, the first post, merged at `6f6948e`. #154 baked version 33 (`d782f19`); the post is live.
-- Russian: the code and 0042 wait for the owner's review. Copy in `.tasks/active/S12-russian.md`.
-**Origin:** `docs/plan/prompts/S12-extras.md`, started by the status-review session on 2026-11-28. Branches `claude/s12-snapshot-chunk` (#152), then `claude/s12-first-post`.
+- #152: the snapshot left the entry chunk (`7692d32`).
+- #153 and #154: the first post, live in version 33.
+- #155: the Russian code and 0042 (`4dd51b2`). Version 34, published 18:53 UTC, has the Russian copy.
+- This PR serves `/ru` and bakes version 34.
+- Testimonials are out of S12: the owner sent none.
+
+**Origin:** `docs/plan/prompts/S12-extras.md`, started by the status-review session on 2026-11-28. Branches: `claude/s12-snapshot-chunk`, `claude/s12-first-post`, `claude/s12-bake-v33`, `claude/s12-russian`, then `claude/s12-serve-russian`.
 
 ## What the prompt assumed, checked
 
@@ -24,12 +27,13 @@ Round 1, asked with the `grilling` skill. "Да, все три" accepted every r
 - **Russian:** the whole site, after the post. The session translates it from the final English, and the owner checks every page in one review. The reader is addressed as «вы». Technology names stay in Latin script, and terms are in Russian where Russian developers use the Russian word. The CV, the post and the Lab stay in English.
 - **Testimonials:** not in S12. The owner sent none, so the section stays hidden.
 
-## Plan
+## The owner's review of the Russian copy, 2026-11-28
 
-1. **Snapshot out of the entry chunk** (this PR, no content change). Then whatever the owner chooses, each with one review on the finished pages before its publish (G3):
-2. the first post;
-3. Russian;
-4. testimonials, only if the owner has real quotes with permission.
+"Да, всё" accepted all four recommendations:
+- the copy as written in `.tasks/done/S12-russian.md`;
+- the thesis as «Масштабные интерфейсы и системы под ними.»;
+- the name in Cyrillic in Russian copy, and in Latin where the profile shows it (the About H1, as on the CV);
+- job titles and "Senior Fullstack Engineer" in English, as on the CV, with the months in Russian.
 
 ## Done
 
@@ -67,7 +71,7 @@ Round 1, asked with the `grilling` skill. "Да, все три" accepted every r
   - the release waited until the live entry carried `footerOnly`, so the old menu could never show Writing;
   - version 33, published 11:18 UTC, checksum `e7e56cbf60dd`, `rebuild: not_configured`. This PR bakes it.
 
-### 3. Russian (in review)
+### 3. Russian (live, version 34)
 
 - **Copy:**
   - every section on a published page, the menu, the experience and Lab entries, and every page's title and description, translated from version 33's English;
@@ -91,6 +95,15 @@ Round 1, asked with the `grilling` skill. "Да, все три" accepted every r
   - 0042 applies;
   - `release --dry-run` validates with 282 changes, all Russian: page titles, sections, entries, and the 7 periods;
   - validation caught one label over 60 characters, now shortened.
+- **CI caught the fonts.** fontsource's per-subset files declare no `unicode-range`, so the English home fetched five Cyrillic fonts ahead of the Latin ones. Lighthouse CI read LCP 2.16 s on `/`; locally it read 0.90 s either way. The seven Cyrillic faces are declared in `src/styles/cyrillic-fonts.css` with their range. Fontsource's per-weight files would have brought Greek and Vietnamese, inlined by Vite, and taken the stylesheet from 15 to 37 KB gzip.
+- **Release:**
+  - the owner approved the copy;
+  - a fresh backup at 22:52 Yerevan, rehearsed again: the same 282 lines and the same checksum, since 0042 inserts nothing with a random id;
+  - #155 merged at `4dd51b2` with all six checks green on `4988e01`;
+  - 0042 on production straight after, 42 of 42, so the CMS's new experience schema had its data within minutes;
+  - production's dry run identical to the rehearsal's, checksum `011300d2832d`;
+  - version 34 released at 18:53 UTC, `rebuild: not_configured`;
+  - this PR sets `published-locales.json` to `["en", "ru"]`, removes the `/ru` redirects and bakes version 34.
 
 ## Verification
 
@@ -108,3 +121,28 @@ Round 1, asked with the `grilling` skill. "Да, все три" accepted every r
   - `/about` 96/100/100/100, LCP 2.85 s on its photo. The live `/about` on version 32 reads 99, LCP 2.01 s. Not compared with `main` built locally.
 - On version 32 with this code (what deploys on merge): 11 routes, `prerender:check` clean, JS 320.5 KB and 104.5 KB gzip. `/`, `/about` and `/work/norav` at 1440 and 375 px: footer unchanged, no sideways scroll, empty console; `/writing` stays a 404.
 - Site: `tsc`, `lint`, 426 tests. CMS: `typecheck`, 118 tests, `build`. `db`: 224 checks, 7 new for 0041.
+- Russian, built on version 34 with Russian served:
+  - 26 routes and 25 share cards, `prerender:check` clean;
+  - `size:check` on Node 20: JS 322.0 and 105.0 KB, CSS 100.2 and 15.0 KB, content 54.8 and 18.7 KB in English and 70.2 and 22.7 KB in Russian;
+  - every Russian page at 1440, 375 and 320 px: `lang="ru"`, hydrated, empty console, no sideways scroll. At 320 px only MerchForge's total spills, in English as in Russian.
+- Lighthouse 13.6.0, mobile, median of 3, local:
+  - `/ru` 100/100/100/100, LCP 0.90 s;
+  - `/ru/work/norav` 100s;
+  - `/ru/about` 98, its LCP on the photo as in English;
+  - `/` 100s, LCP 0.90 s, with Russian served: it fetches one Cyrillic file (7.7 KB) for the footer's «Русский».
+- Site: 442 tests. CMS: 118. `db`: 233 checks, 7 for 0041 and 7 for 0042.
+
+## Not verified
+
+- Screen readers and real phones.
+- Russian hyphenation is the browser's own; Chrome on Windows desktop has no dictionary for it, and desktop widths don't need it.
+- `/about` read 96 locally against 99 live on version 32; not compared with `main` built locally.
+
+## Left for later
+
+- Testimonials, when the owner has real quotes with permission.
+- The terminal's own strings (`src/i18n/locales/*/terminal.json`) still name GSAP and "216 packages", in both languages. GSAP is gone.
+- `/work/norav` says LCP 1.3 s on the home page; S11 measured 0.95 s live. A lower number is still true of a floor, but the copy could say "under 1 s".
+- MerchForge's total spills at 320 px, in both languages (STATE's tech debt names it at 375).
+- Four content backups from today are on the Desktop: `norav-content-2026-11-28-1442.dump`, `-1517.dump`, `-2151.dump` and `norav-content-2026-11-28.dump`. Deleting them from a session was refused.
+

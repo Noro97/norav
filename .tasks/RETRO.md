@@ -4,6 +4,30 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-11-28: fontsource's per-subset files declare no unicode-range
+
+Adding `@fontsource/inter/cyrillic-400.css` beside `latin-400.css` looked like adding Russian glyphs. Neither file has a `unicode-range`, so two faces of one family and weight both matched every character. Every page fetched both, the Cyrillic file first, and Lighthouse CI read LCP 2.16 s on `/` against 0.92. Local Lighthouse read 0.90 s for the broken build and the fixed one alike, so only CI showed it. The network list in a local report showed the cause: five Cyrillic fonts on an English page. The per-weight files (`400.css`) have the ranges but bring Greek and Vietnamese, whose small files Vite inlines into the stylesheet: 15 KB gzip became 37. Declaring the faces with their range was the fix. Read a font import's `@font-face` before trusting it, and read the fonts a page fetches.
+
+### 2026-11-28: A translation can't reach a field the English row doesn't hold
+
+The experience period was entry data. Publish lays a translation over the English row with `mergeLocale`, which keeps the English shape, so a Russian period was dropped without a word: the dry run validated, and `/ru/about` showed "Sep 2026 — Present". Only reading the Russian page found it. Anything a translation should reach has to be in the translatable row: moving it there is a migration, and the published shape doesn't change.
+
+### 2026-11-28: A release that needs new code goes out behind a gate
+
+Russian needed the CMS's new schema at release time, so the code had to merge first. But merged code that serves `/ru` would have shown English in Russian pages until the release. One list, `published-locales.json`, drives the prerender, the switch, hreflang and the sitemap, and a test ties `vercel.json`'s redirects to it. The code merged with `["en"]`, the migration and release followed within minutes, and a small PR flipped the list with version 34 baked. Split a change so that whatever merges renders correctly with what's published at that moment.
+
+### 2026-11-28: Translated words are longer, so check the narrow widths again
+
+The English layout held at 375 px. In Russian, «Масштабные» at the display size was 360 px wide in a 327 px column, «Обо мне» wrapped in the menu, and the language switch no longer fit beside three Russian items. Hiding elements and comparing `scrollWidth` with `clientWidth` on every text element found each one in one pass. Measure the translated pages at 320 and 375 px before the review, not the source.
+
+### 2026-11-28: A first publish of a kit section can paint unstyled
+
+`/writing` was the first page to open with a kit section. Its stylesheet comes with a lazy chunk, so the prerendered page painted unstyled and shifted: Lighthouse 77, CLS 0.41. A page that renders a kit section now links that stylesheet in its head, and `prerender:check` fails without it. A worst-case pass also found one unbroken word widening every card, because a `1fr` track grows to its content's minimum, as in S10's History table.
+
+### 2026-11-28: In zsh, `path` is PATH
+
+A loop variable named `path` replaced PATH, and every command after it in that shell was "not found". Name it `route`.
+
 ### 2026-11-28: An optional asset shouldn't put the owner on the critical path
 
 S11's plan waited for the owner to generate one image, and the owner asked what the session was waiting for and told it to finish alone. Everything else had been built so the plate was optional: two empty CMS fields, a component that shows nothing without a caption, a script to process the image later. That's why the session could ship the same day. When a step needs the owner's hands and isn't essential, build it so the session can finish without it, and say up front that it will.
