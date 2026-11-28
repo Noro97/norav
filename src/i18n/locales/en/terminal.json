@@ -13,7 +13,7 @@
   "help.hint": "Try: ls, cat stack.txt, neofetch",
   "ls.total": "total 5",
   "ls.nexusroute": "drwxr-xr-x  nexusroute/     Logistics map demo                [Leaflet, GeoJSON, simulated data]",
-  "ls.merchforge": "drwxr-xr-x  merchforge/     Merch configurator demo           [React, GSAP, JSON Sync]",
+  "ls.merchforge": "drwxr-xr-x  merchforge/     Merch configurator demo           [React, JSON Sync, Derived Data]",
   "ls.filtergraph": "drwxr-xr-x  filtergraph/    Faceted search demo + URL state   [Filters, SVG, useMemo]",
   "ls.omnigrid": "drwxr-xr-x  omnigrid/       Data grid demo (100 rows)         [TanStack Table, Zod, TanStack Query]",
   "ls.proof": "drwxr-xr-x  proof/          AI fitness TMA, closed beta       [Gemini 2.5, Supabase, TON wallet]",
@@ -29,9 +29,9 @@
   "neofetch.kernel": "  Kernel: TypeScript 5.9 (strict)",
   "neofetch.shell": "  Shell: zsh 5.9",
   "neofetch.de": "  DE: Tailwind CSS 4.1",
-  "neofetch.wm": "  WM: GSAP ScrollTrigger",
-  "neofetch.gpu": "  GPU: CSS + SVG",
+  "neofetch.wm": "  WM: framer-motion (modals)",
+  "neofetch.gpu": "  GPU: CSS + SVG + canvas",
   "neofetch.memory": "  Memory: Zustand (lightweight)",
   "neofetch.uptime": "  Uptime: since 2018",
-  "neofetch.packages": "  Packages: 216 (npm)"
+  "neofetch.packages": "  Packages: 20 (npm)"
 }

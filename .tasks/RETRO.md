@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-11-28: `overflow-hidden` turns a spill into a clip
+
+S12 recorded MerchForge's total as a pixel from the card's edge at 375 px and 23 px over at 320. Measured against the left column's content box, the total's row was 87 px over at 320 and the size row 48 px. The card's `overflow-hidden` cut both: the total read "$2" and XXL was missing, and nothing scrolled sideways, so a `scrollWidth` check passed. Measure each row's right edge against its own column's content box, and look at the screenshot.
+
+### 2026-11-28: A line inside published chrome plays the chrome's part
+
+"Shell: zsh 5.9" in `neofetch` looked like a false claim, since no zsh runs here. But the terminal's title bar and status line, both CMS copy the owner reviewed, call it zsh. Rewriting the one line would have made the terminal contradict itself. Read the copy around a string before deciding it's a claim.
+
 ### 2026-11-28: fontsource's per-subset files declare no unicode-range
 
 Adding `@fontsource/inter/cyrillic-400.css` beside `latin-400.css` looked like adding Russian glyphs. Neither file has a `unicode-range`, so two faces of one family and weight both matched every character. Every page fetched both, the Cyrillic file first, and Lighthouse CI read LCP 2.16 s on `/` against 0.92. Local Lighthouse read 0.90 s for the broken build and the fixed one alike, so only CI showed it. The network list in a local report showed the cause: five Cyrillic fonts on an English page. The per-weight files (`400.css`) have the ranges but bring Greek and Vietnamese, whose small files Vite inlines into the stylesheet: 15 KB gzip became 37. Declaring the faces with their range was the fix. Read a font import's `@font-face` before trusting it, and read the fonts a page fetches.
@@ -336,3 +344,5 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - `puppeteer-core` installed in the scratchpad, with `executablePath` set to the system Chrome, gives a true 375px mobile viewport, reduced-motion emulation and Tab key presses, on production too. It replaces the 375px iframe for anything but a quick look.
 - A Vercel preview can be read in the owner's signed-in Chrome, with `fetch` from a tab on the preview. `vercel curl` would handle protection bypass by itself, so it may change the project's settings. Avoid it without a yes.
 - The dev console is never empty: it logs web vitals and, with no local CMS, a refused connection to `localhost:3300`. For the empty-console check, use `npm run build` then `npm run preview`, which calls no CMS unless `VITE_CMS_URL` is set.
+- A hidden browser pane throttles timers to about one a second, so a script that clicks a hundred times with short waits outlives the tool's 45 s limit and keeps running. Use `puppeteer-core` for anything with many steps.
+- A worktree's `node_modules` can predate a dependency: `share-cards.test.ts` failed on a missing `satori` until `npm ci`. Run `npm ci` before the first test run in an old worktree.

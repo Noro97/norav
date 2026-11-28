@@ -19,7 +19,7 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. S12:
+**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. Three were picked up on 2026-11-28 in `.tasks/active/S12-followups.md`: the terminal's strings and MerchForge at 320 and 375 px are fixed, and `/work/norav`'s LCP line waits on the owner. S12:
 - the site is in Russian at `/ru`, version 34;
 - the first post is live at `/writing/baked-content` (English, linked from the footer and `/work/norav`);
 - the baked snapshot left the entry chunk, one chunk per language;
@@ -241,6 +241,7 @@ Nothing.
 ## Owner's open items
 
 - Collect two real testimonials. They don't block anything.
+- Answer whether `/work/norav` says LCP "<1s" instead of "1.3s", in English and Russian (asked 2026-11-28; drafts in `.tasks/active/S12-followups.md`).
 - Content backups are on the Desktop and can go whenever you like, since production has moved on:
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
@@ -317,9 +318,8 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - Migrations 0016–0027 hold old copy, and they are append-only, so a brand-new database still gets it in its drafts. 0034 rewrites what the live pages show, and leaves a database with no hero untouched.
 - Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`).
 - A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule.
-- At 375px MerchForge's total ends a pixel from the card's edge, inside its padding: the row of quantity, Premium and total is wider than the column. Nothing scrolls sideways. Seen on 2026-11-28; the row's markup is older. At 320px it spills 23px, in English and Russian.
-- The terminal's own strings (`src/i18n/locales/*/terminal.json`) still say `WM: GSAP ScrollTrigger`, `[React, GSAP, JSON Sync]` and "216 packages", in both languages. GSAP is gone since S4.
-- `/work/norav` says LCP 1.3 s on the home page; S11 measured 0.95 s live. True as a ceiling, but stale.
+- The terminal's `neofetch` says "Shell: zsh 5.9" because its published title bar and status line say zsh. The lines that name libraries, versions and the package count are checked against `package.json` by `terminal-strings.test.ts`; the `ls` tags are not.
+- `/work/norav` says LCP 1.3 s on the home page, S5's number. Live it reads 0.94 s (version 34, 2026-11-28). The correction is drafted and waits on the owner (G3); after a yes it needs a migration and a release.
 - The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.
 - Fonts: fontsource's Latin files, plus seven Cyrillic faces in `src/styles/cyrillic-fonts.css` that carry their own `unicode-range`, since fontsource's per-subset files carry none. A page fetches the Cyrillic ones only where it draws Cyrillic.
