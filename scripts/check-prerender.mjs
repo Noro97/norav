@@ -32,8 +32,20 @@ for (const route of routes()) {
   const html = readFileSync(file, 'utf8')
   const title = /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1] ?? ''
   if (!title) problems.push(`${route.path}: no title`)
-  if (titles.has(title)) problems.push(`${route.path}: same title as ${titles.get(title)}`)
-  titles.set(title, route.path)
+  // An untranslated post under /ru repeats its English title on purpose, and its canonical says so.
+  if (route.canonical === `${SITE}${route.path}`) {
+    if (titles.has(title)) problems.push(`${route.path}: same title as ${titles.get(title)}`)
+    titles.set(title, route.path)
+  }
+  if (!html.includes(`<html lang="${route.locale}"`)) problems.push(`${route.path}: not marked as ${route.locale}`)
+  for (const { hreflang, href } of route.alternates) {
+    if (!html.includes(`<link rel="alternate" hreflang="${hreflang}" href="${href}" />`)) {
+      problems.push(`${route.path}: no ${hreflang} alternate`)
+    }
+  }
+  if (route.locale !== 'en' && !new RegExp(`href="/assets/snapshot\\.${route.locale}-[\\w-]+\\.js"`).test(html)) {
+    problems.push(`${route.path}: doesn't preload its language's snapshot`)
+  }
   if (!html.includes(`<link rel="canonical" href="${route.canonical}"`)) problems.push(`${route.path}: no canonical`)
   if (!html.includes(`<meta property="og:url" content="${route.canonical}"`)) problems.push(`${route.path}: no og:url`)
   if (!/<main\b/.test(html)) problems.push(`${route.path}: no content`)

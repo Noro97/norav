@@ -1,4 +1,5 @@
 import type { Locale } from '@norav/content-schema'
+import published from './published-locales.json'
 
 /**
  * The address bar is the source of truth for two things: which page, and which
@@ -13,6 +14,15 @@ import type { Locale } from '@norav/content-schema'
  * moment it is published, and this file never has to hear about it.
  */
 export const DEFAULT_LOCALE: Locale = 'en'
+
+/**
+ * The languages the site serves, from `published-locales.json`. English always; another
+ * language joins once its translation is published (D13). Until then its pages aren't
+ * prerendered, the menu offers no switch to it, no page names it as an alternate, and
+ * vercel.json sends its addresses to English. `scripts/generate-sitemap.mjs` reads the
+ * same file, and `routing.test.ts` keeps vercel.json in step with it.
+ */
+export const PUBLISHED_LOCALES = published as Locale[]
 export const HOME_SLUG = 'home'
 
 /**

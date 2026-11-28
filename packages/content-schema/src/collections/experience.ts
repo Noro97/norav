@@ -2,15 +2,16 @@ import { z } from 'zod'
 import { defineCollection } from '../define-collection'
 
 const data = z.object({
-  period: z.string().min(1).max(60),
   stack: z.array(z.object({ name: z.string().min(1).max(40) })).max(12),
   image: z.string().max(200),
 })
 
+// The period is copy, not data: months are words, and Russian names them differently (0042).
 const content = z.object({
   role: z.string().min(1).max(120),
   company: z.string().min(1).max(80),
   type: z.string().max(40),
+  period: z.string().min(1).max(60),
   description: z.string().min(1).max(600),
   achievements: z.array(z.object({ text: z.string().min(1).max(400) })).max(8),
 })
@@ -23,14 +24,14 @@ export const experienceCollection = defineCollection({
   data,
   content,
   defaults: {
-    data: { period: '', stack: [], image: '' },
-    content: { role: '', company: '', type: '', description: '', achievements: [] },
+    data: { stack: [], image: '' },
+    content: { role: '', company: '', type: '', period: '', description: '', achievements: [] },
   },
   form: [
     { field: 'role', control: 'text', label: 'Role' },
     { field: 'company', control: 'text', label: 'Company' },
     { field: 'type', control: 'text', label: 'Arrangement', help: 'Remote, On-site, Founder…' },
-    { field: 'period', control: 'text', label: 'Period', source: 'data' },
+    { field: 'period', control: 'text', label: 'Period' },
     { field: 'description', control: 'textarea', label: 'Summary' },
     {
       field: 'achievements',

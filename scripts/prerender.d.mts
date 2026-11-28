@@ -15,6 +15,10 @@ export interface FilledRoute {
   noindex?: boolean
   /** Stylesheets this page links beyond the shell's: the kit's, when it renders a kit section. */
   styles?: string[]
+  locale?: string
+  alternates?: { hreflang: string; href: string }[]
+  /** What a page in another language preloads instead of English's snapshot. */
+  language?: { snapshot: string; strings: string }
 }
 
 export type CardRoute = Omit<FilledRoute, 'body'>
@@ -23,6 +27,7 @@ export declare function fillShell(shell: string, route: FilledRoute): string
 export declare function fileFor(dist: string, path: string): string
 export declare function kitStylesheets(dist: string): string[]
 export declare function hasKitSection(body: string): boolean
+export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined
 export declare function drawCards<R extends CardRoute>(
   dist: string,
   routes: R[],

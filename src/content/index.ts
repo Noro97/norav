@@ -4,7 +4,7 @@ import type { Snapshot, SnapshotBlock } from '@norav/content-schema'
  * Only *types* are imported from @norav/content-schema here: pulling a value would
  * drag zod into the entry chunk. The baked copy itself is loaded from `./baked`.
  */
-export { bakedSnapshots, loadBakedSnapshots } from './baked'
+export { bakedSnapshots, loadBakedSnapshot } from './baked'
 export { HOME_SLUG } from './routing'
 
 /**

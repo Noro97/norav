@@ -39,7 +39,7 @@ export function HeroSection() {
       <div className="w-full max-w-content mx-auto">
         <p className="text-body-regular text-tertiary-ink/70 max-w-3xl">{content.eyebrow}</p>
 
-        <h1 className="font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[16ch] text-balance leading-[0.98] tracking-[-0.02em]">
+        <h1 className="hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[16ch] text-balance leading-[0.98] tracking-[-0.02em]">
           {content.headline.map((run, index) =>
             toneOf(run.accent) === 'highlight' ? (
               // Set apart on its own line, in the quieter tone, rather than in

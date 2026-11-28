@@ -3,8 +3,8 @@
 **Status:** in progress, 2026-11-28.
 
 - #152, the snapshot out of the entry chunk, merged at `7692d32`.
-- #153, the first post, merged at `6f6948e`. Version 33 live; this snapshot PR bakes it.
-- Russian is next.
+- #153, the first post, merged at `6f6948e`. #154 baked version 33 (`d782f19`); the post is live.
+- Russian: the code and 0042 wait for the owner's review. Copy in `.tasks/active/S12-russian.md`.
 **Origin:** `docs/plan/prompts/S12-extras.md`, started by the status-review session on 2026-11-28. Branches `claude/s12-snapshot-chunk` (#152), then `claude/s12-first-post`.
 
 ## What the prompt assumed, checked
@@ -66,6 +66,31 @@ Round 1, asked with the `grilling` skill. "Да, все три" accepted every r
   - production's dry run identical to the rehearsal's with UUIDs masked;
   - the release waited until the live entry carried `footerOnly`, so the old menu could never show Writing;
   - version 33, published 11:18 UTC, checksum `e7e56cbf60dd`, `rebuild: not_configured`. This PR bakes it.
+
+### 3. Russian (in review)
+
+- **Copy:**
+  - every section on a published page, the menu, the experience and Lab entries, and every page's title and description, translated from version 33's English;
+  - about 4,600 words, side by side in `.tasks/active/S12-russian.md`;
+  - written by 0042 as Russian rows that hold only what they translate, so names, addresses and numbers follow English.
+- **The experience period is copy now.** It was entry data, so Russian could never translate it. Publish merges a translation only over the English row's fields, and the Russian date was dropped silently. 0042 moves it into the English row on any database, and the published shape doesn't change.
+- **Code:**
+  - each language is its own snapshot chunk, and a page preloads only its own;
+  - the Russian UI strings are one chunk, loaded only on Russian pages;
+  - `/ru` pages are prerendered with `lang="ru"`, `og:locale`, hreflang and Russian share cards (`/og/ru/…`);
+  - an untranslated post under `/ru` points its canonical at the English address and claims no alternate, in the head and in the sitemap;
+  - EN/RU in the menu from 640 px, and in the footer at every width;
+  - Cyrillic font faces, which a browser fetches only for Cyrillic text;
+  - on phones Russian text hyphenates, and the hero shrinks until «Масштабные» fits;
+  - menu items keep to one line.
+- **The gate:** `src/content/published-locales.json` lists the languages served. Until it says `["en", "ru"]`, no `/ru` page is prerendered, no switch shows, no page names an alternate, and vercel.json keeps redirecting `/ru`. `routing.test.ts` keeps the redirects in step. The first PR ships with `["en"]`, so it is safe on version 33; the PR after the release flips it.
+- **Budgets:**
+  - JS limit 323 KB raw and 106 KB gzip, from 321 and 105: the switch and the language loading add 1.5 KB;
+  - content limit per language 76 and 25 KB, from 64 and 20: Cyrillic is two bytes a letter, and Russian version 34 is 70.2 KB raw and 22.7 KB gzip.
+- **Rehearsal** on a backup taken 2026-11-28 21:51 Yerevan:
+  - 0042 applies;
+  - `release --dry-run` validates with 282 changes, all Russian: page titles, sections, entries, and the 7 periods;
+  - validation caught one label over 60 characters, now shortened.
 
 ## Verification
 

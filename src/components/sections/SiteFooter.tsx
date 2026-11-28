@@ -1,8 +1,9 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
 import { Logo } from '@/components/brand/Logo'
-import { HOME_SLUG, hrefFor } from '@/content/routing'
+import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
+import { LanguageSwitch } from '@/components/navigation/Navigation'
 import { TERMINAL_ID, useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { SiteFooterContent, SiteFooterSettings } from '@norav/content-schema'
@@ -17,6 +18,7 @@ const LINK = 'break-words text-body-small text-tertiary-ink/70 hover:text-tertia
 export function SiteFooter({ blockId }: BlockComponentProps) {
   const block = useBlock<SiteFooterContent, SiteFooterSettings>('site_footer', blockId)
   const { locale, snapshot } = useContent()
+  const here = readPath(useLocation().pathname).slug
   const links = useNavigation()
   const terminalOpen = useAppStore((state) => state.terminalOpen)
   const setTerminalOpen = useAppStore((state) => state.setTerminalOpen)
@@ -60,6 +62,11 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
                   )}
                 </li>
               ))}
+              {PUBLISHED_LOCALES.length > 1 && (
+                <li>
+                  <LanguageSwitch slug={here} locale={locale} className={LINK} full />
+                </li>
+              )}
             </ul>
           </nav>
 

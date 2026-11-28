@@ -36,7 +36,7 @@ export function postSeo(post: Post, siteName: string, site: string): ResolvedSeo
     const image = /^https?:\/\//.test(post.cover) ? post.cover : `${site}${post.cover}`
     return { title, description, image, imageAlt: post.title }
   }
-  const card = shareCardPath(`${WRITING_SLUG}/${post.slug}`)
+  const card = shareCardPath(`${WRITING_SLUG}/${post.slug}`, post.lang)
   return { title, description, image: `${site}${card}`, imageAlt: post.title, card, cardTitle: post.title }
 }
 

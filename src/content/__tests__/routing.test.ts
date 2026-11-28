@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { HOME_SLUG, hrefFor, readPath } from '../routing'
+import { LOCALES } from '@norav/content-schema'
+import { DEFAULT_LOCALE, HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '../routing'
 
 describe('readPath', () => {
   it('reads the root as the home page in English', () => {
@@ -46,3 +49,23 @@ describe('hrefFor', () => {
     expect(hrefFor('work/proof', 'ru')).toBe('/ru/work/proof')
   })
 })
+
+describe('the languages the site serves', () => {
+  const redirects = (JSON.parse(readFileSync(resolve(__dirname, '../../../vercel.json'), 'utf8')) as {
+    redirects: { source: string }[]
+  }).redirects.map((redirect) => redirect.source)
+
+  it('always include English, and nothing the schema does not know', () => {
+    expect(PUBLISHED_LOCALES).toContain(DEFAULT_LOCALE)
+    expect(PUBLISHED_LOCALES.every((locale) => LOCALES.includes(locale))).toBe(true)
+  })
+
+  it.each(LOCALES.filter((locale) => locale !== DEFAULT_LOCALE))(
+    'redirect /%s home exactly while it is not served',
+    (locale) => {
+      const redirected = redirects.includes(`/${locale}`) && redirects.includes(`/${locale}/:path*`)
+      expect(redirected).toBe(!PUBLISHED_LOCALES.includes(locale))
+    },
+  )
+})
+

@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { readPath } from './routing'
 import { resolveContentLinks } from './links'
 import type { Locale, Snapshot } from '@norav/content-schema'
-import { findBlock, findBlockById } from './index'
+import { bakedSnapshots, findBlock, findBlockById } from './index'
 import { setCurrentSnapshots } from './current'
 import { applyTheme } from './theme'
 
@@ -119,10 +119,9 @@ async function fetchLocale(baseUrl: string, locale: Locale, manifest: Manifest):
  return (await response.json()) as Snapshot
 }
 
-async function fetchLatest(baseUrl: string, manifest: Manifest): Promise<Record<Locale, Snapshot>> {
- // Russian is retired until it is retranslated, so English stands in for it.
- const en = await fetchLocale(baseUrl, 'en', manifest)
- return { en, ru: en }
+/** The newer copy in the page's own language, the only one a page holds (see baked.ts). */
+async function fetchLatest(baseUrl: string, manifest: Manifest, locale: Locale): Promise<Record<Locale, Snapshot>> {
+  return bakedSnapshots({ [locale]: await fetchLocale(baseUrl, locale, manifest) })
 }
 
 export function ContentProvider({
@@ -198,7 +197,8 @@ export function ContentProvider({
         }
 
         startTransition(() => setIsRefreshing(true))
- const latest = await fetchLatest(baseUrl, manifest)
+ // The language this page was loaded in. Switching language reloads the page.
+ const latest = await fetchLatest(baseUrl, manifest, readPath(window.location.pathname).locale)
  if (cancelled) return
         startTransition(() => setSnapshots(latest))
  // Keep the non-React readers (the terminal) on the same content.

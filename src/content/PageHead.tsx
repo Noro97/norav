@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Locale, SnapshotPage } from '@norav/content-schema'
 import { useContent } from './ContentProvider'
-import { DEFAULT_LOCALE, HOME_SLUG, hrefFor } from './routing'
+import { DEFAULT_LOCALE, HOME_SLUG, hrefFor, PUBLISHED_LOCALES } from './routing'
 
 /** Guarded against the sitemap generator's copy by a test. */
 export const SITE = 'https://norav.dev'
@@ -28,10 +28,12 @@ export interface ResolvedSeo {
 
 /**
  * Where scripts/prerender.mjs draws a page's share card: its title and
- * description on the site's palette. The home page keeps the shell's card,
- * which has the name on it.
+ * description on the site's palette. The English home page keeps the shell's
+ * card, which has the name on it. That card is in English, so in Russian every
+ * page gets a drawn one, the home page included.
  */
-export function shareCardPath(slug: string): string | undefined {
+export function shareCardPath(slug: string, locale: Locale = DEFAULT_LOCALE): string | undefined {
+  if (locale !== DEFAULT_LOCALE) return `/og/${locale}/${slug}.png`
   return slug === HOME_SLUG ? undefined : `/og/${slug}.png`
 }
 
@@ -60,7 +62,7 @@ export function resolveSeo(page: SnapshotPage | undefined, locale: Locale): Reso
  const first = page?.blocks[0]?.content as { title?: string; description?: string } | undefined
  const image = written.ogImage
  const title = written.title ?? first?.title
- const card = page && !image ? shareCardPath(page.slug) : undefined
+ const card = page && !image ? shareCardPath(page.slug, locale) : undefined
 
  return {
  title,
@@ -161,12 +163,24 @@ export function forgetShellDefaults() {
 }
 
 /**
- * The page's address, and its own copy in the head.
- *
- * No hreflang while the site is English only: an alternate has to point at a
- * page that answers, and /ru redirects to English until it is retranslated.
+ * The same page in each language, as the prerender writes them. A post brings its
+ * own list, since it may not be translated: then only its own language.
  */
-export function PageHead({ slug, seo }: { slug: string; seo?: ResolvedSeo }) {
+function writeAlternates(alternates: { hreflang: string; href: string }[]) {
+  for (const tag of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) tag.remove()
+  // One language is no alternate at all.
+  if (alternates.length < 3) return
+  for (const { hreflang, href } of alternates) {
+    const tag = document.createElement('link')
+    tag.rel = 'alternate'
+    tag.hreflang = hreflang
+    tag.href = href
+    document.head.appendChild(tag)
+  }
+}
+
+/** The page's address, its alternates in other languages, and its own copy in the head. */
+export function PageHead({ slug, seo, languages = PUBLISHED_LOCALES }: { slug: string; seo?: ResolvedSeo; languages?: readonly Locale[] }) {
  const { snapshot, locale } = useContent()
  const page = snapshot.pages.find((candidate) => candidate.slug === slug)
  // Destructured rather than kept as an object: resolveSeo builds a new one
@@ -191,6 +205,14 @@ export function PageHead({ slug, seo }: { slug: string; seo?: ResolvedSeo }) {
     writeCanonical(here)
     write('property', 'og:url', here)
   }, [here])
+
+  const languageKey = languages.join()
+  useEffect(() => {
+    writeAlternates([
+      ...languageKey.split(',').map((language) => ({ hreflang: language, href: `${SITE}${hrefFor(slug, language as Locale)}` })),
+      { hreflang: 'x-default', href: `${SITE}${hrefFor(slug, DEFAULT_LOCALE)}` },
+    ])
+  }, [slug, languageKey])
 
  return null
 }

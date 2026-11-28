@@ -14,7 +14,7 @@
 // committed snapshot, so a rebake that adds content can need a higher content
 // limit: raise it in that PR, and say why.
 // =============================================================================
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -29,17 +29,25 @@ import { gzipSync } from 'node:zlib'
  * gzip with version 32. The snapshot is its own chunk now (src/content/baked.ts),
  * measured on its own as `content`, and this limit came down to the code's own size.
  *
- * `content` is one locale's snapshot, which is all a page loads. Version 32 is
- * 43.0 KB raw and 14.1 KB gzip. The limit leaves room for a few posts; past it, a
- * post's body should load with its page rather than with every page.
+ * Raised to 323 KB raw and 106 KB gzip on 2026-11-28 (S12): Russian adds the language
+ * switch, loading a language's snapshot and strings before hydration, and hreflang
+ * kept current, 1.5 KB raw (320.5 to 322.0). The Russian strings themselves load only
+ * on Russian pages.
+ *
+ * `content` is one locale's snapshot, which is all a page loads, checked for English on
+ * `/` and for Russian on `/ru`. Version 32 was 43.0 KB raw and 14.1 KB gzip, under a
+ * limit of 64 and 20. Russian (S12) is the larger: Cyrillic takes two bytes a letter in
+ * UTF-8, and version 34 is 70.2 KB raw and 22.7 KB gzip in Russian, 54.8 and 18.7 in
+ * English. The limit rose to 76 and 25, the same headroom as before. Past it, a post's
+ * body should load with its page rather than with every page.
  *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here.
  */
 export const LIMITS = {
-  js: { raw: 321_000, gzip: 105_000 },
+  js: { raw: 323_000, gzip: 106_000 },
   css: { raw: 127_000, gzip: 17_000 },
-  content: { raw: 64_000, gzip: 20_000 },
+  content: { raw: 76_000, gzip: 25_000 },
 }
 
 const KINDS = ['js', 'css', 'content']
@@ -141,7 +149,23 @@ function main() {
     )
   }
 
+  // A page in another language loads that language's snapshot instead, under the same budget.
   const over = overBudget(sizes.totals)
+  for (const locale of ['ru']) {
+    const page = join(dist, locale, 'index.html')
+    if (!existsSync(page)) continue
+    const files = entryAssets(readFileSync(page, 'utf8')).content.map((path) => measureFile(dist, path))
+    const content = total(files)
+    for (const file of files) console.log(`[size]   ${file.path}  ${kb(file.raw)}, ${kb(file.gzip)} gzip`)
+    console.log(`[size] content (${locale}): ${kb(content.raw)} of ${kb(LIMITS.content.raw)}, ${kb(content.gzip)} of ${kb(LIMITS.content.gzip)} gzip`)
+    if (files.length === 0) {
+      console.error(`[size] ${page} preloads no snapshot.`)
+      process.exit(1)
+    }
+    over.push(
+      ...overBudget({ js: { raw: 0, gzip: 0 }, css: { raw: 0, gzip: 0 }, content }).map((item) => ({ ...item, kind: `content (${locale})` })),
+    )
+  }
   if (over.length > 0) {
     for (const { kind, measure, size, limit } of over) {
       console.error(`[size] ${kind} ${measure} is ${kb(size)}, past its limit of ${kb(limit)}.`)

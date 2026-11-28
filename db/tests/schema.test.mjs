@@ -1546,6 +1546,67 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0042: the site in Russian
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0042_the_site_in_russian.sql'), 'utf8')
+  // The first pass ran on a database with no site, where only the period move applies.
+  // Give this one a role with an English row and its period in its data, as production had.
+  await db.exec(`
+    insert into entries (collection, slug, position, data)
+    values ('experience', 'fendr', 500, '{"period":"Sep 2026 — Present","stack":[],"image":""}'::jsonb)
+    on conflict (collection, slug) where deleted_at is null do update set data = excluded.data;
+    insert into entry_translations (entry_id, locale, data, status)
+    select id, 'en', '{"role":"Frontend Engineer","company":"Fendr","type":"Yerevan","description":"Two web apps.","achievements":[]}'::jsonb, 'ready'
+      from entries where collection = 'experience' and slug = 'fendr' and deleted_at is null
+    on conflict (entry_id, locale) do update set data = excluded.data;
+  `)
+  const state = async () => {
+    const rows = async (sql) => (await db.query(sql)).rows
+    return {
+      fendr: await rows(`select e.data, t.locale, t.data as copy from entries e join entry_translations t on t.entry_id = e.id
+                          where e.collection = 'experience' and e.slug = 'fendr' and e.deleted_at is null order by t.locale`),
+      hero: await rows(`select t.content from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+                         where p.slug = 'home' and b.type = 'hero' and b.deleted_at is null and t.locale = 'ru'`),
+      titles: await rows(`select slug, seo -> 'ru' ->> 'title' as title from pages where seo ? 'ru' order by slug`),
+      menu: await rows(`select e.slug, t.data ->> 'label' as label from entries e join entry_translations t on t.entry_id = e.id
+                         where e.collection = 'navigation' and t.locale = 'ru' and e.deleted_at is null order by e.slug`),
+      english: await rows(`select t.content from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+                            where p.slug = 'home' and b.type = 'hero' and b.deleted_at is null and t.locale = 'en'`),
+    }
+  }
+
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+
+  const en = (rows) => rows.find((row) => row.locale === 'en')
+  const ru = (rows) => rows.find((row) => row.locale === 'ru')
+  check('a role kept its period in its data before', before.fendr[0]?.data?.period === 'Sep 2026 — Present', JSON.stringify(before.fendr))
+  check(
+    'the period is copy now: in the English row, and gone from the data',
+    en(after.fendr)?.copy?.period === 'Sep 2026 — Present' && !('period' in (en(after.fendr)?.data ?? {})),
+    JSON.stringify(after.fendr),
+  )
+  check('the role has a Russian row with its own period', ru(after.fendr)?.copy?.period === 'сен 2026 — сейчас', JSON.stringify(ru(after.fendr)))
+  check(
+    "the hero's Russian row holds only what it translates",
+    after.hero.length === 1 && after.hero[0].content.headline?.[0]?.text === 'Масштабные интерфейсы' && !('primaryHref' in after.hero[0].content),
+    JSON.stringify(after.hero),
+  )
+  check("the hero's English row is untouched", JSON.stringify(after.english) === JSON.stringify(before.english))
+  check(
+    'the home page has a Russian title',
+    after.titles.some((row) => row.slug === 'home' && row.title === 'Норайр Аветисян — Senior Fullstack Engineer'),
+    JSON.stringify(after.titles),
+  )
+  check('the menu says Work, About and Contact in Russian', ['Работы', 'Обо мне', 'Контакты'].every((label) => after.menu.some((row) => row.label === label)), JSON.stringify(after.menu))
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

@@ -1,0 +1,1849 @@
+{
+  "pages": [
+    {
+      "seo": {
+        "en": {
+          "title": "About — Norayr Avetisyan",
+          "description": "Senior Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
+        }
+      },
+      "slug": "about",
+      "blocks": [
+        {
+          "id": "3e022794-4c1d-4ed0-9582-9fe8815c2f6f",
+          "type": "about",
+          "content": {
+            "bio": {
+              "lead": [
+                {
+                  "text": "I build interfaces that many people use, and the systems they run on.",
+                  "accent": "main"
+                }
+              ],
+              "paragraphs": [
+                {
+                  "text": "I've written JavaScript and TypeScript since 2018. At MTS Web Services I built a design system of 200+ components used by 15+ teams across a 10M+ MAU ecosystem. At Vizogen I took a multi-tenant AI SaaS module's LCP from 4.1s to 1.3s, and designed its schemas, row-level security and REST contracts."
+                },
+                {
+                  "text": "In 2025 I founded Proof App and built it alone: the Telegram Mini App, a Postgres backend of 40+ tables with row-level security, 16 Edge Functions and the job queues behind them. It reached a closed beta. Now I work on two web apps at Fendr, from the monorepo up."
+                },
+                {
+                  "text": "I'm looking for a senior fullstack role at a remote EU or US product company, where the interface and the system under it are the same job."
+                }
+              ]
+            },
+            "name": "Norayr Avetisyan",
+            "role": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
+            "facts": [
+              {
+                "label": "Location",
+                "value": "Yerevan, Armenia (UTC+4)"
+              },
+              {
+                "label": "Experience",
+                "value": "8+ years"
+              },
+              {
+                "label": "Languages",
+                "value": "Armenian, Russian, English"
+              },
+              {
+                "label": "Education",
+                "value": "BSc Computer Science"
+              }
+            ],
+            "cvLabel": "Download CV",
+            "socials": [
+              {
+                "href": "https://github.com/Noro97",
+                "icon": "github",
+                "label": "GitHub"
+              },
+              {
+                "href": "https://www.linkedin.com/in/norayravetisyan/",
+                "icon": "linkedin",
+                "label": "LinkedIn"
+              },
+              {
+                "href": "https://t.me/antarber",
+                "icon": "telegram",
+                "label": "Telegram"
+              },
+              {
+                "href": "mailto:noroavetisyan@gmail.com",
+                "icon": "email",
+                "label": "Email"
+              }
+            ],
+            "statusLabel": "Open to work",
+            "sectionLabel": "About"
+          },
+          "anchorId": "about",
+          "settings": {
+            "photo": "/assets/img/norayr-avetisyan.webp",
+            "cvHref": "/cv",
+            "showStatusBadge": true
+          }
+        },
+        {
+          "id": "1a9770ce-1b12-4ac5-bb01-7c4b72b120d4",
+          "type": "experience",
+          "content": {
+            "title": "Since 2018, role by role.",
+            "description": "",
+            "sectionLabel": "Experience"
+          },
+          "anchorId": "experience",
+          "settings": {
+            "showImages": false
+          }
+        },
+        {
+          "id": "cd846391-d633-45a3-9daa-b98b937d69d9",
+          "type": "stack",
+          "content": {
+            "title": "What I work with.",
+            "description": "",
+            "sectionLabel": "Stack"
+          },
+          "anchorId": "stack",
+          "settings": {}
+        },
+        {
+          "id": "e98c166a-41c7-457e-9272-c871a2939b7d",
+          "type": "kit_faq",
+          "content": {
+            "items": [
+              {
+                "a": "Senior fullstack, at a remote product company in the EU or the US. I'm most useful where the interface and the system under it meet: a design system, a performance budget, the API and schema a screen depends on.",
+                "q": "What role are you looking for?"
+              },
+              {
+                "a": "Yerevan, Armenia, at UTC+4. I work remotely, with hours that overlap EU and US teams.",
+                "q": "Where are you, and when do you work?"
+              },
+              {
+                "a": "Enough to own it. At Proof App I designed the Postgres backend: 40+ tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues. At Vizogen I designed schemas, row-level security and REST contracts. This site's CMS is Next.js on raw PostgreSQL.",
+                "q": "How much backend do you do?"
+              },
+              {
+                "a": "In products: at Proof App one Gemini 2.5 Flash pass judges reps, form and liveness. At Vizogen I rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers. In my own work I use Claude Code and Cursor, and I review what they write before it ships.",
+                "q": "How do you use AI?"
+              },
+              {
+                "a": "No. NexusRoute, OmniGrid, FilterGraph and MerchForge are demos I built to show specific techniques. They run on sample data, and any number they show is measured in your browser.",
+                "q": "Are the demos client work?"
+              }
+            ],
+            "title": "What a hiring manager asks first.",
+            "headLabel": "Questions",
+            "titleTail": "",
+            "headNumber": "",
+            "titleAccent": ""
+          },
+          "anchorId": "questions",
+          "settings": {
+            "accent": ""
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Contact — Norayr Avetisyan",
+          "description": "Email, LinkedIn, GitHub, Telegram and the CV. Open to senior fullstack roles at remote EU/US product companies."
+        }
+      },
+      "slug": "contact",
+      "blocks": [
+        {
+          "id": "39299608-ab03-4d75-bb06-b94b4269002f",
+          "type": "contact_cta",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest. I work from Yerevan (UTC+4), remotely, with EU and US hours overlapping.",
+            "label": "Contact",
+            "title": "Hiring a senior fullstack engineer?",
+            "cvLabel": "Download the CV (PDF)",
+            "socials": [
+              {
+                "href": "https://github.com/Noro97",
+                "icon": "github",
+                "label": "GitHub"
+              },
+              {
+                "href": "https://www.linkedin.com/in/norayravetisyan/",
+                "icon": "linkedin",
+                "label": "LinkedIn"
+              },
+              {
+                "href": "https://t.me/antarber",
+                "icon": "telegram",
+                "label": "Telegram"
+              }
+            ],
+            "emailLabel": "Email me",
+            "availability": "Open to senior fullstack roles"
+          },
+          "anchorId": null,
+          "settings": {
+            "email": "noroavetisyan@gmail.com",
+            "cvHref": "/cv",
+            "showAvailability": true
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "FilterGraph — faceted search demo",
+          "description": "A demo: faceted search that keeps its filters in the address, so any view is a link you can send."
+        }
+      },
+      "slug": "demos/filtergraph",
+      "blocks": [
+        {
+          "id": "9d32f989-6728-4650-8f23-9c1f893d7247",
+          "type": "ecommerce",
+          "content": {
+            "title": "FilterGraph",
+            "techStack": [
+              {
+                "name": "URL State"
+              },
+              {
+                "name": "Faceted Search"
+              },
+              {
+                "name": "Dependency Graph"
+              },
+              {
+                "name": "React.useMemo"
+              },
+              {
+                "name": "Modal"
+              },
+              {
+                "name": "Multi-step Form"
+              },
+              {
+                "name": "Confetti"
+              }
+            ],
+            "description": "Faceted search over a sample catalogue. Filters depend on each other, and the address bar holds them, so any view is a link you can send.",
+            "screenshots": [],
+            "sectionLabel": "Live demo"
+          },
+          "anchorId": "ecommerce",
+          "settings": {}
+        },
+        {
+          "id": "c4202939-19a1-4bf6-94f7-ad576ae7b391",
+          "type": "ecommerce_detail",
+          "content": {
+            "intro": "",
+            "title": "How it works",
+            "metrics": [],
+            "decisions": [
+              {
+                "body": "Every filter is written to the query string and read back from it on load, so refresh and a shared link both land on the same view.",
+                "title": "The address is the state."
+              },
+              {
+                "body": "Choosing a category narrows what the other filters offer.",
+                "title": "Facets know their dependencies."
+              },
+              {
+                "body": "The product modal walks through a three-step order with test fields. Nothing is charged or sent.",
+                "title": "Checkout is a mock."
+              }
+            ],
+            "sectionLabel": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "MerchForge — merch configurator demo",
+          "description": "A demo: a merch configurator where the preview, the price and the JSON are all read from one configuration."
+        }
+      },
+      "slug": "demos/merchforge",
+      "blocks": [
+        {
+          "id": "9cc60d2c-f540-46d6-94b0-31388192f281",
+          "type": "merch",
+          "content": {
+            "title": "MerchForge",
+            "techStack": [
+              {
+                "name": "React State"
+              },
+              {
+                "name": "JSON Sync"
+              },
+              {
+                "name": "Derived Data"
+              },
+              {
+                "name": "Typing Animation"
+              }
+            ],
+            "description": "A merch configurator. Every control writes to one configuration, and the preview, the price and the JSON output are all read from it.",
+            "screenshots": [],
+            "sectionLabel": "Live demo"
+          },
+          "anchorId": "merch",
+          "settings": {}
+        },
+        {
+          "id": "33426484-4d2d-4b6e-8e13-db875e24756c",
+          "type": "merch_detail",
+          "content": {
+            "intro": "",
+            "title": "How it works",
+            "metrics": [],
+            "decisions": [
+              {
+                "body": "Product, colour, size, text and quantity live in one object. Nothing else stores a copy.",
+                "title": "One source of truth."
+              },
+              {
+                "body": "The price and the output are computed from that object on every change, so they can't disagree with the preview.",
+                "title": "Derived, not stored."
+              },
+              {
+                "body": "The JSON panel animates the new text in, so you can see what each change did.",
+                "title": "The output types itself out."
+              }
+            ],
+            "sectionLabel": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "NexusRoute — logistics map demo",
+          "description": "A demo: a Leaflet map with simulated shipments between 12 hub cities, and a stress test you can run in the browser."
+        }
+      },
+      "slug": "demos/nexusroute",
+      "blocks": [
+        {
+          "id": "6b172e1f-594a-4ec1-8574-a1f23b5af6c0",
+          "type": "logistics",
+          "content": {
+            "title": "NexusRoute",
+            "techStack": [
+              {
+                "name": "Leaflet"
+              },
+              {
+                "name": "React"
+              },
+              {
+                "name": "GeoJSON"
+              }
+            ],
+            "description": "A logistics map on Leaflet: simulated shipments and routes between 12 hub cities, drawn from GeoJSON. The stress test adds 40 markers, ten per animation frame.",
+            "screenshots": [],
+            "sectionLabel": "Live demo"
+          },
+          "anchorId": "logistics",
+          "settings": {}
+        },
+        {
+          "id": "fe3760b7-2c0d-42c3-89c0-366d4c060d6c",
+          "type": "logistics_detail",
+          "content": {
+            "intro": "",
+            "title": "How it works",
+            "metrics": [],
+            "decisions": [
+              {
+                "body": "The stress test adds ten markers per animation frame, so the map paints between batches instead of freezing until the last one.",
+                "title": "Markers arrive in batches."
+              },
+              {
+                "body": "Leaflet is its own chunk, fetched when this page opens, so no other page pays for it.",
+                "title": "The map loads when it's needed."
+              },
+              {
+                "body": "Hubs, markers and routes are plain feature collections, the format a real tracking feed would send.",
+                "title": "The data is GeoJSON."
+              }
+            ],
+            "sectionLabel": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "OmniGrid — data grid demo",
+          "description": "A demo: 100 sample shipments in a headless TanStack Table, cached by TanStack Query and checked by Zod."
+        }
+      },
+      "slug": "demos/omnigrid",
+      "blocks": [
+        {
+          "id": "50a345ad-b407-46be-9c8a-54fe88138bb6",
+          "type": "omnigrid",
+          "content": {
+            "title": "OmniGrid",
+            "techStack": [
+              {
+                "name": "TanStack Query"
+              },
+              {
+                "name": "TanStack Table"
+              },
+              {
+                "name": "Zod"
+              }
+            ],
+            "description": "A data grid over 100 sample shipments. TanStack Table renders it without owning its markup, TanStack Query caches it, and Zod checks every response.",
+            "screenshots": [],
+            "sectionLabel": "Live demo"
+          },
+          "anchorId": "omnigrid",
+          "settings": {}
+        },
+        {
+          "id": "5682d977-71d4-49e1-819a-596e7c994074",
+          "type": "omnigrid_detail",
+          "content": {
+            "intro": "",
+            "title": "How it works",
+            "metrics": [],
+            "decisions": [
+              {
+                "body": "TanStack Table owns sorting and filtering; the markup is mine, so the grid looks like the rest of the page.",
+                "title": "Headless table."
+              },
+              {
+                "body": "TanStack Query serves the rows it has at once and refetches in the background after 30 seconds. The panel beside the grid shows the cache's state.",
+                "title": "Cached, then fresh."
+              },
+              {
+                "body": "Every response is parsed with Zod before the grid sees it, so a wrong shape fails in one place.",
+                "title": "Checked at the boundary."
+              }
+            ],
+            "sectionLabel": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Norayr Avetisyan — Senior Fullstack Engineer",
+          "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
+        }
+      },
+      "slug": "home",
+      "blocks": [
+        {
+          "id": "e6322352-8555-4eef-b1bc-fd94d236bf76",
+          "type": "hero",
+          "content": {
+            "sub": "I've written JavaScript and TypeScript since 2018. At MTS Web Services I built a design system of 200+ components that 15+ teams used. At Proof App I built the whole product alone, Postgres backend included. ",
+            "eyebrow": "Norayr Avetisyan · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
+            "headline": [
+              {
+                "text": "Interfaces at scale,",
+                "accent": "main"
+              },
+              {
+                "text": "and the systems under them.",
+                "accent": "highlight"
+              }
+            ],
+            "primaryHref": "/work",
+            "availability": "Open to senior fullstack roles at remote EU/US product companies · Yerevan, UTC+4",
+            "primaryLabel": "See the work",
+            "secondaryHref": "mailto:noroavetisyan@gmail.com",
+            "secondaryLabel": "Email me"
+          },
+          "anchorId": "hero",
+          "settings": {}
+        },
+        {
+          "id": "7c7aa383-8c67-4c66-8470-3494c57d1b37",
+          "type": "impact_strip",
+          "content": {
+            "label": "Evidence",
+            "stats": [
+              {
+                "label": "years of JavaScript and TypeScript",
+                "value": 8,
+                "prefix": "",
+                "source": "Since August 2018",
+                "suffix": "+"
+              },
+              {
+                "label": "monthly users in the ecosystem my design system served",
+                "value": 10,
+                "prefix": "",
+                "source": "MTS Web Services",
+                "suffix": "M+"
+              },
+              {
+                "label": "concurrent sessions, with zero state-desync incidents",
+                "value": 50,
+                "prefix": "",
+                "source": "Appfox, iGaming portal",
+                "suffix": "K+"
+              },
+              {
+                "label": "Postgres migrations, 40+ tables with row-level security",
+                "value": 70,
+                "prefix": "",
+                "source": "Proof App, built alone",
+                "suffix": "+"
+              }
+            ]
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "7e0bf102-f743-432b-a456-42ecc8ec29c7",
+          "type": "work_index",
+          "content": {
+            "intro": "",
+            "items": [
+              {
+                "page": "work/proof"
+              },
+              {
+                "page": "work/nova-prism"
+              },
+              {
+                "page": "work/norav"
+              }
+            ],
+            "title": "Products I built, end to end.",
+            "ctaLabel": "Read the case study",
+            "cardLabel": "Case study",
+            "sectionLabel": "Case studies"
+          },
+          "anchorId": "case-studies",
+          "settings": {}
+        },
+        {
+          "id": "1a3f6616-a856-480d-86ff-9e5e6d9f3515",
+          "type": "work_index",
+          "content": {
+            "intro": "These are demos, not client work. They run on sample data, and any number they show is measured as you use them.",
+            "items": [
+              {
+                "page": "demos/nexusroute"
+              },
+              {
+                "page": "demos/omnigrid"
+              },
+              {
+                "page": "demos/filtergraph"
+              },
+              {
+                "page": "demos/merchforge"
+              }
+            ],
+            "title": "Four demos you can run in the browser.",
+            "ctaLabel": "Open the demo",
+            "cardLabel": "Demo",
+            "sectionLabel": "Live demos"
+          },
+          "anchorId": "demos",
+          "settings": {}
+        },
+        {
+          "id": "ec3ced60-9d67-4a6b-a634-4ea3d18ebd02",
+          "type": "experience",
+          "content": {
+            "title": "Where I've worked.",
+            "linkLabel": "Full experience",
+            "description": "",
+            "sectionLabel": "Experience"
+          },
+          "anchorId": "career",
+          "settings": {
+            "compact": true,
+            "linkHref": "/about",
+            "showImages": false
+          }
+        },
+        {
+          "id": "2d4d3d4d-d929-4a3e-88b5-0c12bf074c64",
+          "type": "lab_teaser",
+          "content": {
+            "title": "Experiments I build to learn.",
+            "linkLabel": "Open the Lab",
+            "description": "Simulations, 3D and games that run in the browser. They live in a separate app, so none of their code loads until you open one.",
+            "sectionLabel": "Lab"
+          },
+          "anchorId": "lab",
+          "settings": {
+            "count": 3,
+            "linkHref": "/lab/"
+          }
+        },
+        {
+          "id": "67369beb-80ad-4f29-a9ab-7b7603e5aa73",
+          "type": "contact_cta",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest. I work from Yerevan (UTC+4), remotely, with EU and US hours overlapping.",
+            "label": "Contact",
+            "title": "Hiring a senior fullstack engineer?",
+            "cvLabel": "Download the CV (PDF)",
+            "socials": [
+              {
+                "href": "https://github.com/Noro97",
+                "icon": "github",
+                "label": "GitHub"
+              },
+              {
+                "href": "https://www.linkedin.com/in/norayravetisyan/",
+                "icon": "linkedin",
+                "label": "LinkedIn"
+              },
+              {
+                "href": "https://t.me/antarber",
+                "icon": "telegram",
+                "label": "Telegram"
+              }
+            ],
+            "emailLabel": "Email me",
+            "availability": "Open to senior fullstack roles"
+          },
+          "anchorId": null,
+          "settings": {
+            "email": "noroavetisyan@gmail.com",
+            "cvHref": "/cv",
+            "showAvailability": true
+          }
+        }
+      ]
+    },
+    {
+      "seo": {},
+      "slug": "site",
+      "blocks": [
+        {
+          "id": "38cda047-cc00-4ef1-a8bc-2468ff54a665",
+          "type": "site_footer",
+          "content": {
+            "cvLabel": "CV (PDF)",
+            "socials": [
+              {
+                "href": "https://github.com/Noro97",
+                "icon": "github",
+                "label": "GitHub"
+              },
+              {
+                "href": "https://www.linkedin.com/in/norayravetisyan/",
+                "icon": "linkedin",
+                "label": "LinkedIn"
+              },
+              {
+                "href": "https://t.me/antarber",
+                "icon": "telegram",
+                "label": "Telegram"
+              }
+            ],
+            "tagline": "Senior Fullstack Engineer. Yerevan, working remotely.",
+            "colophon": "React 19, Vite and Tailwind 4, prerendered. The content comes from a CMS I built on Next.js and PostgreSQL.",
+            "emailLabel": "noroavetisyan@gmail.com",
+            "linksLabel": "Pages",
+            "reachLabel": "Reach me",
+            "terminalOpenLabel": "$ open terminal",
+            "terminalCloseLabel": "$ close terminal"
+          },
+          "anchorId": null,
+          "settings": {
+            "email": "noroavetisyan@gmail.com",
+            "cvHref": "/cv"
+          }
+        },
+        {
+          "id": "84ef23ef-74d2-4da6-a15c-8a9ad4080e4a",
+          "type": "terminal_footer",
+          "content": {
+            "hire": {
+              "burst": "  Or see /contact",
+              "openTo": "  Open to: senior fullstack roles at remote EU/US product companies",
+              "message": "  Thanks. Email reaches me fastest: noroavetisyan@gmail.com",
+              "niceTry": "Permission denied. Try 'sudo hire'.",
+              "location": "  Location: Yerevan, Armenia (UTC+4), remote"
+            },
+            "title": "Terminal",
+            "prompt": "visitor@norav.dev:~$",
+            "whoami": {
+              "hint": "  Try: cat about.txt, ls, sudo hire",
+              "visitor": "  visitor",
+              "welcome": "  Everything here is also on the pages.",
+              "exploring": "  You're reading Norayr Avetisyan's site."
+            },
+            "welcome": [
+              {
+                "text": "norav.dev terminal. Type 'help' for the commands."
+              }
+            ],
+            "subtitle": "",
+            "titleBar": "visitor@norav.dev ~ zsh",
+            "placeholder": "type a command",
+            "sectionLabel": "Terminal",
+            "commandNotFound": "command not found: {{cmd}}. Type 'help' for the commands."
+          },
+          "anchorId": "terminal",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Work — Norayr Avetisyan",
+          "description": "Case studies of products I built end to end, and four live demos you can run in the browser."
+        }
+      },
+      "slug": "work",
+      "blocks": [
+        {
+          "id": "49c765b7-b092-4a6a-a240-84f0efc758b8",
+          "type": "work_index",
+          "content": {
+            "intro": "",
+            "items": [
+              {
+                "page": "work/proof"
+              },
+              {
+                "page": "work/nova-prism"
+              },
+              {
+                "page": "work/norav"
+              }
+            ],
+            "title": "Products I built, end to end.",
+            "ctaLabel": "Read the case study",
+            "cardLabel": "Case study",
+            "sectionLabel": "Work"
+          },
+          "anchorId": "case-studies",
+          "settings": {}
+        },
+        {
+          "id": "cc67df01-d817-4a77-acc6-a40cf18bab09",
+          "type": "work_index",
+          "content": {
+            "intro": "These are demos, not client work. They run on sample data, and any number they show is measured as you use them.",
+            "items": [
+              {
+                "page": "demos/nexusroute"
+              },
+              {
+                "page": "demos/omnigrid"
+              },
+              {
+                "page": "demos/filtergraph"
+              },
+              {
+                "page": "demos/merchforge"
+              }
+            ],
+            "title": "Four demos you can run in the browser.",
+            "ctaLabel": "Open the demo",
+            "cardLabel": "Demo",
+            "sectionLabel": "Live demos"
+          },
+          "anchorId": "demos",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "norav.dev — the site and the CMS behind it",
+          "description": "How this site works: a CMS on Next.js and raw PostgreSQL, a snapshot baked into every build, and what it costs to run it alone."
+        }
+      },
+      "slug": "work/norav",
+      "blocks": [
+        {
+          "id": "1390522b-9364-4acd-9cbf-ec4d5f483d51",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "/writing/baked-content",
+                "label": "Writing: why this site bakes its content into the build"
+              }
+            ],
+            "retro": "Was it worth it? As a content tool, no: a hosted CMS would have cost far less time for a site that changes once a month. As evidence of how I work, yes: I can open any layer of it in an interview, from a migration to the first paint. I'd wire the site rebuild into the release script on day one, and publish early. The September rebuild merged 21 PRs, and none of its copy went live for six weeks.",
+            "title": "norav.dev",
+            "context": "norav.dev is my portfolio, and the CMS behind it is part of the portfolio. The site is Vite and React 19, prerendered at build time. The CMS is Next.js on raw PostgreSQL, with no ORM. The two share one package of block schemas. I wanted the site to show how I work, not just list it, and a CMS I can open in an interview does that. I built both, and I run both, alone.",
+            "figures": [
+              {
+                "alt": "The CMS editor open on this case study. Above the form, \"Validation failed\" names one field, translations.en.decisions.3.body, as too short.",
+                "image": "/assets/case-studies/norav/validation-v1.webp",
+                "video": "",
+                "caption": "The CMS, running locally, refusing to save this page: a decision with no reasoning, and the field it's in.",
+                "autoplay": false,
+                "portrait": false
+              }
+            ],
+            "metrics": [
+              {
+                "label": "SQL migrations, append-only",
+                "value": "35+"
+              },
+              {
+                "label": "API routes in the CMS",
+                "value": "30+"
+              },
+              {
+                "label": "automated tests: site, CMS and schema",
+                "value": "590+"
+              },
+              {
+                "label": "LCP on mobile, home page",
+                "value": "1.3s"
+              }
+            ],
+            "outcome": "On the mobile preset, the home page scores 100 in all four Lighthouse categories, with LCP at 1.3 seconds. Owning it has a cost, and it's real. In early November 2026, production was 14 migrations behind main, and the September rebuild's copy had never gone live. A 4.5 MB request limit on Vercel had quietly broken larger uploads. Now every release runs one rehearsed sequence: backup, rehearsal on a copy, dry run, then the change.",
+            "problem": "A portfolio has to be fast and must never break. A CMS adds a database, an admin and a deploy, and each of them can fail. The site has to paint without waiting for the CMS. And a publish must not be able to ship a page that renders broken.",
+            "decisions": [
+              {
+                "body": "Each build bakes the published snapshot into the bundle, and every route is prerendered to HTML. The first paint makes no request to the CMS, and a CMS outage can't break a deploy. Once the page is idle, it asks the CMS for a checksum and swaps in newer content only if it differs. The cost: two copies of the content, and a publish reaches the first paint only after a rebuild.",
+                "title": "Bake the content into the build, then revalidate"
+              },
+              {
+                "body": "Each block type is a Zod schema in a shared package. The admin draws its forms from it, publish validates every block against it, and the site takes its types from it. A page that would render broken can't be published. The cost: validation checks shape, not truth, so a false claim passes. And removing a block type takes two releases: retire its rows, then its code.",
+                "title": "One block registry for the admin, publish and the site"
+              },
+              {
+                "body": "There are 35+ numbered SQL migrations, never edited once shipped. The schema tests apply them all to PGlite, Postgres compiled to WebAssembly, and local development runs on it with no database server. Each publication is an immutable row, so any version can be read back. The cost: no ORM writes a migration for me, and content changes are SQL written by hand.",
+                "title": "Raw SQL and append-only migrations, tested on an embedded Postgres"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "Next.js"
+              },
+              {
+                "name": "PostgreSQL"
+              },
+              {
+                "name": "Zod"
+              },
+              {
+                "name": "PGlite"
+              },
+              {
+                "name": "Vite"
+              },
+              {
+                "name": "React 19"
+              },
+              {
+                "name": "Tailwind 4"
+              },
+              {
+                "name": "Vercel"
+              }
+            ],
+            "description": "This site, and the CMS I wrote to run it. Next.js and raw PostgreSQL on one side, Vite and React 19 on the other, joined by a snapshot that's baked into every build and revalidated after the page loads.",
+            "sectionLabel": "Case study"
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Nova Prism — a trading platform in four apps",
+          "description": "A contract-first Fastify and Socket.IO API, a trading engine with stop-out and liquidation, and three front ends in one monorepo, with 58 test files."
+        }
+      },
+      "slug": "work/nova-prism",
+      "blocks": [
+        {
+          "id": "b0743de5-d1b0-4989-9599-8663091b3b6f",
+          "type": "case_study",
+          "content": {
+            "links": [],
+            "retro": "I'd split the engine from the API before adding anything else. Today the price feed, the engine, the sockets and the REST API share one Node process and one SQLite file. That kept it simple to build and to test. It's also the first thing to move if it ever needs a second machine.",
+            "title": "Nova Prism",
+            "context": "Nova Prism is a trading platform in one pnpm monorepo. A landing site shows live prices. In the client portal, people watch markets, open leveraged positions, set alerts and talk to support. In the host panel, the operator manages clients, balances and live positions. Under all three is one API on Node 24: REST, WebSocket, a trading engine and price feeds.",
+            "figures": [
+              {
+                "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
+                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
+                "video": "",
+                "caption": "The landing site. A local run, with simulated prices.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
+                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
+                "video": "",
+                "caption": "The trading screen, on a seeded sample account.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The portfolio over ten seconds: equity, floating P/L, margin level and the P/L of two open positions change as each price tick arrives.",
+                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
+                "video": "/assets/case-studies/nova-prism/positions-v1.mp4",
+                "caption": "Ten seconds of ticks. Equity, P/L and margin level move with every one.",
+                "autoplay": true,
+                "portrait": false
+              }
+            ],
+            "metrics": [
+              {
+                "label": "apps in one monorepo",
+                "value": "4"
+              },
+              {
+                "label": "REST operations, each called in tests",
+                "value": "70"
+              },
+              {
+                "label": "typed Socket.IO events",
+                "value": "25"
+              },
+              {
+                "label": "test files",
+                "value": "58"
+              }
+            ],
+            "outcome": "The four apps start with one command on a seeded local database, and ship as two Docker images behind Caddy. The API tests boot the real Fastify app on an in-memory database and replay recorded Binance data. Playwright runs the portal and the landing site at three widths, in light and dark, with axe, and fails on a console error or a sideways scroll.",
+            "problem": "A trading screen is only as good as its numbers. Price, P/L, margin level and stop-out have to agree in the engine, the portal and the host panel, while prices move every second. Four apps on one API also drift apart fast: a renamed field becomes a blank column somewhere else.",
+            "decisions": [
+              {
+                "body": "One OpenAPI file describes all 70 REST operations, and one typed file describes all 25 Socket.IO events. The API registers its routes from the contract and refuses one that isn't in it. Outside production, it checks every response against it. A test fails unless every operation is registered and has been called successfully. The cost: every endpoint starts as YAML, and production skips the response check.",
+                "title": "The contract comes first, and a test enforces it"
+              },
+              {
+                "body": "Margin, P/L and liquidation math live in one package. The engine settles trades with it, and the client portal draws its numbers with the same code. Money is a decimal string from the database to the screen, never a float. The cost: decimal.js in the portal's bundle, and a change to the math changes every app at once.",
+                "title": "One copy of the trading math, in decimals"
+              },
+              {
+                "body": "Open positions are held in memory. Each price tick checks stop-loss, take-profit and margin for the positions on that symbol. Below the stop-out level, the engine closes the worst-losing position, then checks again. SQLite through better-sqlite3 is synchronous, so a settlement can't interleave with an order. The cost: one API process and one database file. Scaling out means moving the engine out first.",
+                "title": "Settle every tick in one process"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "Fastify"
+              },
+              {
+                "name": "Socket.IO"
+              },
+              {
+                "name": "OpenAPI"
+              },
+              {
+                "name": "Drizzle"
+              },
+              {
+                "name": "SQLite"
+              },
+              {
+                "name": "React"
+              },
+              {
+                "name": "Astro"
+              },
+              {
+                "name": "TanStack Query"
+              },
+              {
+                "name": "Vitest"
+              },
+              {
+                "name": "Playwright"
+              },
+              {
+                "name": "Docker"
+              }
+            ],
+            "description": "A trading platform in four apps: a landing site with live prices, a client portal for leveraged trading, a host panel, and the API under them. Fastify and Socket.IO, a trading engine, contracts checked against OpenAPI, and 58 test files.",
+            "sectionLabel": "Case study"
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Proof App — a Telegram fitness app I built alone",
+          "description": "A Telegram Mini App where one Gemini 2.5 Flash call counts reps and checks form and liveness. Built alone and taken to a closed beta."
+        }
+      },
+      "slug": "work/proof",
+      "blocks": [
+        {
+          "id": "1c556cb2-aac0-4fb6-8e1f-b78371fb3967",
+          "type": "proof",
+          "content": {
+            "title": "Proof App",
+            "techStack": [
+              {
+                "name": "Supabase Edge Functions"
+              },
+              {
+                "name": "Google Gemini API"
+              },
+              {
+                "name": "pgmq"
+              },
+              {
+                "name": "FFmpeg.wasm"
+              },
+              {
+                "name": "Telegram Mini App SDK"
+              }
+            ],
+            "description": "A Telegram fitness app I built as the only engineer and took to a closed beta. One Gemini 2.5 Flash pass judges reps, form and liveness. Under it: 40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues.",
+            "screenshots": [],
+            "sectionLabel": "Case study"
+          },
+          "anchorId": "proof",
+          "settings": {}
+        },
+        {
+          "id": "93e20f66-80e5-4fa6-b7bd-0e343809926d",
+          "type": "case_study",
+          "content": {
+            "links": [],
+            "retro": "I'd test the database first. The rules that matter most, points, energy and payments, are SQL, and nothing checked them but people using the app. I'd start with the queue and an event-driven worker, instead of meeting the timeout and the quota one at a time. And I'd keep to the core loop until it had real users: seasonal events and a paywall A/B test went in first.",
+            "title": "",
+            "context": "Proof App is a fitness game inside Telegram. You film a set of squats or push-ups, a model judges it, and you earn points, a streak and a level. I built it alone, from November 2025 to June 2026: the Mini App, the Postgres backend, 16 Edge Functions, and payments in Telegram Stars. It reached a closed beta and went no further. It has no automated tests.",
+            "figures": [],
+            "metrics": [
+              {
+                "label": "Postgres tables with row-level security",
+                "value": "40+"
+              },
+              {
+                "label": "SQL migrations",
+                "value": "70+"
+              },
+              {
+                "label": "Edge Functions",
+                "value": "16"
+              },
+              {
+                "label": "pgmq job queues",
+                "value": "3"
+              }
+            ],
+            "outcome": "In the closed beta the loop worked end to end: film a set, get a verdict, earn points, and buy Premium with Telegram Stars. Each video is deleted as soon as it's judged. Then, in June 2026, the free tier ran out. Two cron jobs polled the workers every 10 seconds, about 518,000 calls a month, and Supabase began refusing every function, sign-in included. Now the trigger that queues a job calls the worker directly, and polling is a five-minute safety net.",
+            "problem": "The game is only worth playing if the check is honest. One Gemini 2.5 Flash call does it. It asks for a random gesture at the start, so the clip is live and not a replay, then counts only the reps with acceptable form. That call could take up to 90 seconds. It runs from a webview on a phone network, and every rule about points has to hold when the phone can't be trusted.",
+            "decisions": [
+              {
+                "body": "At first the request waited for Gemini, up to 90 seconds, and Supabase cut it off with HTTP 546. Now the phone inserts a pending row. A trigger puts a job on a pgmq queue, a worker calls Gemini, and the verdict comes back over Realtime, with polling if that drops. The cost is a queue, a worker and retries to run. A failed job now marks the proof failed with a reason, because a silent retry looked like an endless spinner.",
+                "title": "Judge the video on a queue, not in the request"
+              },
+              {
+                "body": "Points are computed in the worker, never on the phone. Energy, streaks, referral gates and subscription renewals are triggers and functions, and 41 of 42 tables have row-level security. The phone can't award itself points or set its own price. The cost: that logic sits in 73 SQL migrations with no tests. When a platform grant changed, a trigger running as the caller made every proof upload fail.",
+                "title": "Put the rules in Postgres, not in the app"
+              },
+              {
+                "body": "Phones film large files, and the model needs far less. FFmpeg.wasm turns each clip into 480p at one frame a second, with no audio, aiming under 1 MB. It runs single-threaded: threads need cross-origin isolation, which I left out so the app kept working inside Telegram. So compression is slower, and Gemini judges one frame a second. If compression fails, the original uploads.",
+                "title": "Compress on the phone, before the upload"
+              }
+            ],
+            "techStack": [],
+            "description": "",
+            "sectionLabel": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Writing — Norayr Avetisyan",
+          "description": "Notes on the decisions behind software I've shipped, starting with how this site publishes its content."
+        },
+        "ru": {
+          "title": "Заметки — Норайр Аветисян",
+          "description": "Короткие технические эссе о решениях за выпущенным софтом — контентные пайплайны, границы типов и продукт, построенный в одиночку."
+        }
+      },
+      "slug": "writing",
+      "blocks": [
+        {
+          "id": "360a632f-dc9b-4e80-b547-6d62234a9810",
+          "type": "kit_writing",
+          "content": {
+            "posts": [
+              {
+                "date": "Заглушка",
+                "href": "/writing/baked-content",
+                "reads": "6 мин",
+                "title": "[Заглушка — заменить до запуска] Почему этот сайт запекает контент в бандл, а не запрашивает его",
+                "excerpt": "Первая отрисовка не стоит ни одного запроса; исправленная опечатка не требует деплоя. Что это даёт, чего стоит, и контрольная сумма, которая держит две копии честными."
+              }
+            ],
+            "title": "Три текста о том,",
+            "headGlyph": "✎",
+            "headLabel": "Полевые заметки",
+            "readLabel": "Читать",
+            "titleTail": ".",
+            "titleAccent": "как строился софт"
+          },
+          "anchorId": "writing",
+          "settings": {
+            "accent": ""
+          }
+        }
+      ]
+    }
+  ],
+  "locale": "ru",
+  "version": 33,
+  "checksum": "e7e56cbf60ddb00fea4f06d493e5d3f10c6d70484f9131d1743b64822c08f14b",
+  "settings": {
+    "site": {},
+    "theme": {
+      "accent": "#338316",
+      "tokens": {
+        "--color-ink": "#ffffff",
+        "--color-card": "#020226",
+        "--color-info": "#38bdf8",
+        "--color-ring": "#338316",
+        "--color-input": "rgba(255, 255, 255, 0.06)",
+        "--color-muted": "#0c0c36",
+        "--color-accent": "#338316",
+        "--color-border": "rgba(255, 255, 255, 0.08)",
+        "--color-danger": "#ef4444",
+        "--color-cyan-50": "#fcf4f3",
+        "--color-primary": "#338316",
+        "--color-success": "#22c55e",
+        "--color-warning": "#eab308",
+        "--color-cyan-100": "#f9e9e7",
+        "--color-cyan-200": "#f3d4cf",
+        "--color-cyan-300": "#ebb3aa",
+        "--color-cyan-400": "#ec604a",
+        "--color-cyan-500": "#C32C14",
+        "--color-cyan-600": "#982210",
+        "--color-cyan-700": "#5b2219",
+        "--color-cyan-800": "#421912",
+        "--color-cyan-900": "#2d110c",
+        "--color-secondary": "#0c0c36",
+        "--color-background": "#010123",
+        "--color-crimson-50": "#f4fbf1",
+        "--color-foreground": "#e0e0e0",
+        "--color-crimson-100": "#e8f7e3",
+        "--color-crimson-200": "#d2eec7",
+        "--color-crimson-300": "#b0e19e",
+        "--color-crimson-400": "#5edc30",
+        "--color-crimson-500": "#338316",
+        "--color-crimson-600": "#2e591e",
+        "--color-crimson-700": "#1f3e15",
+        "--color-crimson-800": "#172d0f",
+        "--color-crimson-900": "#101f0a",
+        "--color-card-foreground": "#e0e0e0",
+        "--color-muted-foreground": "#888888",
+        "--color-accent-foreground": "#ffffff",
+        "--color-primary-foreground": "#ffffff",
+        "--color-secondary-foreground": "#e0e0e0"
+      },
+      "secondary": "#C32C14",
+      "background": "#010123"
+    },
+    "profile": {
+      "name": "Norayr Avetisyan",
+      "email": "noroavetisyan@gmail.com",
+      "links": {
+        "site": "https://norav.dev",
+        "github": "https://github.com/Noro97",
+        "linkedin": "https://www.linkedin.com/in/norayravetisyan/",
+        "telegram": "https://t.me/antarber"
+      },
+      "roles": [
+        {
+          "role": "Frontend Engineer",
+          "type": "Yerevan",
+          "dates": "Sep 2026 – Present",
+          "company": "Fendr (via TIRSoft LLC)",
+          "highlights": [
+            {
+              "text": "Two web apps in a Turborepo monorepo set up from scratch"
+            },
+            {
+              "text": "Design system of 35 components and 24 patterns"
+            },
+            {
+              "text": "Typed API clients generated from OpenAPI with Orval"
+            },
+            {
+              "text": "47 test files"
+            }
+          ]
+        },
+        {
+          "role": "Founder & Fullstack Engineer",
+          "type": "Remote",
+          "dates": "Nov 2025 – Jun 2026",
+          "company": "Proof App",
+          "highlights": [
+            {
+              "text": "Built as the only engineer and taken to a closed beta. It has not been in production"
+            },
+            {
+              "text": "40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions, 3 pgmq job queues"
+            },
+            {
+              "text": "One Gemini 2.5 Flash pass judges reps, form and liveness"
+            },
+            {
+              "text": "20-level XP economy, Telegram Stars payments, TON wallet connection. It has no TON transaction code"
+            }
+          ]
+        },
+        {
+          "role": "Lead Frontend Engineer (Fullstack Delivery)",
+          "type": "Contract, remote",
+          "dates": "Sep 2025 – Feb 2026",
+          "company": "Vizogen",
+          "highlights": [
+            {
+              "text": "Multi-tenant AI SaaS module for 500+ enterprise users"
+            },
+            {
+              "text": "Designed schemas, row-level security and REST contracts"
+            },
+            {
+              "text": "LCP 4.1s to 1.3s, integration defects down 80%"
+            },
+            {
+              "text": "Unit-test coverage 22% to 78% in three months"
+            },
+            {
+              "text": "Rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers"
+            }
+          ]
+        },
+        {
+          "role": "Core Frontend Engineer / UI Architect",
+          "type": "Remote",
+          "dates": "Feb 2024 – Jun 2025",
+          "company": "MTS Web Services",
+          "highlights": [
+            {
+              "text": "Design system of 200+ components, used by 15+ teams in a 10M+ MAU ecosystem"
+            },
+            {
+              "text": "Time-to-market down 25%"
+            },
+            {
+              "text": "3–5 fewer release blockers per sprint across 8 micro-frontend verticals"
+            },
+            {
+              "text": "Visual regression bugs down 60% across 180+ components"
+            }
+          ]
+        },
+        {
+          "role": "Senior Frontend Engineer",
+          "type": "Contract, remote",
+          "dates": "Sep 2023 – Jan 2024",
+          "company": "Appfox",
+          "highlights": [
+            {
+              "text": "High-load iGaming portal at 50K+ concurrent sessions with zero state-desync incidents"
+            },
+            {
+              "text": "WebSocket routing in a Node.js BFF"
+            },
+            {
+              "text": "4 payment and KYC providers behind one typed API layer with idempotency keys"
+            },
+            {
+              "text": "Bundle size down 62%, median time-to-root-cause 2 hours to 25 minutes"
+            }
+          ]
+        },
+        {
+          "role": "Lead Frontend Developer",
+          "type": "Yerevan",
+          "dates": "May 2020 – Sep 2023",
+          "company": "TIRSoft LLC",
+          "highlights": [
+            {
+              "text": "8+ SaaS products"
+            },
+            {
+              "text": "API latency down 40% with Apollo GraphQL batching"
+            },
+            {
+              "text": "LCP down 68% (3.5s to 1.1s) on 3 flagship products"
+            },
+            {
+              "text": "Bootstrap two weeks to three days"
+            },
+            {
+              "text": "Mentored 5 developers, 2 promoted to senior"
+            }
+          ]
+        },
+        {
+          "role": "Frontend Developer",
+          "type": "Yerevan",
+          "dates": "Aug 2018 – May 2020",
+          "company": "TIRSoft LLC",
+          "highlights": []
+        }
+      ],
+      "skills": [
+        {
+          "group": "Frontend",
+          "items": "React 19, Next.js 16, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui, Storybook, design systems, Module Federation, Core Web Vitals"
+        },
+        {
+          "group": "Backend and data",
+          "items": "Node.js, NestJS, Fastify, Hono, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest"
+        },
+        {
+          "group": "Infrastructure and testing",
+          "items": "Docker, Vercel, Cloudflare Workers, GitHub Actions, Turborepo, Vitest, Playwright, MSW"
+        },
+        {
+          "group": "AI",
+          "items": "Gemini API, Anthropic API, MCP, Claude Code, Cursor"
+        }
+      ],
+      "thesis": "Interfaces at scale, and the systems under them.",
+      "headline": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
+      "jobTitle": "Senior Fullstack Engineer",
+      "location": {
+        "city": "Yerevan",
+        "country": "Armenia",
+        "timezone": "UTC+4",
+        "workMode": "Remote, EU/US overlap",
+        "countryCode": "AM"
+      },
+      "projects": [
+        {
+          "name": "Nova Prism",
+          "summary": "Trading platform of 4 apps in a monorepo. Fastify and Socket.IO API, trading engine, price feeds, OpenAPI-validated contracts, Drizzle on SQLite, React and Astro front ends, Docker, 58 test files"
+        },
+        {
+          "name": "norav.dev",
+          "summary": "This site, on a custom CMS built with Next.js and raw PostgreSQL"
+        },
+        {
+          "name": "Nor Events",
+          "summary": "In development. NestJS, Neon Postgres with pgvector, Drizzle, Better Auth, Inngest"
+        }
+      ],
+      "education": {
+        "degree": "BSc Computer Science",
+        "school": "Armenian State University of Economics"
+      },
+      "languages": [
+        {
+          "name": "Armenian",
+          "level": "native"
+        },
+        {
+          "name": "Russian",
+          "level": "fluent"
+        },
+        {
+          "name": "English",
+          "level": "professional"
+        }
+      ],
+      "experience": {
+        "since": "August 2018",
+        "summary": "8+ years in JavaScript and TypeScript"
+      },
+      "knowsAbout": [
+        {
+          "name": "React"
+        },
+        {
+          "name": "Next.js"
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "Design Systems"
+        },
+        {
+          "name": "Micro-frontends"
+        },
+        {
+          "name": "Storybook"
+        },
+        {
+          "name": "Telegram Mini Apps"
+        }
+      ],
+      "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. Interfaces at scale, and the systems under them.",
+      "availability": "Open to senior fullstack roles at remote EU/US product companies"
+    }
+  },
+  "collections": {
+    "lab": [
+      {
+        "id": "a2e5fe28-9227-4a5f-8a93-546072c85880",
+        "data": {
+          "clip": "/assets/lab/thermal-v1.mp4",
+          "href": "/lab/#thermal",
+          "line": "A city's heat and airflow, simulated in the browser, with the city generated in a Web Worker.",
+          "title": "Aeris Thermal Zero",
+          "poster": "/assets/lab/thermal-v1.webp"
+        },
+        "slug": "thermal"
+      },
+      {
+        "id": "96f472cc-cbe3-4dd5-b812-d2bba635f667",
+        "data": {
+          "clip": "/assets/lab/globe-v1.mp4",
+          "href": "/lab/#globe",
+          "line": "A globe drawn from coastline data, with flight arcs between hubs and labels laid over it.",
+          "title": "Logistics 3D Globe",
+          "poster": "/assets/lab/globe-v1.webp"
+        },
+        "slug": "globe"
+      },
+      {
+        "id": "a104740f-856b-4d61-bdfd-3493e79f92b5",
+        "data": {
+          "clip": "/assets/lab/axiom-v1.mp4",
+          "href": "/lab/#axiom",
+          "line": "An infrastructure dashboard: a 3D network of nodes, a plan view, and synthetic telemetry with alarms.",
+          "title": "AXIOM//GRID",
+          "poster": "/assets/lab/axiom-v1.webp"
+        },
+        "slug": "axiom"
+      },
+      {
+        "id": "5500c851-8ea3-4324-9cde-60c9f2932113",
+        "data": {
+          "clip": "",
+          "href": "/lab/#camera",
+          "line": "A camera on a workbench: focal length, aperture and focus drive a thin-lens model and a live depth of field.",
+          "title": "Optic Lab",
+          "poster": "/assets/lab/camera-v1.webp"
+        },
+        "slug": "camera"
+      },
+      {
+        "id": "e47050f1-08b2-4b22-8aac-a7176f55cc84",
+        "data": {
+          "clip": "",
+          "href": "/lab/#avatar",
+          "line": "A cloud of GPU particles that changes shape with sound, analysed live with Web Audio.",
+          "title": "Holographic Avatar",
+          "poster": "/assets/lab/avatar-v1.webp"
+        },
+        "slug": "avatar"
+      },
+      {
+        "id": "74c7706d-68d4-4e1c-a786-ad4f47c3f79f",
+        "data": {
+          "clip": "",
+          "href": "/lab/#tactile-glitch",
+          "line": "Inflated 3D letters that react to the pointer, over a glitch field, for an imaginary studio's home page.",
+          "title": "Tactile Type · Glitch",
+          "poster": "/assets/lab/tactile-glitch-v1.webp"
+        },
+        "slug": "tactile-glitch"
+      },
+      {
+        "id": "84b26305-b725-4fe3-9e5e-3fcb9638e7ab",
+        "data": {
+          "clip": "",
+          "href": "/lab/#legal",
+          "line": "An interface study for a contract-review workspace, with a live hex data stream and a layout that packs itself.",
+          "title": "Adaptive AI Legal OS",
+          "poster": "/assets/lab/legal-v1.webp"
+        },
+        "slug": "legal"
+      },
+      {
+        "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
+        "data": {
+          "clip": "",
+          "href": "/lab/#2048",
+          "line": "The sliding-number puzzle on a 3D board, with sound and keyboard or swipe controls.",
+          "title": "2048 3D",
+          "poster": "/assets/lab/2048-v1.webp"
+        },
+        "slug": "2048"
+      },
+      {
+        "id": "116c7714-8831-4a31-8e21-73aa885b83fe",
+        "data": {
+          "clip": "",
+          "href": "/lab/#bomber",
+          "line": "An arcade game: drive a bomb cart through a generated arena and clear it before the fuse runs out.",
+          "title": "Blast Haulers",
+          "poster": "/assets/lab/bomber-v1.webp"
+        },
+        "slug": "bomber"
+      }
+    ],
+    "posts": [
+      {
+        "id": "a9cb74a3-47a8-46de-81ce-6933f244e66b",
+        "data": {
+          "seo": {},
+          "lang": "en",
+          "tags": [
+            "CMS",
+            "Prerendering",
+            "Caching"
+          ],
+          "cover": "",
+          "title": "Why this site bakes its content into the build",
+          "excerpt": "The first paint makes no request to the CMS, and a CMS outage can't break a deploy. What that bought, four things I got wrong, and what it still costs.",
+          "bodyHtml": "<p>This site is a Vite and React 19 app. Its copy comes from a CMS I wrote, on Next.js and PostgreSQL. Sites built like that usually fetch their content when the page loads. This one doesn't. Each build bakes the published copy in, and every route is prerendered to HTML.</p>\n<p>That one choice shaped most of the code on both sides. Here is what it bought, four things I got wrong, and what it still costs.</p>\n<h2>One publish, one document</h2>\n<p>When I press Publish, the CMS checks every block against a Zod schema. The site takes its types from the same package. A page that would render broken is refused, and the CMS names the field at fault.</p>\n<p>Then the CMS does what the site would otherwise do at runtime. It orders sections, drops hidden ones, resolves images, and fills gaps in Russian with English. The result is one JSON document per language, with a SHA-256 checksum. It becomes a new row in the <code>publications</code> table, and rows are never edited. Going back to an older version publishes it again, as a new one.</p>\n<p>The site's build starts by fetching the latest document. If the CMS is down, the build keeps the copy committed in the repository and carries on. A content service being down can't cost a deploy.</p>\n<p>Next, every route is rendered to a real HTML file. The browser paints the page from that file, before any JavaScript runs. Nothing on that path talks to the CMS.</p>\n<p>Once the page is idle, the browser asks the CMS for its manifest: the latest version and its checksum. If the checksum matches the build's, nothing happens. If it doesn't, the new copy is fetched and swapped in.</p>\n<p>I wanted the site to survive without its CMS. A visitor gives a portfolio a couple of minutes. A spinner or an error on the first load would be most of the impression. On Lighthouse's mobile preset, the live home page scores 100 in all four categories. Its largest paint lands at 0.95 seconds. That's the median of three runs, on 28 November 2026.</p>\n<h2>Four things I got wrong</h2>\n<h3>The manifest that kept saying 9</h3>\n<p>In August, three publishes in a row changed nothing on the site. The content endpoint served version 12. The manifest insisted the latest was 9.</p>\n<p>The query selected <code>version::text</code> and sorted by <code>version</code>. The cast made an output column with the same name, and the sort bound to that. So versions sorted as strings, and \"9\" came before \"12\".</p>\n<p>The fix was one word: <code>publications.version</code>. The lesson was bigger. A background check that can't see the state looks exactly like one with nothing to do. Nothing failed, and nothing updated.</p>\n<h3>A cache keyed on the wrong thing</h3>\n<p>A published version never changes, so the site cached each one for a year, as immutable. The address was the version number.</p>\n<p>But a version number is only unique within one database. On my laptop the CMS runs on an embedded Postgres, and recreating it counts from one again. Version 36 can come round a second time with different content. A browser told the first one was immutable would keep serving it, reload or not.</p>\n<p>The checksum is part of the address now. Ask for a version with the wrong checksum, and the CMS returns nothing rather than the wrong document.</p>\n<h3>Prerendered, and still a spinner</h3>\n<p>In November I measured the live site and found pages painting a spinner. Their HTML files held all the text. <code>/work</code> shifted by 0.54 as its copy arrived; Google counts anything under 0.1 as good.</p>\n<p>React 19.2 streams a large Suspense boundary in two parts. The fallback comes first, then the content and a small script that swaps them. Above about 12.8 KB, a section counted as large. Every check I had passed, because each one read the page after hydration.</p>\n<p>One option, <code>progressiveChunkSize</code>, turns that off. The build's prerender check now fails on the marker React leaves when it happens.</p>\n<h3>The copy ate the code's budget</h3>\n<p>CI fails when the JavaScript every page loads first passes 119 KB, gzipped. The baked copy sat inside that entry file. Every publish that added text took budget from the code. With version 32, the entry file was at 118.2 KB.</p>\n<p>The copy is its own file now, about 14 KB gzipped, preloaded beside the entry so both download together. The code came back to 104.4 KB, under a limit of its own. The content has a separate budget, so neither can quietly eat the other's.</p>\n<h2>What it still costs</h2>\n<ul>\n<li><strong>Two copies of the content.</strong> The CMS holds one and the build holds the other. They agree only after a rebuild. Until then, the page paints the old copy and swaps in the new one once it's idle.</li>\n<li><strong>A new page waits for the build.</strong> A page published since the last build has no HTML file yet. The not-found page answers, renders the right content in the browser, and still sends a 404 until the rebuild finishes.</li>\n<li><strong>Validation checks shape, not truth.</strong> The schema passes a false claim as happily as a true one. So every release starts with a dry run that prints each change. Production only accepts the checksum that dry run printed. One release I expected 58 changes, and the dry run listed 118. The other 60 were a colour theme I had saved and never published, with one colour at 1.37:1 contrast. A release publishes every saved draft, and reading that list is the only check.</li>\n<li><strong>Removing a block type takes two releases.</strong> Publish validates every block against the registry. So a type's rows are retired and published first, and only then can its code go.</li>\n</ul>\n<h2>Would I build it this way again?</h2>\n<p>For a site people read for two minutes, yes. The first paint is the part every visitor sees, and nothing between them and it can fail. What I'd change is when I looked. The spinner was invisible on my machine and plain on the live site. I'd measure the live site from the first deploy.</p>\n<p>The code is public, in <a href=\"https://github.com/Noro97/norav\">Noro97/norav</a>. The pipeline starts at <code>scripts/fetch-content.mjs</code> and ends in <code>src/content/ContentProvider.tsx</code>.</p>",
+          "publishedAt": "2026-11-28T09:00:00.000Z",
+          "readingMinutes": 5
+        },
+        "slug": "baked-content"
+      }
+    ],
+    "experience": [
+      {
+        "id": "4de8a889-dfb1-48db-b9eb-c7137eff832e",
+        "data": {
+          "role": "Frontend Engineer",
+          "type": "Yerevan",
+          "image": "",
+          "stack": [
+            {
+              "name": "React"
+            },
+            {
+              "name": "TypeScript"
+            },
+            {
+              "name": "Turborepo"
+            },
+            {
+              "name": "Orval"
+            }
+          ],
+          "period": "Sep 2026 — Present",
+          "company": "Fendr (via TIRSoft LLC)",
+          "description": "Two web apps in a Turborepo monorepo, set up from scratch.",
+          "achievements": [
+            {
+              "text": "A design system of 35 components and 24 patterns"
+            },
+            {
+              "text": "Typed API clients generated from OpenAPI with Orval"
+            },
+            {
+              "text": "47 test files"
+            }
+          ]
+        },
+        "slug": "fendr"
+      },
+      {
+        "id": "999dfae3-70ff-4baf-a22d-396343a0886a",
+        "data": {
+          "role": "Founder & Fullstack Engineer",
+          "type": "Remote",
+          "image": "",
+          "stack": [
+            {
+              "name": "React"
+            },
+            {
+              "name": "Supabase"
+            },
+            {
+              "name": "PostgreSQL"
+            },
+            {
+              "name": "Gemini"
+            },
+            {
+              "name": "Telegram Mini Apps"
+            }
+          ],
+          "period": "Nov 2025 — Jun 2026",
+          "company": "Proof App",
+          "description": "A Telegram fitness app I built as the only engineer and took to a closed beta.",
+          "achievements": [
+            {
+              "text": "40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues"
+            },
+            {
+              "text": "One Gemini 2.5 Flash pass judges reps, form and liveness"
+            },
+            {
+              "text": "A 20-level XP economy, Telegram Stars payments and TON wallet connection"
+            }
+          ]
+        },
+        "slug": "proof-app"
+      },
+      {
+        "id": "cd716ab1-9c35-47af-9863-192b63e09dd8",
+        "data": {
+          "role": "Lead Frontend Engineer (Fullstack Delivery)",
+          "type": "Contract, remote",
+          "image": "",
+          "stack": [
+            {
+              "name": "React"
+            },
+            {
+              "name": "TypeScript"
+            },
+            {
+              "name": "PostgreSQL"
+            },
+            {
+              "name": "REST"
+            }
+          ],
+          "period": "Sep 2025 — Feb 2026",
+          "company": "Vizogen",
+          "description": "A multi-tenant AI SaaS module for 500+ enterprise users.",
+          "achievements": [
+            {
+              "text": "Designed the schemas, row-level security and REST contracts"
+            },
+            {
+              "text": "LCP from 4.1s to 1.3s"
+            },
+            {
+              "text": "Integration defects down 80%"
+            },
+            {
+              "text": "Unit-test coverage from 22% to 78% in three months"
+            },
+            {
+              "text": "Rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers"
+            }
+          ]
+        },
+        "slug": "vizogen"
+      },
+      {
+        "id": "b3b4a4f9-efb0-4c34-8eeb-7d095f0eaebe",
+        "data": {
+          "role": "Core Frontend Engineer / UI Architect",
+          "type": "Remote",
+          "image": "",
+          "stack": [
+            {
+              "name": "React"
+            },
+            {
+              "name": "TypeScript"
+            },
+            {
+              "name": "Module Federation"
+            },
+            {
+              "name": "Storybook"
+            }
+          ],
+          "period": "Feb 2024 — Jun 2025",
+          "company": "MTS Web Services",
+          "description": "A design system and micro-frontend platform in a 10M+ MAU ecosystem.",
+          "achievements": [
+            {
+              "text": "200+ components, used by 15+ teams"
+            },
+            {
+              "text": "Time-to-market down 25%"
+            },
+            {
+              "text": "3–5 fewer release blockers per sprint across 8 micro-frontend verticals"
+            },
+            {
+              "text": "Visual regression bugs down 60% across 180+ components"
+            }
+          ]
+        },
+        "slug": "mts-web-services"
+      },
+      {
+        "id": "87c4f7da-9a42-407a-9925-2b2f0d87c558",
+        "data": {
+          "role": "Senior Frontend Engineer",
+          "type": "Contract, remote",
+          "image": "",
+          "stack": [
+            {
+              "name": "Next.js"
+            },
+            {
+              "name": "TypeScript"
+            },
+            {
+              "name": "Node.js"
+            },
+            {
+              "name": "WebSockets"
+            }
+          ],
+          "period": "Sep 2023 — Jan 2024",
+          "company": "Appfox",
+          "description": "A high-load iGaming portal at 50K+ concurrent sessions, with zero state-desync incidents.",
+          "achievements": [
+            {
+              "text": "WebSocket routing in a Node.js BFF"
+            },
+            {
+              "text": "4 payment and KYC providers behind one typed API layer with idempotency keys"
+            },
+            {
+              "text": "Bundle size down 62%"
+            },
+            {
+              "text": "Median time-to-root-cause from 2 hours to 25 minutes"
+            }
+          ]
+        },
+        "slug": "appfox"
+      },
+      {
+        "id": "b9fe706a-48dc-4cde-afbb-f74c69942b31",
+        "data": {
+          "role": "Lead Frontend Developer",
+          "type": "Yerevan",
+          "image": "",
+          "stack": [
+            {
+              "name": "Next.js"
+            },
+            {
+              "name": "React"
+            },
+            {
+              "name": "GraphQL"
+            },
+            {
+              "name": "Node.js"
+            }
+          ],
+          "period": "May 2020 — Sep 2023",
+          "company": "TIRSoft LLC",
+          "description": "Frontend lead across 8+ SaaS products.",
+          "achievements": [
+            {
+              "text": "API latency down 40% with Apollo GraphQL batching"
+            },
+            {
+              "text": "LCP down 68%, from 3.5s to 1.1s, on 3 flagship products"
+            },
+            {
+              "text": "Project bootstrap from two weeks to three days"
+            },
+            {
+              "text": "Mentored 5 developers, 2 promoted to senior"
+            }
+          ]
+        },
+        "slug": "tirsoft-lead"
+      },
+      {
+        "id": "94b5c062-827d-4e98-ba22-ec4d0681c4d3",
+        "data": {
+          "role": "Frontend Developer",
+          "type": "Yerevan",
+          "image": "",
+          "stack": [
+            {
+              "name": "React"
+            },
+            {
+              "name": "Redux"
+            },
+            {
+              "name": "Sass"
+            }
+          ],
+          "period": "Aug 2018 — May 2020",
+          "company": "TIRSoft LLC",
+          "description": "React interfaces for client products.",
+          "achievements": []
+        },
+        "slug": "tirsoft-frontend"
+      }
+    ],
+    "navigation": [
+      {
+        "id": "4568579b-6b7b-4b62-aade-b3add570dd6b",
+        "data": {
+          "page": "work",
+          "label": "Work",
+          "external": ""
+        },
+        "slug": "overview"
+      },
+      {
+        "id": "aa8e18a1-7074-4f47-881f-0c914b5cea98",
+        "data": {
+          "page": "about",
+          "label": "About",
+          "external": ""
+        },
+        "slug": "about"
+      },
+      {
+        "id": "e24aaf01-34ca-4235-af67-9dd1f68777b8",
+        "data": {
+          "page": "contact",
+          "label": "Contact",
+          "external": ""
+        },
+        "slug": "contact"
+      },
+      {
+        "id": "49db4c9c-70ae-49a0-a207-94832bf7e351",
+        "data": {
+          "page": "writing",
+          "label": "Заметки",
+          "external": "",
+          "footerOnly": true
+        },
+        "slug": "writing"
+      }
+    ]
+  },
+  "publishedAt": "2026-11-28T11:18:10.968Z"
+}

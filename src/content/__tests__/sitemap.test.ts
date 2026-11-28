@@ -127,3 +127,25 @@ describe('buildSitemap with posts', () => {
     expect(entry).toContain('<lastmod>2026-10-02</lastmod>')
   })
 })
+
+describe('buildSitemap with a post not yet translated', () => {
+  const xml = buildSitemap(
+    {
+      ...snapshot,
+      collections: { posts: [{ slug: 'baked-content', data: { publishedAt: '2026-11-28T09:00:00.000Z' } }] },
+    },
+    SITE,
+    ['en', 'ru'],
+    { 'baked-content': ['en'] },
+  )
+
+  it('lists it only in the language it is written in, and claims no other', () => {
+    expect(xml).toContain(`<loc>${SITE}/writing/baked-content</loc>`)
+    expect(xml).not.toContain(`${SITE}/ru/writing/baked-content`)
+  })
+
+  it('still lists every page in every language', () => {
+    expect(xml).toContain(`<loc>${SITE}/ru</loc>`)
+  })
+})
+

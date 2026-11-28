@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
 import { activeNavItem, useNavigation, type NavItem } from '@/content/navigation'
-import { HOME_SLUG, hrefFor, readPath } from '@/content/routing'
+import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
+import type { Locale } from '@norav/content-schema'
 import { Logo } from '@/components/brand/Logo'
 
 const ITEM =
-  'relative rounded-full px-3 py-2 text-body-small transition-colors duration-150 aria-[current=page]:text-tertiary-ink text-tertiary-ink/70 hover:text-tertiary-ink'
+  'relative whitespace-nowrap rounded-full px-1.5 py-2 sm:px-3 text-body-small transition-colors duration-150 aria-[current=page]:text-tertiary-ink text-tertiary-ink/70 hover:text-tertiary-ink'
 
 /** A menu link: a route through the router, or a plain link out of the site. */
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -23,6 +24,28 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       {item.label}
       {marker}
     </Link>
+  )
+}
+
+/**
+ * The same page in the other language. A plain link rather than a route: the other
+ * language's copy is a snapshot this page hasn't loaded, so the switch loads that
+ * page whole, prerendered, with its own. The accessible name starts with the visible
+ * code, so voice control finds it by what it says.
+ */
+export function LanguageSwitch({ slug, locale, className, full = false }: { slug: string; locale: Locale; className: string; full?: boolean }) {
+  const other: Locale = locale === 'ru' ? 'en' : 'ru'
+  const name = other === 'ru' ? 'Русский' : 'English'
+  return (
+    <a
+      href={hrefFor(slug, other)}
+      hrefLang={other}
+      lang={other}
+      aria-label={full ? undefined : `${other.toUpperCase()}, ${name}`}
+      className={className}
+    >
+      {full ? name : other.toUpperCase()}
+    </a>
   )
 }
 
@@ -71,6 +94,12 @@ export function Navigation() {
                 <NavLink item={item} active={item === active} />
               </li>
             ))}
+            {/* Below 640px the menu needs the room; the footer carries the switch there. */}
+            {PUBLISHED_LOCALES.length > 1 && (
+              <li className="hidden sm:block">
+                <LanguageSwitch slug={here} locale={locale} className={ITEM} />
+              </li>
+            )}
           </ul>
         </nav>
       </div>

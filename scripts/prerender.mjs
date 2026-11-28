@@ -40,9 +40,32 @@ function removeTag(html, tag) {
 /** The shell with a route's head and content written in. */
 export function fillShell(
   shell,
-  { path, title, description, image, imageAlt, card, canonical, body, theme = {}, noindex = false, styles = [] },
+  {
+    path,
+    title,
+    description,
+    image,
+    imageAlt,
+    card,
+    canonical,
+    body,
+    theme = {},
+    noindex = false,
+    styles = [],
+    locale = 'en',
+    alternates = [],
+    language,
+  },
 ) {
   let html = shell
+  if (locale !== 'en') {
+    html = html.replace(/<html lang="en"/, `<html lang="${escapeAttribute(locale)}"`)
+    html = setContent(html, 'property="og:locale"', OG_LOCALES[locale] ?? locale)
+  }
+  // A page in another language preloads that language's snapshot and strings, not English's.
+  if (language) {
+    html = html.replace(/href="\/assets\/snapshot\.en-[\w-]+\.js"/, `href="${escapeAttribute(language.snapshot)}"`)
+  }
   const style = Object.entries(theme)
     .map(([name, value]) => `${name}:${value}`)
     .join(';')
@@ -83,6 +106,10 @@ export function fillShell(
     head.push(`<link rel="canonical" href="${escapeAttribute(canonical)}" />`)
     head.push(`<meta property="og:url" content="${escapeAttribute(canonical)}" />`)
   }
+  for (const { hreflang, href } of alternates) {
+    head.push(`<link rel="alternate" hreflang="${escapeAttribute(hreflang)}" href="${escapeAttribute(href)}" />`)
+  }
+  if (language) head.push(`<link rel="modulepreload" crossorigin href="${escapeAttribute(language.strings)}">`)
   if (noindex) head.push('<meta name="robots" content="noindex" />')
   for (const href of styles) head.push(`<link rel="stylesheet" crossorigin href="${escapeAttribute(href)}">`)
   html = html.replace('</head>', `${head.map((tag) => `  ${tag}`).join('\n')}\n  </head>`)
@@ -145,6 +172,23 @@ export function kitStylesheets(dist) {
     .map((file) => `/assets/${file}`)
 }
 
+/** What Open Graph calls each language. */
+const OG_LOCALES = { en: 'en_US', ru: 'ru_RU' }
+
+/**
+ * What a page in a language other than English preloads instead of English's: its
+ * snapshot chunk (src/content/baked.ts) and the code's strings in it (src/i18n/russian.ts).
+ * Vite names each chunk after its module. Undefined when the build has no such chunks.
+ */
+export function languageAssets(dist, locale) {
+  const assets = join(dist, 'assets')
+  if (!existsSync(assets)) return undefined
+  const files = readdirSync(assets)
+  const snapshot = files.find((file) => new RegExp(`^snapshot\\.${locale}-[\\w-]+\\.js$`).test(file))
+  const strings = files.find((file) => /^russian-[\w-]+\.js$/.test(file))
+  return snapshot && strings ? { snapshot: `/assets/${snapshot}`, strings: `/assets/${strings}` } : undefined
+}
+
 /** Whether rendered markup holds a kit section: KitFrame's wrapper. */
 export const hasKitSection = (body) => /<section class="pf-kit"/.test(body)
 
@@ -167,6 +211,7 @@ async function main() {
   )
   const theme = themeTokens()
   const kit = kitStylesheets(dist)
+  const russian = languageAssets(dist, 'ru')
   const pages = await drawCards(dist, routes(), { name: profileName(), tokens: theme })
 
   const failed = []
@@ -175,7 +220,8 @@ async function main() {
       const body = await renderRoute(route.path)
       const file = fileFor(dist, route.path)
       mkdirSync(dirname(file), { recursive: true })
-      writeFileSync(file, fillShell(shell, { ...route, body, theme, styles: hasKitSection(body) ? kit : [] }))
+      const language = route.locale === 'ru' ? russian : undefined
+      writeFileSync(file, fillShell(shell, { ...route, body, theme, styles: hasKitSection(body) ? kit : [], language }))
     } catch (error) {
       failed.push(route.path)
       console.error(`[prerender] ${route.path} keeps the empty shell: ${error.message}`)
