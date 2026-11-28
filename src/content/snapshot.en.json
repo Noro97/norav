@@ -5,6 +5,10 @@
         "en": {
           "title": "About — Norayr Avetisyan",
           "description": "Senior Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
+        },
+        "ru": {
+          "title": "Обо мне — Норайр Аветисян",
+          "description": "Senior Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт, стек и вопросы, которые задаёт нанимающий менеджер."
         }
       },
       "slug": "about",
@@ -153,6 +157,10 @@
         "en": {
           "title": "Contact — Norayr Avetisyan",
           "description": "Email, LinkedIn, GitHub, Telegram and the CV. Open to senior fullstack roles at remote EU/US product companies."
+        },
+        "ru": {
+          "title": "Контакты — Норайр Аветисян",
+          "description": "Почта, LinkedIn, GitHub, Telegram и CV. Открыт к ролям senior fullstack в удалённых продуктовых компаниях EU/US."
         }
       },
       "slug": "contact",
@@ -199,6 +207,10 @@
         "en": {
           "title": "FilterGraph — faceted search demo",
           "description": "A demo: faceted search that keeps its filters in the address, so any view is a link you can send."
+        },
+        "ru": {
+          "title": "FilterGraph — демо фасетного поиска",
+          "description": "Демо: фасетный поиск, который хранит фильтры в адресе, так что любой вид — это ссылка, которую можно отправить."
         }
       },
       "slug": "demos/filtergraph",
@@ -271,6 +283,10 @@
         "en": {
           "title": "MerchForge — merch configurator demo",
           "description": "A demo: a merch configurator where the preview, the price and the JSON are all read from one configuration."
+        },
+        "ru": {
+          "title": "MerchForge — демо конфигуратора мерча",
+          "description": "Демо: конфигуратор мерча, где превью, цена и JSON читаются из одной конфигурации."
         }
       },
       "slug": "demos/merchforge",
@@ -334,6 +350,10 @@
         "en": {
           "title": "NexusRoute — logistics map demo",
           "description": "A demo: a Leaflet map with simulated shipments between 12 hub cities, and a stress test you can run in the browser."
+        },
+        "ru": {
+          "title": "NexusRoute — демо логистической карты",
+          "description": "Демо: карта на Leaflet со смоделированными отправлениями между 12 городами-хабами и стресс-тестом, который можно запустить в браузере."
         }
       },
       "slug": "demos/nexusroute",
@@ -394,6 +414,10 @@
         "en": {
           "title": "OmniGrid — data grid demo",
           "description": "A demo: 100 sample shipments in a headless TanStack Table, cached by TanStack Query and checked by Zod."
+        },
+        "ru": {
+          "title": "OmniGrid — демо таблицы данных",
+          "description": "Демо: 100 тестовых отправлений в headless-таблице TanStack Table, с кэшем TanStack Query и проверкой Zod."
         }
       },
       "slug": "demos/omnigrid",
@@ -454,6 +478,10 @@
         "en": {
           "title": "Norayr Avetisyan — Senior Fullstack Engineer",
           "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
+        },
+        "ru": {
+          "title": "Норайр Аветисян — Senior Fullstack Engineer",
+          "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. 8+ лет делаю масштабные интерфейсы и системы под ними. Живу в Ереване, работаю удалённо."
         }
       },
       "slug": "home",
@@ -721,6 +749,10 @@
         "en": {
           "title": "Work — Norayr Avetisyan",
           "description": "Case studies of products I built end to end, and four live demos you can run in the browser."
+        },
+        "ru": {
+          "title": "Работы — Норайр Аветисян",
+          "description": "Кейсы продуктов, которые я сделал от начала до конца, и четыре живых демо, которые работают в браузере."
         }
       },
       "slug": "work",
@@ -783,6 +815,10 @@
         "en": {
           "title": "norav.dev — the site and the CMS behind it",
           "description": "How this site works: a CMS on Next.js and raw PostgreSQL, a snapshot baked into every build, and what it costs to run it alone."
+        },
+        "ru": {
+          "title": "norav.dev — сайт и CMS за ним",
+          "description": "Как устроен этот сайт: CMS на Next.js и чистом PostgreSQL, снапшот, запечённый в каждую сборку, и чего стоит поддерживать это одному."
         }
       },
       "slug": "work/norav",
@@ -883,6 +919,10 @@
         "en": {
           "title": "Nova Prism — a trading platform in four apps",
           "description": "A contract-first Fastify and Socket.IO API, a trading engine with stop-out and liquidation, and three front ends in one monorepo, with 58 test files."
+        },
+        "ru": {
+          "title": "Nova Prism — торговая платформа из четырёх приложений",
+          "description": "API на Fastify и Socket.IO, построенный от контракта, торговый движок со стоп-аутом и ликвидацией и три фронтенда в одном монорепозитории, с 58 тестовыми файлами."
         }
       },
       "slug": "work/nova-prism",
@@ -1003,6 +1043,10 @@
         "en": {
           "title": "Proof App — a Telegram fitness app I built alone",
           "description": "A Telegram Mini App where one Gemini 2.5 Flash call counts reps and checks form and liveness. Built alone and taken to a closed beta."
+        },
+        "ru": {
+          "title": "Proof App — фитнес-приложение в Telegram, которое я сделал один",
+          "description": "Telegram Mini App, где один вызов Gemini 2.5 Flash считает повторения и проверяет технику и liveness. Сделан в одиночку и доведён до закрытой беты."
         }
       },
       "slug": "work/proof",
@@ -1096,7 +1140,7 @@
         },
         "ru": {
           "title": "Заметки — Норайр Аветисян",
-          "description": "Короткие технические эссе о решениях за выпущенным софтом — контентные пайплайны, границы типов и продукт, построенный в одиночку."
+          "description": "Заметки о решениях за софтом, который я выпустил. Первая — о том, как этот сайт публикует контент. Пока на английском."
         }
       },
       "slug": "writing",
@@ -1130,8 +1174,8 @@
     }
   ],
   "locale": "en",
-  "version": 33,
-  "checksum": "e7e56cbf60ddb00fea4f06d493e5d3f10c6d70484f9131d1743b64822c08f14b",
+  "version": 34,
+  "checksum": "011300d2832d068ace8dfe78b2b801389bc7c46567a894d40372416794da7142",
   "settings": {
     "site": {},
     "theme": {
@@ -1845,5 +1889,5 @@
       }
     ]
   },
-  "publishedAt": "2026-11-28T11:18:10.968Z"
+  "publishedAt": "2026-11-28T18:53:46.011Z"
 }

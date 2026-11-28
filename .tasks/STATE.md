@@ -19,7 +19,11 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 1 is done, 2026-11-21. In Milestone 2, S9 is done, 2026-11-22, S10 on 2026-11-23 and S11 on 2026-11-28.** S12 is in progress (`.tasks/active/S12-extras.md`): the snapshot has left the entry chunk, and the first post is live at `/writing/baked-content`, version 33. Russian is next; testimonials are out of S12 for lack of material. Every page but `/` unfurls with its own share card, drawn at build time; the Lab's cards arrive in a short cascade; `/work/norav` counts "30+" API routes. S11 shipped no generated image: the Lab teaser's plate fields wait, empty. Details are in `.tasks/done/S11-media-and-motion.md`. The CMS restores any published version as a new one, shows a section's earlier texts, and gives each page a share image. Details are in `.tasks/done/S10-cms-depth.md`. The home page has a Lab teaser fed by a CMS catalog. The site wears the owner's new palette (D5). Each Lab exhibit loads only its own scene stylesheet. Details are in `.tasks/done/S9-lab-teaser.md`. Sessions start each other and run production themselves (D20–D24 in `docs/plan/README.md`).
+**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. S12:
+- the site is in Russian at `/ru`, version 34;
+- the first post is live at `/writing/baked-content` (English, linked from the footer and `/work/norav`);
+- the baked snapshot left the entry chunk, one chunk per language;
+- no testimonials, for lack of material. Every page but `/` unfurls with its own share card, drawn at build time; the Lab's cards arrive in a short cascade; `/work/norav` counts "30+" API routes. S11 shipped no generated image: the Lab teaser's plate fields wait, empty. Details are in `.tasks/done/S11-media-and-motion.md`. The CMS restores any published version as a new one, shows a section's earlier texts, and gives each page a share image. Details are in `.tasks/done/S10-cms-depth.md`. The home page has a Lab teaser fed by a CMS catalog. The site wears the owner's new palette (D5). Each Lab exhibit loads only its own scene stylesheet. Details are in `.tasks/done/S9-lab-teaser.md`. Sessions start each other and run production themselves (D20–D24 in `docs/plan/README.md`).
 
 | Session | Status |
 | --- | --- |
@@ -34,6 +38,7 @@ See "Session rules" in `docs/plan/README.md`.
 | S9 Lab teaser | Done, version 31 live. Lab catalog and teaser, facts that drifted, the new palette. `creative-lab`'s page stylesheet went from 536 KB to 183 KB |
 | S10 CMS depth | Done, 0039 on production, version 31 unchanged. History and restore in the admin and in `release`, a section's earlier texts, a share image and its alt per page |
 | S11 Media and motion | Done, 0040 on production, version 32 live. Share cards per page, motion polish, "30+" routes. No generated plate: the owner chose not to wait on it |
+| S12 Extras | Done, 0041 and 0042 on production, version 34 live. The snapshot out of the entry chunk, the first post, the site in Russian. No testimonials: none were sent |
 
 ## Lab, as of 2026-11-16
 
@@ -46,7 +51,13 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Production, as of 2026-11-28
 
-- `cms.norav.dev/api/health`: 41 migrations applied of 41 in the repo, `publishedVersion` 33, published 2026-11-28 11:18 UTC. Checksum `e7e56cbf60dd`. The site bakes version 33 from S12's snapshot PR.
+- `cms.norav.dev/api/health`: 42 migrations applied of 42 in the repo, `publishedVersion` 34, published 2026-11-28 18:53 UTC. Checksum `011300d2832d`. The site bakes version 34, in English and Russian, from S12's last PR.
+- Version 34 is S12's, written by 0042:
+  - a Russian row for every section on a published page, the menu, the experience and Lab entries;
+  - a Russian title and description for every page;
+  - an experience entry's period moved from its data into its translatable copy.
+  English is unchanged: the dry run's 282 lines are all Russian.
+- `src/content/published-locales.json` lists the languages served, `["en", "ru"]`. A language listed there is prerendered, switchable (EN/RU in the menu from 640 px, in the footer always) and named in hreflang and the sitemap. `vercel.json` redirects a language that isn't listed, and `routing.test.ts` keeps the two in step.
 - Version 33 is S12's, written by 0041:
   - the first post, `/writing/baked-content`, in English;
   - `/writing` published again, with one card;
@@ -67,11 +78,18 @@ See "Session rules" in `docs/plan/README.md`.
 - Version 29 is S6's: `/work/proof` has its story under the widget, `/work/nova-prism` and `/work/norav` are new, and `/` and `/work` list all three. Copy in `.tasks/done/S6-copy.md`, approved by the owner. Media are files under `public/assets/case-studies/`, not library items.
 - Version 28 is S5's site, written by migration 0034 and reviewed by the owner: home, `/work`, `/demos/nexusroute`, `/demos/omnigrid`, `/demos/filtergraph`, `/demos/merchforge`, `/work/proof`, `/about`, `/contact`. D5's palette of the time, crimson on near-black. The menu is Work, About, Contact. The live search for "Do not use" claims finds nothing in either locale.
 - `/experience` and `/skills` are archived and redirect to `/about`. The four old demo URLs redirect to `/demos/*`, and `/site` to `/`.
-- English only: `/ru` redirects to English until S12. The Russian rows of every block 0034 rewrote are deleted, so `?locale=ru` returns the English copy for those.
+- Russian since version 34. Before it, `/ru` redirected to English, and 0034 had deleted the Russian rows of every block it rewrote. The first post has no Russian; `/ru/writing/baked-content` shows the English one with a note, its canonical points at English, and the sitemap lists it once.
 
 ## Entry bundle, 2026-11-28, S12
 
-The baked snapshot is its own chunk, `snapshot.en-<hash>.js`, preloaded from `index.html` beside the entry, and `size:check` budgets it as `content`. On Node 20, with version 32: JS 320.2 KB raw of 321, 104.4 KB gzip of 105; content 43.0 KB raw of 64, 14.1 KB gzip of 20. A publish now moves the content budget, not the code's.
+The baked snapshot is its own chunk per language, `snapshot.<locale>-<hash>.js`. Each page preloads its own language's chunk beside the entry, and `size:check` budgets it as `content`, for `/` and for `/ru`. A publish moves the content budget, not the code's.
+
+On Node 20, with version 34:
+- JS 322.0 KB raw of 323, 105.0 KB gzip of 106;
+- CSS 100.2 KB raw and 15.0 KB gzip;
+- content 54.8 KB raw and 18.7 KB gzip in English, 70.2 and 22.7 in Russian, of 76 and 25. Cyrillic is two bytes a letter.
+
+Before S12 the snapshot sat in the entry: 362.7 KB raw and 118.2 KB gzip with version 32.
 
 ## Baseline, 2026-11-28, S11
 
@@ -223,11 +241,13 @@ Nothing.
 ## Owner's open items
 
 - Collect two real testimonials. They don't block anything.
-- Two content backups from S6 are still on the Desktop, `norav-content-2026-11-10.dump` and `norav-content-2026-11-12.dump`. Production has moved on since, so they can go whenever you like.
+- Content backups are on the Desktop and can go whenever you like, since production has moved on:
+  - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
+  - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
 
 ## Decided 2026-11-28, S12
 
-Asked with the `grilling` skill. The owner said yes to every recommendation, both times ("Да, все три"):
+Asked with the `grilling` skill. The owner said yes to every recommendation, all three times ("Да, все три", "Да, все три", "Да, всё"):
 
 - **Round 1:**
   - the first post, on the publish pipeline, in English only, covering decisions and costs and not who or what wrote the code;
@@ -235,6 +255,11 @@ Asked with the `grilling` skill. The owner said yes to every recommendation, bot
   - Russian for the whole site after the post, addressed as «вы», with the CV, the post and the Lab in English;
   - no testimonials in S12, since none were sent.
 - **The post's review (G3):** published as written. The two paragraphs that state the owner's reasons stay, and so does the line about the unpublished theme draft at 1.37:1.
+- **The Russian review (G3):**
+  - published as written;
+  - the thesis is «Масштабные интерфейсы и системы под ними.»;
+  - the name is Cyrillic in Russian copy and Latin where the profile shows it (the About H1, as on the CV);
+  - job titles and "Senior Fullstack Engineer" stay English, as on the CV.
 
 ## Decided 2026-11-28
 
@@ -292,11 +317,14 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - Migrations 0016–0027 hold old copy, and they are append-only, so a brand-new database still gets it in its drafts. 0034 rewrites what the live pages show, and leaves a database with no hero untouched.
 - Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`).
 - A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule.
-- At 375px MerchForge's total ends a pixel from the card's edge, inside its padding: the row of quantity, Premium and total is wider than the column. Nothing scrolls sideways. Seen on 2026-11-28; the row's markup is older.
+- At 375px MerchForge's total ends a pixel from the card's edge, inside its padding: the row of quantity, Premium and total is wider than the column. Nothing scrolls sideways. Seen on 2026-11-28; the row's markup is older. At 320px it spills 23px, in English and Russian.
+- The terminal's own strings (`src/i18n/locales/*/terminal.json`) still say `WM: GSAP ScrollTrigger`, `[React, GSAP, JSON Sync]` and "216 packages", in both languages. GSAP is gone since S4.
+- `/work/norav` says LCP 1.3 s on the home page; S11 measured 0.95 s live. True as a ceiling, but stale.
+- The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.
-- Fonts are the Latin subsets only. Russian needs the Cyrillic ones in S12. `src/i18n/locales/ru` is unreachable until then too.
+- Fonts: fontsource's Latin files, plus seven Cyrillic faces in `src/styles/cyrillic-fonts.css` that carry their own `unicode-range`, since fontsource's per-subset files carry none. A page fetches the Cyrillic ones only where it draws Cyrillic.
 - A page published since the last build returns 404 with the right content until the rebuild finishes, and its `noindex` from `404.html` stays until the next full load. A publish triggers that rebuild, so the window is short.
-- Share cards: `/` uses `/og.png`, drawn by Chrome in `scripts/generate-share-card.mjs` and committed. Every other page gets `/og/<slug>.png`, drawn at build time by `scripts/share-cards.mjs` (satori and resvg, since Vercel has no Chrome). Two renderers for one look: redrawing `og.png` with satori would leave one. A post with no cover gets `/og/writing/<slug>.png`, with its own title (S12). A Russian page would point at the English card: S12 should draw per locale.
+- Share cards: `/` uses `/og.png`, drawn by Chrome in `scripts/generate-share-card.mjs` and committed. Every other page gets `/og/<slug>.png`, drawn at build time by `scripts/share-cards.mjs` (satori and resvg, since Vercel has no Chrome). Two renderers for one look: redrawing `og.png` with satori would leave one. A post with no cover gets `/og/writing/<slug>.png`, with its own title. A Russian page gets `/og/ru/<slug>.png`, the home page included, since `og.png` is English (S12).
 - The Lab teaser can show a generated plate (`settings.plate` and `content.plateCaption`, both empty). `scripts/duotone-plate.mjs` and `docs/plan/asset-prompts.md` say how to make one.
 - `Capabilities` and `Testimonials`, on no published page, still carry `transition-all` and a glow on hover, which S11's motion review would flag. They're out of the reveal cascade's way; delete or fix them if they're ever placed.
 - A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy.

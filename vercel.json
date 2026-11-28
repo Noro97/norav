@@ -45,16 +45,6 @@
       "source": "/site",
       "destination": "/",
       "permanent": false
-    },
-    {
-      "source": "/ru",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/ru/:path*",
-      "destination": "/:path*",
-      "permanent": false
     }
   ],
   "rewrites": [
