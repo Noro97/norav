@@ -273,7 +273,7 @@ export function AIMerchWidget({ first }: BlockComponentProps) {
               <span id={`${id}-size`} className="type-label block text-tertiary-ink/55 mb-2">
                 {t('projects:merch.labels.size')}
               </span>
-              <div role="group" aria-labelledby={`${id}-size`} className="flex gap-1.5">
+              <div role="group" aria-labelledby={`${id}-size`} className="flex flex-wrap gap-1.5">
                 {sizes.map((s) => (
                   <button
                     key={s}
@@ -306,8 +306,10 @@ export function AIMerchWidget({ first }: BlockComponentProps) {
               <span className="font-mono text-caption text-tertiary-ink/55 mt-1 block">{config.text.length}/30</span>
             </div>
 
-            {/* Quantity + Premium */}
-            <div className="flex items-end gap-6">
+            {/* Quantity + Premium. On a phone the total takes its own line
+                every time, rather than whenever the amount gets too long to
+                fit, so pressing + never moves it. */}
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
               <div>
                 <span id={`${id}-quantity`} className="type-label block text-tertiary-ink/55 mb-2">
                   {t('projects:merch.labels.quantity')}
@@ -357,7 +359,7 @@ export function AIMerchWidget({ first }: BlockComponentProps) {
               </div>
 
               {/* Price preview */}
-              <div className="ml-auto text-right">
+              <div className="ml-auto text-right basis-full sm:basis-auto">
                 <span className="type-label text-secondary-300 block">{t('common:labels.total')}</span>
                 <span className="font-mono text-heading-small text-secondary-300 font-black">
                   ${(fullOutput.pricing.total).toFixed(2)}
