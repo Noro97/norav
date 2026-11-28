@@ -6,7 +6,7 @@ import en from '@/content/snapshot.en.json'
 import { setCurrentSnapshots } from '@/content/current'
 import { profileOf } from '../profile'
 
-const BAKED_SNAPSHOTS = bakedSnapshots(en as unknown as Snapshot)
+const BAKED_SNAPSHOTS = bakedSnapshots({ en: en as unknown as Snapshot })
 const PROFILE = profileOf(BAKED_SNAPSHOTS.en.settings)
 
 // Initialize i18n before tests

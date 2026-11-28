@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fileFor, fillShell, hasKitSection, kitStylesheets } from '../../../scripts/prerender.mjs'
+import { fileFor, fillShell, hasKitSection, kitStylesheets, languageAssets } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
 <html lang="en" class="dark">
@@ -148,6 +148,57 @@ describe('a page with a kit section', () => {
       mkdirSync(join(dist, 'assets'))
       for (const file of ['KitFrame-wf_VEp1y.css', 'KitFrame-CqktonyR.js', 'index-BNB.css']) writeFileSync(join(dist, 'assets', file), '')
       expect(kitStylesheets(dist)).toEqual(['/assets/KitFrame-wf_VEp1y.css'])
+    } finally {
+      rmSync(dist, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('a page in Russian', () => {
+  const shell = SHELL.replace('<head>', '<head>\n    <meta property="og:locale" content="en_US" />\n    <link rel="modulepreload" crossorigin href="/assets/snapshot.en-a1.js">')
+  const html = fillShell(shell, {
+    ...route,
+    path: '/ru/about',
+    locale: 'ru',
+    alternates: [
+      { hreflang: 'en', href: 'https://norav.dev/about' },
+      { hreflang: 'ru', href: 'https://norav.dev/ru/about' },
+      { hreflang: 'x-default', href: 'https://norav.dev/about' },
+    ],
+    language: { snapshot: '/assets/snapshot.ru-b2.js', strings: '/assets/russian-c3.js' },
+  })
+
+  it('says it is Russian, to readers and to unfurlers', () => {
+    expect(html).toContain('<html lang="ru"')
+    expect(html).toContain('<meta property="og:locale" content="ru_RU"')
+  })
+
+  it('names itself and its English original as alternates', () => {
+    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://norav.dev/about" />')
+    expect(html).toContain('<link rel="alternate" hreflang="ru" href="https://norav.dev/ru/about" />')
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://norav.dev/about" />')
+  })
+
+  it('preloads the Russian snapshot and strings, not the English snapshot', () => {
+    expect(html).toContain('href="/assets/snapshot.ru-b2.js"')
+    expect(html).not.toContain('snapshot.en-a1.js')
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/russian-c3.js">')
+  })
+
+  it('leaves an English page as the shell has it', () => {
+    const english = fillShell(shell, route)
+    expect(english).toContain('<html lang="en"')
+    expect(english).toContain('snapshot.en-a1.js')
+    expect(english).not.toContain('hreflang')
+  })
+
+  it('finds the chunks Vite named after the Russian snapshot and strings', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'prerender-'))
+    try {
+      mkdirSync(join(dist, 'assets'))
+      for (const file of ['snapshot.en-a1.js', 'snapshot.ru-b2.js', 'russian-c3.js', 'index-d4.js']) writeFileSync(join(dist, 'assets', file), '')
+      expect(languageAssets(dist, 'ru')).toEqual({ snapshot: '/assets/snapshot.ru-b2.js', strings: '/assets/russian-c3.js' })
+      expect(languageAssets(join(dist, 'missing'), 'ru')).toBeUndefined()
     } finally {
       rmSync(dist, { recursive: true, force: true })
     }

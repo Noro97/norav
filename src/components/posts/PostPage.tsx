@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
 import { PageHead, SITE } from '@/content/PageHead'
 import { useProfile } from '@/content/useProfile'
-import { hrefFor } from '@/content/routing'
+import { DEFAULT_LOCALE, hrefFor } from '@/content/routing'
 import { postDate, postSeo, WRITING_SLUG, type Post } from '@/content/posts'
 
 /**
@@ -28,6 +28,10 @@ export function PostPage({ post }: { post: Post }) {
         <PageHead
           slug={slug}
           seo={postSeo(post, name, SITE)}
+          // English is always written first. This page holds only its own language's
+          // copy, so it can't tell whether an English post has a translation yet; the
+          // prerendered head, built from every language, can.
+          languages={post.lang === DEFAULT_LOCALE ? [DEFAULT_LOCALE] : [DEFAULT_LOCALE, post.lang]}
         />
 
         <Link to={hrefFor(WRITING_SLUG, locale)} className="label-mono text-tertiary-ink/60 hover:text-primary-400">

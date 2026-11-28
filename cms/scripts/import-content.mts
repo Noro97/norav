@@ -344,11 +344,12 @@ function buildEntries(locale: Locale) {
     const row = tree.entries[index]!
     return {
       slug: shape.slug,
-      data: { period: shape.period, image: shape.image, stack: wrap(shape.stack, 'name') },
+      data: { image: shape.image, stack: wrap(shape.stack, 'name') },
       content: {
         role: row.role,
         company: row.company,
         type: row.type,
+        period: shape.period,
         description: row.description,
         achievements: wrap(row.achievements, 'text'),
       },

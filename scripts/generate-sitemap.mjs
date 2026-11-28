@@ -77,16 +77,22 @@ function indexable(pages) {
   return pages.filter((page) => page.slug !== CHROME_SLUG && (page.blocks?.length ?? 0) > 0)
 }
 
-export function buildSitemap(snapshot, site = SITE, locales = LOCALES) {
+/**
+ * `postLanguages` names the languages each post is written in. A post not yet
+ * translated is listed only in its own language: its address in another language
+ * shows the English copy, and its canonical points at the English address.
+ */
+export function buildSitemap(snapshot, site = SITE, locales = LOCALES, postLanguages = {}) {
   const lastmod = (snapshot.publishedAt ?? new Date().toISOString()).slice(0, 10)
 
   // Posts are not pages in the CMS, but each has an address of its own under
   // the Writing page, and its own date to report.
   const entries = [
-    ...indexable(snapshot.pages ?? []).map((page) => ({ slug: page.slug, lastmod })),
+    ...indexable(snapshot.pages ?? []).map((page) => ({ slug: page.slug, lastmod, locales })),
     ...(snapshot.collections?.posts ?? []).map((post) => ({
       slug: `writing/${post.slug}`,
       lastmod: String(post.data?.publishedAt ?? lastmod).slice(0, 10),
+      locales: locales.filter((locale) => (postLanguages[post.slug] ?? locales).includes(locale)),
     })),
   ]
 
@@ -94,14 +100,14 @@ export function buildSitemap(snapshot, site = SITE, locales = LOCALES) {
     // Every address carries the whole set of alternates, itself included —
     // hreflang is only believed when the pages point at each other.
     const alternates = [
-      ...locales.map(
+      ...page.locales.map(
         (locale) =>
           `    <xhtml:link rel="alternate" hreflang="${locale}" href="${urlFor(site, page.slug, locale)}"/>`,
       ),
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(site, page.slug, DEFAULT_LOCALE)}"/>`,
     ]
 
-    return locales.map((locale) =>
+    return page.locales.map((locale) =>
       [
         '  <url>',
         `    <loc>${urlFor(site, page.slug, locale)}</loc>`,
@@ -142,10 +148,20 @@ export function localesOnDisk(dir) {
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
   const content = join(root, 'src', 'content')
-  const locales = localesOnDisk(content)
-  const snapshot = JSON.parse(readFileSync(join(content, `snapshot.${DEFAULT_LOCALE}.json`), 'utf8'))
+  // Baked, and served: a language is listed once published-locales.json names it.
+  const published = JSON.parse(readFileSync(join(content, 'published-locales.json'), 'utf8'))
+  const locales = localesOnDisk(content).filter((locale) => published.includes(locale))
+  const read = (locale) => JSON.parse(readFileSync(join(content, `snapshot.${locale}.json`), 'utf8'))
+  const snapshot = read(DEFAULT_LOCALE)
+  // A post is written in a language when that language's copy is its own, not English standing in.
+  const postLanguages = {}
+  for (const locale of locales) {
+    for (const post of read(locale).collections?.posts ?? []) {
+      if (post.data?.lang === locale) (postLanguages[post.slug] ??= []).push(locale)
+    }
+  }
 
-  writeFileSync(join(root, 'public', 'sitemap.xml'), buildSitemap(snapshot, SITE, locales))
+  writeFileSync(join(root, 'public', 'sitemap.xml'), buildSitemap(snapshot, SITE, locales, postLanguages))
   const posts = snapshot.collections?.posts?.length ?? 0
   console.log(`[sitemap] ${indexable(snapshot.pages ?? []).length} pages, ${posts} posts × ${locales.join(', ')}.`)
 }

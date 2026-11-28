@@ -24,4 +24,5 @@ export declare function buildSitemap(
   snapshot: SitemapSnapshot,
   site?: string,
   locales?: readonly string[],
+  postLanguages?: Record<string, readonly string[]>,
 ): string

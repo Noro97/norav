@@ -382,6 +382,19 @@ html { position: relative; }
   border-radius: 12px;
   border: 1px solid var(--color-tertiary-line);
 }
+/* Russian words run longer than English ones. On a phone, Russian text may hyphenate, and
+   the hero shrinks below the display size until its longest word fits the column:
+   "Масштабные" is 360px wide at 56px. 13vw keeps it inside a 375px screen's 327px. */
+@media (max-width: 639px) {
+  :lang(ru) {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
+:lang(ru) .hero-title {
+  font-size: min(var(--text-heading-display), max(2.6rem, 13vw));
+}
+
 /* The case study's measure: the column keeps the site's left edge, the lines stay readable. */
 .post-body {
   max-width: 68ch;
