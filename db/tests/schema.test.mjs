@@ -1607,6 +1607,57 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0043: LCP under a second
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0043_lcp_under_a_second.sql'), 'utf8')
+  const rows = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `select t.locale, t.content
+             from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+            where p.slug = 'work/norav' and b.type = 'case_study' and b.deleted_at is null and t.locale in ('en', 'ru')`,
+        )
+      ).rows.map((row) => [row.locale, row.content]),
+    )
+  const LABEL = { en: 'LCP on mobile, home page', ru: 'LCP на мобильном, главная' }
+  const lcp = (content, locale) => content?.metrics?.find((m) => m.label === LABEL[locale])?.value
+  // Everything but the two fields 0043 rewrites.
+  const rest = (content) => ({
+    ...content,
+    outcome: null,
+    metrics: content.metrics.map((m) => (Object.values(LABEL).includes(m.label) ? { label: m.label } : m)),
+  })
+
+  const before = await rows()
+  await db.exec(file)
+  const after = await rows()
+
+  check('0035 and 0042 left LCP at 1.3 s in both languages', lcp(before.en, 'en') === '1.3s' && lcp(before.ru, 'ru') === '1,3 с', JSON.stringify([lcp(before.en, 'en'), lcp(before.ru, 'ru')]))
+  check('the metric is a bound, in both languages', lcp(after.en, 'en') === '<1s' && lcp(after.ru, 'ru') === '<1 с', JSON.stringify([lcp(after.en, 'en'), lcp(after.ru, 'ru')]))
+  check(
+    'the outcome says under a second, in both languages',
+    after.en.outcome.includes('with LCP under a second.') &&
+      after.ru.outcome.includes('LCP — меньше секунды.') &&
+      !/1[.,]3 se|1,3 сек/.test(after.en.outcome + after.ru.outcome),
+    JSON.stringify([after.en.outcome, after.ru.outcome]),
+  )
+  check(
+    'the outcome is otherwise word for word',
+    after.en.outcome === before.en.outcome.replace('with LCP at 1.3 seconds.', 'with LCP under a second.') &&
+      after.ru.outcome === before.ru.outcome.replace('LCP — 1,3 секунды.', 'LCP — меньше секунды.'),
+  )
+  check(
+    'every other field and metric is untouched',
+    JSON.stringify(rest(after.en)) === JSON.stringify(rest(before.en)) && JSON.stringify(rest(after.ru)) === JSON.stringify(rest(before.ru)),
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await rows()) === JSON.stringify(after))
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
