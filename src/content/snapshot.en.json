@@ -861,10 +861,10 @@
               },
               {
                 "label": "LCP on mobile, home page",
-                "value": "1.3s"
+                "value": "<1s"
               }
             ],
-            "outcome": "On the mobile preset, the home page scores 100 in all four Lighthouse categories, with LCP at 1.3 seconds. Owning it has a cost, and it's real. In early November 2026, production was 14 migrations behind main, and the September rebuild's copy had never gone live. A 4.5 MB request limit on Vercel had quietly broken larger uploads. Now every release runs one rehearsed sequence: backup, rehearsal on a copy, dry run, then the change.",
+            "outcome": "On the mobile preset, the home page scores 100 in all four Lighthouse categories, with LCP under a second. Owning it has a cost, and it's real. In early November 2026, production was 14 migrations behind main, and the September rebuild's copy had never gone live. A 4.5 MB request limit on Vercel had quietly broken larger uploads. Now every release runs one rehearsed sequence: backup, rehearsal on a copy, dry run, then the change.",
             "problem": "A portfolio has to be fast and must never break. A CMS adds a database, an admin and a deploy, and each of them can fail. The site has to paint without waiting for the CMS. And a publish must not be able to ship a page that renders broken.",
             "decisions": [
               {
@@ -1174,8 +1174,8 @@
     }
   ],
   "locale": "en",
-  "version": 34,
-  "checksum": "011300d2832d068ace8dfe78b2b801389bc7c46567a894d40372416794da7142",
+  "version": 35,
+  "checksum": "a5b495a888d7c8475edd0edddb528433f71265e4d4826a74cd63d4ad4f625f77",
   "settings": {
     "site": {},
     "theme": {
@@ -1889,5 +1889,5 @@
       }
     ]
   },
-  "publishedAt": "2026-11-28T18:53:46.011Z"
+  "publishedAt": "2026-11-29T16:05:16.368Z"
 }

@@ -1,6 +1,10 @@
 # S12 follow-ups: the terminal, MerchForge, `/work/norav`'s LCP
 
-**Status:** the code is done, 2026-11-28, on `claude/s12-followups`. `/work/norav`'s LCP line waits on the owner (G3).
+**Status:** done, 2026-11-29.
+
+- #157: the terminal's strings and MerchForge (`4c1dfb3`).
+- #158: 0043 (`5eb8c1a`). Version 35, published 16:05 UTC, has the new LCP line.
+- This PR bakes version 35.
 
 **Origin:** three items from "Left for later" in `.tasks/done/S12-extras.md` and the tech-debt register, handed over by the S12 status session.
 
@@ -35,11 +39,11 @@ The Russian `ls` descriptions now share one column, as the English ones do. Both
 - The quantity, Premium and total row wraps. Below 640 px the total always takes its own line, right-aligned, so pressing + never moves it between lines. From 640 px nothing changes: the row fits on one line at every width from there.
 - The size buttons wrap, as the product types already did. At 320 px XL and XXL take a second line; at 375 px all six fit on one.
 
-## 3. `/work/norav`'s LCP (waits on the owner)
+## 3. `/work/norav`'s LCP (live, version 35)
 
 Measured on the live site, version 34, Lighthouse 13.6.0, mobile preset, 2026-11-28 19:45 UTC: LCP 932, 937 and 958 ms, median 0.94 s, and 100 in performance, accessibility, best practices and SEO. Earlier live medians on `/`: 0.92 s (S8), 0.95 s (S11).
 
-**A, recommended: a bound, like the page's other figures (35+, 30+, 590+).**
+**A, recommended and chosen: a bound, like the page's other figures (35+, 30+, 590+).**
 
 | Where | Language | Now | Draft |
 | --- | --- | --- | --- |
@@ -54,9 +58,26 @@ The labels stay: "LCP on mobile, home page", «LCP на мобильном, гл
 
 Why A: it stays true while the medians sit where they have since S4. The risk is that CI fails only above 1.5 s, so a change between 1.0 and 1.5 s would leave the line false without anything turning red. Measuring `/` live after any change that could move it catches that.
 
-After a yes: a migration after the highest in `db/migrations` rewrites the metric's value and that one sentence of `outcome` in the `work/norav` `case_study` block, in the English and Russian rows, with a test block in `db/tests/schema.test.mjs`. Then `docs/plan/runbook-publish.md`: backup, rehearsal on a copy, dry run showing only those two fields in each language, release, and a snapshot PR.
+Asked with the `grilling` skill on 2026-11-28. The owner answered `Yes, "<1s"` on 2026-11-29.
+
+- **0043** rewrites the metric's value and that one sentence of `outcome` in the `work/norav` `case_study` block, in the English and Russian rows, and nothing where the old wording is gone. `db`: 240 checks, 7 for 0043.
+- **#158** merged at `5eb8c1a`, every check green on `33bec2a`. Merging changed nothing live: no deploy runs migrations.
+- **Release**, through `docs/plan/runbook-publish.md`:
+  - a backup at 16:03 UTC, version 34 and 42 migrations;
+  - rehearsed on a restored copy: 0043 applies, and the dry run shows 4 changes, the metric and the sentence in each language, checksum `a5b495a888d7`;
+  - 0043 on production, 43 of 43;
+  - production's dry run identical to the rehearsal's, line for line and checksum;
+  - version 35 released at 16:05:16 UTC, `rebuild: not_configured`;
+  - the backup deleted once the manifest read version 35 and the built pages showed the new line.
+- **Bake:** this PR commits version 35's snapshots and the sitemap's `lastmod`.
 
 ## Verification
+
+- Version 35 built on Node 20: `tsc`, `lint`, 450 tests, `build` (26 routes), `prerender:check` (0 problems), `size:check` (JS 322.0 and 105.0 KB gzip, content 54.8 and 18.7 KB in English, 70.2 and 22.8 KB in Russian).
+- `/work/norav` and `/ru/work/norav` on the built site, headless Chrome at 320, 375 and 1440 px: the prerendered HTML and the hydrated page both say "<1s" or «<1 с» and "under a second" or «меньше секунды», no 1.3 s is left on the page (Vizogen's "4.1s to 1.3s" is another fact), no sideways scroll, and an empty console. «<1 с» sits in its card at 375 px in the browser pane.
+
+For #157:
+
 
 - Site on Node 20: `tsc`, `lint`, 450 tests, `build` (26 routes, 25 share cards), `prerender:check` (26 routes, 0 problems), `size:check`: JS 322.0 KB raw and 105.1 KB gzip of 323 and 106, CSS 100.3 and 15.0 KB, content 54.8 and 18.7 KB in English, 70.2 and 22.7 KB in Russian.
 - Built site (`vite preview`) in headless Chrome, `/demos/merchforge` and `/ru/demos/merchforge` at 320, 375 and 1440 px, as loaded and with the dearest case (Hoodie, Premium, 99, $8315.01):
