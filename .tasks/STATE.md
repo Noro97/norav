@@ -19,7 +19,7 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. Three were picked up on 2026-11-28 in `.tasks/active/S12-followups.md`: the terminal's strings and MerchForge at 320 and 375 px are fixed, and `/work/norav`'s LCP line waits on the owner. S12:
+**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. Three were done on 2026-11-28 and 29, in `.tasks/done/S12-followups.md`: the terminal's strings and MerchForge at 320 and 375 px are fixed, and `/work/norav` gives the home page's LCP as under a second since version 35. S12:
 - the site is in Russian at `/ru`, version 34;
 - the first post is live at `/writing/baked-content` (English, linked from the footer and `/work/norav`);
 - the baked snapshot left the entry chunk, one chunk per language;
@@ -49,9 +49,10 @@ See "Session rules" in `docs/plan/README.md`.
 - **Stylesheets, since S9 (`creative-lab` #3):** the page loads one sorted utilities sheet, 183 KB raw and 49 KB gzip (it was 536 KB and 94 KB). Each exhibit's scoped scene CSS, 290–2,713 B, loads with the exhibit through `withScene` in `packages/catalog/src/catalog.ts`. The public build leaves out the hidden exhibits' sources with `@source not`. Utilities can't be split per exhibit: a later sheet's duplicate class beats an earlier responsive one (see RETRO). `check-exhibits` and `check-public-build` enforce all of this.
 - The Lab's CI runs lint, types, tests, both builds and `check:lab`, which reads the finished public build for `.glb` files and the hidden exhibits' titles. There is no `merge-when-green` there: read the checks and merge by hand with `--match-head-commit`.
 
-## Production, as of 2026-11-28
+## Production, as of 2026-11-29
 
-- `cms.norav.dev/api/health`: 42 migrations applied of 42 in the repo, `publishedVersion` 34, published 2026-11-28 18:53 UTC. Checksum `011300d2832d`. The site bakes version 34, in English and Russian, from S12's last PR.
+- `cms.norav.dev/api/health`: 43 migrations applied of 43 in the repo, `publishedVersion` 35, published 2026-11-29 16:05 UTC. Checksum `a5b495a888d7`. The site bakes version 35, in English and Russian.
+- Version 35 is the follow-up's, written by 0043: on `/work/norav`, the home page's LCP is "<1s" and «<1 с», and the outcome says "under a second" and «меньше секунды», where S5's 1.3 s stood. The owner chose it on 2026-11-29. The dry run showed those 4 lines, on the rehearsal and on production alike.
 - Version 34 is S12's, written by 0042:
   - a Russian row for every section on a published page, the menu, the experience and Lab entries;
   - a Russian title and description for every page;
@@ -241,7 +242,6 @@ Nothing.
 ## Owner's open items
 
 - Collect two real testimonials. They don't block anything.
-- Answer whether `/work/norav` says LCP "<1s" instead of "1.3s", in English and Russian (asked 2026-11-28; drafts in `.tasks/active/S12-followups.md`).
 - Content backups are on the Desktop and can go whenever you like, since production has moved on:
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
@@ -319,7 +319,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`).
 - A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule.
 - The terminal's `neofetch` says "Shell: zsh 5.9" because its published title bar and status line say zsh. The lines that name libraries, versions and the package count are checked against `package.json` by `terminal-strings.test.ts`; the `ls` tags are not.
-- `/work/norav` says LCP 1.3 s on the home page, S5's number. Live it reads 0.94 s (version 34, 2026-11-28). The correction is drafted and waits on the owner (G3); after a yes it needs a migration and a release.
+- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28). CI fails only above 1.5 s, so nothing turns red between 1.0 and 1.5 s: measure `/` live after any change that could move it.
 - The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.
 - Fonts: fontsource's Latin files, plus seven Cyrillic faces in `src/styles/cyrillic-fonts.css` that carry their own `unicode-range`, since fontsource's per-subset files carry none. A page fetches the Cyrillic ones only where it draws Cyrillic.
