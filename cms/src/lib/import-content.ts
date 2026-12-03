@@ -80,23 +80,6 @@ const STAT_SHAPES = [
 
 const CAPABILITY_ICONS = ['Layers', 'Bot', 'Component', 'Gauge'] as const
 
-const TECH = [
-  'React', 'TypeScript', 'Next.js', 'Node.js', 'Tailwind CSS', 'GraphQL',
-  'Supabase', 'PostgreSQL', 'Zustand', 'GSAP', 'Three.js', 'Vite',
-  'Module Federation', 'Design Systems', 'Docker', 'AI Agents', 'MCP', 'Claude Code',
-]
-
-/** The mosaic's metric table, which lived in bento.data.ts. */
-const BENTO_METRICS = [
-  { key: 'lcp', value: 1.2, prefix: '<', suffix: 's', color: '#22c55e' },
-  { key: 'bundle', value: 42, prefix: '', suffix: 'kb', color: '#22c55e' },
-  { key: 'gpsNodes', value: 50, prefix: '', suffix: '+', color: '#eab308' },
-  { key: 'testCoverage', value: 92, prefix: '', suffix: '%', color: '#22c55e' },
-]
-
-/** Which slot of the designed layout each micro tile occupies. */
-const BENTO_TILE_SLOTS = [0, 1, 2, 3, 4]
-
 /** Chip rows that lived inline in each case-study component. */
 const CASE_STUDY_TECH: Record<string, string[]> = {
   logistics: ['Google Maps API', 'WebSocket', 'GeoJSON', 'Advanced Markers', 'Zustand'],
@@ -128,34 +111,15 @@ const EXPERIENCE_SHAPES = [
   { slug: 'tirsoft-frontend', period: 'Aug 2018 — May 2020', image: '/assets/img/exp-dataviz.png', stack: ['React', 'Redux', 'Sass', 'REST API'] },
 ]
 
-/**
- * The case-studies intro was hard-coded English in App.tsx and never reached
- * i18n, so there is nothing to import for Russian — the block inherits the
- * English copy until someone translates it in the CMS.
- */
-const PROJECTS_INTRO = {
-  label: 'Selected Work · 2024 — 2026',
-  heading: [
-    { text: 'From zero to', accent: 'none', lineBreakAfter: false },
-    { text: 'production', accent: 'crimson', lineBreakAfter: true },
-    { text: 'in every frame.', accent: 'none', lineBreakAfter: false },
-  ],
-  body: 'Five years, six shipped products — logistics, commerce, merch AI, and an ops console powering thousands of daily users.',
-  imageAlt:
-    'A collage of shipped case studies — dashboards, mobile ops consoles, and commerce flows',
-}
-
 // ---------------------------------------------------------------------------
 // Build one locale's content for every block
 // ---------------------------------------------------------------------------
 export function buildBlocks(read: NamespaceReader, locale: Locale): Record<string, unknown> {
   const about = read(locale, 'about')
   const extra = read(locale, 'extra')
-  const skills = read(locale, 'skills')
   const experience = read(locale, 'experience')
   const common = read(locale, 'common')
   const projects = read(locale, 'projects')
-  const bento = read(locale, 'bento')
   const terminal = read(locale, 'terminal')
 
   /** Each case study contributes its header; the demo's own labels stay in i18n. */
@@ -241,11 +205,6 @@ export function buildBlocks(read: NamespaceReader, locale: Locale): Record<strin
       description: experience.description,
     },
 
-    tech_marquee: {
-      label: skills.marqueeLabel,
-      items: TECH.map((name) => ({ name })),
-    },
-
     ...caseStudies,
 
     terminal_footer: {
@@ -273,34 +232,6 @@ export function buildBlocks(read: NamespaceReader, locale: Locale): Record<strin
       // substitution itself now.
       commandNotFound: terminal.commandNotFound,
     },
-
-    bento_grid: {
-      sectionLabel: bento.sectionLabel,
-      title: bento.title,
-      description: bento.description,
-      projects: ['nexusroute', 'merchforge', 'filtergraph', 'omnigrid', 'proof'].map((project) => ({
-        project,
-        title: bento[`projects.${project}.title`],
-        description: bento[`projects.${project}.description`],
-        cta: bento[`projects.${project}.cta`],
-      })),
-      tiles: BENTO_TILE_SLOTS.map((slot) => ({
-        slot,
-        title: bento[`tiles.${slot}.title`],
-        description: bento[`tiles.${slot}.description`],
-      })),
-      dashboard: {
-        title: bento['dashboard.title'],
-        metrics: BENTO_METRICS.map((metric) => ({
-          ...metric,
-          label: bento[`dashboard.metrics.${metric.key}`],
-          detail: bento[`dashboard.metrics.${metric.key}Detail`],
-        })),
-      },
-      principles: [0, 1, 2, 3].map((i) => ({ text: bento[`marquee.principles.${i}`] })),
-    },
-
-    projects_intro: PROJECTS_INTRO,
 
     contact_cta: {
       availability: extraTree.contact.availability,
@@ -360,6 +291,9 @@ export interface BlockPlacement {
  * Widgets carry no content here: they are listed so the CMS owns where they sit
  * and whether they appear, which is what takes the page structure out of the
  * code.
+ *
+ * Only types the registry still has. Removing one from the registry means
+ * removing it here too, or the test beside this file fails.
  */
 export const BLOCK_ORDER: readonly BlockPlacement[] = [
   { type: 'hero', anchor: 'hero' },
@@ -367,9 +301,6 @@ export const BLOCK_ORDER: readonly BlockPlacement[] = [
   { type: 'impact_strip', anchor: null },
   { type: 'capabilities', anchor: null },
   { type: 'experience', anchor: 'experience' },
-  { type: 'tech_marquee', anchor: null },
-  { type: 'bento_grid', anchor: 'overview' },
-  { type: 'projects_intro', anchor: 'projects-intro' },
   { type: 'logistics', anchor: 'logistics' },
   { type: 'merch', anchor: 'merch' },
   { type: 'ecommerce', anchor: 'ecommerce' },
