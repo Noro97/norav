@@ -132,7 +132,7 @@ The owner runs this one, never a session.
 npm --prefix ~/Desktop/projects/webapp/cms run user:add:production -- --email you@example.com
 ```
 
-Run it in the Mac's Terminal app, not the Terminal panel in the Claude app: the prompt shows what you type, and a session can read that panel. Use the email you sign in with, because any other one creates a second owner account. It should say `Password updated`, and it signs you out everywhere.
+It asks for the password twice and shows nothing as you type. Run it in the Mac's Terminal app all the same, not the Terminal panel in the Claude app: a session can read that panel, and a password typed at the shell prompt by mistake would show there. Use the email you sign in with, because any other one creates a second owner account. It should say `Password updated`, and it signs you out everywhere.
 
 Five failed sign-ins for one email from one address lock it for up to 15 minutes after the first failure. A new password doesn't lift that.
 

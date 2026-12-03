@@ -30,7 +30,7 @@ npm --prefix cms run import:production
 npm --prefix cms run user:add:production -- --email you@example.com
 ```
 
-The password is prompted for. There is no public sign-up, and no default
+The password is prompted for twice and isn't shown as it's typed. There is no public sign-up, and no default
 account exists.
 
 These scripts read `cms/.env`, so the connection string goes in that file — not

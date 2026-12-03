@@ -250,6 +250,15 @@ Nothing.
 
 The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. The owner also asked for ECC to keep memory and instructions current: every session now ends with `/ecc:learn-eval`, and "Memory and instructions" in `CLAUDE.md` gives each kind of fact one home. Details are in `.tasks/done/ecc-setup.md`.
 
+## Decided 2026-12-03: `user:add` hides the password
+
+- On a terminal it asks twice, because a typo nobody saw would re-password the live account to something nobody knows. Piped input is read once.
+- It refuses control characters, since Tab or Escape would make a password the sign-in form can't take.
+- `--password` works for the embedded database only. npm prints the command line back, so `user:add:production` refuses it.
+- The runbook still sends the owner to the Mac's Terminal app: a session can read the app's Terminal panel, and a password typed at the shell prompt by mistake would show there.
+
+Details are in `.tasks/done/user-add-hidden-password.md`.
+
 ## Decided 2026-11-28, S12
 
 Asked with the `grilling` skill. The owner said yes to every recommendation, all three times ("Да, все три", "Да, все три", "Да, всё"):
@@ -313,7 +322,6 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20.
 
 - `npm audit` still reports two causes in `cms/`, both pinned upstream and neither reachable here. Next 15 pins `postcss` 8.4.31, which only runs at build time on the CMS's own CSS. `@vercel/cli-config` pins `zod` 4.1.11, and only parses local CLI config files. Checked in S8: unchanged, and the fixes are now majors, Next 16 and `@vercel/blob` 2.4. The site's 10 moderate reports are `minimatch` inside `eslint` and `typescript-eslint`, which are dev tools, and `npm audit` only offers a major-version change.
-- `npm run user:add` shows the password as it's typed. The runbook says to run it in the Mac's Terminal app. Hiding the input would be a small fix.
 - `.env.example`'s comment on `CMS_URL` doesn't mention that `/api/chat` reads it at runtime too. Sessions don't open `.env*` files, so the owner or a rule change has to fix it.
 - Block copy states facts in its own words, reviewed against `facts.md` in S5: the hero, the numbers, the timeline's experience rows, the FAQ. Nothing keeps it in step with the profile automatically; the About stack and the terminal's `cat stack.txt` and `cat about.txt` read the profile.
 - The CMS's Experience collection and the profile's roles both hold the career. The timeline reads the collection, worded for a page; the terminal reads the profile, worded for `ask`. Change both, `facts.md` first.

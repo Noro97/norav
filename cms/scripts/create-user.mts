@@ -1,21 +1,24 @@
 /**
  * Creates (or re-passwords) an admin account. There is no public sign-up.
  *
- *   npm run user:add -- --email you@example.com --password 'correct horse battery staple'
+ *   npm run user:add -- --email you@example.com
  *
- * Omit --password to be prompted for it. That writes to the embedded database;
- * `npm run user:add:production` is the one that touches the live account.
+ * It asks for the password twice and shows nothing as it's typed. Piped input
+ * is read once. `--password '…'` works for the embedded database only: npm
+ * prints it back, the shell keeps it, and `ps` shows it. That writes to the
+ * embedded database; `npm run user:add:production` is the one that touches the
+ * live account.
  */
-import { createInterface } from 'node:readline/promises'
 import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
 import { hashPassword } from '../src/lib/password'
+import { askNewPassword, checkPasswordFlag, PasswordInputError } from '../src/lib/password-prompt'
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
   return index === -1 ? undefined : process.argv[index + 1]
 }
 
-assertIntendedDatabase('user:add')
+const toProduction = assertIntendedDatabase('user:add')
 await assertExclusiveLocalDb()
 
 const email = arg('email')
@@ -24,16 +27,24 @@ if (!email) {
   process.exit(1)
 }
 
-let password = arg('password')
-if (!password) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  password = await rl.question(`Password for ${email}: `)
-  rl.close()
+async function readPassword(email: string): Promise<string> {
+  const given = arg('password')
+  if (!given) {
+    return askNewPassword(`Password for ${email}: `, {
+      input: process.stdin,
+      output: process.stdout,
+      terminal: process.stdin.isTTY === true,
+    })
+  }
+  checkPasswordFlag(given, toProduction)
+  return given
 }
-if (password.length < 12) {
-  console.error('Use at least 12 characters — this account can edit the live site.')
+
+const password = await readPassword(email).catch((error: unknown) => {
+  if (!(error instanceof PasswordInputError)) throw error
+  console.error(error.message)
   process.exit(1)
-}
+})
 
 const role = arg('role') ?? 'owner'
 const hash = await hashPassword(password)

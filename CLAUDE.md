@@ -48,9 +48,12 @@ npm --prefix db test
 
 CI runs all of these on Node 20. `.claude/launch.json` defines the `site` (5173) and `cms` (3300) dev servers, and `site-built` (4173), which serves `dist` the way Vercel does: real files, then a real 404. Use it for the empty-console and hydration checks.
 
+The shell is zsh on macOS. Quote globs in flags (`--include='*.ts'`), or zsh stops with "no matches found". Read `$?` without a pipe, because zsh has no `PIPESTATUS`. There is no `timeout`: a command run under it exits 127 and prints nothing.
+
 ## Rules
 
 - **One session, one branch, one PR.** Commit, push and open the PR without asking, with the `merge-when-green` label and Auto-fix on. CI merges it once every check passes on its latest commit. If it only works after a production step, leave the label off and merge at that point in the order. See "Session rules" in `docs/plan/README.md`.
+- **Install from the lockfile before the first check.** Run `npm ci` before a session's first `tsc`, test or build, in the main checkout as in a worktree. Three times an old `node_modules` lacked `@fontsource/inter` or `satori`, and the failure looked like the change's.
 - **Ask the owner only what they alone can answer** (D22), in one list with a recommendation for each. Decide the rest and record it in the PR. Stop for the owner's "yes" before anything in the approval gates in `docs/plan/README.md`.
 - **Merging to `main` deploys the site.** Every change must render correctly with the content that is published right now. Check it with `curl https://cms.norav.dev/api/health`.
 - **Production goes through `docs/plan/runbook-publish.md`, and sessions run it themselves** (D21): backup, rehearsal on a copy, migration, release, check. Don't run any other `:production` script. Accounts, passwords and environment variables stay with the owner.
