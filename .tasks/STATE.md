@@ -259,6 +259,13 @@ The owner asked for ECC in this project, used for every task. It is the `ecc@ecc
 
 Details are in `.tasks/done/user-add-hidden-password.md`.
 
+## Decided 2026-12-03: the import refuses before writing
+
+- `npm --prefix cms run import` builds and checks every block and entry in `cms/src/lib/import-content.ts` first, and writes nothing if one fails the registry. It doesn't skip an unknown type with a warning, and it no longer half-writes a database.
+- A CMS test fails when the registry loses a type the import still places, so removing a block type reaches the import in the same PR.
+
+Details are in `.tasks/done/import-skips-removed-blocks.md`.
+
 ## Decided 2026-11-28, S12
 
 Asked with the `grilling` skill. The owner said yes to every recommendation, all three times ("Да, все три", "Да, все три", "Да, всё"):
@@ -340,7 +347,8 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - The Lab teaser can show a generated plate (`settings.plate` and `content.plateCaption`, both empty). `scripts/duotone-plate.mjs` and `docs/plan/asset-prompts.md` say how to make one.
 - `Capabilities` and `Testimonials`, on no published page, still carry `transition-all` and a glow on hover, which S11's motion review would flag. They're out of the reveal cascade's way; delete or fix them if they're ever placed.
 - A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy.
-- `npm --prefix cms run import` stops on `tech_marquee`, which #128 removed from the registry, so a fresh embedded database gets the seed but not the rest of the content. `cms/scripts/import-content.mts` still lists the removed types.
+- `cms/scripts/link-block-images.mts` still has a pass for `bento_grid`, which no live row has had since 0034. It finds nothing and does no harm.
+- `npm --prefix cms run import` puts every block on the home page, the layout from before 0012 gave each part of the site its own page. A fresh embedded database therefore doesn't match the live arrangement.
 - Case-study figures reserve a 16:9 frame (9:16 for portrait) until the file arrives, then take its own ratio, so a 16:10 still moves what's below it by about 70px, off screen. Width and height in the `case_study` schema would remove even that.
 - `/about`'s photo is the site's own file, `public/assets/img/norayr-avetisyan.webp`, not a library item. Replacing it is a commit, not a CMS upload. The owner was offered a new photo and kept this one.
 

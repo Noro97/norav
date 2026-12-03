@@ -59,6 +59,7 @@ The shell is zsh on macOS. Quote globs in flags (`--include='*.ts'`), or zsh sto
 - **Production goes through `docs/plan/runbook-publish.md`, and sessions run it themselves** (D21): backup, rehearsal on a copy, migration, release, check. Don't run any other `:production` script. Accounts, passwords and environment variables stay with the owner.
 - **Migrations are append-only.** Never edit one that has shipped. Number new ones after the highest in `db/migrations`, and add a test block in `db/tests/schema.test.mjs`.
 - **Removing a block type is two steps.** Its rows are soft-deleted and published first. Only then can the code go, because publish validates every block against the registry.
+- **A CMS script's logic lives in `cms/src/lib`.** `tsc`, vitest and the CMS build never see `cms/scripts/*.mts`, so a script only reads files, writes and prints, and its logic gets a test in `cms/src/lib/__tests__`.
 - **Facts come from `docs/plan/facts.md` or from code you have read.** No invented numbers, testimonials, clients or results.
 - **This repo goes public.** No secrets, phone numbers, job-search notes or employer internals in anything tracked. Don't open `.env*` files.
 - **Delete rather than comment out.** No `console.log` left behind, and comments only where the reason isn't obvious.
