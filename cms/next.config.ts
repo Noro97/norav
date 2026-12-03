@@ -14,7 +14,8 @@ const nextConfig: NextConfig = {
   // The admin shows `/og/work.png` and other public-folder paths from the site,
   // and its browser code can't read SITE_ORIGIN. A name of its own, because Next
   // inlines every key here into the server bundle too: reusing SITE_ORIGIN would
-  // freeze the CORS allowlist to one entry.
+  // freeze the CORS allowlist to one entry. Read at build time, so a change to
+  // SITE_ORIGIN reaches the previews only after a redeploy.
   env: { SITE_CANONICAL_ORIGIN: canonicalSiteOrigin(process.env.SITE_ORIGIN) },
   async headers() {
     return [
