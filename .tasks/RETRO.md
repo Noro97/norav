@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-03: A memory outlives the fix it warns about
+
+The auto-memory said that Publish in the local CMS always rebuilds production through the deploy hook. `dev:local`, the `cms` launch entry, has blanked `SITE_DEPLOY_HOOK_URL` since `c92e725` on 2026-11-22, and the hook's code had moved from the publish route to `cms/src/lib/publish-run.ts`. Two other notes repeated what `facts.md` and the plan now hold. No check reads the memory, so it drifts without anyone noticing. Check each entry against the code at every milestone, and correct it with a date instead of quietly rewriting it.
+
 ### 2026-12-03: Review the tag you install, not `main`
 
 ECC's `main` was 62 hook files and about 7,000 lines ahead of v2.2.3, the tag the plugin is pinned to. The first hook review was of `main`, and it had to be done again on the installed copy in `~/.claude/plugins/cache/ecc/ecc/2.2.3`. The CLI also skipped ECC's npm packages, because its `package.json` sets overrides. Walking every `require` reachable from `hooks/hooks.json` showed that no hook needs them. When a plugin runs code, read what is installed, and follow the imports of what it runs.

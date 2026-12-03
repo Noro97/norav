@@ -248,7 +248,7 @@ Nothing.
 
 ## Decided 2026-12-03: ECC
 
-The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. Details are in `.tasks/done/ecc-setup.md`.
+The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. The owner also asked for ECC to keep memory and instructions current: every session now ends with `/ecc:learn-eval`, and "Memory and instructions" in `CLAUDE.md` gives each kind of fact one home. Details are in `.tasks/done/ecc-setup.md`.
 
 ## Decided 2026-11-28, S12
 
