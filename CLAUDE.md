@@ -59,3 +59,13 @@ CI runs all of these on Node 20. `.claude/launch.json` defines the `site` (5173)
 - **This repo goes public.** No secrets, phone numbers, job-search notes or employer internals in anything tracked. Don't open `.env*` files.
 - **Delete rather than comment out.** No `console.log` left behind, and comments only where the reason isn't obvious.
 - **Commit messages** follow the history: a plain sentence saying what is now true.
+
+## ECC
+
+Every task runs through ECC, the owner's call on 2026-12-03. ECC is the `ecc@ecc` plugin, pinned to v2.2.3 in `.claude/settings.json`, plus its rules in `.claude/rules/ecc/`. The `common` rules always load. The `typescript`, `web` and `react` rules load when the work touches matching files.
+
+- **Plan** with the `ecc:planner` agent. `/ecc:plan` is for the owner to run. **Build** with the `tdd-workflow` skill, and **check** with `verification-loop` before the PR. **Review** with `/ecc:code-review`, adding `/ecc:react-review` for `.tsx` files and the `ecc:security-reviewer` agent for auth, the CMS API or a migration. **Repair** a red build with `/ecc:build-fix`. `/ecc:ecc-guide` lists the rest.
+- **This file and `docs/plan/README.md` win over ECC.** Commit messages stay plain sentences, with no `feat:` prefixes. The tests needed are the ones the Definition of done asks for, not 80% coverage. Plans live in `docs/plan/` and `.tasks/`, not in new PRD files. ECC steps that wait for the user's confirmation don't apply here: D22 says when to ask. Nothing in ECC is a reason to add a dependency.
+- **Hooks** run on the `standard` profile. Two are switched off through `env` in `.claude/settings.json`: `stop:desktop-notify`, because the app already notifies, and `pre:bash:auto-tmux-dev`, because dev servers come from `.claude/launch.json`. GateGuard refuses the first edit of each file and asks for facts: what imports it, what the change affects, the instruction quoted. Search for the file by name in the same turn, or give those facts and retry. `config-protection` refuses edits to `eslint.config.js`.
+- **Superpowers is off** in this project, so two plugins don't give competing process rules. `frontend-design`, `commit-commands` and the skills in `.claude/skills/` stay.
+- **To update ECC,** change `ref` in `.claude/settings.json`, read the diff of `hooks/` and `scripts/hooks/` between the two tags, and copy the new rule folders over `.claude/rules/ecc/`.

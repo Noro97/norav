@@ -2,6 +2,21 @@
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
     "commit-commands@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true
+    "superpowers@claude-plugins-official": false,
+    "ecc@ecc": true
+  },
+  "extraKnownMarketplaces": {
+    "ecc": {
+      "source": {
+        "source": "github",
+        "repo": "affaan-m/ECC",
+        "ref": "v2.2.3"
+      }
+    }
+  },
+  "env": {
+    "ECC_HOOK_PROFILE": "standard",
+    "ECC_DISABLED_HOOKS": "stop:desktop-notify,pre:bash:auto-tmux-dev",
+    "ECC_CONTEXT_MONITOR_COST_WARNINGS": "off"
   }
 }
