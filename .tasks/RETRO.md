@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-03: A script nothing checks drifts from the registry
+
+`npm --prefix cms run import` threw on `tech_marquee` once #128 removed it with `bento_grid` and `projects_intro`, and `db:reset` left a fresh database with the seed and four blocks. Nothing could have caught it: `cms/scripts/*.mts` is outside `tsc`'s `**/*.ts` and vitest's `src/**/*.test.ts`. This is the second time, after "The CMS is linted only by its build", so it's now a rule in `CLAUDE.md`. The import's build and checks are in `cms/src/lib/import-content.ts`, where a test fails if the registry loses a type the import places.
+
 ### 2026-12-03: The CMS is linted only by its build
 
 `npm --prefix cms run typecheck` and `test` passed. Then `next build` failed on `no-control-regex` in a new `src/lib` file. The root `npm run lint` covers `src`, `packages`, `server` and `api`, not `cms/`, so Next's build is the only lint the CMS gets. `cms/tsconfig.json` includes `**/*.ts`, which doesn't match `.mts`, so nothing type-checks `cms/scripts/`. vitest only runs `src/**/*.test.ts`. Run the CMS build before calling a CMS change green, and put a script's logic in `cms/src/lib`, where it is checked and tested.
@@ -373,6 +377,8 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - ECC's skill and agent lists cost about 45,000 tokens in every session (`claude plugin details ecc@ecc`). That is a fifth of a 200k window, so prefer a 1M-context model, and compact between phases.
 - A headless `claude -p --model claude-haiku-5-5` run in a worktree is a cheap way to check what a new session loads: plugins, rules, settings `env`, hooks. One run cost about $0.01.
 - A CMS script can run against a throwaway embedded database. `.pglite` and `db/migrations` resolve from the working directory. Run `<repo>/cms/node_modules/.bin/tsx <repo>/cms/scripts/<x>.mts` with `DATABASE_URL=` from a scratch `X/cms`, with `X/db` linked to the repo's `db/`. That leaves `cms/.pglite` and `cms/.env` alone. Python's `pty` module types into an interactive prompt like a person and records the screen.
+- If another worktree's CMS answers on port 3300, `assertExclusiveLocalDb` refuses a scratch run even though that server holds its own `.pglite`. `lsof -a -p <pid> -d cwd` says whose server it is. A scratch preload passed with `NODE_OPTIONS=--import <file>`, which rejects `fetch` to `localhost:3300`, lets the run go on.
+- A script that imports through `@/`, such as `release.mts`, needs `tsx --tsconfig <repo>/cms/tsconfig.json` when run from a scratch folder. `release --dry-run` there validates every block of every page in both languages, as publish does, so it checks what an import wrote.
 - GateGuard refuses the first touch of every file, scratchpad files and new files included. The rule for it is in "ECC" in `CLAUDE.md`: in a batch, only the first edit of each file is refused, so resending the whole batch would apply the rest twice.
 - The browser pane's `form_input` sets a `<select>` without firing React's `onChange`, and typing into a closed select does nothing. Set it with `HTMLSelectElement.prototype`'s `value` setter and dispatch a bubbling `change`. The CMS's section picker then still needs its Add button.
 - An old worktree's `cms/.pglite` lags `main`: opening it applies the missing migrations, and its content can predate newer block types (no `case_study` there on 2026-12-03). To check the admin, make a test account with `npm --prefix cms run user:add -- --email qa@example.test --password "$(cat <scratch file>)"`, add a section for the check, and remove it afterwards.

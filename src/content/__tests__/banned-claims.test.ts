@@ -60,6 +60,7 @@ const scanned = () => [
   ...filesUnder('packages/content-schema/src'),
   'cms/scripts/seed.mts',
   'cms/scripts/import-content.mts',
+  'cms/src/lib/import-content.ts',
   ...filesUnder('cms/scripts/legacy-i18n'),
   ...readdirSync(join(ROOT, 'db/migrations'))
     .filter((name) => name.slice(0, 4) > '0031')
