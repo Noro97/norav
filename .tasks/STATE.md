@@ -253,6 +253,8 @@ The owner asked for ECC in this project, used for every task. It is the `ecc@ecc
 ## Decided 2026-12-03: `user:add` hides the password
 
 - On a terminal it asks twice, because a typo nobody saw would re-password the live account to something nobody knows. Piped input is read once.
+- It refuses control characters, since Tab or Escape would make a password the sign-in form can't take.
+- `--password` works for the embedded database only. npm prints the command line back, so `user:add:production` refuses it.
 - The runbook still sends the owner to the Mac's Terminal app: a session can read the app's Terminal panel, and a password typed at the shell prompt by mistake would show there.
 
 Details are in `.tasks/done/user-add-hidden-password.md`.
