@@ -40,6 +40,22 @@ ECC's `common` rules conflict with this repository in five places. `CLAUDE.md` s
 - A second headless run was told to edit a scratch file without reading it first. GateGuard refused the edit with its "Fact-Forcing Gate", and the file stayed unchanged, so the hooks run.
 - Nothing in `src/`, `cms/`, `db/` or `packages/` changed, so the site's checks weren't affected. CI runs them on the PR anyway.
 
+## Memory and instructions, the owner's follow-up the same day
+
+The owner asked for ECC's agents and rules to keep memory and instructions current. Four ECC tools did the work: `harness-audit` scored the repository, `living-docs-governance` assigned each kind of fact one home, `config-gc`'s approach was used to audit the auto-memory, and `learn-eval` became the step every session ends with.
+
+- **The audit scored 29/49.** It found no memory, because its check looks only for `.claude/memory.md` or `docs/adr/`. This repository's durable memory is `.tasks/`, so no copy was added to satisfy it. Its other findings are out of scope here: no PR template, CODEOWNERS, Dependabot, `SECURITY.md` or Vercel step in a workflow.
+- **The auto-memory was checked against the code** (it lives in `~/.claude/projects/…/memory/`, outside the repo):
+  - `local-cms-publish-triggers-deploy` was wrong. `dev:local` has blanked the hook since `c92e725`, and the POST moved to `cms/src/lib/publish-run.ts`. It was corrected with a date.
+  - `cv-facts-confirmed` repeated `facts.md` on Telegram and the Vizogen claim. Only the start-date and relocation line remains.
+  - `redesign-2026-09-decisions` was trimmed to history: the brief's link, the list of things that don't exist, and the warning about pasted claims. Its personal context was out of date.
+  - `project-skills-curated` notes the overlap with `ecc:accessibility` and `ecc:seo`. `ask-owner-with-grilling` points to the plan, which now holds the rule.
+  - A new note, `owner-writes-russian`, records that replies are in Russian and the repo stays English.
+  - `ask-paused` was still true (`ASK_ENABLED = false`).
+- **`CLAUDE.md`** has a "Memory and instructions" section: the role table, why the auto-memory and ECC's stores are never the record, `/ecc:learn-eval` at the end of every session, promoting a lesson that repeats into a rule, and a check at each milestone. "Start here" gained a fourth step.
+- **`docs/plan/README.md`**, under "Every session keeps state", says where each thing `learn-eval` keeps should go, and that only a skill in `~/.claude/skills/` needs the owner's yes.
+- **This session's own `learn-eval`:** the memory-drift lesson went to `RETRO.md`. The tag-versus-`main` lesson was already there. Everything else was absorbed into the changes above.
+
 ## Left for later
 
 - **The token cost.** ECC lists every skill in every session. If 45,000 tokens proves too much, `npx ecc-universal install --target claude-project --profile …` copies a chosen subset into `.claude/` instead of the plugin. That would put hundreds of third-party files in a public repository, so it wasn't done.

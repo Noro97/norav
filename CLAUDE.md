@@ -7,6 +7,7 @@ Portfolio site and the custom CMS that runs it. One repository, separate deploya
 1. Read `.tasks/STATE.md`, then `.tasks/RETRO.md`.
 2. Check what they claim against the code and production. The tracker can lag or overclaim.
 3. Work from `docs/plan/README.md`. It overrides older docs, including the September brief and spec.
+4. Work through ECC, and end with `/ecc:learn-eval` so the lessons reach memory and these instructions. See "ECC" and "Memory and instructions" below.
 
 ## Layout
 
@@ -69,3 +70,21 @@ Every task runs through ECC, the owner's call on 2026-12-03. ECC is the `ecc@ecc
 - **Hooks** run on the `standard` profile. Two are switched off through `env` in `.claude/settings.json`: `stop:desktop-notify`, because the app already notifies, and `pre:bash:auto-tmux-dev`, because dev servers come from `.claude/launch.json`. GateGuard refuses the first edit of each file and asks for facts: what imports it, what the change affects, the instruction quoted. Search for the file by name in the same turn, or give those facts and retry. `config-protection` refuses edits to `eslint.config.js`.
 - **Superpowers is off** in this project, so two plugins don't give competing process rules. `frontend-design`, `commit-commands` and the skills in `.claude/skills/` stay.
 - **To update ECC,** change `ref` in `.claude/settings.json`, read the diff of `hooks/` and `scripts/hooks/` between the two tags, and copy the new rule folders over `.claude/rules/ecc/`.
+
+## Memory and instructions
+
+Each fact has one home, and other files link to it rather than copy it. This follows ECC's `living-docs-governance` skill.
+
+| Role | Home |
+| --- | --- |
+| Rules | This file, and the decisions, session rules and gates in `docs/plan/README.md` |
+| Map | "Layout" above, and "Stack" in `.tasks/STATE.md` |
+| Status | `.tasks/STATE.md`: focus, production, blockers, the owner's open items |
+| History | `.tasks/RETRO.md` for lessons, `.tasks/done/` for what each session did, the "Decided" sections of `STATE.md` |
+| The owner's preferences and private context | Claude's auto-memory for this project |
+
+- **The auto-memory lives on this machine only.** Cloud sessions don't see it, so nothing a session needs for its work may live only there.
+- **ECC's own stores are never the record.** Its session files in `~/.claude/session-data/` and its observations in `~/.local/share/ecc-homunculus/` are conveniences on this machine. The observer that would turn observations into instincts runs background `claude` calls, and it stays off.
+- **Every session ends with `/ecc:learn-eval`.** "Every session keeps state" in `docs/plan/README.md` says where each result goes.
+- **Promote what repeats.** When `RETRO.md` records the same lesson a second time, make it a rule in this file or in the plan, and point the lesson at the rule.
+- **At each milestone,** run `/ecc:harness-audit` and check every auto-memory entry against the code, with a dated correction for anything stale. The audit's memory check looks only for `.claude/memory.md` or `docs/adr/`, and misses `.tasks/`. Don't add a copy just to satisfy it.

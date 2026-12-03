@@ -166,6 +166,13 @@ Every prompt inherits these.
 - At the start, create `.tasks/active/<session>-<slug>.md` with status, origin, what's being done and how it'll be verified.
 - Before trusting anything in `STATE.md` or this plan, check it against the code and `https://cms.norav.dev/api/health`.
 - At the end, move the task file to `.tasks/done/` with what was done and how it was verified, update `STATE.md`, and add to `RETRO.md` anything the next session should know.
+- Before that, run `/ecc:learn-eval` on the session and send each thing it keeps to its one home:
+  - a lesson about this repo goes to `RETRO.md`;
+  - a decision goes to `STATE.md`, or to this plan under G7;
+  - a rule every session must follow goes to `CLAUDE.md`;
+  - a procedure worth repeating becomes a skill in `.claude/skills/`, recorded in `SOURCES.md`;
+  - something about the owner that the repo can't hold goes to the auto-memory, and a memory the session found stale gets a dated correction.
+- `learn-eval`'s "save after confirmation" is covered by that list and needs no question. The exception is a skill in `~/.claude/skills/`, which reaches every project and needs the owner's yes.
 - These updates go in the same PR.
 
 **Definition of done:**
