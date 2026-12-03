@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-03: Removing the label doesn't stop a merge already pinned
+
+#160's `Merge when green` job had already pinned the first commit when its label came off for a follow-up. It merged that commit two minutes later, and the follow-up pushed after it went to a branch whose PR had already merged. To add to an open PR, check `gh pr view <n> --json state` after pushing. If it says MERGED, open a new PR from the same branch.
+
 ### 2026-12-03: A memory outlives the fix it warns about
 
 The auto-memory said that Publish in the local CMS always rebuilds production through the deploy hook. `dev:local`, the `cms` launch entry, has blanked `SITE_DEPLOY_HOOK_URL` since `c92e725` on 2026-11-22, and the hook's code had moved from the publish route to `cms/src/lib/publish-run.ts`. Two other notes repeated what `facts.md` and the plan now hold. No check reads the memory, so it drifts without anyone noticing. Check each entry against the code at every milestone, and correct it with a date instead of quietly rewriting it.
