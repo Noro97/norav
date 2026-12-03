@@ -40,6 +40,12 @@ No reviewer found anything CRITICAL or HIGH.
 | `key={index}` in repeater rows | React | LOW | Left: unchanged by this diff |
 | A schemeless `SITE_ORIGIN` entry would give relative previews | TypeScript | LOW | Left: the same as the old parsing |
 
+## What `/ecc:learn-eval` kept
+
+- **`CLAUDE.md`:** the GateGuard rule, on its second time in `RETRO.md`: facts written before the call don't count, and in a batch only the first edit of each file is refused, so resend just that one.
+- **`RETRO.md` Tool notes:** `form_input` and React selects; an old worktree's embedded database; what an empty console means for the CMS's dev server.
+- **No skill and no auto-memory entry.** The memory entry about `dev:local` blanking the deploy hook still matches `cms/package.json`.
+
 ## How it was verified
 
 - `npm --prefix cms run typecheck`, `npm --prefix cms test` (19 files, 145 tests, rebased on `main` with #162) and `npm --prefix cms run build`, which lints.
