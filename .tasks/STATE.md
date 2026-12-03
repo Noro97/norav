@@ -259,6 +259,13 @@ The owner asked for ECC in this project, used for every task. It is the `ecc@ecc
 
 Details are in `.tasks/done/user-add-hidden-password.md`.
 
+## Decided 2026-12-03: the admin shows site paths from the site
+
+- A root-relative path such as `/og/work.png` or a Lab poster previews from the first `SITE_ORIGIN` entry, which `next.config.ts` bakes into the admin as `SITE_CANONICAL_ORIGIN`. Library references and absolute addresses are unchanged.
+- Locally that entry is `https://norav.dev` (or the fallback), not `localhost:5173`, so the admin needs no site dev server. A file added to `public/` on a branch previews only once it's deployed.
+
+Details are in `.tasks/done/cms-site-path-previews.md`.
+
 ## Decided 2026-12-03: the import refuses before writing
 
 - `npm --prefix cms run import` builds and checks every block and entry in `cms/src/lib/import-content.ts` first, and writes nothing if one fails the registry. It doesn't skip an unknown type with a warning, and it no longer half-writes a database.
@@ -324,7 +331,6 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 ## Tech debt register
 
 - **Lab:** the footer has no link to `/lab/`. The footer links are CMS content, so adding one takes a migration and a copy review, and it has to be a plain `<a href="/lab/">`, because a router `Link` would hit this SPA's NotFound. The home page's teaser links there now. Ten exhibits are Russian-first and stay out (aero, aether, black-hole, chronos, cyber-city, echoes, forma, nexus, and most of neon-os); translating them would widen the set. Auto-fix could not be turned on for Norav PRs from a session started in the `creative-lab` folder, so S7 watched them by hand.
-- The CMS can't preview a path into the site's public folder: Lab posters, case-study figures and a share image typed as `/og/…` show as broken images in the admin. `mediaDisplaySrc` could prefix the site's origin for a root-relative path.
 - Collection rows and settings keep revisions like sections do, with no screen to read them. Nobody has asked for one.
 - **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20.
 
