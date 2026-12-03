@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-03: Review the tag you install, not `main`
+
+ECC's `main` was 62 hook files and about 7,000 lines ahead of v2.2.3, the tag the plugin is pinned to. The first hook review was of `main`, and it had to be done again on the installed copy in `~/.claude/plugins/cache/ecc/ecc/2.2.3`. The CLI also skipped ECC's npm packages, because its `package.json` sets overrides. Walking every `require` reachable from `hooks/hooks.json` showed that no hook needs them. When a plugin runs code, read what is installed, and follow the imports of what it runs.
+
 ### 2026-11-28: `overflow-hidden` turns a spill into a clip
 
 S12 recorded MerchForge's total as a pixel from the card's edge at 375 px and 23 px over at 320. Measured against the left column's content box, the total's row was 87 px over at 320 and the size row 48 px. The card's `overflow-hidden` cut both: the total read "$2" and XXL was missing, and nothing scrolled sideways, so a `scrollWidth` check passed. Measure each row's right edge against its own column's content box, and look at the screenshot.
@@ -346,3 +350,5 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - The dev console is never empty: it logs web vitals and, with no local CMS, a refused connection to `localhost:3300`. For the empty-console check, use `npm run build` then `npm run preview`, which calls no CMS unless `VITE_CMS_URL` is set.
 - A hidden browser pane throttles timers to about one a second, so a script that clicks a hundred times with short waits outlives the tool's 45 s limit and keeps running. Use `puppeteer-core` for anything with many steps.
 - A worktree's `node_modules` can predate a dependency: `share-cards.test.ts` failed on a missing `satori` until `npm ci`. Run `npm ci` before the first test run in an old worktree.
+- ECC's skill and agent lists cost about 45,000 tokens in every session (`claude plugin details ecc@ecc`). That is a fifth of a 200k window, so prefer a 1M-context model, and compact between phases.
+- A headless `claude -p --model claude-haiku-5-5` run in a worktree is a cheap way to check what a new session loads: plugins, rules, settings `env`, hooks. One run cost about $0.01.

@@ -159,6 +159,7 @@ Every prompt inherits these.
 - Project skills live in `.claude/skills/`, in the main checkout only, because the folder is gitignored. Sessions in `.claude/worktrees/` still load them. A prompt's Reference section says which to use and when.
 - `~/Desktop/projects/webapp/.claude/skills/SOURCES.md` records where each one came from, what to watch for, and what was left out and why.
 - **This plan and the session's prompt win over any skill.** A skill's advice that conflicts with a decision here doesn't apply, and following it isn't a reason to add a dependency or widen the session.
+- Since 2026-12-03 every session works through ECC: the `ecc@ecc` plugin and its rules in `.claude/rules/ecc/`. "ECC" in `CLAUDE.md` says which parts to use and where this plan overrides them.
 
 **Every session keeps state:**
 

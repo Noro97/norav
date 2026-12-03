@@ -246,6 +246,10 @@ Nothing.
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
 
+## Decided 2026-12-03: ECC
+
+The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. Details are in `.tasks/done/ecc-setup.md`.
+
 ## Decided 2026-11-28, S12
 
 Asked with the `grilling` skill. The owner said yes to every recommendation, all three times ("Да, все три", "Да, все три", "Да, всё"):
