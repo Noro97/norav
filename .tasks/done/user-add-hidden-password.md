@@ -45,6 +45,13 @@
 | Piped input has no confirmation; a lone `\r` ends the line | LOW | Left: documented |
 | `arg()` takes the next token whatever it is | LOW | Left: unchanged and leaks nothing |
 
+## What `/ecc:learn-eval` kept
+
+- **`CLAUDE.md`:** `npm ci` before a session's first check, promoted on its third time in `RETRO.md`. The zsh notes (quoted globs, no `PIPESTATUS`, no `timeout`), promoted on their second time.
+- **`RETRO.md`:** the CMS is linted only by its build; a RED that can't compile proves little; npm prints a script's arguments back.
+- **`RETRO.md` Tool notes:** a throwaway embedded database for CMS scripts; how GateGuard refuses.
+- **No skill.** The pty recipe is narrow, so it's a tool note. Nothing about the owner was new for the auto-memory, and no memory entry was found stale.
+
 ## How it was verified
 
 - **CMS:**

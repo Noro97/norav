@@ -4,6 +4,18 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-03: The CMS is linted only by its build
+
+`npm --prefix cms run typecheck` and `test` passed. Then `next build` failed on `no-control-regex` in a new `src/lib` file. The root `npm run lint` covers `src`, `packages`, `server` and `api`, not `cms/`, so Next's build is the only lint the CMS gets. `cms/tsconfig.json` includes `**/*.ts`, which doesn't match `.mts`, so nothing type-checks `cms/scripts/`. vitest only runs `src/**/*.test.ts`. Run the CMS build before calling a CMS change green, and put a script's logic in `cms/src/lib`, where it is checked and tested.
+
+### 2026-12-03: A RED that can't compile proves little
+
+The first RED for `user:add` was a missing module, which says nothing about whether the test sees the bug. Against a stand-in that behaved like the old prompt, 9 of 15 failed, and the fake screen read the password. Before writing the fix, run the test once against the old behaviour.
+
+### 2026-12-03: npm prints a script's arguments back
+
+npm 11 echoes `> tsx … --password …` before it runs a script. A secret passed as a flag therefore shows in the terminal and its scrollback, as well as in shell history and `ps`. `user:add:production` now refuses `--password`. Take secrets from a hidden prompt or a pipe.
+
 ### 2026-12-03: Removing the label doesn't stop a merge already pinned
 
 #160's `Merge when green` job had already pinned the first commit when its label came off for a follow-up. It merged that commit two minutes later, and the follow-up pushed after it went to a branch whose PR had already merged. To add to an open PR, check `gh pr view <n> --json state` after pushing. If it says MERGED, open a new PR from the same branch.
@@ -335,10 +347,10 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - Chrome's window stops at 500px wide, so `resize_window` can't reach 375px on the live site. Load each page in a 375px same-origin iframe instead: media queries follow the frame.
 - A hidden browser pane reports `innerWidth` 0. Give it a size with `resize_window` before measuring anything.
 - Headless Chrome also stops at 500px wide, so `--window-size=375` crops a wider layout and looks like overflow. Use Puppeteer's `setViewport` with `isMobile`, and `emulateMediaFeatures` for reduced motion.
-- zsh treats an unquoted `--include=*.tsx` as a glob and stops with "no matches found", so a grep loop can print zeros that read as a clean result. Quote it, or put the script in a file and run it with `bash`.
+- zsh treats an unquoted `--include=*.tsx` as a glob and stops with "no matches found", so a grep loop can print zeros that read as a clean result. Quote it, or put the script in a file and run it with `bash`. In `CLAUDE.md` since 2026-12-03.
 - `preview_start` runs `.claude/launch.json` from the main checkout if the session moved into its worktree later. That serves an old `dist` with no error. Check the page's title, or `lsof` the port's working directory.
 - The default shell is zsh, and unquoted variables don't split into words. `for x in $LIST` runs once. Pipe to `while read -r x` instead.
-- zsh has no `PIPESTATUS`, so a piped command's exit code comes back blank. Check `$?` without the pipe.
+- zsh has no `PIPESTATUS`, so a piped command's exit code comes back blank. Check `$?` without the pipe. In `CLAUDE.md` since 2026-12-03.
 - This machine runs Node 26, and CI runs 20. Gzip sizes differ by about 0.3% between them. Use `PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"` to match CI.
 - A private Postgres on macOS needs `LC_ALL=en_US.UTF-8`, or it stops with "postmaster became multithreaded during startup".
 - A CMS script that imports `src/lib/db` statically crashes on Node 20 once `DATABASE_URL` is set: `tsx` can't resolve `pg` from there. Import it dynamically, as `pull-production.mts` and `catch-up.mts` do.
@@ -357,6 +369,8 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - A Vercel preview can be read in the owner's signed-in Chrome, with `fetch` from a tab on the preview. `vercel curl` would handle protection bypass by itself, so it may change the project's settings. Avoid it without a yes.
 - The dev console is never empty: it logs web vitals and, with no local CMS, a refused connection to `localhost:3300`. For the empty-console check, use `npm run build` then `npm run preview`, which calls no CMS unless `VITE_CMS_URL` is set.
 - A hidden browser pane throttles timers to about one a second, so a script that clicks a hundred times with short waits outlives the tool's 45 s limit and keeps running. Use `puppeteer-core` for anything with many steps.
-- A worktree's `node_modules` can predate a dependency: `share-cards.test.ts` failed on a missing `satori` until `npm ci`. Run `npm ci` before the first test run in an old worktree.
+- A worktree's `node_modules` can predate a dependency: `share-cards.test.ts` failed on a missing `satori` until `npm ci`. Run `npm ci` before the first test run in an old worktree. A rule in `CLAUDE.md` since 2026-12-03, when it happened a third time, in the main checkout.
 - ECC's skill and agent lists cost about 45,000 tokens in every session (`claude plugin details ecc@ecc`). That is a fifth of a 200k window, so prefer a 1M-context model, and compact between phases.
 - A headless `claude -p --model claude-haiku-5-5` run in a worktree is a cheap way to check what a new session loads: plugins, rules, settings `env`, hooks. One run cost about $0.01.
+- A CMS script can run against a throwaway embedded database. `.pglite` and `db/migrations` resolve from the working directory. Run `<repo>/cms/node_modules/.bin/tsx <repo>/cms/scripts/<x>.mts` with `DATABASE_URL=` from a scratch `X/cms`, with `X/db` linked to the repo's `db/`. That leaves `cms/.pglite` and `cms/.env` alone. Python's `pty` module types into an interactive prompt like a person and records the screen.
+- GateGuard refuses the first touch of every file, scratchpad files and new files included. Facts written before the call don't count. Send the first edits of several files in one batch, take the refusals, give the facts for all of them, and resend the batch.
