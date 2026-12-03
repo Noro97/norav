@@ -47,7 +47,9 @@ export function askHidden(question: string, streams: PromptStreams): Promise<str
 
 // Tab, Escape and arrow keys end up in the line as these. The sign-in form
 // can't take them, so a password holding one couldn't be used to sign in.
-const CONTROL_CHARACTER = /[\x00-\x1f\x7f]/
+function hasControlCharacter(text: string): boolean {
+  return [...text].some((char) => char < ' ' || char === '\u007f')
+}
 
 export function checkNewPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
@@ -55,7 +57,7 @@ export function checkNewPassword(password: string): void {
       `Use at least ${MIN_PASSWORD_LENGTH} characters — this account can edit the live site.`,
     )
   }
-  if (CONTROL_CHARACTER.test(password)) {
+  if (hasControlCharacter(password)) {
     throw new PasswordInputError(
       "Tab, Escape and other control keys can't be typed at the sign-in form. Nothing changed.",
     )
