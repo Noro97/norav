@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   askHidden,
   askNewPassword,
-  checkPasswordLength,
+  checkNewPassword,
+  checkPasswordFlag,
   MIN_PASSWORD_LENGTH,
   PasswordInputError,
 } from '../password-prompt'
@@ -139,6 +140,13 @@ describe('askNewPassword', () => {
     expect(screen()).toBe('Password: \n')
   })
 
+  it('refuses a Tab before asking again, since the sign-in form cannot take one', async () => {
+    const { streams, screen } = fakeTerminal([`${PASSWORD}\t\r`, `${PASSWORD}\t\r`])
+
+    await expect(askNewPassword('Password: ', streams)).rejects.toThrow(PasswordInputError)
+    expect(screen()).toBe('Password: \n')
+  })
+
   it('asks once when the input is piped', async () => {
     const { streams, input, screen } = fakeTerminal([], false)
     const password = askNewPassword('Password: ', streams)
@@ -150,11 +158,35 @@ describe('askNewPassword', () => {
   })
 })
 
-describe('checkPasswordLength', () => {
+describe('checkNewPassword', () => {
   it(`accepts ${MIN_PASSWORD_LENGTH} characters and refuses one fewer`, () => {
-    expect(() => checkPasswordLength('x'.repeat(MIN_PASSWORD_LENGTH))).not.toThrow()
-    expect(() => checkPasswordLength('x'.repeat(MIN_PASSWORD_LENGTH - 1))).toThrow(
+    expect(() => checkNewPassword('x'.repeat(MIN_PASSWORD_LENGTH))).not.toThrow()
+    expect(() => checkNewPassword('x'.repeat(MIN_PASSWORD_LENGTH - 1))).toThrow(
       PasswordInputError,
     )
+  })
+
+  it('refuses control characters such as Tab and Escape', () => {
+    expect(() => checkNewPassword(`${PASSWORD}\t`)).toThrow(PasswordInputError)
+    expect(() => checkNewPassword(`${PASSWORD}\x1b[D`)).toThrow(PasswordInputError)
+  })
+
+  it('accepts spaces and letters beyond ASCII', () => {
+    expect(() => checkNewPassword('пароль для входа')).not.toThrow()
+  })
+})
+
+describe('checkPasswordFlag', () => {
+  it('refuses --password for the live account, however long', () => {
+    // npm prints the command line back, so the flag would put it on screen.
+    expect(() => checkPasswordFlag(PASSWORD, true)).toThrow(PasswordInputError)
+  })
+
+  it('accepts --password for the embedded database', () => {
+    expect(() => checkPasswordFlag(PASSWORD, false)).not.toThrow()
+  })
+
+  it('still checks the password for the embedded database', () => {
+    expect(() => checkPasswordFlag('short', false)).toThrow(PasswordInputError)
   })
 })
