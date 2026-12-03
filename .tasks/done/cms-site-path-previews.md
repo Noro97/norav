@@ -42,7 +42,7 @@ No reviewer found anything CRITICAL or HIGH.
 
 ## How it was verified
 
-- `npm --prefix cms run typecheck`, `npm --prefix cms test` (18 files, 124 tests) and `npm --prefix cms run build`, which lints.
+- `npm --prefix cms run typecheck`, `npm --prefix cms test` (19 files, 145 tests, rebased on `main` with #162) and `npm --prefix cms run build`, which lints.
 - The built output has no `SITE_CANONICAL_ORIGIN` left: Next replaced it with the literal. Server routes still read `process.env.SITE_ORIGIN` at runtime.
 - **The admin, on `dev:local`,** at desktop width and at 375 px, signed in as a test account on the embedded database:
   - The Lab entry's poster `/assets/lab/camera-v1.webp` loaded from norav.dev.
