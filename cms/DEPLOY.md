@@ -46,7 +46,7 @@ New Vercel project, same repository, **Root Directory `cms`**.
 | Variable | Required | What it does |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Without it the app falls back to the embedded database, which on a serverless filesystem means losing everything between requests |
-| `SITE_ORIGIN` | yes | The origin allowed to read the content API. `*` if unset — fine locally, wrong in production |
+| `SITE_ORIGIN` | yes | The origin allowed to read the content API. `*` if unset — fine locally, wrong in production. A comma-separated list; the first entry is the site's address, which the build also bakes into the admin so `/og/…` and other public-folder paths preview from the site. Changing it takes a redeploy |
 | `CMS_PUBLIC_URL` | with local media | Absolute origin, used to build URLs for uploads the CMS serves itself |
 | `BLOB_READ_WRITE_TOKEN` | for uploads | Vercel Blob. Without it uploads go to the container's disk and vanish on redeploy |
 | `SITE_DEPLOY_HOOK_URL` | optional | Publishing asks the site to rebuild. Without it the site still picks up new content, one page load later |

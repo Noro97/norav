@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { canonicalSiteOrigin, DEFAULT_SITE_ORIGIN, siteOrigins } from './site-origin'
 
 /**
  * One response shape for the whole API: `{ data }` on success, `{ error }` on
@@ -61,20 +62,12 @@ export function isSameOrigin(request: Request): boolean {
  * SITE_ORIGIN=https://norav.dev,http://localhost:5173
  */
 function allowedOrigins(): string[] {
-  return (process.env.SITE_ORIGIN ?? '')
-    .split(',')
-    .map((origin) => origin.trim().replace(/\/$/, ''))
-    .filter(Boolean)
+  return siteOrigins(process.env.SITE_ORIGIN)
 }
 
-/**
- * The site's canonical address — the first entry, the one links are meant to
- * point at. Anything that builds a URL needs exactly one origin, and handing it
- * the whole list produces `https://norav.dev,http://localhost:5173/...`, which
- * resolves to nothing.
- */
-export function canonicalOrigin(fallback = 'https://norav.dev'): string {
-  return allowedOrigins()[0] ?? fallback
+/** The site's canonical address: see `canonicalSiteOrigin`. */
+export function canonicalOrigin(fallback = DEFAULT_SITE_ORIGIN): string {
+  return canonicalSiteOrigin(process.env.SITE_ORIGIN, fallback)
 }
 
 export function withCors(response: NextResponse, request?: Request): NextResponse {

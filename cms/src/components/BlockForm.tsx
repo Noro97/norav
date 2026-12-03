@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { getAtPath } from '@norav/content-schema'
 import { usePages } from './PagesContext'
 import { MediaPicker } from './MediaPicker'
-import { mediaDisplaySrc, mediaRefId, toMediaRef } from '@/lib/media-refs'
+import { mediaDisplaySrc, mediaThumbnailSrc, toMediaRef } from '@/lib/media-refs'
 import { Modal } from './Modal'
 
 /**
@@ -358,11 +358,9 @@ function RepeaterField({
    * URL: that guess drew a social link's profile address as a broken image.
    */
   const thumbnail = (row: Record<string, unknown>): string | null => {
-    for (const value of mediaFields.map((field) => row[field])) {
-      if (mediaRefId(value)) return mediaDisplaySrc(value as string)
-      if (typeof value === 'string' && /^https?:\/\//.test(value) && !/\.pdf$/i.test(value)) {
-        return value
-      }
+    for (const field of mediaFields) {
+      const src = mediaThumbnailSrc(row[field])
+      if (src) return src
     }
     return null
   }

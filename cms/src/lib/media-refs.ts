@@ -10,6 +10,8 @@
  * Plain URLs and paths still work — the images that predate the library live
  * in the site's public folder and are referenced by path.
  */
+import { DEFAULT_SITE_ORIGIN } from './site-origin'
+
 const REF = /^media:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
 
 export function toMediaRef(id: string): string {
@@ -21,13 +23,38 @@ export function mediaRefId(value: unknown): string | null {
   return typeof value === 'string' ? (REF.exec(value)?.[1]?.toLowerCase() ?? null) : null
 }
 
+// One leading slash, not two: `//host/x` and `/\host/x` (browsers read the
+// backslash as a slash) already name a host of their own.
+const SITE_PATH = /^\/(?![/\\])/
+
 /**
  * Where the admin can show a value as an image. A reference goes through a
  * redirect, so a thumbnail follows a replaced file without the form knowing.
+ * A path is a file in the site's public folder, so it is shown from the site:
+ * resolved against the admin's own origin it would find nothing.
+ *
+ * The site's origin is inlined by `next.config.ts` at build time. Read it here,
+ * by its full name, when the function runs: Next replaces that exact text, and
+ * tests set it between calls.
  */
-export function mediaDisplaySrc(value: string): string {
+export function mediaDisplaySrc(
+  value: string,
+  site: string = process.env.SITE_CANONICAL_ORIGIN || DEFAULT_SITE_ORIGIN,
+): string {
   const id = mediaRefId(value)
-  return id ? `/api/admin/media/${id}/file` : value
+  if (id) return `/api/admin/media/${id}/file`
+  return SITE_PATH.test(value) ? `${site}${value}` : value
+}
+
+/**
+ * What a repeater row shows as its picture, or null for a value that isn't an
+ * image the admin can draw: plain text, a PDF, an address of some other kind.
+ */
+export function mediaThumbnailSrc(value: unknown, site?: string): string | null {
+  if (typeof value !== 'string') return null
+  if (mediaRefId(value)) return mediaDisplaySrc(value, site)
+  if (/\.pdf$/i.test(value)) return null
+  return /^https?:\/\//.test(value) || SITE_PATH.test(value) ? mediaDisplaySrc(value, site) : null
 }
 
 export interface UnresolvedRef {
