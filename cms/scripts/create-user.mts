@@ -4,20 +4,21 @@
  *   npm run user:add -- --email you@example.com
  *
  * It asks for the password twice and shows nothing as it's typed. Piped input
- * is read once. `--password '…'` still works, but it stays in shell history and
- * shows in `ps`. That writes to the embedded database;
- * `npm run user:add:production` is the one that touches the live account.
+ * is read once. `--password '…'` works for the embedded database only: npm
+ * prints it back, the shell keeps it, and `ps` shows it. That writes to the
+ * embedded database; `npm run user:add:production` is the one that touches the
+ * live account.
  */
 import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
 import { hashPassword } from '../src/lib/password'
-import { askNewPassword, checkPasswordLength, PasswordInputError } from '../src/lib/password-prompt'
+import { askNewPassword, checkPasswordFlag, PasswordInputError } from '../src/lib/password-prompt'
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
   return index === -1 ? undefined : process.argv[index + 1]
 }
 
-assertIntendedDatabase('user:add')
+const toProduction = assertIntendedDatabase('user:add')
 await assertExclusiveLocalDb()
 
 const email = arg('email')
@@ -35,7 +36,7 @@ async function readPassword(email: string): Promise<string> {
       terminal: process.stdin.isTTY === true,
     })
   }
-  checkPasswordLength(given)
+  checkPasswordFlag(given, toProduction)
   return given
 }
 

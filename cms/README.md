@@ -162,8 +162,8 @@ npm --prefix cms run user:add:production -- --email you@example.com   # the live
 ```
 
 `user:add` asks for the password twice and shows nothing as it's typed. Piped
-input is read once. `--password '…'` works too, but it stays in shell history
-and shows in `ps`.
+input is read once. `--password '…'` works for the embedded database only:
+npm prints it back, the shell keeps it, and `ps` shows it.
 
 A clean slate — wipes the embedded database and rebuilds it from the seed and
 the frozen migration inputs — never touches production, whatever `.env` says:

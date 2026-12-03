@@ -45,12 +45,31 @@ export function askHidden(question: string, streams: PromptStreams): Promise<str
   })
 }
 
-export function checkPasswordLength(password: string): void {
+// Tab, Escape and arrow keys end up in the line as these. The sign-in form
+// can't take them, so a password holding one couldn't be used to sign in.
+const CONTROL_CHARACTER = /[\x00-\x1f\x7f]/
+
+export function checkNewPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new PasswordInputError(
       `Use at least ${MIN_PASSWORD_LENGTH} characters — this account can edit the live site.`,
     )
   }
+  if (CONTROL_CHARACTER.test(password)) {
+    throw new PasswordInputError(
+      "Tab, Escape and other control keys can't be typed at the sign-in form. Nothing changed.",
+    )
+  }
+}
+
+/** npm prints the command line back, so the flag puts the password on screen. */
+export function checkPasswordFlag(password: string, toProduction: boolean): void {
+  if (toProduction) {
+    throw new PasswordInputError(
+      'Leave out --password for the live account: npm prints it back. You will be asked instead.',
+    )
+  }
+  checkNewPassword(password)
 }
 
 /**
@@ -59,7 +78,7 @@ export function checkPasswordLength(password: string): void {
  */
 export async function askNewPassword(question: string, streams: PromptStreams): Promise<string> {
   const password = await askHidden(question, streams)
-  checkPasswordLength(password)
+  checkNewPassword(password)
   if (!streams.terminal) return password
 
   const again = await askHidden('Same password again: ', streams)
