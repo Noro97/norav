@@ -19,7 +19,23 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** No session is planned after S12; the follow-ups are at the end of `.tasks/done/S12-extras.md`. Three were done on 2026-11-28 and 29, in `.tasks/done/S12-followups.md`: the terminal's strings and MerchForge at 320 and 375 px are fixed, and `/work/norav` gives the home page's LCP as under a second since version 35. S12:
+**Milestone 3 is planned, 2026-12-04, and S13 is next.** Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
+
+| Session | Status |
+| --- | --- |
+| S13 Guardrails and room | Next |
+| S14 Motion system | Planned |
+| S15 Diagram kit and the publish pipeline | Planned |
+| S16 The queue and the contract | Planned |
+| S17 The Lab specimen | Planned |
+| S18 The work index comes alive | Planned |
+| S19 Evidence and time | Planned |
+| S20 Between pages | Planned |
+| S21 Covers, one renderer, translations | Planned |
+| S22 Demo pages | Planned |
+| S23 Terminal, sweep and close | Planned |
+
+**Milestone 1 is done, 2026-11-21. Milestone 2 is done, 2026-11-28: S9 on 2026-11-22, S10 on 2026-11-23, S11 and S12 on 2026-11-28.** The follow-ups are at the end of `.tasks/done/S12-extras.md`. Three were done on 2026-11-28 and 29, in `.tasks/done/S12-followups.md`: the terminal's strings and MerchForge at 320 and 375 px are fixed, and `/work/norav` gives the home page's LCP as under a second since version 35. S12:
 - the site is in Russian at `/ru`, version 34;
 - the first post is live at `/writing/baked-content` (English, linked from the footer and `/work/norav`);
 - the baked snapshot left the entry chunk, one chunk per language;
@@ -242,11 +258,27 @@ Nothing.
 
 ## Owner's open items
 
+None of these block Milestone 3.
+
+- Optional: generate the Lab plate from `docs/plan/asset-prompts.md`, section 3. If it exists by S17, it becomes the specimen's poster.
+- Set `SITE_DEPLOY_HOOK_URL` where a session's `release:production` reads it, so a publish rebuilds the site without a snapshot PR (G2).
+- Only if Vercel ignores `engines` after S13: set Node 26 in the `norav` and `norav-cms` projects (G6).
 - Collect two real testimonials. They don't block anything.
 - Content backups are on the Desktop and can go whenever you like, since production has moved on:
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused;
   - one from the Lab link, `norav-content-2026-12-04-lab.dump`, version 35. A session's delete was refused again.
+
+## Decided 2026-12-04: Milestone 3
+
+The owner asked for one document covering what's done, what's left, what to change and where to start, with the site to become "the best, full of interactive and creative components, animation, illustrations and assets". Three grilling rounds settled the following, and the owner approved the plan.
+
+- **Format.** The plan in English in `docs/plan/`, and a Russian version for the owner as a Claude Doc, which stays untracked. Milestone 3 is eleven short sessions, one PR each, starting each other (D24).
+- **Rich but fast.** The live median LCP of `/` stays under 1.0 s, the bundle budgets and reduced-motion support stay, and anything heavy loads after first paint (D11, changed under G7).
+- **Engineered and alive.** One purposeful animated or interactive idea per section, the demos still the main signature, joined by systems drawn in code (D4 and D5, changed under G7).
+- **WebGL** on the hiring path only after first paint, on visibility, behind a poster, off under reduced motion, Save-Data and on low-end devices, one context per page. The site's own WebGL2 helper, no 3D library (D11).
+- **Assets.** Drawn in code first. Generated images stay atmosphere only, made by the owner from a session's prompts. 3D is built in code or comes from a CC0 model with its licence recorded; the Lab's scans aren't used (D12).
+- **Copy.** What's published stays. New words are only short captions and labels in English and Russian, traced to `facts.md` or published copy, with one review in each session that adds them: S15, S16 and S20.
 
 ## Decided 2026-12-04: the footer links to the Lab, and the router keeps to its own pages
 
@@ -351,7 +383,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 
 - **Lab:** ten exhibits are Russian-first and stay out (aero, aether, black-hole, chronos, cyber-city, echoes, forma, nexus, and most of neon-os); translating them would widen the set. Auto-fix could not be turned on for Norav PRs from a session started in the `creative-lab` folder, so S7 watched them by hand.
 - Collection rows and settings keep revisions like sections do, with no screen to read them. Nobody has asked for one.
-- **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20.
+- **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20 (→ S13 moves this site to 26).
 
 - `npm audit` still reports two causes in `cms/`, both pinned upstream and neither reachable here. Next 15 pins `postcss` 8.4.31, which only runs at build time on the CMS's own CSS. `@vercel/cli-config` pins `zod` 4.1.11, and only parses local CLI config files. Checked in S8: unchanged, and the fixes are now majors, Next 16 and `@vercel/blob` 2.4. The site's 10 moderate reports are `minimatch` inside `eslint` and `typescript-eslint`, which are dev tools, and `npm audit` only offers a major-version change.
 - `.env.example`'s comment on `CMS_URL` doesn't mention that `/api/chat` reads it at runtime too. Sessions don't open `.env*` files, so the owner or a rule change has to fix it.
@@ -360,18 +392,18 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - The seed data no longer holds banned claims, but `seed.mts`, `import-content.mts` and `legacy-i18n` still hold other old copy. No published page uses them, and S8's scan should catch the rest.
 - No local setup has a blob store, so a change to direct upload can only be tested for real on production. The token, the checks and the recording have tests.
 - Migrations 0016–0027 hold old copy, and they are append-only, so a brand-new database still gets it in its drafts. 0034 rewrites what the live pages show, and leaves a database with no hero untouched.
-- Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`).
-- A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule.
+- Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`). → S23 removes the four, with `capabilities` and `proof_detail`, in two steps.
+- A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule. → S14 tests every class.
 - The terminal's `neofetch` says "Shell: zsh 5.9" because its published title bar and status line say zsh. The lines that name libraries, versions and the package count are checked against `package.json` by `terminal-strings.test.ts`; the `ls` tags are not.
-- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28). CI fails only above 1.5 s, so nothing turns red between 1.0 and 1.5 s: measure `/` live after any change that could move it.
-- The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own.
+- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28). CI fails only above 1.5 s, so nothing turns red between 1.0 and 1.5 s: measure `/` live after any change that could move it. → S13 adds `npm run measure:live` and a CI threshold from CI's own median.
+- The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own. → S21 makes `release` warn when English changed and Russian didn't.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.
 - Fonts: fontsource's Latin files, plus seven Cyrillic faces in `src/styles/cyrillic-fonts.css` that carry their own `unicode-range`, since fontsource's per-subset files carry none. A page fetches the Cyrillic ones only where it draws Cyrillic.
 - A page published since the last build returns 404 with the right content until the rebuild finishes, and its `noindex` from `404.html` stays until the next full load. A publish triggers that rebuild, so the window is short.
-- Share cards: `/` uses `/og.png`, drawn by Chrome in `scripts/generate-share-card.mjs` and committed. Every other page gets `/og/<slug>.png`, drawn at build time by `scripts/share-cards.mjs` (satori and resvg, since Vercel has no Chrome). Two renderers for one look: redrawing `og.png` with satori would leave one. A post with no cover gets `/og/writing/<slug>.png`, with its own title. A Russian page gets `/og/ru/<slug>.png`, the home page included, since `og.png` is English (S12).
-- The Lab teaser can show a generated plate (`settings.plate` and `content.plateCaption`, both empty). `scripts/duotone-plate.mjs` and `docs/plan/asset-prompts.md` say how to make one.
-- `Capabilities` and `Testimonials`, on no published page, still carry `transition-all` and a glow on hover, which S11's motion review would flag. They're out of the reveal cascade's way; delete or fix them if they're ever placed.
-- A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy.
+- Share cards: `/` uses `/og.png`, drawn by Chrome in `scripts/generate-share-card.mjs` and committed. Every other page gets `/og/<slug>.png`, drawn at build time by `scripts/share-cards.mjs` (satori and resvg, since Vercel has no Chrome). Two renderers for one look: redrawing `og.png` with satori would leave one. A post with no cover gets `/og/writing/<slug>.png`, with its own title. A Russian page gets `/og/ru/<slug>.png`, the home page included, since `og.png` is English (S12). → S21 draws `og.png` with satori too.
+- The Lab teaser can show a generated plate (`settings.plate` and `content.plateCaption`, both empty). `scripts/duotone-plate.mjs` and `docs/plan/asset-prompts.md` say how to make one. Optional since Milestone 3: S17 draws the subject in code, and a plate becomes its poster.
+- `Capabilities` and `Testimonials`, on no published page, still carry `transition-all` and a glow on hover, which S11's motion review would flag. They're out of the reveal cascade's way; delete or fix them if they're ever placed. → S23 removes `Capabilities`; `Testimonials` stays for D19.
+- A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy. → the owner's open items.
 - `cms/scripts/link-block-images.mts` still has a pass for `bento_grid`, which no live row has had since 0034. It finds nothing and does no harm.
 - `npm --prefix cms run import` puts every block on the home page, the layout from before 0012 gave each part of the site its own page. A fresh embedded database therefore doesn't match the live arrangement.
 - `/about`'s photo is the site's own file, `public/assets/img/norayr-avetisyan.webp`, not a library item. Replacing it is a commit, not a CMS upload. The owner was offered a new photo and kept this one.

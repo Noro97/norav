@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-04: An agent's report isn't a source either
+
+Planning Milestone 3, the compacted summary and the planner's notes both started the experience axis at 2020, from the TIRSoft lead role. `facts.md` and the published timeline start at Aug 2018. The planner also named a `useHoverClip` "from the Lab cards" that exists in neither repo. Reading `facts.md` and searching both repos before writing the prompts caught both. This is the second time, after "A summary isn't a source", so it's now part of the facts rule in `CLAUDE.md`.
+
 ### 2026-12-04: Only production proves a link that leaves the app
 
 S7, S9 and the Tech debt entry all said a plain `<a href="/lab/">` was enough. It wasn't: `useRouterLinks` sent every same-origin click to the router, so "Open the Lab", the footer's CV and «Русский» drew this site's NotFound or kept the English copy on norav.dev, while `vite preview` showed nothing wrong, since it has no rewrite or redirect to lose. `curl` passed too, because it never runs the click handler. This is the second time, after "A rewrite pattern can match every page but its index", so it's now a rule in `CLAUDE.md`: click such a link on norav.dev after the merge.

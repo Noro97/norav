@@ -8,6 +8,8 @@ The owner generates the images in the tool they already use. The session reviews
 
 **Status, 2026-11-28:** S11 shipped without the plate. The owner chose not to wait on generating it, and sessions can't run image generators. Everything else here is done: the share cards are live code, and the Lab teaser's plate fields wait in the CMS. To add the plate later, follow sections 3 and 5, then set the image and its caption on the Lab teaser and publish.
 
+**Status, 2026-12-04, Milestone 3:** the plate is optional. S17 draws the same subject, the five vessels, in code as the Lab teaser's WebGL specimen, and a plate, if the owner makes one, becomes its poster. Everything else Milestone 3 adds is drawn in code (section 1.5), so this sheet stays the only place generated images come from.
+
 ---
 
 ## 1. What this site allows
@@ -24,11 +26,17 @@ The site is green `#338316` on deep navy `#010123` (D5). Images are generated in
 
 ### 1.3 The landing page keeps D11
 
-LCP under 1.5s and 95+ in every Lighthouse category on `/`. An image ships only below the fold, lazy, with its size set, and at 120 KB or less. A beautiful image that costs the LCP doesn't ship.
+A live median LCP under 1.0 s and 95+ in every Lighthouse category on `/` (D11, since 2026-12-04; it was 1.5 s). An image ships only below the fold, lazy, with its size set, and at 120 KB or less. A beautiful image that costs the LCP doesn't ship.
 
 ### 1.4 Disclosed where it sits
 
 A generated image beside anything of the owner's carries a visible caption saying it's generated. It takes `alt=""`, because it's decorative and the caption already says what it is. Each file's tool, date and prompt are recorded below, so its source is never a question later.
+
+### 1.5 Drawn in code, and 3D (Milestone 3)
+
+Diagrams, the hero drawing, post covers, the 404 map, demo blueprints and the Lab specimen are drawn in code from the palette's tokens (`milestone-3.md`). They need no generator and no caption, because they show what the copy says, not a picture of a product.
+
+3D comes only from geometry built in code, or from a CC0 model with its source and licence recorded in a file beside it (D12). The Lab's 14 `.glb` scans aren't used: nothing records where they came from.
 
 ---
 
@@ -38,12 +46,12 @@ A generated image beside anything of the owner's carries a visible caption sayin
 | --- | --- | --- |
 | Share card per page, 1200×630 | **Built in code** (section 4) | A link to a case study should unfurl with its own title. Drawn from each page's published title and description, so it needs no generator |
 | P1 · Lab plate, the Lab teaser on `/` | **Generate** (section 3) | The one place the brief allowed plates that still exists: the home page's Lab section. Below the fold, beside exhibits, not beside the hiring work |
-| Hero backdrop, route graph (brief 04) | Cut | D5: the hero is type-led, and its H1 is the LCP element. A backdrop competes with the thesis |
-| Case-study covers (brief 16–20), generated or drawn | Cut | The studies have real footage and screenshots. `/` and `/work` list them as a ruled index with no pictures, on purpose |
-| 404 illustration (brief 07) | Cut | Merely nice. The 404 is a wrong turn, not a page to dwell on |
+| Hero backdrop, route graph (brief 04) | Cut | The H1 is the LCP element, and a generated backdrop competes with the thesis. Since Milestone 3 the hero has a small drawing in code beside it (S14) |
+| Case-study covers (brief 16–20), generated or drawn | Cut | The studies have real footage and screenshots. Since Milestone 3 each has a diagram drawn in code (S15, S16), and the index rows carry schematics and demo clips (S18) |
+| 404 illustration (brief 07) | Drawn in code (S20) | A map of the published pages, built from the snapshot, not generated |
 | Capability and process icons, timeline markers, quote mark (brief 08–15, 21–22) | Cut | The sections they decorated are gone or unpublished |
 | Mark, wordmark, favicon (brief 01–03) | Done | `public/norav-logo.svg`, since S5 |
-| Post cover pattern (brief 24) | Later | No posts before S12 (D19) |
+| Post cover pattern (brief 24) | Drawn in code (S21) | Computed from the post's own sections, seeded by its slug |
 | Plates P2 and P3 (brief, AI-track covers) | Cut | The AI track and its Lab entries don't exist (D6) |
 | A header plate inside the Lab at `/lab` | Not here | `/lab` is Creative-Lab's own app (D7). P1 can be reused there later |
 
