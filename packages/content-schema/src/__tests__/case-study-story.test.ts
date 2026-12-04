@@ -4,6 +4,12 @@ import { getBlockDefinition, validateBlockContent } from '../blocks'
 const definition = getBlockDefinition('case_study')!
 const figure = { image: 'media:x', alt: 'What it shows' }
 
+/** The figures as validation returns them, or none when it refuses. */
+const figuresOf = (content: unknown): Record<string, unknown>[] => {
+  const result = validateBlockContent('case_study', content)
+  return result.ok ? (result.data as { figures: Record<string, unknown>[] }).figures : []
+}
+
 describe('the case_study block', () => {
   it('can be placed more than once, once per study', () => {
     expect(definition.singleton).toBe(false)
@@ -24,6 +30,25 @@ describe('the case_study block', () => {
     expect(validateBlockContent('case_study', { figures: [{ ...figure, video: 'media:y' }] }).ok).toBe(true)
     expect(validateBlockContent('case_study', { figures: [{ alt: 'No poster', video: 'media:y' }] }).ok).toBe(false)
     expect(validateBlockContent('case_study', { figures: [{ image: 'media:x', alt: '' }] }).ok).toBe(false)
+  })
+
+  it('keeps a figure\'s pixel size, so the site can hold its real frame before the file arrives', () => {
+    expect(figuresOf({ figures: [{ ...figure, width: 1600, height: 1000 }] })).toEqual([
+      expect.objectContaining({ width: 1600, height: 1000 }),
+    ])
+  })
+
+  it('adds no size to a figure that has none, so what publish writes today does not change', () => {
+    const [stored] = figuresOf({ figures: [figure] })
+    expect(stored).toBeDefined()
+    expect(stored).not.toHaveProperty('width')
+    expect(stored).not.toHaveProperty('height')
+  })
+
+  it('refuses a size that no file has', () => {
+    for (const size of [{ width: 0, height: 900 }, { width: 1600, height: -1 }, { width: 1600.5, height: 900 }]) {
+      expect(validateBlockContent('case_study', { figures: [{ ...figure, ...size }] }).ok).toBe(false)
+    }
   })
 
   it('refuses a decision with only half of it written', () => {

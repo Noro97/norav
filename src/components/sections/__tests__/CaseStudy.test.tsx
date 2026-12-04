@@ -123,7 +123,24 @@ describe('CaseStudy', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('keeps room for a still before it loads, so what follows stays where it will be', () => {
+  it('keeps the still\'s own frame before it loads, so what follows stays where it will be', () => {
+    withContent({
+      figures: [
+        { image: 'https://blob.example/shot.webp', video: '', alt: 'Library', caption: '', portrait: false, autoplay: false, width: 1600, height: 1000 },
+        { image: '/assets/case-studies/norav/validation-v1.webp', video: '', alt: 'Site file', caption: '', portrait: false, autoplay: false },
+      ],
+    })
+    render(<CaseStudy blockId="a" />)
+
+    for (const name of ['Library', 'Site file']) {
+      const still = screen.getByRole('img', { name })
+      expect(still.style.aspectRatio).toBe('auto 1600 / 1000')
+      expect(still).toHaveAttribute('width', '1600')
+      expect(still).toHaveAttribute('height', '1000')
+    }
+  })
+
+  it('keeps a 16:9 frame, or 9:16 for phone footage, for a still nothing knows the size of', () => {
     withContent({
       figures: [
         { image: '/wide.png', video: '', alt: 'Wide', caption: '', portrait: false, autoplay: false },
@@ -131,8 +148,10 @@ describe('CaseStudy', () => {
       ],
     })
     render(<CaseStudy blockId="a" />)
-    expect(screen.getByRole('img', { name: 'Wide' }).className).toContain('[aspect-ratio:auto_16/9]')
-    expect(screen.getByRole('img', { name: 'Tall' }).className).toContain('[aspect-ratio:auto_9/16]')
+
+    expect(screen.getByRole('img', { name: 'Wide' }).style.aspectRatio).toBe('auto 16 / 9')
+    expect(screen.getByRole('img', { name: 'Tall' }).style.aspectRatio).toBe('auto 9 / 16')
+    expect(screen.getByRole('img', { name: 'Wide' })).not.toHaveAttribute('width')
   })
 
   it('turns a figure with a video into a player, with the image as its poster', () => {
