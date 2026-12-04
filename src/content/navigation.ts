@@ -19,13 +19,25 @@ interface NavigationRow {
 export interface NavItem {
   id: string
   label: string
-  /** A route in this site, or a full URL when `external`. Never a hash. */
+  /** A route in this site, or, when `external`, a full URL or a path the router doesn't serve. Never a hash. */
   href: string
   /** The page the item leads to — what decides whether it is the active one. */
   page: string | null
+  /** A plain link rather than a route: the router has no page for it. */
   external: boolean
+  /** Opens in a new tab: a full URL, which leaves the site. A path like /lab/ loads in this one. */
+  newTab: boolean
   /** Listed in the footer, and not in the menu at the top. */
   footerOnly: boolean
+}
+
+/**
+ * A path on this domain that the router has no page for: /lab/ is another
+ * project, behind a rewrite in vercel.json. It is written as it is in every
+ * language, since nothing here can know whether that project has one.
+ */
+function isSitePath(href: string): boolean {
+  return href.startsWith('/') && !href.startsWith('//')
 }
 
 /**
@@ -78,7 +90,7 @@ export function useNavigation(): NavItem[] {
       const { label, page, anchor, external } = data
       const footerOnly = data.footerOnly === true
       if (external) {
-        items.push({ id, label, href: external, page: null, external: true, footerOnly })
+        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external), footerOnly })
         continue
       }
 
@@ -88,7 +100,7 @@ export function useNavigation(): NavItem[] {
       // used to send Contact there, to a terminal; /contact is a page now.
       if (target === SITE_SLUG) continue
 
-      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, footerOnly })
+      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, newTab: false, footerOnly })
     }
 
     return items

@@ -21,6 +21,9 @@ import { defineCollection } from '../define-collection'
  * ignores it until then.
  *
  * `external` wins when set, for the links that leave: a CV, a profile, a repo.
+ * A full URL opens in a new tab. A path on this domain that the site's router
+ * has no page for, like /lab/ (another project, behind a rewrite), loads in the
+ * same tab and is written as it is in every language.
  *
  * `footerOnly` keeps an item out of the menu at the top and lists it only in
  * the footer: a page worth a link from every page that isn't worth a place in
@@ -29,7 +32,7 @@ import { defineCollection } from '../define-collection'
 const data = z.object({
   /** Slug of the page this points at. Empty when `external` is set. */
   page: z.string().max(120),
-  /** A full URL. Takes precedence over `page` when present. */
+  /** A full URL, or a path the site's router doesn't serve, like /lab/. Takes precedence over `page` when present. */
   external: z.string().max(300),
   /** Listed in the footer, and not in the menu at the top. Absent means both. */
   footerOnly: z.boolean().optional(),
@@ -59,7 +62,7 @@ export const navigationCollection = defineCollection({
       label: 'External link',
       source: 'data',
       localized: false,
-      help: 'A full URL. Set this and the page above is ignored.',
+      help: 'A full URL, which opens in a new tab, or a path like /lab/ that this site has no page for. Set this and the page above is ignored.',
     },
     { field: 'footerOnly', control: 'boolean', label: 'Footer only, not in the menu', source: 'data', localized: false },
   ],

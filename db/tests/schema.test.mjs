@@ -1668,7 +1668,7 @@ await expectError(
         `select e.slug, e.position, e.is_visible, e.data, t.locale, t.data as copy, t.status
            from entries e left join entry_translations t on t.entry_id = e.id
           where e.collection = 'navigation' and e.deleted_at is null
-          order by e.position, t.locale`,
+          order by e.position, e.slug, t.locale`,
       )
     ).rows
   const lab = (rows) => rows.filter((row) => row.slug === 'lab')
@@ -1696,11 +1696,18 @@ await expectError(
     JSON.stringify(lab(after)),
   )
   const writing = after.find((row) => row.slug === 'writing')
-  check('it comes after Writing', Boolean(writing) && lab(after)[0]?.position > writing.position,JSON.stringify([writing?.position, lab(after)[0]?.position]))
+  // bigint arrives as a string, which would compare letter by letter.
   check(
-    'every other link is untouched',
-    JSON.stringify(after.filter((row) => row.slug !== 'lab')) === JSON.stringify(before),
+    'it comes after Writing',
+    Boolean(writing) && Number(lab(after)[0]?.position) > Number(writing.position),
+    JSON.stringify([writing?.position, lab(after)[0]?.position]),
   )
+  check(
+    'no other link, hidden ones included, shares its place, so the order is never a tie',
+    !before.some((row) => row.position === lab(after)[0]?.position),
+    JSON.stringify(before.filter((row) => row.position === lab(after)[0]?.position).map((row) => row.slug)),
+  )
+  check('every other link is untouched', JSON.stringify(after.filter((row) => row.slug !== 'lab')) === JSON.stringify(before))
 
   await db.exec(file)
   check('a second run changes nothing', JSON.stringify(await state()) === JSON.stringify(after))

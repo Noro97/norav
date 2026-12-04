@@ -52,7 +52,13 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
               {links.map((item) => (
                 <li key={item.id}>
                   {item.external ? (
-                    <a href={item.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                    // Plain, so a path the router has no page for, like /lab/, reaches the server.
+                    <a
+                      href={item.href}
+                      target={item.newTab ? '_blank' : undefined}
+                      rel={item.newTab ? 'noopener noreferrer' : undefined}
+                      className={LINK}
+                    >
                       {item.label}
                     </a>
                   ) : (
