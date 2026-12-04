@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -29,8 +29,13 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Built as Vercel builds it. With the CMS's address the entry keeps the idle check
+      # for a newer publish, about 2 KB raw that a build without it drops as dead code,
+      # so the budgets and Lighthouse below measure the file that ships.
       - name: Build
         run: npm run build
+        env:
+          VITE_CMS_URL: https://cms.norav.dev
 
       - name: Bundle size
         run: npm run size:check
@@ -38,14 +43,9 @@ jobs:
       - name: Every route is real HTML
         run: npm run prerender:check
 
-      # @lhci/cli 0.16 needs Node 22. It brings Lighthouse 13, the version behind the
-      # baseline in .tasks/STATE.md: 12 reads about twice as slow on the same build.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      # D11, on the median of three runs. This measures a local server, which reads about
-      # 0.3s under the live site, so a pass doesn't prove the target on production.
+      # D11, on the median of three runs per route, with @lhci/cli 0.16 and Lighthouse 13,
+      # the version behind the baselines in .tasks/STATE.md. This measures a local server,
+      # so a pass doesn't prove the target on production: `npm run measure:live` does.
       - name: Lighthouse
         run: npx -y @lhci/cli@0.16.0 autorun
 
@@ -68,7 +68,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Schema tests (PGlite)
         working-directory: db

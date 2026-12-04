@@ -5,6 +5,9 @@
   "workspaces": [
     "packages/*"
   ],
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "vite",
     "tokens": "node packages/design-tokens/scripts/build.mjs",
