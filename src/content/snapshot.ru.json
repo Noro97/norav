@@ -1174,8 +1174,8 @@
     }
   ],
   "locale": "ru",
-  "version": 35,
-  "checksum": "a5b495a888d7c8475edd0edddb528433f71265e4d4826a74cd63d4ad4f625f77",
+  "version": 36,
+  "checksum": "ea094787cd374fa6a9d38ae8ef366f51c4638da3bdeaa3d4f01911d972dc346d",
   "settings": {
     "site": {},
     "theme": {
@@ -1886,8 +1886,18 @@
           "footerOnly": true
         },
         "slug": "writing"
+      },
+      {
+        "id": "fa8ee19f-eb80-4e7a-8331-8cd6428dd4d3",
+        "data": {
+          "page": "",
+          "label": "Lab",
+          "external": "/lab/",
+          "footerOnly": true
+        },
+        "slug": "lab"
       }
     ]
   },
-  "publishedAt": "2026-11-29T16:05:16.368Z"
+  "publishedAt": "2026-12-04T16:57:10.688Z"
 }

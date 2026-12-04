@@ -14,7 +14,7 @@ How production content changes. **Sessions run this themselves (D21).** The owne
    ```bash
    npm --prefix ~/Desktop/projects/webapp/db ci
    ```
-   If that checkout isn't on `main`, or has changes other than the untracked `norav-logo.svg`, stop and report it.
+   If that checkout isn't on `main`, or has changes other than the untracked `norav-logo.svg`, stop and report it. A session isolated in a worktree is refused any git command there: ask the owner for the pull, and run the rest as written once it's done.
 2. **Note `publishedVersion` and take a backup,** as below. That's the rollback point.
 3. **Rehearse.** Restore the backup into a private Postgres, as below, and apply the migrations there. Point `DATABASE_URL` at it and run `npm run release:production -- --dry-run` from your worktree's `cms/`.
 4. **Read the dry run.** Validation checks shape, not truth, so this list is the only check on what goes live. Every change must be one you expected, and new copy must be what the owner approved. If not, stop and report it (G2).
