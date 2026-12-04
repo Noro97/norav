@@ -11,8 +11,24 @@ vi.mock('@/content/navigation', () => ({
   useNavigation: () => [
     { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, footerOnly: false },
     { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, footerOnly: true },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, footerOnly: true },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, footerOnly: true },
   ],
 }))
+
+/** Clicks a link and says whether something stopped the browser following it, as the router does. */
+const followed = (link: HTMLElement) => {
+  let prevented = true
+  const listen = (event: Event) => {
+    prevented = event.defaultPrevented
+    // jsdom can't load another document; the browser would.
+    event.preventDefault()
+  }
+  document.addEventListener('click', listen)
+  fireEvent.click(link)
+  document.removeEventListener('click', listen)
+  return !prevented
+}
 
 const footer = {
   anchorId: null,
@@ -76,6 +92,26 @@ describe('SiteFooter', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
+  })
+
+  it('leads to the Lab in the same tab, past the router', () => {
+    useContent.mockReturnValue(site(true))
+    renderFooter()
+    const lab = screen.getByRole('link', { name: 'Lab' })
+    expect(lab).toHaveAttribute('href', '/lab/')
+    expect(lab).not.toHaveAttribute('target')
+    expect(lab).not.toHaveAttribute('rel')
+    // The router would draw its NotFound: /lab/ is another project behind a rewrite.
+    expect(followed(lab)).toBe(true)
+    expect(followed(screen.getByRole('link', { name: 'Writing' }))).toBe(false)
+  })
+
+  it('opens a full URL in a new tab', () => {
+    useContent.mockReturnValue(site(true))
+    renderFooter()
+    const repo = screen.getByRole('link', { name: 'Repo' })
+    expect(repo).toHaveAttribute('target', '_blank')
+    expect(repo).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
   it('links the email and the CV', () => {

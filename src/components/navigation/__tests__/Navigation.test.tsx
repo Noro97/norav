@@ -9,6 +9,8 @@ vi.mock('@/content/navigation', async (original) => ({
   useNavigation: () => [
     { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, footerOnly: false },
     { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, footerOnly: true },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, footerOnly: false },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, footerOnly: false },
   ],
 }))
 
@@ -21,6 +23,18 @@ describe('Navigation', () => {
     )
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
     expect(screen.queryByRole('link', { name: 'Writing' })).toBeNull()
+  })
+
+  it('opens a full URL in a new tab, and a path the router has no page for in this one', () => {
+    render(
+      <MemoryRouter>
+        <Navigation />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Repo' })).toHaveAttribute('target', '_blank')
+    const lab = screen.getByRole('link', { name: 'Lab' })
+    expect(lab).toHaveAttribute('href', '/lab/')
+    expect(lab).not.toHaveAttribute('target')
   })
 })
 
