@@ -246,6 +246,16 @@ Nothing.
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
 
+## Decided 2026-12-04: case-study figures hold their file's own frame
+
+- A figure reserves its file's real ratio from the first paint, so nothing below it moves when the file arrives. The old shift was 80 px at 1440 px wide.
+- A library file's size comes from the library at publish, onto the figure's optional `width` and `height`. Nobody types it, and a size stored with a figure is dropped unless the library vouches for it.
+- A site file in `public/assets/case-studies/` is measured by `npm run images:sizes` into `src/content/image-sizes.json`. A test fails until the file matches the folder. Only WebP and PNG: a JPEG is refused, because its header ignores EXIF orientation.
+- Anything else keeps the 16:9 or 9:16 frame, and so does a video's poster.
+- Library rows measured before 2026-12-04 keep the size they were stored with, which ignored orientation. No live figure uses one.
+
+Details are in `.tasks/done/figure-real-ratio.md`.
+
 ## Decided 2026-12-03: ECC
 
 The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. The owner also asked for ECC to keep memory and instructions current: every session now ends with `/ecc:learn-eval`, and "Memory and instructions" in `CLAUDE.md` gives each kind of fact one home. Details are in `.tasks/done/ecc-setup.md`.
@@ -355,7 +365,6 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy.
 - `cms/scripts/link-block-images.mts` still has a pass for `bento_grid`, which no live row has had since 0034. It finds nothing and does no harm.
 - `npm --prefix cms run import` puts every block on the home page, the layout from before 0012 gave each part of the site its own page. A fresh embedded database therefore doesn't match the live arrangement.
-- Case-study figures reserve a 16:9 frame (9:16 for portrait) until the file arrives, then take its own ratio, so a 16:10 still moves what's below it by about 70px, off screen. Width and height in the `case_study` schema would remove even that.
 - `/about`'s photo is the site's own file, `public/assets/img/norayr-avetisyan.webp`, not a library item. Replacing it is a commit, not a CMS upload. The owner was offered a new photo and kept this one.
 
 ## Decisions
