@@ -1658,6 +1658,63 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0044: the footer links to the Lab
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0044_the_footer_links_to_the_lab.sql'), 'utf8')
+  const state = async () =>
+    (
+      await db.query(
+        `select e.slug, e.position, e.is_visible, e.data, t.locale, t.data as copy, t.status
+           from entries e left join entry_translations t on t.entry_id = e.id
+          where e.collection = 'navigation' and e.deleted_at is null
+          order by e.position, e.slug, t.locale`,
+      )
+    ).rows
+  const lab = (rows) => rows.filter((row) => row.slug === 'lab')
+
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+
+  // Section 1 applied 0044 to an empty database, before the fixtures gave it a hero.
+  check('the first pass, on a database with no site, added no Lab link', lab(before).length === 0, JSON.stringify(lab(before)))
+  check(
+    "the Lab is a visible footer-only link to /lab/, which the site's router doesn't serve",
+    lab(after).length === 2 &&
+      lab(after).every(
+        (row) => row.is_visible && row.data.page === '' && row.data.external === '/lab/' && row.data.footerOnly === true,
+      ),
+    JSON.stringify(lab(after)),
+  )
+  check(
+    'it says Lab in English and in Russian, ready to publish',
+    JSON.stringify(lab(after).map((row) => [row.locale, row.copy?.label, row.status])) ===
+      JSON.stringify([
+        ['en', 'Lab', 'ready'],
+        ['ru', 'Lab', 'ready'],
+      ]),
+    JSON.stringify(lab(after)),
+  )
+  const writing = after.find((row) => row.slug === 'writing')
+  // bigint arrives as a string, which would compare letter by letter.
+  check(
+    'it comes after Writing',
+    Boolean(writing) && Number(lab(after)[0]?.position) > Number(writing.position),
+    JSON.stringify([writing?.position, lab(after)[0]?.position]),
+  )
+  check(
+    'no other link, hidden ones included, shares its place, so the order is never a tie',
+    !before.some((row) => row.position === lab(after)[0]?.position),
+    JSON.stringify(before.filter((row) => row.position === lab(after)[0]?.position).map((row) => row.slug)),
+  )
+  check('every other link is untouched', JSON.stringify(after.filter((row) => row.slug !== 'lab')) === JSON.stringify(before))
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { activeNavItem, resolveTarget } from '../navigation'
+import { renderHook } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { activeNavItem, resolveTarget, useNavigation } from '../navigation'
+
+const content = vi.hoisted(() => ({
+  rows: [] as { id: string; data: Record<string, unknown> }[],
+  locale: 'en',
+}))
+vi.mock('../ContentProvider', () => ({
+  useCollection: () => content.rows,
+  useContent: () => ({ locale: content.locale, snapshot: { pages: [{ slug: 'home', blocks: [{ anchorId: 'hero' }] }] } }),
+  useAnchorPages: () => new Map(),
+}))
 
 const pages = [
   { slug: 'home', blocks: [{ anchorId: 'hero' }] },
@@ -52,6 +63,38 @@ describe('resolveTarget', () => {
   })
 })
 
+describe('useNavigation', () => {
+  const item = (external: string, locale = 'en') => {
+    content.locale = locale
+    content.rows = [{ id: 'x', data: { label: 'X', page: '', external, footerOnly: true } }]
+    return renderHook(() => useNavigation()).result.current[0]
+  }
+
+  it('opens a full URL in a new tab', () => {
+    expect(item('https://github.com/Noro97')).toMatchObject({ href: 'https://github.com/Noro97', external: true, newTab: true })
+  })
+
+  it('opens a protocol-relative address in a new tab, since it names another host', () => {
+    expect(item('//example.com/x')).toMatchObject({ external: true, newTab: true })
+    // Browsers read a backslash there as a slash, and drop a tab or a newline from any address.
+    expect(item('/\\example.com/x')).toMatchObject({ external: true, newTab: true })
+    expect(item('/\t/example.com/x')).toMatchObject({ external: true, newTab: true })
+    expect(item('/\n/example.com/x')).toMatchObject({ external: true, newTab: true })
+  })
+
+  it("loads a path this site doesn't route in the same tab, as written in either language", () => {
+    // /lab/ is another project behind a rewrite, in English only.
+    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false, footerOnly: true })
+    expect(item('/lab/', 'ru')).toMatchObject({ href: '/lab/', external: true, newTab: false })
+  })
+
+  it('leads a page item to its route, in the same tab', () => {
+    content.locale = 'en'
+    content.rows = [{ id: 'home', data: { label: 'Home', page: 'home', external: '' } }]
+    expect(renderHook(() => useNavigation()).result.current[0]).toMatchObject({ href: '/', external: false, newTab: false })
+  })
+})
+
 describe('activeNavItem', () => {
   const item = (id: string, page: string | null) => ({
     id,
@@ -59,6 +102,7 @@ describe('activeNavItem', () => {
     href: page ? `/${page}` : 'https://example.com',
     page,
     external: page === null,
+    newTab: page === null,
     footerOnly: false,
   })
   const items = [
