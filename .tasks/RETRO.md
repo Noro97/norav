@@ -4,6 +4,22 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-04: Localhost hides what happens while a file loads
+
+Every still on `/work/norav` was already loaded when the browser pane first read the page, so the frame it holds before the file arrives couldn't be measured that way. A copy of the figure pointed at a local port that accepts and never answers held its pre-load box: 801 px on this branch, 721 px with `main`'s classes, so the old shift was 80 px. This is the third time local files arrived too fast to show a fault, after the stills in "Check media loading in a real Chrome" and the held lazy chunks for hydration races. It's now a rule in `CLAUDE.md`. The method is in the Tool notes.
+
+### 2026-12-04: A brief's route can miss what's published
+
+The brief said to have publish carry the library item's width and height. Version 35's case-study figures are all site paths in `public/assets/case-studies/`, so that alone would have changed nothing on the live pages. Reading the baked snapshot first showed it, and the site now measures its own files as well. The rule is "Start here" in `CLAUDE.md`: check a claim against the code and production, a brief's claims included.
+
+### 2026-12-04: A field publish adds must be in the schema
+
+`withFigureSizes` writes `width` and `height` after validation. A restore runs each block through the schema again and keeps what it parsed (`publish-restore.ts`), and a Zod object drops keys it doesn't know. A field that publish adds but the schema lacks would therefore vanish on the first restore. It has to be in the schema, `.optional()` with no default, so nothing else changes.
+
+### 2026-12-04: A summary isn't a source
+
+After the context was compacted, the first draft of this session's done file described two review findings that neither reviewer had made. The summary only said "two LOW notes", and the rest was filled in from memory. The transcript had the real findings. After a compaction, take findings and numbers from the transcript or run the check again.
+
 ### 2026-12-03: A script nothing checks drifts from the registry
 
 `npm --prefix cms run import` threw on `tech_marquee` once #128 removed it with `bento_grid` and `projects_intro`, and `db:reset` left a fresh database with the seed and four blocks. Nothing could have caught it: `cms/scripts/*.mts` is outside `tsc`'s `**/*.ts` and vitest's `src/**/*.test.ts`. This is the second time, after "The CMS is linted only by its build", so it's now a rule in `CLAUDE.md`. The import's build and checks are in `cms/src/lib/import-content.ts`, where a test fails if the registry loses a type the import places.
@@ -383,3 +399,5 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - The browser pane's `form_input` sets a `<select>` without firing React's `onChange`, and typing into a closed select does nothing. Set it with `HTMLSelectElement.prototype`'s `value` setter and dispatch a bubbling `change`. The CMS's section picker then still needs its Add button.
 - An old worktree's `cms/.pglite` lags `main`: opening it applies the missing migrations, and its content can predate newer block types (no `case_study` there on 2026-12-03). To check the admin, make a test account with `npm --prefix cms run user:add -- --email qa@example.test --password "$(cat <scratch file>)"`, add a section for the check, and remove it afterwards.
 - The CMS's `next dev` console always holds React DevTools and Fast Refresh lines. For the admin, "empty console" means no errors or warnings after a reload.
+- To measure the frame an image holds before it loads, run a local server that accepts connections and never answers (a Python socket loop on a spare port). In the page, clone the figure, point the clone's `src` at that port, and compare its height with the loaded original's. Compare heights, not `top`: `getBoundingClientRect` includes the reveal's 8 px rise, and the reveal also logged a small layout shift on a first load at 375 px. A warm reload showed none.
+- A CMS test on PGlite with every migration applied has no published pages, because the content migrations do nothing on a database without a live hero. Insert the pages and blocks the test needs, as `publish-figure-sizes.test.ts` does.

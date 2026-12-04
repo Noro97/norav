@@ -16,6 +16,7 @@ import {
   type SnapshotPage,
 } from '@norav/content-schema'
 import { query } from './db'
+import { withFigureSizes, type PixelSize } from './figure-sizes'
 import { resolveMediaRefs } from './media-refs'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
 
@@ -110,10 +111,17 @@ export async function buildPublication(): Promise<PublishResult> {
 
   // Content names library files by id; the site gets the URL each has now.
   // Only live rows: a reference to a deleted file is a hole, not a URL.
-  const media = await query<{ id: string; url: string }>(
-    `select id, url from media where deleted_at is null`,
+  const media = await query<{ id: string; url: string; width: number | null; height: number | null }>(
+    `select id, url, width, height from media where deleted_at is null`,
   )
   const mediaUrls = new Map(media.map((row) => [row.id, row.url]))
+  // What the library measured at upload, so a figure can hold its frame before
+  // the file arrives. A file it could not measure has no entry.
+  const mediaSizes = new Map(
+    media.flatMap((row): [string, PixelSize][] =>
+      row.width && row.height ? [[row.id, { width: row.width, height: row.height }]] : [],
+    ),
+  )
 
   const problems: PublishProblem[] = []
   /** Resolves a value's references, recording any that point at nothing. */
@@ -212,15 +220,13 @@ export async function buildPublication(): Promise<PublishResult> {
           continue
         }
 
+        // Sizes first, while a figure still names its file by id.
+        const sized = withFigureSizes(block.type, result.data as Record<string, unknown>, mediaSizes)
         pageBlocks.push({
           id: block.id,
           type: block.type,
           anchorId: block.anchor_id,
-          content: withMedia(result.data as Record<string, unknown>, {
-            page: page.slug,
-            block: block.type,
-            locale,
-          }),
+          content: withMedia(sized, { page: page.slug, block: block.type, locale }),
           settings: withMedia(block.settings, { page: page.slug, block: block.type, locale }),
         })
       }

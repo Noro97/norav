@@ -25,6 +25,14 @@ const figure = z.object({
   portrait: z.boolean().default(false),
   /** Plays silently while on screen, unless the visitor asked for less motion. Otherwise it waits for a click. */
   autoplay: z.boolean().default(false),
+  /**
+   * The image's pixel size, so the page holds its real frame before the file arrives.
+   * Publish copies it from the media library; nobody types it, so the form has no
+   * input for it. Optional with no default: a figure without one publishes exactly
+   * as it did before these fields existed.
+   */
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
 })
 
 const content = z.object({

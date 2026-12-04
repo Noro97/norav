@@ -45,7 +45,10 @@ export async function inspectFile(
   try {
     const sharp = (await import('sharp')).default
     const metadata = await sharp(bytes).metadata()
-    return { width: metadata.width ?? null, height: metadata.height ?? null }
+    // The size it's shown at: a phone photo stored on its side is turned by its
+    // EXIF orientation, and a figure's frame has to match what the browser draws.
+    const shown = metadata.autoOrient ?? metadata
+    return { width: shown.width ?? null, height: shown.height ?? null }
   } catch (error) {
     console.warn('[media] could not read dimensions', error)
     return { width: null, height: null }

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
+import { figureFrame } from '@/content/figure-frame'
 import { VideoPlayer } from '@/components/ui/VideoPlayer'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyStoryContent } from '@norav/content-schema'
@@ -21,6 +22,7 @@ type Figure = CaseStudyStoryContent['figures'][number]
 
 // Phone footage sits three to a row from md up; a landscape capture takes the row.
 function CaseStudyFigure({ figure }: { figure: Figure }) {
+  const frame = figureFrame(figure)
   return (
     <figure className={`story-part ${figure.portrait ? '' : 'md:col-span-3'}`}>
       {figure.video ? (
@@ -35,13 +37,16 @@ function CaseStudyFigure({ figure }: { figure: Figure }) {
         <img
           src={figure.image}
           alt={figure.alt}
+          width={frame.width}
+          height={frame.height}
           loading="lazy"
           decoding="async"
-          // Holds a frame's worth of space until the file arrives, then takes the
-          // file's own ratio. Without it a lazy still is zero high, and everything
-          // below it, an autoplay clip included, sits closer to the screen than it is.
-          className={`w-full rounded-2xl border border-tertiary-ink/[0.08] ${
-            figure.portrait ? 'mx-auto max-h-[80vh] object-contain [aspect-ratio:auto_9/16]' : '[aspect-ratio:auto_16/9]'
+          // Holds the file's own frame before it arrives. Without it a lazy still is
+          // zero high, and everything below it, an autoplay clip included, sits
+          // closer to the screen than it is.
+          style={{ aspectRatio: frame.aspectRatio }}
+          className={`w-full rounded-2xl border border-tertiary-ink/[0.08]${
+            figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''
           }`}
         />
       )}

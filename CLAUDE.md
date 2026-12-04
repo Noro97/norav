@@ -46,7 +46,7 @@ npm --prefix db install
 npm --prefix db test
 ```
 
-CI runs all of these on Node 20. `.claude/launch.json` defines the `site` (5173) and `cms` (3300) dev servers, and `site-built` (4173), which serves `dist` the way Vercel does: real files, then a real 404. Use it for the empty-console and hydration checks.
+CI runs all of these on Node 20. `.claude/launch.json` defines the `site` (5173) and `cms` (3300) dev servers, and `site-built` (4173), which serves `dist` the way Vercel does: real files, then a real 404. Use it for the empty-console and hydration checks. Localhost serves files too fast to show what happens while one loads, so hold the file back (a delayed chunk, `page.route`, or a port that never answers) before calling a layout shift, a loading order or a hydration race fixed.
 
 The shell is zsh on macOS. Quote globs in flags (`--include='*.ts'`), or zsh stops with "no matches found". Read `$?` without a pipe, because zsh has no `PIPESTATUS`. There is no `timeout`: a command run under it exits 127 and prints nothing.
 
