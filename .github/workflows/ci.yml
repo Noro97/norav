@@ -40,6 +40,9 @@ jobs:
       - name: Bundle size
         run: npm run size:check
 
+      - name: Lazy chunks stay lazy, and within their budgets
+        run: npm run chunks:check
+
       - name: Every route is real HTML
         run: npm run prerender:check
 

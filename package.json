@@ -18,6 +18,7 @@
     "prebuild": "node scripts/fetch-content.mjs && node scripts/generate-sitemap.mjs",
     "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.cache/prerender --emptyOutDir && node scripts/prerender.mjs",
     "size:check": "node scripts/check-bundle-size.mjs",
+    "chunks:check": "node scripts/check-chunks.mjs",
     "prerender:check": "node scripts/check-prerender.mjs",
     "lint": "eslint src packages server api vite-api-plugin.ts vite-profile-plugin.ts vite-preview-plugin.ts vite.config.ts --max-warnings=0",
     "preview": "vite preview",
