@@ -20,9 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 /**
- * Bytes, on CI's Node 20, rounded up to a whole KB. Gzip output differs slightly
- * between Node versions, so a local run on another Node can read a little
- * differently from CI.
+ * Bytes, on CI's Node 26. Gzip output differs slightly between Node versions, so a
+ * local run on another Node can read a little differently from CI.
  *
  * JS is the code alone. Until 2026-11-28 the snapshot sat inside the entry chunk,
  * and every publish that added copy pushed this limit up, to 363 KB raw and 119 KB
@@ -33,6 +32,13 @@ import { gzipSync } from 'node:zlib'
  * switch, loading a language's snapshot and strings before hydration, and hreflang
  * kept current, 1.5 KB raw (320.5 to 322.0). The Russian strings themselves load only
  * on Russian pages.
+ *
+ * Lowered to 322.5 KB raw and 104.6 KB gzip on 2026-12-05 (S13): the measure plus 1.5 KB
+ * gzip, and its raw equivalent, rounded up to 100 bytes. Until then CI measured a build
+ * without VITE_CMS_URL, which drops the check for a newer publish, and production's entry
+ * was 324.4 KB raw, past the limit unseen. CI now builds as Vercel does, and the entry
+ * left behind the projects and terminal strings (src/i18n/lazy-namespaces.ts): 317.8 KB
+ * raw and 103.0 KB gzip.
  *
  * `content` is one locale's snapshot, which is all a page loads, checked for English on
  * `/` and for Russian on `/ru`. Version 32 was 43.0 KB raw and 14.1 KB gzip, under a
@@ -45,7 +51,7 @@ import { gzipSync } from 'node:zlib'
  * counts here.
  */
 export const LIMITS = {
-  js: { raw: 323_000, gzip: 106_000 },
+  js: { raw: 322_500, gzip: 104_600 },
   css: { raw: 127_000, gzip: 17_000 },
   content: { raw: 76_000, gzip: 25_000 },
 }
@@ -111,6 +117,15 @@ export function codeWithSnapshot(dist, files, checksum) {
   return files.filter((file) => readFileSync(join(dist, file.path), 'utf8').includes(checksum)).map((file) => file.path)
 }
 
+/**
+ * Whether the first page's code checks the CMS for a newer publish. Only a build with
+ * VITE_CMS_URL, as Vercel's is, keeps that code; without it the minifier drops it, about
+ * 2 KB raw, and the sizes here would describe an entry that never ships.
+ */
+export function refreshesFromCms(dist, files) {
+  return files.some((file) => readFileSync(join(dist, file.path), 'utf8').includes('/api/public/manifest'))
+}
+
 /** Every limit the totals are past, as `{ kind, measure, size, limit }`. */
 export function overBudget(totals, limits = LIMITS) {
   return KINDS.flatMap((kind) =>
@@ -129,6 +144,12 @@ function main() {
     sizes = measure(dist)
   } catch (error) {
     console.error(`[size] ${error.message}`)
+    process.exit(1)
+  }
+
+  if (!refreshesFromCms(dist, sizes.files.js)) {
+    console.error('[size] The entry has no check for a newer publish, so it was built without VITE_CMS_URL.')
+    console.error('[size] Build as Vercel does: VITE_CMS_URL=https://cms.norav.dev npm run build')
     process.exit(1)
   }
 
