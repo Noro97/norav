@@ -220,15 +220,13 @@ export async function buildPublication(): Promise<PublishResult> {
           continue
         }
 
+        // Sizes first, while a figure still names its file by id.
+        const sized = withFigureSizes(block.type, result.data as Record<string, unknown>, mediaSizes)
         pageBlocks.push({
           id: block.id,
           type: block.type,
           anchorId: block.anchor_id,
-          content: withMedia(withFigureSizes(block.type, result.data as Record<string, unknown>, mediaSizes), {
-            page: page.slug,
-            block: block.type,
-            locale,
-          }),
+          content: withMedia(sized, { page: page.slug, block: block.type, locale }),
           settings: withMedia(block.settings, { page: page.slug, block: block.type, locale }),
         })
       }

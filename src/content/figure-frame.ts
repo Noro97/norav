@@ -20,6 +20,8 @@ export interface FigureFrame {
   aspectRatio: string
 }
 
+const isSide = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
+
 // `auto` lets a file that turns out to differ keep its own ratio once it loads.
 const LANDSCAPE = 'auto 16 / 9'
 const PORTRAIT = 'auto 9 / 16'
@@ -38,7 +40,9 @@ export function figureFrame(
   sizes: Readonly<Record<string, PixelSize>> = IMAGE_SIZES,
 ): FigureFrame {
   const measured = Object.prototype.hasOwnProperty.call(sizes, figure.image) ? sizes[figure.image] : undefined
-  const size = figure.width && figure.height ? { width: figure.width, height: figure.height } : measured
+  // The site doesn't validate the snapshot again, and the numbers go into a style.
+  const published = isSide(figure.width) && isSide(figure.height)
+  const size = published ? { width: figure.width as number, height: figure.height as number } : measured
   if (!size) return { aspectRatio: figure.portrait ? PORTRAIT : LANDSCAPE }
   return { ...size, aspectRatio: `auto ${size.width} / ${size.height}` }
 }

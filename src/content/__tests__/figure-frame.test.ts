@@ -32,6 +32,14 @@ describe('the frame a figure holds before its file arrives', () => {
     expect(figureFrame({ image: 'constructor', portrait: false }, sizes)).toEqual({ aspectRatio: 'auto 16 / 9' })
   })
 
+  it('takes only whole numbers for a size, so nothing else reaches the style it writes', () => {
+    const forged = { image: '/unknown.webp', portrait: false, width: '1;color:red' as unknown as number, height: 900 }
+    expect(figureFrame(forged, sizes)).toEqual({ aspectRatio: 'auto 16 / 9' })
+    expect(figureFrame({ image: '/unknown.webp', portrait: false, width: 1600.5, height: 900 }, sizes)).toEqual({
+      aspectRatio: 'auto 16 / 9',
+    })
+  })
+
   it('takes half a size for no size at all', () => {
     expect(figureFrame({ image: '/unknown.webp', portrait: false, width: 1600 }, sizes)).toEqual({
       aspectRatio: 'auto 16 / 9',

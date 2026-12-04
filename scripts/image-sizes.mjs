@@ -6,9 +6,9 @@
 //
 // A file from the media library gets its size from the CMS at publish. These are
 // the site's own files, which the CMS never sees, so the site measures them. It
-// reads each file's first bytes: WebP and PNG keep their size there, and no
-// dependency is needed to find it. Not JPEG: its header holds the size as stored,
-// and a phone photo turned by its EXIF orientation shows the other way round.
+// reads each file's header: WebP and PNG keep their size in the first 30 bytes,
+// and no dependency is needed to find it. Not JPEG: its header holds the size as
+// stored, and a phone photo turned by its EXIF orientation shows the other way round.
 //
 // Run `npm run images:sizes` after adding a capture. A test fails until you do.
 // =============================================================================
