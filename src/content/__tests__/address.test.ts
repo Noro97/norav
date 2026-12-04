@@ -29,11 +29,18 @@ describe('resolveSlug', () => {
 describe('rendersHere', () => {
   const here = (path: string, locale: 'en' | 'ru' = 'en', preview = false) => rendersHere(path, snapshot, locale, preview)
 
-  it('takes a page or a post this app holds, in its language', () => {
+  it('takes a page or a post this app holds, in its language, with or without a trailing slash', () => {
     expect(here('/')).toBe(true)
     expect(here('/about')).toBe(true)
+    expect(here('/about/')).toBe(true)
     expect(here('/writing/baked-content')).toBe(true)
     expect(here('/ru/about', 'ru')).toBe(true)
+    expect(here('/ru', 'ru')).toBe(true)
+    expect(here('/ru/', 'ru')).toBe(true)
+  })
+
+  it('leaves an address under a post, which names nothing', () => {
+    expect(here('/writing/baked-content/extra')).toBe(false)
   })
 
   it("leaves what only the server answers: the Lab's rewrite, the CV's redirect", () => {

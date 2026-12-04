@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/useAppStore'
+import { followed } from '@/test/followed'
 import { SiteFooter } from '../SiteFooter'
 
 const useBlock = vi.hoisted(() => vi.fn())
@@ -15,20 +16,6 @@ vi.mock('@/content/navigation', () => ({
     { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, footerOnly: true },
   ],
 }))
-
-/** Clicks a link and says whether something stopped the browser following it, as the router does. */
-const followed = (link: HTMLElement) => {
-  let prevented = true
-  const listen = (event: Event) => {
-    prevented = event.defaultPrevented
-    // jsdom can't load another document; the browser would.
-    event.preventDefault()
-  }
-  document.addEventListener('click', listen)
-  fireEvent.click(link)
-  document.removeEventListener('click', listen)
-  return !prevented
-}
 
 const footer = {
   anchorId: null,
@@ -94,14 +81,15 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
   })
 
-  it('leads to the Lab in the same tab, past the router', () => {
+  it('leads to the Lab in the same tab, with a plain link rather than a router Link', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
     const lab = screen.getByRole('link', { name: 'Lab' })
     expect(lab).toHaveAttribute('href', '/lab/')
     expect(lab).not.toHaveAttribute('target')
     expect(lab).not.toHaveAttribute('rel')
-    // The router would draw its NotFound: /lab/ is another project behind a rewrite.
+    // A Link would stop the click and draw NotFound: /lab/ is another project behind a rewrite.
+    // App's own listener, which lets the click through, is useRouterLinks's to test.
     expect(followed(lab)).toBe(true)
     expect(followed(screen.getByRole('link', { name: 'Writing' }))).toBe(false)
   })

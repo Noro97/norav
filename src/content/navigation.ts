@@ -37,8 +37,9 @@ export interface NavItem {
  * language, since nothing here can know whether that project has one.
  */
 function isSitePath(href: string): boolean {
-  // Browsers read both //host and /\host as another host.
-  return /^\/(?![/\\])/.test(href)
+  // Browsers read //host and /\host as another host, and drop a tab or a newline
+  // anywhere in an address, so /<tab>/host is //host too.
+  return /^\/(?![\s/\\])/.test(href)
 }
 
 /**

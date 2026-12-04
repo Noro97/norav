@@ -1,5 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
+import { rendersHere } from '@/content/address'
+import { useContent } from '@/content/ContentProvider'
 
 /**
  * Sends plain links to pages of this site through the router.
@@ -12,12 +14,14 @@ import { useNavigate } from 'react-router'
  * everything a browser should keep handling — a new tab, a modified click, a
  * download, another origin, mail — is left alone.
  *
- * So is an address on this origin that the app can't draw, which `rendersHere`
- * decides. The router would show its NotFound and never ask the server, which
- * is the only one that knows /lab/ is the Lab and /cv is a file.
+ * So is an address on this origin that the app can't draw with the copy it
+ * holds (`rendersHere`). The router would show its NotFound and never ask the
+ * server, which is the only one that knows /lab/ is the Lab, /cv is a file, and
+ * /ru/… is the other language's prerendered page.
  */
-export function useRouterLinks(root: RefObject<HTMLElement | null>, rendersHere: (pathname: string) => boolean) {
+export function useRouterLinks(root: RefObject<HTMLElement | null>) {
   const navigate = useNavigate()
+  const { snapshot, locale, isPreview } = useContent()
 
   useEffect(() => {
     const element = root.current
@@ -34,7 +38,7 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>, rendersHere:
 
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin) return
-      if (!rendersHere(url.pathname)) return
+      if (!rendersHere(url.pathname, snapshot, locale, isPreview)) return
 
       event.preventDefault()
       navigate(url.pathname + url.search)
@@ -42,5 +46,5 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>, rendersHere:
 
     element.addEventListener('click', onClick)
     return () => element.removeEventListener('click', onClick)
-  }, [root, navigate, rendersHere])
+  }, [root, navigate, snapshot, locale, isPreview])
 }

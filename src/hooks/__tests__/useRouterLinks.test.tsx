@@ -1,19 +1,33 @@
 import { useRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { followed } from '@/test/followed'
 import { useRouterLinks } from '../useRouterLinks'
+
+// The English copy, with the pages this app can draw. Anything else is the server's.
+const section = [{ id: 's', type: 'hero', anchorId: null, content: {}, settings: {} }]
+vi.mock('@/content/ContentProvider', () => ({
+  useContent: () => ({
+    locale: 'en',
+    isPreview: false,
+    snapshot: {
+      pages: [
+        { slug: 'about', blocks: section },
+        { slug: 'contact', blocks: section },
+      ],
+      collections: {},
+    },
+  }),
+}))
 
 function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>
 }
 
-/** The pages this app can draw; anything else is the server's. */
-const rendersHere = (pathname: string) => ['/about', '/contact'].includes(pathname)
-
 function Page() {
   const ref = useRef<HTMLElement>(null)
-  useRouterLinks(ref, rendersHere)
+  useRouterLinks(ref)
   return (
     <main ref={ref}>
       <a href="/contact">Book a call</a>
@@ -22,6 +36,7 @@ function Page() {
       <a href="mailto:hi@norav.dev">Mail</a>
       <a href="/lab/#thermal">Lab</a>
       <a href="/cv">CV</a>
+      <a href="/ru/about">Русский</a>
       <Where />
     </main>
   )
@@ -39,7 +54,7 @@ const renderAt = () =>
 describe('useRouterLinks', () => {
   it('sends a plain link to a page of this site through the router', () => {
     renderAt()
-    fireEvent.click(screen.getByText('Book a call'))
+    expect(followed(screen.getByText('Book a call'))).toBe(false)
     expect(screen.getByTestId('where')).toHaveTextContent('/contact')
   })
 
@@ -56,20 +71,10 @@ describe('useRouterLinks', () => {
     }
   })
 
-  it("leaves an address this app can't draw to the server: the Lab behind its rewrite, the CV behind its redirect", () => {
+  it("leaves what this app can't draw to the server: the Lab's rewrite, the CV's redirect, the other language", () => {
     renderAt()
-    for (const label of ['Lab', 'CV']) {
-      const link = screen.getByText(label)
-      // jsdom can't load another document, so stop it there and read whether the router got there first.
-      let prevented = true
-      const listen = (event: Event) => {
-        prevented = event.defaultPrevented
-        event.preventDefault()
-      }
-      document.addEventListener('click', listen)
-      fireEvent.click(link)
-      document.removeEventListener('click', listen)
-      expect(prevented).toBe(false)
+    for (const label of ['Lab', 'CV', 'Русский']) {
+      expect(followed(screen.getByText(label))).toBe(true)
       expect(screen.getByTestId('where')).toHaveTextContent('/about')
     }
   })

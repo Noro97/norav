@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { useScrollToTopOnNavigate } from '@/hooks/useScrollToTopOnNavigate'
@@ -10,7 +10,7 @@ import { PageHead } from '@/content/PageHead'
 import { NotFound } from '@/components/NotFound'
 import { readPath, SITE_SLUG } from '@/content/routing'
 import { useContent } from '@/content/ContentProvider'
-import { rendersHere, resolveSlug } from '@/content/address'
+import { resolveSlug } from '@/content/address'
 import { PostPage } from '@/components/posts/PostPage'
 
 /** Where the skip link lands: the page's own content, past the menu. */
@@ -18,19 +18,15 @@ export const MAIN_ID = 'main'
 
 function App() {
   const { slug } = readPath(useLocation().pathname)
-  const { snapshot, locale, isPreview } = useContent()
+  const { snapshot, isPreview } = useContent()
   const { t } = useTranslation('common')
   const { exists, post } = resolveSlug(snapshot, slug, isPreview)
   useScrollToTopOnNavigate()
 
   const mainRef = useRef<HTMLElement>(null)
   const chromeRef = useRef<HTMLDivElement>(null)
-  const drawsHere = useCallback(
-    (pathname: string) => rendersHere(pathname, snapshot, locale, isPreview),
-    [snapshot, locale, isPreview],
-  )
-  useRouterLinks(mainRef, drawsHere)
-  useRouterLinks(chromeRef, drawsHere)
+  useRouterLinks(mainRef)
+  useRouterLinks(chromeRef)
 
   return (
     <>

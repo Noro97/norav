@@ -1677,6 +1677,7 @@ await expectError(
   await db.exec(file)
   const after = await state()
 
+  // Section 1 applied 0044 to an empty database, before the fixtures gave it a hero.
   check('the first pass, on a database with no site, added no Lab link', lab(before).length === 0, JSON.stringify(lab(before)))
   check(
     "the Lab is a visible footer-only link to /lab/, which the site's router doesn't serve",

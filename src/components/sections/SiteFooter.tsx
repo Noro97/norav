@@ -52,7 +52,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
               {links.map((item) => (
                 <li key={item.id}>
                   {item.external ? (
-                    // Plain, so a path the router has no page for, like /lab/, reaches the server.
+                    // Not a router Link, which would draw NotFound for /lab/. useRouterLinks lets it through to the server.
                     <a
                       href={item.href}
                       target={item.newTab ? '_blank' : undefined}
