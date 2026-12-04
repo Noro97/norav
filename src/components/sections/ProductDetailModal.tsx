@@ -6,6 +6,7 @@ import type { Product } from '@/types'
 import { readToken } from '@/content/theme'
 import { CATEGORY_COLORS } from './EcommerceWidget'
 import { ModalShell, type ModalOrigin } from '@/components/ui/ModalShell'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { SPRING } from '@/lib/motion'
 
 type Step = 'detail' | 'checkout' | 'confirmation'
@@ -185,6 +186,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
     cvv: '',
   })
   const [isProcessing, setIsProcessing] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   const rating = getMockRating(product)
   const stock = getMockStock(product)
@@ -199,19 +201,21 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
   }, [step])
 
   const handleAddToCart = useCallback(() => {
-    confetti({
-      particleCount: 30,
-      spread: 50,
-      origin: { x: 0.5, y: 0.6 },
-      colors: burstColours(),
-      ticks: 150,
-      gravity: 1.2,
-      decay: 0.94,
-      startVelocity: 20,
-      shapes: ['circle'],
-    })
+    if (!reduceMotion) {
+      confetti({
+        particleCount: 30,
+        spread: 50,
+        origin: { x: 0.5, y: 0.6 },
+        colors: burstColours(),
+        ticks: 150,
+        gravity: 1.2,
+        decay: 0.94,
+        startVelocity: 20,
+        shapes: ['circle'],
+      })
+    }
     setTimeout(onClose, 600)
-  }, [onClose])
+  }, [onClose, reduceMotion])
 
   const handlePay = useCallback(() => {
     setIsProcessing(true)
@@ -492,8 +496,10 @@ function ConfirmationStep({
 }) {
   const { t } = useTranslation(['projects'])
   const orderId = getMockOrderId(product)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
+    if (reduceMotion) return
     confetti({
       particleCount: 80,
       spread: 70,
@@ -505,7 +511,7 @@ function ConfirmationStep({
       startVelocity: 30,
       shapes: ['circle'],
     })
-  }, [])
+  }, [reduceMotion])
 
   return (
     <motion.div
