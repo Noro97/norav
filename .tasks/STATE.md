@@ -49,9 +49,10 @@ See "Session rules" in `docs/plan/README.md`.
 - **Stylesheets, since S9 (`creative-lab` #3):** the page loads one sorted utilities sheet, 183 KB raw and 49 KB gzip (it was 536 KB and 94 KB). Each exhibit's scoped scene CSS, 290–2,713 B, loads with the exhibit through `withScene` in `packages/catalog/src/catalog.ts`. The public build leaves out the hidden exhibits' sources with `@source not`. Utilities can't be split per exhibit: a later sheet's duplicate class beats an earlier responsive one (see RETRO). `check-exhibits` and `check-public-build` enforce all of this.
 - The Lab's CI runs lint, types, tests, both builds and `check:lab`, which reads the finished public build for `.glb` files and the hidden exhibits' titles. There is no `merge-when-green` there: read the checks and merge by hand with `--match-head-commit`.
 
-## Production, as of 2026-11-29
+## Production, as of 2026-12-04
 
-- `cms.norav.dev/api/health`: 43 migrations applied of 43 in the repo, `publishedVersion` 35, published 2026-11-29 16:05 UTC. Checksum `a5b495a888d7`. The site bakes version 35, in English and Russian.
+- `cms.norav.dev/api/health`: 44 migrations applied of 44 in the repo, `publishedVersion` 36, published 2026-12-04 16:57 UTC. Checksum `ea094787cd37`. The site bakes version 36, in English and Russian.
+- Version 36 adds the footer's Lab link, written by 0044: `/lab/` in the same tab, labelled "Lab" in English and Russian, after Writing. The dry run showed those 2 lines, on the rehearsal and on production alike, with UUIDs masked.
 - Version 35 is the follow-up's, written by 0043: on `/work/norav`, the home page's LCP is "<1s" and «<1 с», and the outcome says "under a second" and «меньше секунды», where S5's 1.3 s stood. The owner chose it on 2026-11-29. The dry run showed those 4 lines, on the rehearsal and on production alike.
 - Version 34 is S12's, written by 0042:
   - a Russian row for every section on a published page, the menu, the experience and Lab entries;
@@ -244,7 +245,15 @@ Nothing.
 - Collect two real testimonials. They don't block anything.
 - Content backups are on the Desktop and can go whenever you like, since production has moved on:
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
-  - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused.
+  - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused;
+  - one from the Lab link, `norav-content-2026-12-04-lab.dump`, version 35. A session's delete was refused again.
+
+## Decided 2026-12-04: the footer links to the Lab, and the router keeps to its own pages
+
+- The footer's page links end with Writing, then Lab, then the language switch. Lab is a `navigation` entry whose `external` is the path `/lab/`: a path loads in the same tab and stays unprefixed on `/ru`, while a full URL still opens a new tab. `//host`, `/\host` and a slash followed by a tab or newline count as full URLs.
+- `useRouterLinks` takes a click only when `rendersHere` (`src/content/address.ts`) says the app can draw the address in the language it holds. The Lab's rewrite, the CV's redirect, the other language and a real 404 load from the server. Until #165, "Open the Lab", the footer's CV and «Русский» drew this site's NotFound or kept the English copy.
+
+Details are in `.tasks/done/footer-lab-link.md`.
 
 ## Decided 2026-12-04: case-study figures hold their file's own frame
 
@@ -340,7 +349,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 
 ## Tech debt register
 
-- **Lab:** the footer has no link to `/lab/`. The footer links are CMS content, so adding one takes a migration and a copy review, and it has to be a plain `<a href="/lab/">`, because a router `Link` would hit this SPA's NotFound. The home page's teaser links there now. Ten exhibits are Russian-first and stay out (aero, aether, black-hole, chronos, cyber-city, echoes, forma, nexus, and most of neon-os); translating them would widen the set. Auto-fix could not be turned on for Norav PRs from a session started in the `creative-lab` folder, so S7 watched them by hand.
+- **Lab:** ten exhibits are Russian-first and stay out (aero, aether, black-hole, chronos, cyber-city, echoes, forma, nexus, and most of neon-os); translating them would widen the set. Auto-fix could not be turned on for Norav PRs from a session started in the `creative-lab` folder, so S7 watched them by hand.
 - Collection rows and settings keep revisions like sections do, with no screen to read them. Nobody has asked for one.
 - **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20.
 

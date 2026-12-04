@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-04: Only production proves a link that leaves the app
+
+S7, S9 and the Tech debt entry all said a plain `<a href="/lab/">` was enough. It wasn't: `useRouterLinks` sent every same-origin click to the router, so "Open the Lab", the footer's CV and «Русский» drew this site's NotFound or kept the English copy on norav.dev, while `vite preview` showed nothing wrong, since it has no rewrite or redirect to lose. `curl` passed too, because it never runs the click handler. This is the second time, after "A rewrite pattern can match every page but its index", so it's now a rule in `CLAUDE.md`: click such a link on norav.dev after the merge.
+
 ### 2026-12-04: Localhost hides what happens while a file loads
 
 Every still on `/work/norav` was already loaded when the browser pane first read the page, so the frame it holds before the file arrives couldn't be measured that way. A copy of the figure pointed at a local port that accepts and never answers held its pre-load box: 801 px on this branch, 721 px with `main`'s classes, so the old shift was 80 px. This is the third time local files arrived too fast to show a fault, after the stills in "Check media loading in a real Chrome" and the held lazy chunks for hydration races. It's now a rule in `CLAUDE.md`. The method is in the Tool notes.
@@ -381,7 +385,8 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - Without `-L`, `curl` on `norav.dev` assets can return an empty body.
 - `select version::text ... order by version` sorts as text, so 9 beats 26. Qualify it as `publications.version`.
 - `cd` in one Bash call carries into the next. Use a subshell or an absolute path.
-- Vercel previews sit behind Vercel sign-in. Check redirects on production after the merge, with `curl` without `-L`.
+- Vercel previews sit behind Vercel sign-in. Check redirects on production after the merge, with `curl` without `-L`, and click any link that leaves the app (rule in `CLAUDE.md`).
+- After a release and before the snapshot PR, a live page goes network-idle still showing the baked version, and swaps in the new one at its idle-time check. Wait for the new element (`page.waitForSelector`) before measuring it.
 - Another project's Vite can already hold port 5173, and `.claude/launch.json` pins `site` to it. Check with `lsof -nP -iTCP:5173 -sTCP:LISTEN` before trusting what's on that port.
 - `vite preview` now answers like Vercel, so a subpage hydrates its own file. Before S4's plugin it served the home page for every address, and hydration of subpages went untested.
 - To check real hydration races, serve `dist` with lazy chunks held back 500 ms. Local chunks arrive too fast to expose them.
