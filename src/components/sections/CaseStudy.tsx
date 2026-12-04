@@ -45,8 +45,8 @@ function CaseStudyFigure({ figure }: { figure: Figure }) {
           // zero high, and everything below it, an autoplay clip included, sits
           // closer to the screen than it is.
           style={{ aspectRatio: frame.aspectRatio }}
-          className={`w-full rounded-2xl border border-tertiary-ink/[0.08] ${
-            figure.portrait ? 'mx-auto max-h-[80vh] object-contain' : ''
+          className={`w-full rounded-2xl border border-tertiary-ink/[0.08]${
+            figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''
           }`}
         />
       )}

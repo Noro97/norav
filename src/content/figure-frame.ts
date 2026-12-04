@@ -37,7 +37,8 @@ export function figureFrame(
   figure: SizedFigure,
   sizes: Readonly<Record<string, PixelSize>> = IMAGE_SIZES,
 ): FigureFrame {
-  const size = figure.width && figure.height ? { width: figure.width, height: figure.height } : sizes[figure.image]
+  const measured = Object.prototype.hasOwnProperty.call(sizes, figure.image) ? sizes[figure.image] : undefined
+  const size = figure.width && figure.height ? { width: figure.width, height: figure.height } : measured
   if (!size) return { aspectRatio: figure.portrait ? PORTRAIT : LANDSCAPE }
   return { ...size, aspectRatio: `auto ${size.width} / ${size.height}` }
 }

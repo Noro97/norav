@@ -6,8 +6,9 @@
 //
 // A file from the media library gets its size from the CMS at publish. These are
 // the site's own files, which the CMS never sees, so the site measures them. It
-// reads each file's first bytes: WebP, PNG and JPEG keep their size there, and no
-// dependency is needed to find it.
+// reads each file's first bytes: WebP and PNG keep their size there, and no
+// dependency is needed to find it. Not JPEG: its header holds the size as stored,
+// and a phone photo turned by its EXIF orientation shows the other way round.
 //
 // Run `npm run images:sizes` after adding a capture. A test fails until you do.
 // =============================================================================
@@ -18,10 +19,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 /** The folder under public/ whose files case-study figures show. */
 export const SIZED_FOLDER = 'assets/case-studies'
 
-const MEASURED = new Set(['.webp', '.png', '.jpg', '.jpeg'])
+// What a capture can be. A still the measurer can't read stops it; anything else, such as a clip, is skipped.
+const STILLS = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.avif'])
 
 const ascii = (bytes, at, length) => String.fromCharCode(...bytes.subarray(at, at + length))
-const uint16be = (bytes, at) => (bytes[at] << 8) | bytes[at + 1]
 const uint16le = (bytes, at) => bytes[at] | (bytes[at + 1] << 8)
 const uint24le = (bytes, at) => bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16)
 const uint32 = (bytes, at, littleEndian) =>
@@ -53,30 +54,9 @@ function pngSize(bytes) {
   return { width: uint32(bytes, 16, false), height: uint32(bytes, 20, false) }
 }
 
-// Start-of-frame markers, which hold the size. C4, C8 and CC share the range and don't.
-const isFrameHeader = (marker) => marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)
-
-/** A JPEG's size from its frame header, found by stepping over the segments before it. */
-function jpegSize(bytes) {
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null
-  let at = 2
-  // A segment is FF, its marker and a length; a frame header has its size 5 bytes in.
-  while (at + 9 <= bytes.length) {
-    if (bytes[at] !== 0xff) return null
-    const marker = bytes[at + 1]
-    if (marker === 0xff) {
-      at += 1
-      continue
-    }
-    if (isFrameHeader(marker)) return { width: uint16be(bytes, at + 7), height: uint16be(bytes, at + 5) }
-    at += 2 + uint16be(bytes, at + 2)
-  }
-  return null
-}
-
 /** The pixel size an image's first bytes give, or null for a format it doesn't read or a file cut short. */
 export function imageSize(bytes) {
-  const size = webpSize(bytes) ?? pngSize(bytes) ?? jpegSize(bytes)
+  const size = webpSize(bytes) ?? pngSize(bytes)
   return size && size.width > 0 && size.height > 0 ? size : null
 }
 
@@ -87,16 +67,16 @@ function filesUnder(dir) {
 }
 
 /**
- * Every WebP, PNG and JPEG under public/<folder>, by the path the site serves it at.
- * Other files, such as the clips, are skipped. An image it can't read stops it, so a
- * capture can't quietly fall back to a 16:9 frame.
+ * Every still under public/<folder>, by the path the site serves it at. Other files,
+ * such as the clips, are skipped. A still it can't read stops it, so a capture can't
+ * quietly fall back to a 16:9 frame: convert it to WebP.
  */
 export function measureFolder(publicDir, folder) {
   const sizes = filesUnder(join(publicDir, folder))
-    .filter((file) => MEASURED.has(extname(file).toLowerCase()))
+    .filter((file) => STILLS.has(extname(file).toLowerCase()))
     .map((file) => {
       const size = imageSize(readFileSync(file))
-      if (!size) throw new Error(`[image-sizes] can't read the size of ${relative(publicDir, file)}`)
+      if (!size) throw new Error(`[image-sizes] can't read the size of ${relative(publicDir, file)}: make it a WebP or PNG.`)
       return [`/${relative(publicDir, file).split(sep).join('/')}`, size]
     })
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))

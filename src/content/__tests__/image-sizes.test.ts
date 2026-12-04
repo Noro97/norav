@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { imageSize, measureFolder, SIZED_FOLDER } from '../../../scripts/image-sizes.mjs'
 import committed from '../image-sizes.json'
@@ -38,10 +39,10 @@ describe('reading an image\'s size from its first bytes', () => {
     expect(imageSize(png)).toEqual({ width: 1200, height: 630 })
   })
 
-  it('reads a JPEG, past the segments before its frame header', () => {
+  it('reads no JPEG: its frame header gives the stored size, and a phone photo is shown turned', () => {
     const app0 = [0xff, 0xe0, ...be16(16), ...bytes('JFIF', [0]), 1, 1, 0, 0, 1, 0, 1, 0, 0]
-    const sof2 = [0xff, 0xc2, ...be16(17), 8, ...be16(900), ...be16(1600), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]
-    expect(imageSize(bytes([0xff, 0xd8], app0, sof2))).toEqual({ width: 1600, height: 900 })
+    const sof0 = [0xff, 0xc0, ...be16(17), 8, ...be16(900), ...be16(1600), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]
+    expect(imageSize(bytes([0xff, 0xd8], app0, sof0))).toBeNull()
   })
 
   it('reads nothing from a file it does not know or that stops short', () => {
@@ -55,6 +56,28 @@ describe('reading an image\'s size from its first bytes', () => {
     const read = (path: string) => imageSize(readFileSync(resolve(PUBLIC, `.${path}`)))
     expect(read('/assets/case-studies/norav/validation-v1.webp')).toEqual({ width: 1600, height: 1000 })
     expect(read('/og.png')).toEqual({ width: 1200, height: 630 })
+  })
+})
+
+describe('measuring a folder', () => {
+  const folder = (files: Record<string, Uint8Array>) => {
+    const root = mkdtempSync(join(tmpdir(), 'image-sizes-'))
+    for (const [name, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, 'shots', name)), { recursive: true })
+      writeFileSync(join(root, 'shots', name), content)
+    }
+    return root
+  }
+  const webp = riff('VP8 ', [0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, ...le16(1600), ...le16(1000)])
+
+  it('lists every still by the path the site serves it at, and skips the clips', () => {
+    const root = folder({ 'a/still.webp': webp, 'a/clip.mp4': bytes('not a picture') })
+    expect(measureFolder(root, 'shots')).toEqual({ '/shots/a/still.webp': { width: 1600, height: 1000 } })
+  })
+
+  it('stops at a still it can\'t measure, rather than let it fall back to a 16:9 guess', () => {
+    expect(() => measureFolder(folder({ 'photo.jpg': bytes([0xff, 0xd8, 0xff, 0xd9]) }), 'shots')).toThrow(/photo\.jpg/)
+    expect(() => measureFolder(folder({ 'cut.webp': bytes('RIFF') }), 'shots')).toThrow(/cut\.webp/)
   })
 })
 

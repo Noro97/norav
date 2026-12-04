@@ -28,6 +28,10 @@ describe('the frame a figure holds before its file arrives', () => {
     expect(figureFrame({ image: '/unknown.webp', portrait: true }, sizes)).toEqual({ aspectRatio: 'auto 9 / 16' })
   })
 
+  it('finds only the sizes it was given, not what every object inherits', () => {
+    expect(figureFrame({ image: 'constructor', portrait: false }, sizes)).toEqual({ aspectRatio: 'auto 16 / 9' })
+  })
+
   it('takes half a size for no size at all', () => {
     expect(figureFrame({ image: '/unknown.webp', portrait: false, width: 1600 }, sizes)).toEqual({
       aspectRatio: 'auto 16 / 9',
