@@ -1,0 +1,139 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// main.tsx reports web vitals as it loads; there is nothing to measure here.
+vi.mock('@/lib/webVitals', () => ({ reportWebVitals: () => {} }))
+
+const roots = vi.hoisted(() => [] as Root[])
+const recoverableErrors = vi.hoisted(() => [] as unknown[])
+
+// main.tsx's own hydrateRoot, kept so each page can be unmounted before the next one,
+// and listened to: React reports a mismatch it recovered from to onRecoverableError.
+vi.mock('react-dom/client', async (importOriginal) => {
+  const client = await importOriginal<typeof import('react-dom/client')>()
+  return {
+    ...client,
+    hydrateRoot: (...[container, children, options]: Parameters<typeof client.hydrateRoot>) => {
+      const root = client.hydrateRoot(container, children, {
+        ...options,
+        onRecoverableError: (error) => recoverableErrors.push(error),
+      })
+      roots.push(root)
+      return root
+    },
+  }
+})
+
+const PAGE_TIMEOUT = 20_000
+
+let attributeWarnings: string[] = []
+
+beforeEach(() => {
+  recoverableErrors.length = 0
+  attributeWarnings = []
+  // An attribute that differs is reported to console.error only.
+  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    const text = args.map(String).join(' ')
+    if (/hydrat/i.test(text)) attributeWarnings.push(text)
+  })
+  // Never answers, so ContentProvider's idle check for a newer publish stays quiet.
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  // The terminal scrolls itself into view as it opens; jsdom has no layout to scroll.
+  Element.prototype.scrollIntoView = () => {}
+})
+
+afterEach(() => {
+  roots.splice(0).forEach((root) => root.unmount())
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+const hydrationProblems = () => [...recoverableErrors.map(String), ...attributeWarnings]
+
+/**
+ * React's server renderer leaves each context holding the value its last render provided,
+ * and restores them only as its next render starts. Here the browser half runs in the
+ * same process, and would read the prerender's router as one around its own. An empty
+ * render through the same module puts every context back.
+ */
+async function resetServerContexts() {
+  const { prerenderToNodeStream } = await import('react-dom/static')
+  const { prelude } = await prerenderToNodeStream(<></>)
+  for await (const chunk of prelude) void chunk
+}
+
+const isHydrated = (element: Element) => Object.keys(element).some((key) => key.startsWith('__reactFiber$'))
+
+/**
+ * A page as a reader gets it: prerendered as the build does, then loaded by main.tsx from
+ * a fresh module graph, so every lazy section and every string the entry doesn't carry
+ * starts unloaded. Returns the element showing `label` in the server's markup, once
+ * React has hydrated it. If the strings came too late, React throws that markup away.
+ */
+async function openPage(path: string, label: string) {
+  vi.resetModules()
+  const { renderRoute } = await import('@/entry-server')
+  const html = await renderRoute(path)
+  await resetServerContexts()
+
+  vi.resetModules()
+  window.history.replaceState(null, '', path)
+  document.body.innerHTML = `<div id="root" data-prerendered="${path}">${html}</div>`
+  const fromServer = screen.getByText(label)
+
+  const { default: i18n } = await import('i18next')
+  await import('@/main')
+  const locale = path.startsWith('/ru/') ? 'ru' : 'en'
+  const hadStringsBeforeHydrating = i18n.hasResourceBundle(locale, 'projects')
+
+  // Settled before any assertion can fail, so this page never hydrates into the next one.
+  await waitFor(() => expect(isHydrated(fromServer) || !fromServer.isConnected).toBe(true))
+  expect(hadStringsBeforeHydrating).toBe(false)
+  expect(fromServer.isConnected).toBe(true)
+  expect(fromServer).toHaveTextContent(label)
+  return { i18n, fromServer }
+}
+
+describe('a prerendered page whose sections read the projects strings', () => {
+  it.each([
+    ['/work/norav', 'Context'],
+    ['/ru/work/norav', 'Контекст'],
+  ])(
+    '%s hydrates with them',
+    async (path, label) => {
+      await openPage(path, label)
+      expect(hydrationProblems()).toEqual([])
+    },
+    PAGE_TIMEOUT,
+  )
+
+  it(
+    '/work/proof hydrates its case study and mounts its demo with them',
+    async () => {
+      await openPage('/work/proof', 'Context')
+      expect(await screen.findByRole('button', { name: 'Start Verification' })).toBeInTheDocument()
+      expect(hydrationProblems()).toEqual([])
+    },
+    PAGE_TIMEOUT,
+  )
+})
+
+describe('the terminal', () => {
+  it(
+    'fetches its strings as it opens and answers in them',
+    async () => {
+      const user = userEvent.setup()
+      const { i18n } = await openPage('/work/norav', 'Context')
+      expect(i18n.hasResourceBundle('en', 'terminal')).toBe(false)
+
+      await user.click(screen.getByRole('button', { name: '$ open terminal' }))
+      await user.type(await screen.findByRole('textbox'), 'help{Enter}')
+
+      expect(await screen.findByText('Available commands:')).toBeInTheDocument()
+      expect(hydrationProblems()).toEqual([])
+    },
+    PAGE_TIMEOUT,
+  )
+})

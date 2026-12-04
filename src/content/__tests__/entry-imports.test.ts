@@ -54,4 +54,10 @@ describe('the first page', () => {
     // entry, so that content and code each keep their own budget.
     expect(entryGraph().files.filter((file) => /snapshot\.\w+\.json$/.test(file))).toEqual([])
   })
+
+  it.each(['projects', 'terminal'])('reaches no %s strings', (namespace) => {
+    // Only the demos, the case studies and the terminal read them, and each loads them
+    // with its own chunk (src/i18n/lazy-namespaces.ts).
+    expect(entryGraph().files.filter((file) => file.endsWith(`/${namespace}.json`))).toEqual([])
+  })
 })
