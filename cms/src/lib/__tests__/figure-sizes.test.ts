@@ -45,6 +45,13 @@ describe('figure sizes at publish', () => {
     expect(withFigureSizes('case_study', study(unmeasured), sizes).figures).toEqual([figure(`media:${OTHER}`)])
   })
 
+  it('drops a size stored with a file the library doesn\'t hold, since the site measures its own files', () => {
+    const switched = figure('/assets/case-studies/norav/validation-v1.webp', { width: 1920, height: 1080 })
+    expect(withFigureSizes('case_study', study(switched), sizes).figures).toEqual([
+      figure('/assets/case-studies/norav/validation-v1.webp'),
+    ])
+  })
+
   it('changes nothing for a study whose figures the library can\'t size, so today\'s publish is the same', () => {
     const content = study(figure('/assets/a.webp'), figure(`media:${OTHER}`))
     expect(withFigureSizes('case_study', content, sizes)).toEqual(content)
