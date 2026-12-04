@@ -11,7 +11,6 @@
     "content:pull": "CMS_URL=${CMS_URL:-http://localhost:3300} node scripts/fetch-content.mjs",
     "content:check": "CMS_URL=${CMS_URL:-https://cms.norav.dev} node scripts/fetch-content.mjs --check",
     "content:backfill": "tsx scripts/backfill-snapshot-defaults.mts",
-    "illustrations": "node scripts/generate-illustrations.mjs",
     "images:sizes": "node scripts/image-sizes.mjs",
     "prebuild": "node scripts/fetch-content.mjs && node scripts/generate-sitemap.mjs",
     "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.cache/prerender --emptyOutDir && node scripts/prerender.mjs",

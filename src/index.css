@@ -298,48 +298,6 @@ html { scroll-behavior: smooth; }
   }
 }
 
-/* ===== MARQUEE ANIMATION ===== */
-.marquee-track {
-  animation: marquee 20s linear infinite;
-  will-change: transform;
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-33.333%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation-play-state: paused;
-  }
-}
-
-/* ===== GOOGLE MAPS ADVANCED MARKER PULSE ===== */
-
-/* ===== PROOF PROJECT ANIMATIONS ===== */
-@keyframes dash-flow {
-  to { stroke-dashoffset: -16; }
-}
-.animate-dash-flow {
-  animation: dash-flow 1s linear infinite;
-}
-
-@keyframes cursor-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.animate-cursor-blink {
-  animation: cursor-blink 0.8s step-end infinite;
-}
-
-/* Bento grid: `bento_grid.settings.glowBorder` makes every tile's border glow
-   permanently instead of only on hover. Cascaded from the grid container so no
-   individual tile component (there are eight) needs to know about it. */
-.bento-glow .bento-tile {
-  border-color: color-mix(in srgb, var(--color-primary-500) 25%, transparent);
-  box-shadow: 0 0 24px -8px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
-}
-
 /* ===== SCROLL CONTAINER =====
    Framer Motion's useScroll({ target }) measures the target against
    document.scrollingElement (<html>), and warns when that element is
