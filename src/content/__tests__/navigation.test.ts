@@ -76,6 +76,8 @@ describe('useNavigation', () => {
 
   it('opens a protocol-relative address in a new tab, since it names another host', () => {
     expect(item('//example.com/x')).toMatchObject({ external: true, newTab: true })
+    // Browsers read a backslash there as a slash.
+    expect(item('/\\example.com/x')).toMatchObject({ external: true, newTab: true })
   })
 
   it("loads a path this site doesn't route in the same tab, as written in either language", () => {
