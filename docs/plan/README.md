@@ -8,11 +8,14 @@ A hiring manager or tech lead spends 2–3 minutes on the site and concludes thi
 
 **Milestone 1 is a version good enough to share:** true content, a clear path through the work, and nothing that contradicts the CV. Everything else can follow it.
 
+**Milestone 3 makes the site show the work as well as tell it:** one purposeful animated or interactive idea per section, code-drawn illustrations of the systems the case studies describe, and a landing page that still paints in under a second. `milestone-3.md` holds its design.
+
 ## Where this comes from
 
 | Source | Status |
 | --- | --- |
 | This plan | Current |
+| `docs/plan/milestone-3.md` | Current. Milestone 3's design: principles, the idea for each section, the WebGL decision, ranked improvements and risks. Its decisions are D4, D5, D11 and D12 here |
 | [Redesign brief, Sep 2026](https://claude.ai/artifact/Jn3Se1kLhN6vToytzj9DvT) | Base for audit, voice, structure, copy and image prompts, except where the decisions below override it |
 | `docs/archive/2026-09-redesign/specs/2026-09-22-site-redesign-design.md` | Same |
 | `docs/archive/2026-09-redesign/plans/` | Replaced by this plan. Don't work from them |
@@ -26,15 +29,15 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D1 | The site's main job is senior fullstack hiring at remote EU/US product companies. No contract door, no Staff |
 | D2 | Headline: "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js". H1 stays the thesis: "Interfaces at scale, and the systems under them." |
 | D3 | Three full case studies: Proof App, Nova Prism, norav.dev with its CMS. Employer work gets short entries with approved metrics only, no screenshots or internals |
-| D4 | NexusRoute, OmniGrid, FilterGraph and MerchForge sit in a section labelled "Live demos", with numbers measured in the demo only. These widgets are the site's one signature moment |
-| D5 | Visual direction: engineered restraint, type-led and mostly still. Green `#338316` on deep navy `#010123`, rust `#C32C14` only for live states inside widgets (owner, 2026-11-22; it was crimson `#B51A2B` on `#0a0a1a` with cyan `#22d3ee`). Token names don't change, so `crimson-*` holds the green and `cyan-*` the rust |
+| D4 | NexusRoute, OmniGrid, FilterGraph and MerchForge sit in a section labelled "Live demos", with numbers measured in the demo only. They stay the main signature, joined by code-drawn illustrations of the systems the case studies describe (owner, 2026-12-04, G7; they were "the site's one signature moment") |
+| D5 | Visual direction: engineered and alive. Type and palette lead: green `#338316` on deep navy `#010123`, rust `#C32C14` only for live states (owner, 2026-11-22; it was crimson `#B51A2B` on `#0a0a1a` with cyan `#22d3ee`). Every section gets one purposeful animated or interactive idea that explains the work, and nothing else moves. Under reduced motion, fewer and gentler changes, not none (owner, 2026-12-04, G7; it was "engineered restraint, type-led and mostly still"). The rules are in `docs/plan/milestone-3.md`, and in the Motion section of `docs/DESIGN_SYSTEM.md` once S14 writes it. Token names don't change, so `crimson-*` holds the green and `cyan-*` the rust |
 | D6 | The brief's "Learning now" section and status ledger are removed. n8n, Make, Zapier and LangChain aren't claimed. The automation page stays gone |
 | D7 | Creative-Lab keeps its own repo and deployment and is served at `norav.dev/lab`. The hiring path loads none of its code. "Lab" means Creative-Lab only |
 | D8 | 8–10 Lab exhibits go public, in English, chosen by audit for mobile, performance and asset licences. The session chooses, and the owner can veto any of them once they're live |
 | D9 | No framework migration. Vite, React, the snapshot pipeline, tokens and block registry stay. Routes get prerendered at build time |
 | D10 | The custom CMS stays, and it's shown as a product. Milestone 1 adds a profile-facts source, a case-study block and video support. Milestone 2 adds revision restore, metadata editing and a Lab catalog |
-| D11 | Targets for the landing page: LCP under 1.5s on mobile, Lighthouse 95+, no WebGL on the hiring path, full keyboard use, reduced-motion support. Enforced in CI |
-| D12 | Media tiers: (1) real recordings and screenshots for anything showing the work, (2) code-driven animation, (3) generated images for atmosphere only, never presented as product output. No AI video and no new subscriptions in Milestone 1 |
+| D11 | Targets for the landing page: the live median LCP of `/` stays under 1.0 s on the Lighthouse mobile preset, as `/work/norav` claims; Lighthouse 95+; full keyboard use; reduced-motion support. CI fails past the bundle budgets, below 95, or past an LCP threshold S13 sets from CI's own median (target 1.2 s). WebGL, canvas and video load only after first paint, on visibility, behind a static poster. WebGL is off under reduced motion, Save-Data and on low-end devices, with at most one context per page (owner, 2026-12-04, G7; it was "LCP under 1.5s on mobile" and "no WebGL on the hiring path") |
+| D12 | Media tiers: (1) real recordings and screenshots for anything showing the work, (2) code-driven animation, (3) generated images for atmosphere only, never presented as product output. No AI video and no new subscriptions in Milestone 1. 3D comes only from geometry built in code, or from CC0 models with their source and licence recorded next to the file. The Lab's 14 `.glb` scans aren't used, because nothing records where they came from (owner, 2026-12-04) |
 | D13 | English first. Milestone 1 is English only. Multi-language support stays in the CMS, and Russian comes back in S12 |
 | D14 | Your name is the main identity, and the logo is a small mark and favicon. A real photo goes in About, never an AI portrait |
 | D15 | Content is drafted from code and `facts.md`, written in plain first person. The owner corrects every piece, and nothing publishes without review |
@@ -46,11 +49,11 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D21 | Sessions run production themselves through the runbook: backup, rehearsal on a copy, migration, release, check. The owner keeps accounts, passwords and environment variables |
 | D22 | A session asks the owner only about copy and voice, personal facts, money and accounts, visibility, and irreversible deletion outside the plan. It decides everything else and records it in the PR. Visible content stays until its replacement is live |
 | D23 | A session with copy gets one review, on the finished pages, before it publishes. Nothing publishes without that "yes" |
-| D24 | Sessions run one at a time, and each starts the next: S4, S5, S6, S7, S8. The owner talks only to the current session |
+| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3. The owner talks only to the current session |
 
 ## Non-goals
 
-A light theme, a blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, and merging Creative-Lab's code into this repo.
+A light theme, a blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, merging Creative-Lab's code into this repo, a 3D library on the hiring path, and AI video.
 
 ## Target structure
 
@@ -97,6 +100,35 @@ S7 doesn't block S8. If it isn't ready, or the usage limit is short, launch with
 | S10 | `prompts/S10-cms-depth.md` | Revision restore, editable metadata |
 | S11 | `prompts/S11-media-and-motion.md` | Generated images from the brief, per-page OG images, motion polish |
 | S12 | `prompts/S12-extras.md` | Russian, testimonials, first post |
+
+### Milestone 3
+
+Planned on 2026-12-04. `milestone-3.md` explains each idea and why it's in this order. Each session edits the next one's prompt in its own PR when what it found changes it.
+
+| # | Prompt | Delivers | Starts after | Owner does |
+| --- | --- | --- | --- | --- |
+| S13 | `prompts/S13-guardrails.md` | Node 26, a live LCP check, Lighthouse on four routes, room in the entry chunk, lazy-chunk budgets, confetti under reduced motion, dead CSS and the unused illustrations gone | This plan merged | Nothing |
+| S14 | `prompts/S14-motion-system.md` | Motion tokens, `Enhance`, `canRunHeavy()`, the reduced-motion policy, a dead-class test, the hero drawing | S13 | Nothing |
+| S15 | `prompts/S15-diagram-kit.md` | The diagram kit and the norav.dev publish-pipeline diagram, migration 0045, publish | S14 | One copy review |
+| S16 | `prompts/S16-queue-and-contract.md` | Proof App and Nova Prism diagrams, migration 0046, publish | S15 | One copy review |
+| S17 | `prompts/S17-lab-specimen.md` | The WebGL2 helper and a code-built 3D specimen on the Lab teaser, with a contour field as its fallback | S16 | Optionally, the Lab plate from `asset-prompts.md` |
+| S18 | `prompts/S18-home-index.md` | Mini schematics on case-study rows, real demo clips on demo rows | S17 | Nothing |
+| S19 | `prompts/S19-evidence-and-time.md` | Proof links on the impact numbers, the experience time axis, stack-to-role highlighting, migration 0047, publish | S18 | Nothing |
+| S20 | `prompts/S20-between-pages.md` | View transitions, a map on the 404 page, the contact block's time line, migration 0048, publish | S19 | One copy review |
+| S21 | `prompts/S21-covers-and-translations.md` | Post covers drawn from the post, one share-card renderer, a `release` warning when Russian lags English | S20 | Nothing |
+| S22 | `prompts/S22-demo-pages.md` | Blueprint placeholders, widgets mounted on visibility, `/work/proof` LCP, `/work/proof` in Lighthouse CI | S21 | Nothing |
+| S23 | `prompts/S23-terminal-sweep-close.md` | Terminal power-on and `pipeline`, six unused block types removed in two steps, a sweep at 320 px and under reduced motion, baselines, Milestone 3 closed | S22 | Nothing |
+
+The owner's own track blocks none of these: the Lab plate, testimonials (D19), deleting the dumps on the Desktop, the deploy hook `release` reads (G2), and Vercel's Node setting if it ignores `engines` (G6).
+
+**Milestone 3 rules.** Every Milestone 3 prompt inherits these on top of the session rules.
+
+- **Static first.** Every visual is in the prerendered HTML in its final, readable state. Motion adds to it after hydration and never hides it first. The hero's text and the H1 don't move, because one of them is the LCP element. The impact numbers are final from the first frame.
+- **Heavy after first paint.** Animation code, canvas, WebGL and video sit in their own chunks, loaded after `load`, on idle and on visibility, behind a static poster. They pause off screen and in a hidden tab.
+- **One WebGL context per page,** none under reduced motion, Save-Data or on a low-end device.
+- **No new runtime dependency.** WebGL is the site's own small helper. framer-motion stays only in the widgets that already use it, and three.js doesn't come back.
+- **Labels come from copy.** A diagram, caption or label says only what published copy or `facts.md` says. A session that adds words gets one review before it publishes (G3).
+- **Budgets hold.** The entry chunk keeps its budget, and from S13 each lazy chunk has its own.
 
 ## Operating instructions
 
@@ -180,6 +212,9 @@ Every prompt inherits these.
 - `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run build` pass.
 - If `cms/`, `db/` or `packages/content-schema/` changed, their tests and builds pass too.
 - If the UI changed, it was checked in a browser at desktop and 375px widths, with an empty console.
+- If motion or a visual changed, it was checked in headless Chrome at 1440 and 375 px with reduced motion on and off, on `site-built` with an empty console, and with its chunk held back to show the layout doesn't shift while it loads.
+- If labels changed, the Russian ones were checked at 320 and 375 px.
+- `npm run size:check` passes, the lazy-chunk budgets included once S13 adds them. After a deploy that can move `/`, `npm run measure:live` reads its live median LCP under 1.0 s (from S13).
 - The change renders correctly with the content that's published now.
 - Every claim added traces to `facts.md` or to code that was read.
 - The PR body has a Summary, Changes and Test plan, with only what was actually run ticked.
