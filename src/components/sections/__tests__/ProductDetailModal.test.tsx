@@ -41,6 +41,8 @@ async function payFor(product: Product) {
 
 beforeAll(async () => {
   await import('@/i18n')
+  // The page's section loader fetches these in the site (src/content/blocks.tsx).
+  await (await import('@/i18n/lazy-namespaces')).loadNamespaces(['projects'])
   // The steps slide on a spring; skipping it lets the next step mount at once.
   MotionGlobalConfig.skipAnimations = true
 })

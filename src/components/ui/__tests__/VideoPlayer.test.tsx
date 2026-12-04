@@ -16,6 +16,8 @@ const videoOf = (container: HTMLElement) => container.querySelector('video')
 
 beforeAll(async () => {
   await import('@/i18n')
+  // The page's section loader fetches these in the site (src/content/blocks.tsx).
+  await (await import('@/i18n/lazy-namespaces')).loadNamespaces(['projects'])
 })
 
 beforeEach(() => {

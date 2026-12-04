@@ -3,6 +3,7 @@ import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router'
 import i18n from './i18n'
 import { addRussian } from './i18n/russian'
+import { LAZY_NAMESPACES, loadNamespaces } from './i18n/lazy-namespaces'
 import App from './App'
 import { bakedSnapshots } from '@/content'
 import { setCurrentSnapshots } from '@/content/current'
@@ -99,8 +100,11 @@ export function themeTokens(): Record<string, string> {
 }
 
 export async function renderRoute(path: string): Promise<string> {
+  const { locale } = readPath(path)
   // The browser sets the language before it hydrates (main.tsx); the server does it per page.
-  await i18n.changeLanguage(readPath(path).locale)
+  // A section loads its strings only the first time it's placed, and this process renders
+  // every language in turn, so each page's strings are loaded here rather than left to it.
+  await Promise.all([i18n.changeLanguage(locale), loadNamespaces(LAZY_NAMESPACES, locale)])
   const { prelude } = await prerenderToNodeStream(
     <StrictMode>
       <StaticRouter location={path}>

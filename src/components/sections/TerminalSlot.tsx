@@ -1,8 +1,13 @@
 import { lazy, Suspense } from 'react'
 import { TERMINAL_ID, useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
+import { loadNamespaces } from '@/i18n/lazy-namespaces'
 
-const TerminalFooter = lazy(() => import('./TerminalFooter').then((module) => ({ default: module.TerminalFooter })))
+// Its strings answer every command, so they come with it.
+const TerminalFooter = lazy(async () => {
+  const [module] = await Promise.all([import('./TerminalFooter'), loadNamespaces(['terminal'])])
+  return { default: module.TerminalFooter }
+})
 
 /**
  * Where the terminal opens, under the footer. Empty, and its code not fetched,
