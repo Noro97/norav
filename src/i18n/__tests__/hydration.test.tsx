@@ -28,15 +28,21 @@ vi.mock('react-dom/client', async (importOriginal) => {
 
 const PAGE_TIMEOUT = 20_000
 
-let attributeWarnings: string[] = []
+let consoleErrors: string[] = []
+const jsdomScrollIntoView = Element.prototype.scrollIntoView
+
+// The server's renderer and the browser's share this process, so React sees both on one
+// context provider. A reader's browser only ever has the one.
+const BOTH_RENDERERS_IN_ONE_PROCESS = /^Detected multiple renderers concurrently rendering the same context provider/
 
 beforeEach(() => {
   recoverableErrors.length = 0
-  attributeWarnings = []
-  // An attribute that differs is reported to console.error only.
+  consoleErrors = []
+  // React reports an attribute that differs to console.error only, and an act warning
+  // or a render error lands there too, so every other one fails the page.
   vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
     const text = args.map(String).join(' ')
-    if (/hydrat/i.test(text)) attributeWarnings.push(text)
+    if (!BOTH_RENDERERS_IN_ONE_PROCESS.test(text)) consoleErrors.push(text)
   })
   // Never answers, so ContentProvider's idle check for a newer publish stays quiet.
   vi.stubGlobal('fetch', () => new Promise(() => {}))
@@ -48,9 +54,10 @@ afterEach(() => {
   roots.splice(0).forEach((root) => root.unmount())
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  Element.prototype.scrollIntoView = jsdomScrollIntoView
 })
 
-const hydrationProblems = () => [...recoverableErrors.map(String), ...attributeWarnings]
+const hydrationProblems = () => [...recoverableErrors.map(String), ...consoleErrors]
 
 /**
  * React's server renderer leaves each context holding the value its last render provided,
@@ -104,7 +111,7 @@ describe('a prerendered page whose sections read the projects strings', () => {
     '%s hydrates with them',
     async (path, label) => {
       await openPage(path, label)
-      expect(hydrationProblems()).toEqual([])
+      expect(hydrationProblems().join('\n\n')).toBe('')
     },
     PAGE_TIMEOUT,
   )
@@ -114,7 +121,7 @@ describe('a prerendered page whose sections read the projects strings', () => {
     async () => {
       await openPage('/work/proof', 'Context')
       expect(await screen.findByRole('button', { name: 'Start Verification' })).toBeInTheDocument()
-      expect(hydrationProblems()).toEqual([])
+      expect(hydrationProblems().join('\n\n')).toBe('')
     },
     PAGE_TIMEOUT,
   )
@@ -132,7 +139,7 @@ describe('the terminal', () => {
       await user.type(await screen.findByRole('textbox'), 'help{Enter}')
 
       expect(await screen.findByText('Available commands:')).toBeInTheDocument()
-      expect(hydrationProblems()).toEqual([])
+      expect(hydrationProblems().join('\n\n')).toBe('')
     },
     PAGE_TIMEOUT,
   )

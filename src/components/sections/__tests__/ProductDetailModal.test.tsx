@@ -58,7 +58,8 @@ describe('ProductDetailModal', () => {
   it('throws confetti on Add to Cart for a reader who allows motion', () => {
     prefersReducedMotion(false)
     render(<ProductDetailModal product={PRODUCT} onClose={() => {}} />)
-    fireEvent.click(screen.getByRole('button', { name: label('addToCart') }))
+    // The words themselves, not label(): without its strings the modal shows keys, and so would label().
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Cart' }))
     expect(confetti).toHaveBeenCalledTimes(1)
   })
 
