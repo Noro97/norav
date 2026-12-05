@@ -12,6 +12,9 @@ const RETURNING = 0.5
 /** How bright the outlines get under the pointer in the gentle form. */
 const LIFTED = 0.6
 
+/** The reveal's distance, falling rather than rising: the request comes in from above, and leaves the same way. */
+const DROP = motion.reveal.rise
+
 const STILL: MotionHandle = { play() {}, pause() {}, stop() {} }
 
 interface Stop {
@@ -21,12 +24,13 @@ interface Stop {
 }
 
 /**
- * The request in time. It appears one step above the top plane, lands on
- * each plane on the way down with a beat at each, rests at the bottom, and
- * passes back up without stopping. Every interval is a motion token.
+ * The request in time. It drops in one step above the top plane, lands on
+ * each plane on the way down with a beat at each, rests at the bottom,
+ * passes back up without stopping, and leaves upward. Every interval is a
+ * motion token.
  */
 function requestPath() {
-  const stops: Stop[] = [{ at: 0, y: startY, opacity: 0 }]
+  const stops: Stop[] = [{ at: 0, y: startY - DROP, opacity: 0 }]
   const visits: number[][] = Array.from({ length: STACK.planes }, () => [])
   let at = quick
   const reach = (y: number, opacity = 1) => stops.push({ at, y, opacity })
@@ -47,7 +51,7 @@ function requestPath() {
   at += quick
   reach(startY)
   at += quick
-  reach(startY, 0)
+  reach(startY - DROP, 0)
   return { stops, visits, total: at }
 }
 
@@ -57,8 +61,8 @@ function glowFrames(visits: number[], total: number): Keyframe[] {
   visits.forEach((at, pass) => {
     const fade = pass === 0 ? base : quick
     frames.push(
-      { offset: (at - instant) / total, opacity: 0 },
-      { offset: at / total, opacity: pass === 0 ? LANDED : RETURNING },
+      { offset: (at - instant) / total, opacity: 0, easing: EASE },
+      { offset: at / total, opacity: pass === 0 ? LANDED : RETURNING, easing: EASE },
       { offset: Math.min(at + fade, total) / total, opacity: 0 },
     )
   })

@@ -62,10 +62,11 @@ export function HeroSection() {
 
         {/* From 1024 px the drawing sits beside everything under the thesis, so
             the H1 keeps its width and its wrapping. Below that both wrappers are
-            plain blocks the margins collapse through, and the drawing is
-            display:none, so its motion is never fetched. */}
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16">
-          <div>
+            display:contents, so the text lays out, and shifts as the fonts swap,
+            exactly as it would without them, and the drawing is display:none,
+            so its motion is never fetched. */}
+        <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16">
+          <div className="contents lg:block">
             {content.sub && (
               <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[60ch] leading-relaxed">{content.sub}</p>
             )}
