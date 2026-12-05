@@ -55,7 +55,8 @@
   - any other 40.
   The table with the largest chunk under each is in `STATE.md`, "Entry bundle, 2026-12-05, S13".
 - **Live LCP:** 1.0 s, the median of five runs on `/` and `/ru/` (`measure:live`).
-- **Lighthouse CI:** 0.95 in every category on `/`, `/ru/`, `/work/norav` and `/about`. Each route's LCP limit comes from five CI attempts, below.
+- **Lighthouse CI:** 0.95 in every category on `/`, `/ru/`, `/work/norav` and `/about`.
+- **LCP limits from five CI attempts on #169:** `/` 1000 ms, `/ru/` 1000, `/work/norav` 1000, `/about` 3150. Each is the median of the attempts' medians (907, 906, 906 and 2857 ms) plus 10%, rounded up to 50 ms. The per-attempt numbers are in `STATE.md`.
 
 ## Departures from the brief
 
@@ -106,5 +107,6 @@
 ## Follow-ups
 
 - **`/about` holds 0.95 by one or two points.** Its performance is 95–96 because Lighthouse's simulated LCP of the photo counts fonts and lazy chunks. If CI drops it below 0.95, look at the photo first: it's 46 KB at 680×902 for a 338×451 box on a phone.
+- **The hero's subtitle shifts on CI's runner as the fonts swap in.** CLS is 0.022 on `/`, as on `main` before S13, and 0.090 on `/ru/`. Locally and live it reads 0.000–0.004. It's in the Tech debt register for S14, which works on the hero.
 - **Under reduced motion, Add to Cart gives no sign it worked.** The modal closes 600 ms after the click, and nothing else happens. Confetti was the only feedback before, so this isn't new. A static "Added" in a `role="status"` region would do. It's a visible change, so it wasn't made here.
 - **Node 26 prints a deprecation warning.** It says `module.register()` (DEP0205) during `vitest` and `vite build`, from `@tailwindcss/node`, which registers its loader hook that way (`node --trace-deprecation` shows the line), not from this repo's code. It's harmless until a Node release removes the API; a Tailwind update should bring `registerHooks()`.

@@ -14,7 +14,7 @@ You're building the motion system every Milestone 3 visual uses, and proving it 
 - Motion today: `useReveal` (a 300 ms fade with an 8 px rise, 60 ms apart, four steps at most, only below the fold), `useInViewOnce`, `useReducedMotion`, a global reduced-motion clamp in `index.css`, and framer-motion in two widgets with their spring presets in `src/lib/motion.ts`. The easing `cubic-bezier(0.22, 1, 0.36, 1)` is typed by hand in several places.
 - The design tokens hold colour and type, no motion.
 - `colour-classes.test.ts` catches a colour utility nothing defines. Any other class nothing defines compiles to nothing, unnoticed (Tech debt register).
-- The hero is type only. Its thesis H1 is the LCP element.
+- The hero is type only. Its thesis H1 is the LCP element. On CI's runner the subtitle under it shifts when the web fonts swap in: CLS 0.022 on `/` and 0.090 on `/ru/` (Tech debt register). Don't add to it.
 - **S13 left room and budgets.** The figures are in `STATE.md`, "Entry bundle, 2026-12-05, S13".
   - The entry is 103.0 KB gzip of 104.6, so the scheduling half has 1.5 KB.
   - `npm run chunks:check` fails if the first page reaches anything in `src/motion/lazy/`.
@@ -44,7 +44,7 @@ You're building the motion system every Milestone 3 visual uses, and proving it 
 2. **`src/motion/`.** Tests first.
    - `canRunHeavy()`: false under reduced motion, Save-Data, a 2g or slow-2g connection, `deviceMemory` or `hardwareConcurrency` below 4, or no WebGL2. A pure function of what it reads, so it can be tested with a fake navigator.
    - `useMotionPreference()`: `full` or `gentle`.
-   - `Enhance`: renders its static child on the server and on the first client render, then loads its motion module as its own chunk after `load`, on idle and once the element is near the viewport. It pauses the motion off screen and in a hidden tab. Its tests prove hydration matches, nothing loads before `load` or while off screen, and `gentle` reaches the module.
+   - `Enhance`: renders its static child on the server and on the first client render, then loads its motion module as its own chunk after `load`, on idle and once the element is near the viewport. It pauses the motion off screen and in a hidden tab. Its tests prove hydration matches, nothing loads before `load` or while off screen, and `gentle` reaches the module. `src/i18n/__tests__/hydration.test.tsx` already prerenders a page and hydrates it in one jsdom realm; `RETRO.md` ("The server and the browser renderer don't share a process cleanly") says what that takes.
    - Only the scheduling half sits in the entry. The rest lives in `src/motion/lazy/`, which `chunks:check` keeps off the first page, and loads as a `motion-*.js` chunk inside its 3 KB budget. A motion module placed anywhere else falls under the 40 KB "any other" budget unseen, so keep it there.
 3. **Policy.** A Motion section in `docs/DESIGN_SYSTEM.md`: the tokens, when to animate and when not to, static first, `Enhance`, the gentle form and its test, hover under `(hover: hover) and (pointer: fine)`, keyboard shortcuts never animated, and the budgets.
 4. **Dead classes.** A test that compiles every class in `src/` with Tailwind and fails on one that produces no CSS, with a short, commented allowlist for hook classes like `story-part` that are meant to have no rule. Fix or remove what it finds.
