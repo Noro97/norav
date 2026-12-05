@@ -114,7 +114,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
             {content.cvLabel && (
               <a
                 href={settings.cvHref}
-                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-150 hover:bg-primary-600"
+                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
               >
                 {content.cvLabel}
               </a>

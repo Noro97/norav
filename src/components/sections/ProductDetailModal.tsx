@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from 'canvas-confetti'
+import { motion as motionTokens } from '@norav/design-tokens'
 import type { Product } from '@/types'
 import { readToken } from '@/content/theme'
 import { CATEGORY_COLORS } from './EcommerceWidget'
@@ -98,7 +99,7 @@ function StepIndicator({ current }: { current: Step }) {
         <div key={s} className="flex items-center gap-1">
           <div className="flex flex-col items-center gap-1">
             <div
-              className={`w-2.5 h-2.5 rounded-full border transition-all duration-300 ${
+              className={`w-2.5 h-2.5 rounded-full border transition-all duration-base ${
                 i <= stepIndex
                   ? 'bg-primary-500 border-primary-500'
                   : 'bg-tertiary-ink/5 border-tertiary-ink/10'
@@ -112,7 +113,7 @@ function StepIndicator({ current }: { current: Step }) {
           </div>
           {i < STEP_LIST.length - 1 && (
             <div
-              className={`w-12 h-px mb-3.5 transition-all duration-300 ${
+              className={`w-12 h-px mb-3.5 transition-all duration-base ${
                 i < stepIndex ? 'bg-primary-500/40' : 'bg-tertiary-ink/8'
               }`}
             />
@@ -540,7 +541,7 @@ function ConfirmationStep({
             d="M5 13l4 4L19 7"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
+            transition={{ duration: motionTokens.duration.slow / 1000, delay: 0.2, ease: 'easeOut' }}
           />
         </motion.svg>
       </div>

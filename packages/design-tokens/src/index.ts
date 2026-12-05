@@ -161,6 +161,23 @@ export const tokens = {
     "3xl": 'var(--radius-3xl)',
     full: 'var(--radius-full)',
   },
+  motion: {
+    duration: {
+      instant: 'var(--motion-duration-instant)',
+      quick: 'var(--motion-duration-quick)',
+      base: 'var(--motion-duration-base)',
+      slow: 'var(--motion-duration-slow)',
+    },
+    easing: {
+      arrive: 'var(--motion-easing-arrive)',
+      linear: 'var(--motion-easing-linear)',
+    },
+    reveal: {
+      rise: 'var(--motion-reveal-rise)',
+      step: 'var(--motion-reveal-step)',
+      steps: 'var(--motion-reveal-steps)',
+    },
+  },
 } as const
 
 export const tokenNames = {
@@ -311,6 +328,23 @@ export const tokenNames = {
     "3xl": '--radius-3xl',
     full: '--radius-full',
   },
+  motion: {
+    duration: {
+      instant: '--motion-duration-instant',
+      quick: '--motion-duration-quick',
+      base: '--motion-duration-base',
+      slow: '--motion-duration-slow',
+    },
+    easing: {
+      arrive: '--motion-easing-arrive',
+      linear: '--motion-easing-linear',
+    },
+    reveal: {
+      rise: '--motion-reveal-rise',
+      step: '--motion-reveal-step',
+      steps: '--motion-reveal-steps',
+    },
+  },
 } as const
 
 /** Every variable and the value it has before a theme is applied. */
@@ -450,7 +484,40 @@ export const defaults: Record<string, string> = {
   '--radius-2xl': '28px',
   '--radius-3xl': '36px',
   '--radius-full': '9999px',
+  '--motion-duration-instant': '100ms',
+  '--motion-duration-quick': '150ms',
+  '--motion-duration-base': '300ms',
+  '--motion-duration-slow': '500ms',
+  '--motion-easing-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+  '--motion-easing-linear': 'linear',
+  '--motion-reveal-rise': '8px',
+  '--motion-reveal-step': '60ms',
+  '--motion-reveal-steps': '4',
 }
+
+/**
+ * Motion as numbers, for WAAPI and timers, which take no var(): durations and the
+ * reveal's step in ms, its rise in px, easings as the CSS string. A theme never
+ * changes these, so the value is the value. Its own export, so code that reads
+ * a duration does not bring the whole `tokens` tree along.
+ */
+export const motion = {
+  duration: {
+    instant: 100,
+    quick: 150,
+    base: 300,
+    slow: 500,
+  },
+  easing: {
+    arrive: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    linear: 'linear',
+  },
+  reveal: {
+    rise: 8,
+    step: 60,
+    steps: 4,
+  },
+} as const
 
 /** Media queries for the two tier boundaries, for a `matchMedia` or a CSS-in-JS rule. */
 export const mediaQuery = {

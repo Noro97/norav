@@ -68,7 +68,7 @@ export function HeroSection() {
             {content.primaryLabel && (
               <Action
                 href={content.primaryHref}
-                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-150 hover:bg-primary-600"
+                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
               >
                 {content.primaryLabel}
               </Action>
@@ -76,7 +76,7 @@ export function HeroSection() {
             {content.secondaryLabel && content.secondaryHref && (
               <Action
                 href={content.secondaryHref}
-                className="press inline-flex items-center rounded-full border border-tertiary-ink/20 px-6 py-3 text-body-small font-semibold text-tertiary-ink transition-colors duration-150 hover:border-tertiary-ink/50"
+                className="press inline-flex items-center rounded-full border border-tertiary-ink/20 px-6 py-3 text-body-small font-semibold text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink/50"
               >
                 {content.secondaryLabel}
               </Action>

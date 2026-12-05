@@ -78,6 +78,26 @@ function toDefault(tokens, token) {
 }
 
 // ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+const isLinear = (v) => Array.isArray(v) && v.join() === '0,0,1,1'
+
+/** A motion token as CSS: a cubicBezier becomes cubic-bezier(), or `linear` when it is linear. */
+function motionCss(token) {
+  const v = token.$value
+  if (token.$type === 'cubicBezier') return isLinear(v) ? 'linear' : `cubic-bezier(${v.join(', ')})`
+  return String(v)
+}
+
+/** A motion token as code needs it: ms and px as numbers, an easing as the CSS string WAAPI takes. */
+function motionValue(token) {
+  if (token.$type === 'cubicBezier') return str(motionCss(token))
+  if (token.$type === 'number') return String(token.$value)
+  return String(parseFloat(token.$value))
+}
+
+// ---------------------------------------------------------------------------
 // Fluid type, evaluated
 // ---------------------------------------------------------------------------
 
@@ -180,6 +200,21 @@ function generateCss(tokens) {
     line()
   }
   out.pop()
+  line('}')
+  line()
+
+  // 3b. Motion: the values on :root, and the Tailwind names that alias them.
+  line('/* ---------- Motion — durations, easings and the reveal. `duration-quick` and `ease-arrive` alias these. ---------- */')
+  line(':root {')
+  for (const { path, token } of walk(tokens.motion, ['motion'])) line(`  ${cssVar(path)}: ${motionCss(token)};`)
+  line('}')
+  line()
+  line('@theme inline {')
+  for (const name of Object.keys(tokens.motion.duration).filter((k) => !k.startsWith('$'))) {
+    line(`  --transition-duration-${name}: var(--motion-duration-${name});`)
+  }
+  // `ease-linear` is Tailwind's own and already linear.
+  line('  --ease-arrive: var(--motion-easing-arrive);')
   line('}')
   line()
 
@@ -343,7 +378,25 @@ function generateTs(tokens) {
     else for (const [tier, value] of Object.entries(v)) line(`  '${cssVar(path)}-${tier}': ${str(value)},`)
   }
   for (const { path, token } of walk(tokens.radius, ['radius'])) line(`  '${cssVar(path)}': ${str(token.$value)},`)
+  for (const { path, token } of walk(tokens.motion, ['motion'])) line(`  '${cssVar(path)}': ${str(motionCss(token))},`)
   line('}')
+  line()
+  line('/**')
+  line(' * Motion as numbers, for WAAPI and timers, which take no var(): durations and the')
+  line(' * reveal\'s step in ms, its rise in px, easings as the CSS string. A theme never')
+  line(' * changes these, so the value is the value. Its own export, so code that reads')
+  line(' * a duration does not bring the whole `tokens` tree along.')
+  line(' */')
+  line('export const motion = {')
+  for (const [group, node] of Object.entries(tokens.motion)) {
+    if (group.startsWith('$')) continue
+    line(`  ${key(group)}: {`)
+    for (const [name, token] of Object.entries(node)) {
+      if (!name.startsWith('$')) line(`    ${key(name)}: ${motionValue(token)},`)
+    }
+    line('  },')
+  }
+  line('} as const')
   line()
   line('/** Media queries for the two tier boundaries, for a `matchMedia` or a CSS-in-JS rule. */')
   line('export const mediaQuery = {')

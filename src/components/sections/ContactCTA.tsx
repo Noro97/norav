@@ -36,7 +36,7 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a
               href={`mailto:${settings.email}`}
-              className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-150 hover:bg-primary-600"
+              className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
             >
               {content.emailLabel}
             </a>

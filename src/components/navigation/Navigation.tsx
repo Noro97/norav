@@ -7,7 +7,7 @@ import type { Locale } from '@norav/content-schema'
 import { Logo } from '@/components/brand/Logo'
 
 const ITEM =
-  'relative whitespace-nowrap rounded-full px-1.5 py-2 sm:px-3 text-body-small transition-colors duration-150 aria-[current=page]:text-tertiary-ink text-tertiary-ink/70 hover:text-tertiary-ink'
+  'relative whitespace-nowrap rounded-full px-1.5 py-2 sm:px-3 text-body-small transition-colors duration-quick aria-[current=page]:text-tertiary-ink text-tertiary-ink/70 hover:text-tertiary-ink'
 
 /** A menu link: a route through the router, or a plain link past it, which opens a new tab only to leave the site. */
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {

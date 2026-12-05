@@ -65,7 +65,7 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
                 )}
                 <p
                   aria-hidden="true"
-                  className="mt-4 text-body-small font-semibold text-primary-400 transition-colors duration-150 group-hover:text-tertiary-ink"
+                  className="mt-4 text-body-small font-semibold text-primary-400 transition-colors duration-quick group-hover:text-tertiary-ink"
                 >
                   {content.ctaLabel}
                 </p>
