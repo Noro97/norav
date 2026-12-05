@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "norav CMS — PostgreSQL schema, migrations and schema tests",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "migrate": "node --env-file=.env scripts/migrate.mjs",
     "migrate:status": "node --env-file=.env scripts/migrate.mjs --status",

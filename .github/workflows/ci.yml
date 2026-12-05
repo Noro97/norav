@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -29,33 +29,41 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Built as Vercel builds it. With the CMS's address the entry keeps the idle check
+      # for a newer publish, about 2 KB raw that a build without it drops as dead code,
+      # so the budgets and Lighthouse below measure the file that ships.
       - name: Build
         run: npm run build
+        env:
+          VITE_CMS_URL: https://cms.norav.dev
 
       - name: Bundle size
         run: npm run size:check
 
+      - name: Lazy chunks stay lazy, and within their budgets
+        run: npm run chunks:check
+
       - name: Every route is real HTML
         run: npm run prerender:check
 
-      # @lhci/cli 0.16 needs Node 22. It brings Lighthouse 13, the version behind the
-      # baseline in .tasks/STATE.md: 12 reads about twice as slow on the same build.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      # D11, on the median of three runs. This measures a local server, which reads about
-      # 0.3s under the live site, so a pass doesn't prove the target on production.
+      # D11 on /, /ru/, /work/norav and /about, the median of three runs each, with
+      # @lhci/cli 0.16 and Lighthouse 13, the version behind the baselines in
+      # .tasks/STATE.md. Each route's LCP limit in lighthouserc.json is the median of five
+      # attempts' medians on this job plus 10%, rounded up to 50 ms (S13, 2026-12-05):
+      # 907, 906, 906 and 2857 ms gave 1000, 1000, 1000 and 3150. Recalibrate the same way
+      # when a change moves one on purpose. This measures `vite preview` on the runner, so a
+      # pass doesn't prove the target on production: `npm run measure:live` does.
       - name: Lighthouse
         run: npx -y @lhci/cli@0.16.0 autorun
 
       # A passing run prints no numbers, so this report is the only record of them.
-      # `.lighthouseci` is a hidden folder, which upload-artifact skips by default.
+      # `.lighthouseci` is a hidden folder, which upload-artifact skips by default. One
+      # name per attempt, so a re-run keeps the earlier reports beside its own.
       - name: Keep the Lighthouse report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse
+          name: lighthouse-${{ github.run_attempt }}
           path: .lighthouseci
           include-hidden-files: true
           if-no-files-found: warn
@@ -68,7 +76,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Schema tests (PGlite)
         working-directory: db

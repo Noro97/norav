@@ -13,6 +13,8 @@ const withContent = (content: Record<string, unknown>) =>
 
 beforeAll(async () => {
   await import('@/i18n')
+  // The page's section loader fetches these in the site (src/content/blocks.tsx).
+  await (await import('@/i18n/lazy-namespaces')).loadNamespaces(['projects'])
   vi.stubGlobal(
     'IntersectionObserver',
     class {

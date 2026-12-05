@@ -4,6 +4,7 @@ import { useWritingPosts } from '@/components/sections/kit/useWritingPosts'
 import { defineKitSection } from '@/components/sections/kit/defineKitSection'
 import { WidgetPlaceholder } from '@/components/sections/WidgetPlaceholder'
 import { TerminalSlot } from '@/components/sections/TerminalSlot'
+import { loadNamespaces, type LazyNamespace } from '@/i18n/lazy-namespaces'
 import type {
   KitProcessContent,
   KitCtaBannerContent,
@@ -37,17 +38,27 @@ export interface BlockComponentProps {
 
 type BlockComponent = ComponentType<BlockComponentProps> | LazyExoticComponent<ComponentType<BlockComponentProps>>
 
-const named = <T extends string>(loader: () => Promise<Record<T, ComponentType<BlockComponentProps>>>, name: T) =>
-  lazy(() => loader().then((module) => ({ default: module[name] })))
+type SectionLoader<T extends string> = () => Promise<Record<T, ComponentType<BlockComponentProps>>>
+
+/**
+ * A section fetched as it's first placed. `strings` are the namespaces it reads beyond
+ * `common`: they arrive with it, before its first render, so hydration finds the words
+ * the prerendered page shows.
+ */
+const named = <T extends string>(loader: SectionLoader<T>, name: T, strings: readonly LazyNamespace[] = []) =>
+  lazy(async () => {
+    const [module] = await Promise.all([loader(), loadNamespaces(strings)])
+    return { default: module[name] }
+  })
 
 /**
  * A section built on framer-motion. The library arrives with the section rather
  * than with the site, and so does the switch that makes it answer to reduced motion:
  * under `user`, Framer keeps the opacity and drops the transforms.
  */
-const animated = <T extends string>(loader: () => Promise<Record<T, ComponentType<BlockComponentProps>>>, name: T) =>
+const animated = <T extends string>(loader: SectionLoader<T>, name: T, strings: readonly LazyNamespace[] = []) =>
   lazy(async () => {
-    const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), loader()])
+    const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), loader(), loadNamespaces(strings)])
     const Section = module[name] as ComponentType<BlockComponentProps>
     return {
       default: (props: BlockComponentProps) => (
@@ -85,6 +96,9 @@ const inBrowserOnly = (Section: BlockComponent, placeholder: (props: BlockCompon
 /** A demo's own words until it mounts, with the page's H1 if the demo opens the page. */
 const widgetPlaceholder = (type: string) => (props: BlockComponentProps) => <WidgetPlaceholder type={type} first={props.first} />
 
+/** The demos and the case studies read their labels from the `projects` strings. */
+const PROJECTS = ['projects'] as const
+
 export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
  // The hero is the LCP element: it stays in the entry chunk.
  hero: HeroSection,
@@ -95,11 +109,11 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   stack: named(() => import('@/components/sections/Stack'), 'Stack'),
  capabilities: named(() => import('@/components/sections/Capabilities'), 'Capabilities'),
  experience: named(() => import('@/components/sections/ExperienceTimeline'), 'ExperienceTimeline'),
- logistics: inBrowserOnly(named(() => import('@/components/sections/LogisticsWidget'), 'LogisticsWidget'), widgetPlaceholder('logistics')),
- merch: inBrowserOnly(named(() => import('@/components/sections/AIMerchWidget'), 'AIMerchWidget'), widgetPlaceholder('merch')),
- ecommerce: inBrowserOnly(animated(() => import('@/components/sections/EcommerceWidget'), 'EcommerceWidget'), widgetPlaceholder('ecommerce')),
- omnigrid: inBrowserOnly(animated(() => import('@/components/sections/OmniGrid/OmniGridWidget'), 'OmniGridWidget'), widgetPlaceholder('omnigrid')),
- proof: inBrowserOnly(named(() => import('@/components/sections/ProofWidget'), 'ProofWidget'), widgetPlaceholder('proof')),
+ logistics: inBrowserOnly(named(() => import('@/components/sections/LogisticsWidget'), 'LogisticsWidget', PROJECTS), widgetPlaceholder('logistics')),
+ merch: inBrowserOnly(named(() => import('@/components/sections/AIMerchWidget'), 'AIMerchWidget', PROJECTS), widgetPlaceholder('merch')),
+ ecommerce: inBrowserOnly(animated(() => import('@/components/sections/EcommerceWidget'), 'EcommerceWidget', PROJECTS), widgetPlaceholder('ecommerce')),
+ omnigrid: inBrowserOnly(animated(() => import('@/components/sections/OmniGrid/OmniGridWidget'), 'OmniGridWidget', PROJECTS), widgetPlaceholder('omnigrid')),
+ proof: inBrowserOnly(named(() => import('@/components/sections/ProofWidget'), 'ProofWidget', PROJECTS), widgetPlaceholder('proof')),
 
  // The reasoning under each demo. One component, five types — a type names
  // exactly one block, so each study needs its own.
@@ -111,7 +125,7 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
 
  // A full case study, with or without a demo above it. Repeatable: the one type
  // is placed once per study, so it reads its own row.
- case_study: named(() => import('@/components/sections/CaseStudy'), 'CaseStudy'),
+ case_study: named(() => import('@/components/sections/CaseStudy'), 'CaseStudy', PROJECTS),
   contact_cta: named(() => import('@/components/sections/ContactCTA'), 'ContactCTA'),
   // Closed until the footer opens it, and fetched only then.
   terminal_footer: TerminalSlot,

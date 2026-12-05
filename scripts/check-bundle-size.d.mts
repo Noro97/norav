@@ -16,6 +16,7 @@ export function measure(dist: string): {
   files: { js: MeasuredFile[]; css: MeasuredFile[]; content: MeasuredFile[] }
   totals: BundleLimits
 }
+export function refreshesFromCms(dist: string, files: MeasuredFile[]): boolean
 export function codeWithSnapshot(dist: string, files: MeasuredFile[], checksum: string): string[]
 export function overBudget(
   totals: BundleLimits,

@@ -1,6 +1,8 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { CHUNK_GRAPH, chunkPrefix, describeChunks, moduleName } from './scripts/chunk-graph.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
 import { profilePlugin } from './vite-profile-plugin'
 import { previewLikeVercelPlugin } from './vite-preview-plugin'
@@ -27,7 +29,24 @@ function preloadSnapshotPlugin(): Plugin {
   }
 }
 
-export default defineConfig(({ mode, isPreview }) => {
+/**
+ * Writes every module of every chunk to node_modules/.cache/chunks.json, for
+ * scripts/check-chunks.mjs. The browser build only: the server build's chunks never
+ * reach a reader.
+ */
+function chunkGraphPlugin(): Plugin {
+  return {
+    name: 'norav:chunk-graph',
+    apply: (_config, env) => env.command === 'build' && !env.isSsrBuild,
+    writeBundle(_options, bundle) {
+      const file = path.join(__dirname, CHUNK_GRAPH)
+      mkdirSync(path.dirname(file), { recursive: true })
+      writeFileSync(file, JSON.stringify(describeChunks(bundle, __dirname), null, 2))
+    },
+  }
+}
+
+export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
   // Load .env so ANTHROPIC_API_KEY is available in process.env for the dev plugin
   const env = loadEnv(mode, process.cwd(), '')
   Object.assign(process.env, env)
@@ -35,7 +54,7 @@ export default defineConfig(({ mode, isPreview }) => {
   return {
   // No SPA fallback in `vite preview`. See vite-preview-plugin.ts.
   appType: isPreview ? 'mpa' : 'spa',
-  plugins: [react(), apiDevPlugin(), profilePlugin(), previewLikeVercelPlugin(), preloadSnapshotPlugin()],
+  plugins: [react(), apiDevPlugin(), profilePlugin(), previewLikeVercelPlugin(), preloadSnapshotPlugin(), chunkGraphPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -47,6 +66,16 @@ export default defineConfig(({ mode, isPreview }) => {
   },
   build: {
     chunkSizeWarningLimit: 600,
+    // A motion, diagram or WebGL chunk carries its budget's name (scripts/chunk-graph.mjs);
+    // every other name is Vite's own. The server build keeps its defaults.
+    rollupOptions: isSsrBuild
+      ? undefined
+      : {
+          output: {
+            chunkFileNames: (chunk) =>
+              `assets/${chunkPrefix(chunk.facadeModuleId ? moduleName(chunk.facadeModuleId, __dirname) : null)}[name]-[hash].js`,
+          },
+        },
   },
 }
 })

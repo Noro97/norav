@@ -9,9 +9,10 @@ import { profileOf } from '../profile'
 const BAKED_SNAPSHOTS = bakedSnapshots({ en: en as unknown as Snapshot })
 const PROFILE = profileOf(BAKED_SNAPSHOTS.en.settings)
 
-// Initialize i18n before tests
 beforeAll(async () => {
   await import('@/i18n')
+  // TerminalSlot fetches these as the terminal opens.
+  await (await import('@/i18n/lazy-namespaces')).loadNamespaces(['terminal'])
   // main.tsx does this before the first render.
   setCurrentSnapshots(BAKED_SNAPSHOTS)
 })

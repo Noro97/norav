@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { codeWithSnapshot, entryAssets, measure, overBudget } from '../../../scripts/check-bundle-size.mjs'
+import { codeWithSnapshot, entryAssets, measure, overBudget, refreshesFromCms } from '../../../scripts/check-bundle-size.mjs'
 
 const INDEX = `<!doctype html><html><head>
   <script type="application/ld+json">{"@type":"Person"}</script>
@@ -99,5 +99,25 @@ describe('overBudget', () => {
       { kind: 'css', measure: 'gzip', size: 11, limit: 10 },
       { kind: 'content', measure: 'raw', size: 61, limit: 60 },
     ])
+  })
+})
+
+describe('refreshesFromCms', () => {
+  const files = [
+    { path: '/assets/index-a.js', raw: 0, gzip: 0 },
+    { path: '/assets/motion-b.js', raw: 0, gzip: 0 },
+  ]
+
+  it('finds the check for a newer publish in the code the first page loads', () => {
+    const dist = distWith(INDEX, {
+      'assets/index-a.js': 'fetch(`${o}/api/public/manifest`)',
+      'assets/motion-b.js': 'export const m=1',
+    })
+    expect(refreshesFromCms(dist, files)).toBe(true)
+  })
+
+  it('tells a build without the CMS address, which drops that check, from the one Vercel ships', () => {
+    const dist = distWith(INDEX, { 'assets/index-a.js': 'const a=1', 'assets/motion-b.js': 'export const m=1' })
+    expect(refreshesFromCms(dist, files)).toBe(false)
   })
 })

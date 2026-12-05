@@ -32,7 +32,9 @@ npm run lint
 npm test
 npm run build
 npm run size:check
+npm run chunks:check
 npm run prerender:check
+npm run measure:live
 
 # CMS, on the embedded database
 npm --prefix cms install
@@ -46,7 +48,7 @@ npm --prefix db install
 npm --prefix db test
 ```
 
-CI runs all of these on Node 20. `.claude/launch.json` defines the `site` (5173) and `cms` (3300) dev servers, and `site-built` (4173), which serves `dist` the way Vercel does: real files, then a real 404. Use it for the empty-console and hydration checks. Localhost serves files too fast to show what happens while one loads, so hold the file back (a delayed chunk, `page.route`, or a port that never answers) before calling a layout shift, a loading order or a hydration race fixed. `site-built` has none of `vercel.json`'s rewrites or redirects, and `curl` never runs the click handler, so a change to a link that leaves the app (`/lab/`, `/cv`, the other language) is checked by clicking it on norav.dev after the merge: the browser has to load a document, not draw the router's NotFound.
+CI runs all of these on Node 26, except `measure:live`, which runs Lighthouse against norav.dev: run it after a deploy that could move the first paint. `size:check` measures the build Vercel ships and refuses one made without `VITE_CMS_URL=https://cms.norav.dev`. `chunks:check` keeps lazy modules off the first page and each lazy chunk within its gzip budget. `.claude/launch.json` defines the `site` (5173) and `cms` (3300) dev servers, and `site-built` (4173), which serves `dist` the way Vercel does: real files, then a real 404. Use it for the empty-console and hydration checks. Localhost serves files too fast to show what happens while one loads, so hold the file back (a delayed chunk, `page.route`, or a port that never answers) before calling a layout shift, a loading order or a hydration race fixed. `site-built` has none of `vercel.json`'s rewrites or redirects, and `curl` never runs the click handler, so a change to a link that leaves the app (`/lab/`, `/cv`, the other language) is checked by clicking it on norav.dev after the merge: the browser has to load a document, not draw the router's NotFound.
 
 The shell is zsh on macOS. Quote globs in flags (`--include='*.ts'`), or zsh stops with "no matches found". Read `$?` without a pipe, because zsh has no `PIPESTATUS`. There is no `timeout`: a command run under it exits 127 and prints nothing.
 
