@@ -4,6 +4,34 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-05: CI budgeted a build that never ships
+
+`vite.config.ts` reads `VITE_CMS_URL`. Vercel sets it, and so did the main checkout's `.env`, but CI didn't.
+- With the address, the entry keeps `ContentProvider`'s idle check for a newer publish. Without it, the minifier drops that code as dead, about 2.1 KB raw.
+- CI passed a 322.3 KB entry while production served 324.4, already past the 323 KB limit. The plan's "2 KB difference between Node versions" was this, not Node: Node 20 and 26 build the same file byte for byte.
+- Since S13, CI builds with the address, and `size:check` refuses a build without it.
+
+Before setting a budget, build exactly as the deploy does, and compare the file with the live one byte for byte.
+
+### 2026-12-05: i18next shows keys, not a wait, when a namespace is missing
+
+With `resources` set and no backend, react-i18next's `hasLoadedNamespace` says yes to any namespace. A section that reads unloaded strings renders their keys, and never suspends.
+- So a lazy namespace has to resolve in the same promise as the section module: `named` and `animated` in `blocks.tsx`, and `TerminalSlot`.
+- The server can't rely on the section's own loader. `lazy()` resolves once per process, so a second locale would find the module cached and skip its strings, and `renderRoute` loads every lazy namespace for its locale itself.
+
+A test that builds its expected text with `i18n.t` passes on keys too. Assert at least one string in plain words.
+
+### 2026-12-05: The server and the browser renderer don't share a process cleanly
+
+`hydration.test.tsx` prerenders a page and hydrates it in the same jsdom realm. That surfaced three problems:
+- **Context values.** Fizz leaves each context's value set after a render, so the client read the prerender's router as an outer one: "You cannot render a `<Router>` inside another `<Router>`". An empty `prerenderToNodeStream(<></>)` through the same module puts them back. React still logs "Detected multiple renderers concurrently rendering the same context provider", which a reader's browser never sees, so that one message is filtered by name.
+- **Module state.** `vi.resetModules()` doesn't reset externalised dependencies. The i18next singleton survives, so `index.ts`'s second `init()` is what rebuilds the store, and a test that wants a fresh page imports `../index` again after the reset.
+- **Leaking roots.** A failed test's root kept hydrating into the next test's DOM. Keep every root `hydrateRoot` makes and unmount it in `afterEach`.
+
+### 2026-12-05: Lighthouse's simulated LCP counts every request that starts before the paint
+
+`/about`'s photo paints 50–60 ms after the request on `site-built`, but Lighthouse reads 2.9–3.6 s. Its slow-4G simulation counts every request that started before that paint, the fonts and lazy section chunks included. That holds performance at 95–96, against the 0.95 CI asks of every route. A text LCP that paints before the fonts are requested (`/`, `/ru/`, `/work/norav`) reads 0.90 s on the same build. Before cutting bytes for a score, read `lcp-breakdown-insight` and the requests that start before the observed LCP.
+
 ### 2026-12-04: An agent's report isn't a source either
 
 Planning Milestone 3, the compacted summary and the planner's notes both started the experience axis at 2020, from the TIRSoft lead role. `facts.md` and the published timeline start at Aug 2018. The planner also named a `useHoverClip` "from the Lab cards" that exists in neither repo. Reading `facts.md` and searching both repos before writing the prompts caught both. This is the second time, after "A summary isn't a source", so it's now part of the facts rule in `CLAUDE.md`.
@@ -379,7 +407,7 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - `preview_start` runs `.claude/launch.json` from the main checkout if the session moved into its worktree later. That serves an old `dist` with no error. Check the page's title, or `lsof` the port's working directory.
 - The default shell is zsh, and unquoted variables don't split into words. `for x in $LIST` runs once. Pipe to `while read -r x` instead.
 - zsh has no `PIPESTATUS`, so a piped command's exit code comes back blank. Check `$?` without the pipe. In `CLAUDE.md` since 2026-12-03.
-- This machine runs Node 26, and CI runs 20. Gzip sizes differ by about 0.3% between them. Use `PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"` to match CI.
+- This machine runs Node 26, and CI runs 20. Gzip sizes differ by about 0.3% between them. Use `PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"` to match CI. Since S13 (2026-12-05) CI runs 26 too, and Vercel builds both projects on 26 through `engines`, so the default Node matches. The Node 20 notes below are history.
 - A private Postgres on macOS needs `LC_ALL=en_US.UTF-8`, or it stops with "postmaster became multithreaded during startup".
 - A CMS script that imports `src/lib/db` statically crashes on Node 20 once `DATABASE_URL` is set: `tsx` can't resolve `pg` from there. Import it dynamically, as `pull-production.mts` and `catch-up.mts` do.
 - Any edit in the worktree reloads the Vite page, because Tailwind watches it. Don't edit files while a browser check is running.
@@ -409,4 +437,7 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - An old worktree's `cms/.pglite` lags `main`: opening it applies the missing migrations, and its content can predate newer block types (no `case_study` there on 2026-12-03). To check the admin, make a test account with `npm --prefix cms run user:add -- --email qa@example.test --password "$(cat <scratch file>)"`, add a section for the check, and remove it afterwards.
 - The CMS's `next dev` console always holds React DevTools and Fast Refresh lines. For the admin, "empty console" means no errors or warnings after a reload.
 - To measure the frame an image holds before it loads, run a local server that accepts connections and never answers (a Python socket loop on a spare port). In the page, clone the figure, point the clone's `src` at that port, and compare its height with the loaded original's. Compare heights, not `top`: `getBoundingClientRect` includes the reveal's 8 px rise, and the reveal also logged a small layout shift on a first load at 375 px. A warm reload showed none.
+- No Playwright is installed, so `page.route` isn't at hand. To hold one chunk back, run a 30-line Node proxy from the scratchpad in front of `site-built`, on its own port, that forwards everything and delays requests matching `/assets/projects-*.js`. Then read the page from the browser pane while the chunk waits: text, positions, a `MutationObserver` and buffered `layout-shift` entries. Load the same page with no delay as a control, because the reveal's 8 px rise moves elements either way.
+- GateGuard's Bash gate wants the refused command sent again unchanged once the facts are given. A different command counts as a new first command and is refused too.
+- `vercel inspect <deployment-id> --logs --scope noro97s-projects` prints a deployment's build log from the CLI on this machine, previews included. A PR's own previews show the Node version Vercel picked before anything merges. The IDs are in `gh pr checks`.
 - A CMS test on PGlite with every migration applied has no published pages, because the content migrations do nothing on a database without a live hero. Insert the pages and blocks the test needs, as `publish-figure-sizes.test.ts` does.

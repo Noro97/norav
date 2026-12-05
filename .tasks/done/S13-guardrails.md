@@ -107,4 +107,4 @@
 
 - **`/about` holds 0.95 by one or two points.** Its performance is 95–96 because Lighthouse's simulated LCP of the photo counts fonts and lazy chunks. If CI drops it below 0.95, look at the photo first: it's 46 KB at 680×902 for a 338×451 box on a phone.
 - **Under reduced motion, Add to Cart gives no sign it worked.** The modal closes 600 ms after the click, and nothing else happens. Confetti was the only feedback before, so this isn't new. A static "Added" in a `role="status"` region would do. It's a visible change, so it wasn't made here.
-- **Node 26 prints a deprecation warning.** It says `module.register()` (DEP0205) during `vitest` and `vite build`, from a dependency's loader hooks, not this repo's code. It's harmless until a Node release removes the API.
+- **Node 26 prints a deprecation warning.** It says `module.register()` (DEP0205) during `vitest` and `vite build`, from `@tailwindcss/node`, which registers its loader hook that way (`node --trace-deprecation` shows the line), not from this repo's code. It's harmless until a Node release removes the API; a Tailwind update should bring `registerHooks()`.
