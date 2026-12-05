@@ -67,7 +67,11 @@ function firstChunks(chunks, script) {
   return [...reached.values()]
 }
 
-/** What the first page must not load. Each belongs in the chunk of the section that uses it. */
+/**
+ * What the first page must not load. Each belongs in the chunk of the section that uses it.
+ * src/motion/ (S14), src/diagrams/ (S15) and src/gl/ (S17) don't exist yet: their rules
+ * and budgets are here so the first module put there is held to them.
+ */
 export const LAZY_ONLY = [
   { what: 'a diagram', module: /^src\/diagrams\// },
   { what: 'WebGL', module: /^src\/gl\// },

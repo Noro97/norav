@@ -23,7 +23,8 @@ const PAGES = ['https://norav.dev/', 'https://norav.dev/ru/']
 const RUNS = 5
 const LHCI = '@lhci/cli@0.16.0'
 
-const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`
+const seconds = (ms) => (ms === null ? 'none' : `${(ms / 1000).toFixed(2)} s`)
+const millis = (ms) => (ms === null ? 'none' : `${Math.round(ms)} ms`)
 
 function fail(message) {
   console.error(`[live] ${message}`)
@@ -52,10 +53,10 @@ function collect(dir) {
 const dir = mkdtempSync(join(tmpdir(), 'measure-live-'))
 try {
   await warmUp()
-  const results = liveResults(collect(dir))
+  const results = liveResults(collect(dir), { pages: PAGES, runs: RUNS })
   for (const result of results) {
     console.log(
-      `[live] ${result.url}  LCP ${seconds(result.lcp)}, median of ${result.runs} runs; first byte ${Math.round(result.ttfb)} ms`,
+      `[live] ${result.url}  LCP ${seconds(result.lcp)}, median of ${result.runs} runs; first byte ${millis(result.ttfb)}`,
     )
     for (const problem of result.problems) fail(`${result.url} ${problem}`)
     if (result.problems.length === 0 && !result.pass) fail(`${result.url} is past ${seconds(LIVE_LCP_LIMIT_MS)}.`)
