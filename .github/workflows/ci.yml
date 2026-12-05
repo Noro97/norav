@@ -46,19 +46,22 @@ jobs:
       - name: Every route is real HTML
         run: npm run prerender:check
 
-      # D11, on the median of three runs per route, with @lhci/cli 0.16 and Lighthouse 13,
-      # the version behind the baselines in .tasks/STATE.md. This measures a local server,
-      # so a pass doesn't prove the target on production: `npm run measure:live` does.
+      # D11 on /, /ru/, /work/norav and /about, the median of three runs each, with
+      # @lhci/cli 0.16 and Lighthouse 13, the version behind the baselines in
+      # .tasks/STATE.md. Each LCP limit comes from this job's own medians (lighthouserc.json).
+      # This measures `vite preview` on the runner, so a pass doesn't prove the target on
+      # production: `npm run measure:live` does.
       - name: Lighthouse
         run: npx -y @lhci/cli@0.16.0 autorun
 
       # A passing run prints no numbers, so this report is the only record of them.
-      # `.lighthouseci` is a hidden folder, which upload-artifact skips by default.
+      # `.lighthouseci` is a hidden folder, which upload-artifact skips by default. One
+      # name per attempt, so a re-run keeps the earlier reports beside its own.
       - name: Keep the Lighthouse report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse
+          name: lighthouse-${{ github.run_attempt }}
           path: .lighthouseci
           include-hidden-files: true
           if-no-files-found: warn
