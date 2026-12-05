@@ -23,7 +23,7 @@ export function PostPage({ post }: { post: Post }) {
   return (
     // The same column as every section: the gutter outside, the content width
     // inside — so a post starts at the same left edge as the rest of the site.
-    <article className="post-page px-gutter-x pt-32 pb-24" lang={post.lang}>
+    <article className="px-gutter-x pt-32 pb-24" lang={post.lang}>
       <div className="mx-auto w-full max-w-content">
         <PageHead
           slug={slug}
