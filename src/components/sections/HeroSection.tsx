@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
+import { SystemsStack } from './hero/SystemsStack'
 
 /** Segments are space-joined, except one that opens with punctuation. */
 function needsLeadingSpace(text: string): boolean {
@@ -59,37 +60,47 @@ export function HeroSection() {
           )}
         </h1>
 
-        {content.sub && (
-          <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[60ch] leading-relaxed">{content.sub}</p>
-        )}
-
-        {(content.primaryLabel || content.secondaryLabel) && (
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            {content.primaryLabel && (
-              <Action
-                href={content.primaryHref}
-                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
-              >
-                {content.primaryLabel}
-              </Action>
+        {/* From 1024 px the drawing sits beside everything under the thesis, so
+            the H1 keeps its width and its wrapping. Below that both wrappers are
+            plain blocks the margins collapse through, and the drawing is
+            display:none, so its motion is never fetched. */}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16">
+          <div>
+            {content.sub && (
+              <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[60ch] leading-relaxed">{content.sub}</p>
             )}
-            {content.secondaryLabel && content.secondaryHref && (
-              <Action
-                href={content.secondaryHref}
-                className="press inline-flex items-center rounded-full border border-tertiary-ink/20 px-6 py-3 text-body-small font-semibold text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink/50"
-              >
-                {content.secondaryLabel}
-              </Action>
+
+            {(content.primaryLabel || content.secondaryLabel) && (
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                {content.primaryLabel && (
+                  <Action
+                    href={content.primaryHref}
+                    className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
+                  >
+                    {content.primaryLabel}
+                  </Action>
+                )}
+                {content.secondaryLabel && content.secondaryHref && (
+                  <Action
+                    href={content.secondaryHref}
+                    className="press inline-flex items-center rounded-full border border-tertiary-ink/20 px-6 py-3 text-body-small font-semibold text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink/50"
+                  >
+                    {content.secondaryLabel}
+                  </Action>
+                )}
+              </div>
+            )}
+
+            {content.availability && (
+              <p className="mt-8 flex items-start gap-2.5 text-body-small text-tertiary-ink/70">
+                <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-status-success" />
+                {content.availability}
+              </p>
             )}
           </div>
-        )}
 
-        {content.availability && (
-          <p className="mt-8 flex items-start gap-2.5 text-body-small text-tertiary-ink/70">
-            <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-status-success" />
-            {content.availability}
-          </p>
-        )}
+          <SystemsStack className="hidden lg:block lg:self-center w-[clamp(15rem,22vw,20rem)]" />
+        </div>
       </div>
     </section>
   )

@@ -50,6 +50,29 @@ describe('HeroSection', () => {
     expect(container.querySelector('[class*="opacity-0"]')).toBeNull()
   })
 
+  it('keeps the thesis as it was: one H1, its classes untouched by the drawing beside it', () => {
+    renderHero()
+    expect(screen.getByRole('heading', { level: 1 }).className).toBe(
+      'hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[16ch] text-balance leading-[0.98] tracking-[-0.02em]',
+    )
+  })
+
+  it('draws the systems stack after the words, hidden from assistive tech and below 1024 px, in a box its viewBox reserves', () => {
+    const { container } = renderHero()
+    const drawing = container.querySelector('svg[data-drawing="systems-stack"]')
+
+    expect(drawing).toHaveAttribute('aria-hidden', 'true')
+    expect(drawing?.textContent).toBe('')
+    expect(drawing?.querySelectorAll('[data-plane]')).toHaveLength(4)
+    expect(drawing).toHaveAttribute('viewBox')
+    expect(drawing).toHaveAttribute('width')
+    expect(drawing).toHaveAttribute('height')
+    expect(drawing?.closest('.hidden.lg\\:block')).not.toBeNull()
+
+    const availability = screen.getByText('Open to senior fullstack roles')
+    expect(availability.compareDocumentPosition(drawing!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('sends the main button to a route and the second to an address', () => {
     renderHero()
     expect(screen.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '/work')
