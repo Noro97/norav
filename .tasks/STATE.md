@@ -4,7 +4,8 @@ The working model of this project. Read first every session, update every sessio
 
 ## Stack
 
-- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page. GSAP is gone with `bento_grid`.
+- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page: `npm run chunks:check` keeps them off it, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP is gone with `bento_grid`.
+- **Node 26** since S13: `engines` in the site's, `cms/`'s and `db/`'s `package.json`, `.nvmrc`, and both CI jobs. Vercel follows `engines` over both projects' own setting, which says 24.x (the build logs warn so).
 - **CMS:** Next.js 15 App Router, `pg`, TinyMCE, on Vercel at `cms.norav.dev`. Neon Postgres, Vercel Blob.
 - **Shared:** `packages/content-schema` (Zod block registry), `packages/design-tokens`.
 - **Pipeline:** CMS publish, immutable snapshot, baked by `prebuild`, prerendered by `scripts/prerender.mjs`, refreshed by checksum at idle.
@@ -19,12 +20,12 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 3 is planned, 2026-12-04, and S13 is next.** Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
+**Milestone 3 started 2026-12-05: S13 is done, and S14 is next.** S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; nothing a reader sees changed. Details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
 
 | Session | Status |
 | --- | --- |
-| S13 Guardrails and room | Next |
-| S14 Motion system | Planned |
+| S13 Guardrails and room | Done, version 36 unchanged |
+| S14 Motion system | Next |
 | S15 Diagram kit and the publish pipeline | Planned |
 | S16 The queue and the contract | Planned |
 | S17 The Lab specimen | Planned |
@@ -98,6 +99,32 @@ See "Session rules" in `docs/plan/README.md`.
 - `/experience` and `/skills` are archived and redirect to `/about`. The four old demo URLs redirect to `/demos/*`, and `/site` to `/`.
 - Russian since version 34. Before it, `/ru` redirected to English, and 0034 had deleted the Russian rows of every block it rewrote. The first post has no Russian; `/ru/writing/baked-content` shows the English one with a note, its canonical points at English, and the sitemap lists it once.
 
+## Entry bundle, 2026-12-05, S13
+
+Measured on the build Vercel ships: `VITE_CMS_URL=https://cms.norav.dev npm run build`. With the CMS's address the entry keeps `ContentProvider`'s idle check for a newer publish, about 2.1 KB raw that a build without it drops as dead code. CI builds that way since S13, and `size:check` refuses a build without it. Before S13, CI measured the smaller build, so production sat at 324.4 KB raw while CI passed it under 323.
+
+On Node 26, with version 36:
+- JS 317.8 KB raw of 322.5, 103.0 KB gzip of 104.6. The limit is this plus 1.5 KB gzip, room for S14's scheduling half;
+- CSS 99.3 KB raw and 14.8 KB gzip;
+- content 54.9 KB raw and 18.7 KB gzip in English, 70.4 and 22.7 in Russian, of 76 and 25.
+
+The `projects` and `terminal` strings left the entry: they load with the sections that read them (`src/i18n/lazy-namespaces.ts`), 1.0 to 2.8 KB gzip each. The Russian strings chunk every Russian page preloads went from 10.5 KB raw to 1.1 KB raw (0.6 KB gzip).
+
+**Lazy chunks**, gzip, checked by `npm run chunks:check` from the chunk graph the build writes to `node_modules/.cache/chunks.json`. A chunk falls under the first rule it matches, by the module it was split for or a library it holds:
+
+| Budget | Limit | Largest on 2026-12-05 |
+| --- | --- | --- |
+| motion (split from `src/motion/`, named `motion-*.js`) | 3 KB | none yet (S14) |
+| diagrams (`src/diagrams/`, `diagrams-*.js`) | 12 KB | none yet (S15) |
+| gl (`src/gl/`, `gl-*.js`) | 8 KB | none yet (S17) |
+| Russian strings (`src/i18n/russian.ts`) | 1.5 KB | 0.6 KB |
+| OmniGrid widget | 57 KB | 56.3 KB |
+| Leaflet | 46 KB | 44.8 KB |
+| framer-motion | 45 KB | 43.6 KB |
+| any other | 40 KB | 12.0 KB, `EcommerceWidget` |
+
+OmniGrid, Leaflet and framer-motion are older than the budgets and past 40 KB, each loaded by one demo alone, so they're held where they were. The same check fails if the entry reaches a module that belongs in a lazy chunk: `src/diagrams/`, `src/gl/`, `src/motion/lazy/`, the `projects` and `terminal` strings, framer-motion, Leaflet or canvas-confetti.
+
 ## Entry bundle, 2026-11-28, S12
 
 The baked snapshot is its own chunk per language, `snapshot.<locale>-<hash>.js`. Each page preloads its own language's chunk beside the entry, and `size:check` budgets it as `content`, for `/` and for `/ru`. A publish moves the content budget, not the code's.
@@ -108,6 +135,27 @@ On Node 20, with version 34:
 - content 54.8 KB raw and 18.7 KB gzip in English, 70.2 and 22.7 in Russian, of 76 and 25. Cyrillic is two bytes a letter.
 
 Before S12 the snapshot sat in the entry: 362.7 KB raw and 118.2 KB gzip with version 32.
+
+## Baseline, 2026-12-05, S13
+
+Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 3. Local is `site-built` serving the Vercel-like build with `cms.norav.dev` blocked; live is from Yerevan, version 36. "Before" is `main` at b63f9b0; "after" is this session's branch.
+
+| Page | Where | Perf | A11y | BP | SEO | LCP | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | local, before | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 285 KB |
+| `/` | local, after | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 282 KB |
+| `/ru/` | local, before | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 322 KB |
+| `/ru/` | local, after | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 315 KB |
+| `/work/norav` | local, before | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 324 KB |
+| `/work/norav` | local, after | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 323 KB |
+| `/about` | local, before | 95 | 100 | 100 | 100 | 3.00 s | 0.000 | 327 KB |
+| `/about` | local, after | 96 | 100 | 100 | 100 | 2.86 s | 0.000 | 324 KB |
+| `/` | live, before | 100 | 100 | 100 | 100 | 0.94 s, 5 runs | 0.000 | 288 KB |
+| `/ru/` | live, before | 100 | 100 | 100 | 100 | 0.99 s, 5 runs | 0.000 | 325 KB |
+
+- `npm run measure:live` on the live site before the merge, five runs after one warm-up request each: `/` 0.99 s and `/ru/` 0.97 s, first byte 95 and 97 ms. The live median sits at the 1.0 s line and moves with where and when it's measured: a cold edge answered in 380–490 ms where a warm one took 84–144 ms.
+- `/about`'s LCP is the photo. Observed, it paints 50–60 ms after the request locally, but Lighthouse's simulated slow 4G counts every request that starts before that paint, fonts and lazy chunks included, and reads 2.9–3.6 s. Performance sits at 95–96, against the 0.95 every route has to hold.
+- The full before, with Node 20 and each run, is in `.tasks/done/S13-guardrails.md`.
 
 ## Baseline, 2026-11-28, S11
 
@@ -262,7 +310,6 @@ None of these block Milestone 3.
 
 - Optional: generate the Lab plate from `docs/plan/asset-prompts.md`, section 3. If it exists by S17, it becomes the specimen's poster.
 - Set `SITE_DEPLOY_HOOK_URL` where a session's `release:production` reads it, so a publish rebuilds the site without a snapshot PR (G2).
-- Only if Vercel ignores `engines` after S13: set Node 26 in the `norav` and `norav-cms` projects (G6).
 - Collect two real testimonials. They don't block anything.
 - Content backups are on the Desktop and can go whenever you like, since production has moved on:
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
@@ -383,7 +430,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 
 - **Lab:** ten exhibits are Russian-first and stay out (aero, aether, black-hole, chronos, cyber-city, echoes, forma, nexus, and most of neon-os); translating them would widen the set. Auto-fix could not be turned on for Norav PRs from a session started in the `creative-lab` folder, so S7 watched them by hand.
 - Collection rows and settings keep revisions like sections do, with no screen to read them. Nobody has asked for one.
-- **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked); the Lab's CI runs Node 26, this site's CI runs 20 (→ S13 moves this site to 26).
+- **Lab, small:** the shell's status bar prints "WEBGL 2.0" whatever the browser has; `lab-tabs` rows in other exhibits may still overflow at 375 px (only the public ten were checked).
 
 - `npm audit` still reports two causes in `cms/`, both pinned upstream and neither reachable here. Next 15 pins `postcss` 8.4.31, which only runs at build time on the CMS's own CSS. `@vercel/cli-config` pins `zod` 4.1.11, and only parses local CLI config files. Checked in S8: unchanged, and the fixes are now majors, Next 16 and `@vercel/blob` 2.4. The site's 10 moderate reports are `minimatch` inside `eslint` and `typescript-eslint`, which are dev tools, and `npm audit` only offers a major-version change.
 - `.env.example`'s comment on `CMS_URL` doesn't mention that `/api/chat` reads it at runtime too. Sessions don't open `.env*` files, so the owner or a rule change has to fix it.
