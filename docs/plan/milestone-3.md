@@ -45,7 +45,7 @@ The record is `.tasks/STATE.md` and the files in `.tasks/done/`. In short, on 20
 ### How it moves
 
 - **Motion tokens** join `packages/design-tokens` in S14, in DTCG form: durations of 100, 150, 300 and 500 ms; the easing `arrive`, which is the `cubic-bezier(0.22, 1, 0.36, 1)` the code repeats by hand today, and `linear` for constant motion; the reveal's 8 px rise, 60 ms step and four steps at most.
-- **Reduced motion means fewer and gentler changes, not none.** The global clamp in `index.css` stays as the safety net. A component that sets `data-motion="gentle"` gives its own gentle form instead: opacity or colour over at most 150 ms, step buttons in place of playback, feedback on press. Each such component has a test for it.
+- **Reduced motion means fewer and gentler changes, not none.** The global clamp in `index.css` stays as the safety net for CSS transitions and animations. A motion module under `Enhance` is started with `mode: 'gentle'` and gives its own gentle form in Web Animations, which the clamp doesn't reach: opacity or colour over at most 150 ms, step buttons in place of playback, feedback on press. Each such module has a test that starts it gentle and checks that nothing moves.
 - **Scroll-linked motion** uses `ViewTimeline` and the Web Animations API from a lazy chunk, with styles set inline, because global CSS is at 15.0 of 17 KB. A browser without it shows the final state. Scroll only ever moves decoration, never whether text can be read.
 - Hover effects apply only under `(hover: hover) and (pointer: fine)`. Keyboard shortcuts never animate, and a button pressed from the keyboard does exactly what a click does.
 
@@ -66,7 +66,7 @@ Every label in this table comes from published copy or `facts.md`. Where a sessi
 
 | Section | The idea | Built with | Reduced motion | At 375 px | Session |
 | --- | --- | --- | --- | --- | --- |
-| Hero | "Systems under the interface": an isometric stack of four planes beside the H1, from 1024 px. A request packet travels down through them and back once; on hover the layers part. It has no words, so it claims nothing | Inline SVG in the prerender, WAAPI after `load` | Static, layers parted | Hidden | S14 |
+| Hero | "Systems under the interface": an isometric stack of four planes beside everything under the H1, from 1024 px, so the thesis keeps its width and wrapping. A request packet travels down through them and back once; on hover the layers part. It has no words, so it claims nothing | Inline SVG in the prerender, WAAPI after `load` | Static, layers parted | Hidden | S14 |
 | norav.dev case study | The publish pipeline: Edit, Validate, Publication vN, Bake, Prerender, First paint, Idle checksum, Swap. Three buttons: "Publish" runs it, "CMS down" shows the page still drawing, "Invalid block" shows publish refusing | Diagram kit | Step buttons | Vertical | S15 |
 | Proof App case study | The queue, before and after. Before: one request waiting up to 90 seconds for Gemini until Supabase cuts it off with HTTP 546. After: a pending row, a trigger, a pgmq job, a worker, Gemini, the verdict over Realtime, polling if that drops. It shows what footage can't | Diagram kit | Step buttons | Vertical | S16 |
 | Nova Prism case study | Contract first: one file describes all 70 REST operations and one typed file all 25 Socket.IO events, and the API registers its routes from it. "Add a route outside the contract" is refused | Diagram kit | Step buttons | Vertical | S16 |
