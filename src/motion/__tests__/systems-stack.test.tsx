@@ -18,6 +18,9 @@ interface FakeAnimation {
   pause(): void
   cancel(): void
   updatePlaybackRate(rate: number): void
+  addEventListener(type: string, listener: () => void): void
+  /** What the browser does when an animation reaches its end. */
+  finish(): void
 }
 
 let animations: FakeAnimation[]
@@ -41,7 +44,15 @@ function fakeAnimate(this: Element, keyframes: Keyframe[], options: KeyframeAnim
     updatePlaybackRate(rate) {
       this.playbackRate = rate
     },
+    addEventListener(type, listener) {
+      if (type === 'finish') finishListeners.push(listener)
+    },
+    finish() {
+      this.playState = 'finished'
+      finishListeners.forEach((listener) => listener())
+    },
   }
+  const finishListeners: (() => void)[] = []
   animations.push(animation)
   return animation
 }
@@ -70,6 +81,7 @@ function drawing() {
 }
 
 const hover = (root: HTMLElement, type: 'pointerenter' | 'pointerleave') => root.dispatchEvent(new Event(type))
+const finishTravel = () => animations.filter((animation) => isPacket(animation) || isGlow(animation)).forEach((animation) => animation.finish())
 
 const original = window.matchMedia
 beforeEach(() => {
@@ -127,6 +139,7 @@ describe('the systems stack in full', () => {
   it('parts the layers on hover under a fine pointer, and closes them on leave', () => {
     const root = drawing()
     start(root, { mode: 'full' })
+    finishTravel()
 
     hover(root, 'pointerenter')
     const planes = animations.filter(isPlane)
@@ -136,6 +149,29 @@ describe('the systems stack in full', () => {
 
     hover(root, 'pointerleave')
     expect(planes.every((animation) => animation.playState === 'running' && animation.playbackRate === -1)).toBe(true)
+  })
+
+  it('holds the parting while the request travels, and parts once it has gone', () => {
+    const root = drawing()
+    start(root, { mode: 'full' }).play()
+
+    hover(root, 'pointerenter')
+    const planes = animations.filter(isPlane)
+    expect(planes.every((animation) => animation.playState === 'paused')).toBe(true)
+
+    finishTravel()
+    expect(planes.every((animation) => animation.playState === 'running' && animation.playbackRate === 1)).toBe(true)
+  })
+
+  it('stays closed when the pointer left before the request had gone', () => {
+    const root = drawing()
+    start(root, { mode: 'full' }).play()
+
+    hover(root, 'pointerenter')
+    hover(root, 'pointerleave')
+    finishTravel()
+
+    expect(animations.filter(isPlane).every((animation) => animation.playState === 'paused')).toBe(true)
   })
 
   it('leaves the layers alone on a touch screen', () => {

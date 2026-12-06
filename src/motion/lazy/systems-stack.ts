@@ -84,6 +84,27 @@ function reversible(animation: Animation): (on: boolean) => void {
 
 const planeOf = (element: Element) => Number(element.getAttribute('data-plane'))
 
+type Animate = (element: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => Animation
+
+/** What hover changes, one toggle per plane: in full the layers part, in the gentle form only the outlines lift. */
+function hoverToggles(planes: Element[], mode: MotionMode, animate: Animate): ((on: boolean) => void)[] {
+  if (mode === 'full') {
+    return planes.map((plane) =>
+      reversible(
+        animate(plane, [{ transform: 'translateY(0px)' }, { transform: `translateY(${partOffset(planeOf(plane))}px)` }], {
+          duration: base,
+          easing: EASE,
+          fill: 'both',
+        }),
+      ),
+    )
+  }
+  return planes.flatMap((plane) => {
+    const glow = plane.querySelector('[data-glow]')
+    return glow ? [reversible(animate(glow, [{ opacity: 0 }, { opacity: LIFTED }], { duration: quick, fill: 'both' }))] : []
+  })
+}
+
 /**
  * The hero's systems stack, moving. In full, a request travels down through
  * the planes and back once, and under a fine pointer the layers part on hover.
@@ -97,7 +118,7 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
   const planes = [...root.querySelectorAll('[data-plane]')]
   const packet = root.querySelector('[data-packet]')
   const animations: Animation[] = []
-  const animate = (element: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
+  const animate: Animate = (element, keyframes, options) => {
     const animation = element.animate(keyframes, options)
     animations.push(animation)
     return animation
@@ -122,24 +143,22 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
 
   const listening = new AbortController()
   if (window.matchMedia(FINE_POINTER).matches) {
-    const toggles =
-      mode === 'full'
-        ? planes.map((plane) =>
-            reversible(
-              animate(plane, [{ transform: 'translateY(0px)' }, { transform: `translateY(${partOffset(planeOf(plane))}px)` }], {
-                duration: base,
-                easing: EASE,
-                fill: 'both',
-              }),
-            ),
-          )
-        : planes.flatMap((plane) => {
-            const glow = plane.querySelector('[data-glow]')
-            return glow ? [reversible(animate(glow, [{ opacity: 0 }, { opacity: LIFTED }], { duration: quick, fill: 'both' }))] : []
-          })
-    const toAll = (on: boolean) => () => toggles.forEach((toggle) => toggle(on))
-    root.addEventListener('pointerenter', toAll(true), { signal: listening.signal })
-    root.addEventListener('pointerleave', toAll(false), { signal: listening.signal })
+    const toggles = hoverToggles(planes, mode, animate)
+    // The request isn't inside a plane, so parting the stack under it would
+    // land it beside its ports. The layers wait until it has gone.
+    const request = travel[0]
+    let hovered = false
+    const apply = () => {
+      const travelling = request !== undefined && request.playState !== 'finished'
+      toggles.forEach((toggle) => toggle(hovered && !travelling))
+    }
+    const hover = (on: boolean) => () => {
+      hovered = on
+      apply()
+    }
+    root.addEventListener('pointerenter', hover(true), { signal: listening.signal })
+    root.addEventListener('pointerleave', hover(false), { signal: listening.signal })
+    request?.addEventListener('finish', apply, { signal: listening.signal })
   }
 
   return {

@@ -36,6 +36,8 @@ const FIRST_READ_MS = 1500
 const PLAY_MS = 4000
 const HEIGHT = 900
 const PHONE_WIDTH = 768
+/** A page that hasn't fired `load` by now fails, rather than leaving the check waiting. */
+const LOAD_TIMEOUT_MS = 30_000
 /** The lazy chunks `npm run chunks:check` budgets by name: what a visual and its motion load. */
 const VISUAL_CHUNK = /\/(motion|diagrams|gl)-[^/]*\.js/
 mkdirSync(out, { recursive: true })
@@ -180,7 +182,11 @@ async function check(path, width, reduced) {
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] })
   await call('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVE })
   await call('Page.navigate', { url: origin + path })
-  await load
+  let timer
+  const stalled = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${origin + path} at ${width} px fired no load event in ${LOAD_TIMEOUT_MS / 1000} s`)), LOAD_TIMEOUT_MS)
+  })
+  await Promise.race([load, stalled]).finally(() => clearTimeout(timer))
 
   const read = async () => JSON.parse((await call('Runtime.evaluate', { expression: READ, returnByValue: true })).result.value)
   await sleep(FIRST_READ_MS)
