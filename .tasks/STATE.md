@@ -5,6 +5,7 @@ The working model of this project. Read first every session, update every sessio
 ## Stack
 
 - **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page: `npm run chunks:check` keeps them off it, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP is gone with `bento_grid`.
+- **Motion** since S14: tokens in `packages/design-tokens` (durations, easings, the reveal), `Enhance` and its schedule in `src/motion/`, and each module that moves something in `src/motion/lazy/`, a chunk of its own. "Motion" in `docs/DESIGN_SYSTEM.md` has the rules; `npm run motion:check` proves a visual costs nothing.
 - **Node 26** since S13: `engines` in the site's, `cms/`'s and `db/`'s `package.json`, `.nvmrc`, and both CI jobs. Vercel follows `engines` over both projects' own setting, which says 24.x (the build logs warn so).
 - **CMS:** Next.js 15 App Router, `pg`, TinyMCE, on Vercel at `cms.norav.dev`. Neon Postgres, Vercel Blob.
 - **Shared:** `packages/content-schema` (Zod block registry), `packages/design-tokens`.
@@ -20,13 +21,13 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 3 started 2026-12-05: S13 is done, and S14 is next.** S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; nothing a reader sees changed. Details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
+**Milestone 3 started 2026-12-05: S13 and S14 are done, and S15 is next.** S14 gave motion its tokens and `Enhance`, which renders a visual's static form first and fetches its motion after `load`, near the viewport and on idle. From 1024 px the hero draws "Systems under the interface" beside everything under the thesis, and a 1.2 KB gzip chunk sends one request through it. A test fails on any class with no CSS and no code selecting it. The first paint is `main`'s: the same LCP and no more CLS locally, and the same font-swap shifts on phones. The entry has 56 bytes of gzip left. Details in `.tasks/done/S14-motion-system.md`. S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
 
 | Session | Status |
 | --- | --- |
 | S13 Guardrails and room | Done, version 36 unchanged |
-| S14 Motion system | Next |
-| S15 Diagram kit and the publish pipeline | Planned |
+| S14 Motion system | Done, version 36 unchanged |
+| S15 Diagram kit and the publish pipeline | Next |
 | S16 The queue and the contract | Planned |
 | S17 The Lab specimen | Planned |
 | S18 The work index comes alive | Planned |
@@ -99,6 +100,15 @@ See "Session rules" in `docs/plan/README.md`.
 - `/experience` and `/skills` are archived and redirect to `/about`. The four old demo URLs redirect to `/demos/*`, and `/site` to `/`.
 - Russian since version 34. Before it, `/ru` redirected to English, and 0034 had deleted the Russian rows of every block it rewrote. The first post has no Russian; `/ru/writing/baked-content` shows the English one with a note, its canonical points at English, and the sitemap lists it once.
 
+## Entry bundle, 2026-12-06, S14
+
+On the build Vercel ships, with version 36:
+- JS 321.9 KB raw of 322.5 and 104.5 KB gzip of 104.6: 321,852 and 104,544 bytes, so 56 bytes of gzip are left. S13 left 1.5 KB gzip for this session; the hero drawing, `Enhance` and its schedule took it. Without the hero the entry is 103.1 KB gzip. Measure the margin in bytes, as `size:check` does: `gzipSync(bytes, { level: 9 })`.
+- CSS 102.6 KB raw and 15.4 KB gzip of 17;
+- content unchanged: 54.9 KB raw and 18.7 KB gzip in English, 70.4 and 22.7 in Russian.
+
+New lazy chunks, gzip: `motion-systems-stack-*.js`, the hero's motion, 1.2 KB of the motion budget's 3 (2,387 bytes raw, 1,205 gzip); and a 153-byte `index-*.js` holding the motion tokens the lazy chunks share. The rest of S13's table below is unchanged.
+
 ## Entry bundle, 2026-12-05, S13
 
 Measured on the build Vercel ships: `VITE_CMS_URL=https://cms.norav.dev npm run build`. With the CMS's address the entry keeps `ContentProvider`'s idle check for a newer publish, about 2.1 KB raw that a build without it drops as dead code. CI builds that way since S13, and `size:check` refuses a build without it. Before S13, CI measured the smaller build, so production sat at 324.4 KB raw while CI passed it under 323.
@@ -136,6 +146,24 @@ On Node 20, with version 34:
 
 Before S12 the snapshot sat in the entry: 362.7 KB raw and 118.2 KB gzip with version 32.
 
+## Baseline, 2026-12-06, S14
+
+Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, median of 3, on `site-built` serving the Vercel-like build with `cms.norav.dev` blocked. "main" is 4d2cb18, built the same way; "S14" is this session's branch at db61244; 02eb84d after it changed only the motion chunk, which loads after `load`, and `motion:check` read the same on it.
+
+| Page | Preset | Build | Perf | A11y | BP | SEO | LCP | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | mobile | main | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 282 KB |
+| `/` | mobile | S14 | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 285 KB |
+| `/ru/` | mobile | main | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 315 KB |
+| `/ru/` | mobile | S14 | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 319 KB |
+| `/` | desktop | main | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 282 KB |
+| `/` | desktop | S14 | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 286 KB |
+| `/ru/` | desktop | main | 100 | 100 | 100 | 100 | 0.24 s | 0.004 | 315 KB |
+| `/ru/` | desktop | S14 | 100 | 100 | 100 | 100 | 0.24 s | 0.002 | 320 KB |
+
+- **The LCP element** is the thesis on `/` at every width, and on `/ru/` from 1024 px. On a phone-width `/ru/` it's the subtitle `p.mt-8`, on `main` too. Both are text in the prerender, so the paint time is the same.
+- **`npm run motion:check`**, on both pages at 1440, 1024, 375 and 320 px, reduced motion off and on, plain and with the motion chunk held 3 s: every line ok, an empty console, nothing on the first screen moves between the two reads. The font-swap shifts match `main`'s to the digit on phones: `/` 0.0179 at 375 px and none at 320; `/ru/` 0.0398 at 375 and 0.0248 at 320. At 1440 `/ru/` reads 0.0019, against `main`'s 0.0027. No chunk is fetched below 1024 px, and with the hold, one is still on its way at the first read from 1024 px up.
+
 ## Baseline, 2026-12-05, S13
 
 Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 3. Local is `site-built` serving the Vercel-like build with `cms.norav.dev` blocked; live is from Yerevan, version 36. "Before" is `main` at b63f9b0; "after" is this session's branch.
@@ -165,6 +193,7 @@ Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 3. Local 
   | `/about` | 2857, 2901, 2855, 2857, 2913 ms | 2857 ms | 3150 ms | 95–96 | 0.006 |
 
   The limit is the median plus 10%, rounded up to 50 ms. Attempts differ by under 1% on the text pages and 2% on `/about`, so the margin is four to ten times the noise. The worst attempt sits at 0.92 of its limit. Recalibrate the same way when a change moves an LCP on purpose. `ci.yml` says so too.
+- **`npm run measure:live` after the merge**, 2026-12-05 from Yerevan, on merge commit 4d2cb18, which production served about 110 s after the merge (`index-Dzqv3sjH.js`, 317,829 bytes): `/` 0.94 s and `/ru/` 0.94 s, median of 5, first byte 86 and 87 ms. Before it the same script read 0.99 and 0.97 s, with first bytes of 95 and 97 ms. The edge was warm both times, so read the change as within noise. From the comment on PR #169.
 - The full before, with Node 20 and each run, is in `.tasks/done/S13-guardrails.md`.
 
 ## Baseline, 2026-11-28, S11
@@ -450,10 +479,9 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - No local setup has a blob store, so a change to direct upload can only be tested for real on production. The token, the checks and the recording have tests.
 - Migrations 0016–0027 hold old copy, and they are append-only, so a brand-new database still gets it in its drafts. 0034 rewrites what the live pages show, and leaves a database with no hero untouched.
 - Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`). → S23 removes the four, with `capabilities` and `proof_detail`, in two steps.
-- A dead class that isn't a colour utility still passes. `colour-classes.test.ts` compiles every colour-prefixed class in `src/`, but a custom name nothing defines (`case-study-tertiary-card` until 2026-11-22) or a utility outside those prefixes compiles to nothing unnoticed. The last known one, `scrollbar-thin` in `TerminalFooter`, went on 2026-11-28 rather than being defined: `index.css`'s `::-webkit-scrollbar` rules already draw every bar 6px wide in the theme's colours, and Chrome ignores them on an element with `scrollbar-width`. The `useReveal` hooks (`omnigrid-sidebar`, `cap-card` and the like) are meant to have no rule. → S14 tests every class.
 - The terminal's `neofetch` says "Shell: zsh 5.9" because its published title bar and status line say zsh. The lines that name libraries, versions and the package count are checked against `package.json` by `terminal-strings.test.ts`; the `ls` tags are not.
-- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28), 0.99 s (S13, before its merge). Since S13, CI fails `/`, `/ru/` and `/work/norav` above 1.0 s on its own runner, and `npm run measure:live` fails above 1.0 s on production. CI can't see the network or the edge, so run `measure:live` after any deploy that could move the first paint. The live median sits close to the line.
-- The hero's subtitle moves when the web fonts swap in, on CI's runner only. Lighthouse CI reads CLS 0.022 on `/` (the same on `main` on 2026-12-03, so it predates S13) and 0.090 on `/ru/`, every run. The culprit is `p.mt-8` under the H1, after Inter Tight 900 and the Cyrillic Inter 600 load. Local runs and live runs read 0.000–0.004, because the fonts arrive before the first paint. 0.1 is the line for "good", and nothing asserts CLS yet. Metric-matched fallback faces would remove it. → S14 works on the hero.
+- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28), 0.99 s (S13, before its merge), 0.94 s (S13, after it). Since S13, CI fails `/`, `/ru/` and `/work/norav` above 1.0 s on its own runner, and `npm run measure:live` fails above 1.0 s on production. CI can't see the network or the edge, so run `measure:live` after any deploy that could move the first paint. The live median sits close to the line.
+- The hero's subtitle moves when the web fonts swap in, on CI's runner only. Lighthouse CI reads CLS 0.022 on `/` (the same on `main` on 2026-12-03, so it predates S13) and 0.090 on `/ru/`, every run. The culprit is `p.mt-8` under the H1, after Inter Tight 900 and the Cyrillic Inter 600 load. Local runs and live runs read 0.000–0.004, because the fonts arrive before the first paint. 0.1 is the line for "good", and nothing asserts CLS yet. Metric-matched fallback faces would remove it. S14 changed the hero without adding to it: `motion:check` reads `main`'s shifts at 375 and 320 px, and less at 1440.
 - The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own. → S21 makes `release` warn when English changed and Russian didn't.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.
 - Fonts: fontsource's Latin files, plus seven Cyrillic faces in `src/styles/cyrillic-fonts.css` that carry their own `unicode-range`, since fontsource's per-subset files carry none. A page fetches the Cyrillic ones only where it draws Cyrillic.
@@ -461,6 +489,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - Share cards: `/` uses `/og.png`, drawn by Chrome in `scripts/generate-share-card.mjs` and committed. Every other page gets `/og/<slug>.png`, drawn at build time by `scripts/share-cards.mjs` (satori and resvg, since Vercel has no Chrome). Two renderers for one look: redrawing `og.png` with satori would leave one. A post with no cover gets `/og/writing/<slug>.png`, with its own title. A Russian page gets `/og/ru/<slug>.png`, the home page included, since `og.png` is English (S12). → S21 draws `og.png` with satori too.
 - The Lab teaser can show a generated plate (`settings.plate` and `content.plateCaption`, both empty). `scripts/duotone-plate.mjs` and `docs/plan/asset-prompts.md` say how to make one. Optional since Milestone 3: S17 draws the subject in code, and a plate becomes its poster.
 - `Capabilities` and `Testimonials`, on no published page, still carry `transition-all` and a glow on hover, which S11's motion review would flag. They're out of the reveal cascade's way; delete or fix them if they're ever placed. → S23 removes `Capabilities`; `Testimonials` stays for D19.
+- Motion that predates the tokens: `.glass-card` in `index.css` has `transition: all 0.4s` on its own curve, `duration-200` in `ProductDetailModal`, `LabTeaser` and `AIMerchWidget` and `duration-600` in `ProofWidget`, and `ModalShell`'s framer-motion transition is 0.2 s. None is one of the four durations. → S23's sweep.
 - A release still reports `rebuild: not_configured`, so a publish from a session needs a snapshot PR before the first paint is current. S5's took about ten minutes from release to deploy. → the owner's open items.
 - `cms/scripts/link-block-images.mts` still has a pass for `bento_grid`, which no live row has had since 0034. It finds nothing and does no harm.
 - `npm --prefix cms run import` puts every block on the home page, the layout from before 0012 gave each part of the site its own page. A fresh embedded database therefore doesn't match the live arrangement.

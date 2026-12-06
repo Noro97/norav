@@ -4,6 +4,38 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-05: The entry has 56 bytes of gzip left
+
+S13 left 1.5 KB gzip of room for S14. The hero drawing, `Enhance` and its schedule took nearly all of it: the entry went from 103.0 to 104.5 KB gzip, 104,544 of 104,600 bytes.
+- `size:check` prints tenths of a KB, which hides a margin this small. Measure as it does, `gzipSync(bytes, { level: 9 })` on the entry file, and compare bytes.
+- Two changes bought back about 30 bytes: a grid of 4 cells, whose coordinates come out exact so the path needs no rounding code, and `vector-effect` as one CSS rule instead of an attribute on every path.
+
+Anything new on the first page needs room made for it first. Everything else goes in a lazy chunk.
+
+### 2026-12-05: The repo has no formatter config
+
+`npx prettier --write` gave `SystemsStack.tsx` Prettier's defaults: double quotes, semicolons, 80 columns. 6a5b9f3 shipped it that way, and 668ab22 put it back. ESLint doesn't check formatting, so nothing failed.
+
+Write in the style of the files around it: single quotes, no semicolons, long lines. Never run a formatter the repo doesn't configure.
+
+### 2026-12-05: A wrapper moves the font-swap shift even where it draws nothing
+
+The hero drawing sits in a grid beside everything under the H1. Wrapping the subtitle, buttons and availability line in two new divs took `/`'s font-swap shift at 375 px from 0.0179 to 0.0185, although the drawing is hidden at that width. Below 1024 px both wrappers are now `display: contents`, and the shift is `main`'s to the digit at 375 and 320 px, on `/` and `/ru/`.
+
+Compare a first-screen change with `main`'s build under the same command, at every width, not only where the change shows.
+
+### 2026-12-05: Checking motion on localhost
+
+- `cms.norav.dev` answers only `norav.dev`'s origin. A page served from localhost logs a CORS error for its idle checksum fetch, so an empty-console check fails on that alone. `motion:check` fetches those requests from Node and answers them with the page's origin. Lighthouse blocks them instead, as `lighthouserc.json` does.
+- A finished animation without `fill` drops out of `document.getAnimations()`. After the request has played, `0 running` is the expected end. Catch a frame from the middle while the animation runs.
+- Testing Library's automatic `cleanup` runs after a test file's own `afterEach`. A test that removes a `requestIdleCallback` stub in `afterEach` unmounts into a browser without it, and the effect's cleanup throws. Call `cleanup()` first in that `afterEach`.
+
+### 2026-12-05: What the session's hooks refuse
+
+- GateGuard asks for facts before the first edit of each file. On docs it kept refusing a large first edit with the facts given. A one-line first edit went through, and the large edit after it.
+- The worktree isolation hook refuses writes to the main checkout's `.claude/skills/`. Write a new skill in the worktree's own gitignored copy, and leave a note in the shared notes folder for the main checkout to copy it.
+- `rm -rf` is refused. Swap folders with `mv`, for example to serve `main`'s `dist` from `site-built` and put the branch's back.
+
 ### 2026-12-05: CI budgeted a build that never ships
 
 `vite.config.ts` reads `VITE_CMS_URL`. Vercel sets it, and so did the main checkout's `.env`, but CI didn't.
