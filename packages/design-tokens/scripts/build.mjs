@@ -94,7 +94,11 @@ function motionCss(token) {
 function motionValue(token) {
   if (token.$type === 'cubicBezier') return str(motionCss(token))
   if (token.$type === 'number') return String(token.$value)
-  return String(parseFloat(token.$value))
+  // Code reads durations as ms and distances as px, so another unit would be wrong by a factor.
+  const unit = token.$type === 'duration' ? 'ms' : 'px'
+  const match = new RegExp(`^(\\d+(?:\\.\\d+)?)${unit}$`).exec(token.$value)
+  if (!match) throw new Error(`motion: a ${token.$type} has to be in ${unit}, not ${token.$value}`)
+  return match[1]
 }
 
 // ---------------------------------------------------------------------------

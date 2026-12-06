@@ -66,6 +66,10 @@ describe('readClassSources', () => {
     expect(classesIn(code)).toEqual(['on', 'plate--loading', 'reveal--pending'])
   })
 
+  it('reads nothing from a method every object has', () => {
+    expect(classesIn(`const s = el.classList.toString(); x.constructor(y); <i className="grid" />`)).toEqual(['grid'])
+  })
+
   it('follows an import into the module that exports it', () => {
     const readModule: ReadModule = (specifier) =>
       specifier === '@/ui/styles' ? { file: 'src/ui/styles.ts', code: `export const CARD = 'rounded-2xl border'` } : undefined

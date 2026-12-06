@@ -235,6 +235,32 @@ describe('Enhance', () => {
     expect(start.mock.calls[0]?.[1]).toEqual({ mode: 'gentle' })
   })
 
+  // Hydration renders with the server's `full`, and the reader's setting
+  // arrives in a second render that restarts the effect. The first run has to
+  // be gone before anything starts.
+  it('starts a reduced-motion reader gentle only, when it hydrates a page already loaded and on screen', async () => {
+    const { load, start } = fakeMotion()
+    const page = <Enhance load={load}>{drawing}</Enhance>
+    const container = document.createElement('div')
+    container.innerHTML = renderToString(page)
+    document.body.append(container)
+    position = 'on screen'
+    reducedMotion(true)
+
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    await act(async () => {
+      root = hydrateRoot(container, page)
+    })
+    await settle()
+    await goIdle()
+
+    expect(load).toHaveBeenCalledOnce()
+    expect(start).toHaveBeenCalledOnce()
+    expect(start.mock.calls[0]?.[1]).toEqual({ mode: 'gentle' })
+    act(() => root?.unmount())
+    container.remove()
+  })
+
   it('plays once in view, pauses off screen and in a hidden tab, and plays again when back', async () => {
     const { load, handle } = fakeMotion()
     render(<Enhance load={load}>{drawing}</Enhance>)

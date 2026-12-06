@@ -99,6 +99,11 @@ socket.addEventListener('message', ({ data }) => {
   if (message.error) waiting.reject(new Error(message.error.message))
   else waiting.resolve(message.result)
 })
+// If Chrome goes away, every call still waiting fails instead of hanging the check.
+socket.addEventListener('close', () => {
+  pending.forEach((waiting) => waiting.reject(new Error('Chrome closed the DevTools connection')))
+  pending.clear()
+})
 const send = (method, params = {}, sessionId) =>
   new Promise((resolve, reject) => {
     const id = ++lastId
@@ -132,7 +137,7 @@ const READ = `JSON.stringify({
   running: document.getAnimations().filter((animation) => animation.playState === 'running').length,
 })`
 
-/** Answers a paused cms.norav.dev request from Node, with CORS for the page's origin. */
+/** Answers a paused cms.norav.dev request from Node, with CORS for the page's origin. The site only GETs from the CMS. */
 async function answerFromCms(call, { requestId, request }) {
   try {
     const answer = await fetch(request.url)
@@ -146,7 +151,8 @@ async function answerFromCms(call, { requestId, request }) {
       body: Buffer.from(await answer.arrayBuffer()).toString('base64'),
     })
   } catch {
-    await call('Fetch.failRequest', { requestId, errorReason: 'Failed' })
+    // The page may be gone by the time the CMS answers, and then there is no request left to fail.
+    await call('Fetch.failRequest', { requestId, errorReason: 'Failed' }).catch(() => {})
   }
 }
 

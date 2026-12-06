@@ -38,6 +38,9 @@ const CLASS_LIST: Record<string, (args: readonly ts.Expression[]) => readonly ts
 /** Methods whose result carries their receiver's classes: `[…].filter(Boolean).join(' ')`. */
 const PASS_THROUGH = new Set(['join', 'filter', 'trim'])
 
+/** A table's own key, never one every object has, such as `toString`. */
+const isOwn = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key)
+
 const nameOf = (name: ts.Node) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined)
 
 const isFunction = (node: ts.Node): node is ts.FunctionLikeDeclaration =>
@@ -199,9 +202,11 @@ export function readClassSources(file: string, code: string, readModule?: ReadMo
         ts.isPropertyAccessExpression(callee) &&
         ts.isPropertyAccessExpression(callee.expression) &&
         callee.expression.name.text === 'classList' &&
+        isOwn(CLASS_LIST, callee.name.text) &&
         CLASS_LIST[callee.name.text]
       if (classList) classList(node.arguments).forEach(classesIn)
-      const selectorAt = SELECTOR_ARGUMENT[calleeName(callee) ?? '']
+      const called = calleeName(callee) ?? ''
+      const selectorAt = isOwn(SELECTOR_ARGUMENT, called) ? SELECTOR_ARGUMENT[called] : undefined
       const selector = selectorAt === undefined ? undefined : node.arguments[selectorAt]
       if (selector) strings(selector, module, new Set(), addHooks)
     }
