@@ -3,6 +3,7 @@
 **Status:** done, 2026-12-06. Version 36 unchanged; nothing ran on production.
 **Origin:** `docs/plan/prompts/S14-motion-system.md`, started by S13 (D24).
 **Branch:** `claude/xenodochial-albattani-c3777f`, rebased on `main` at 4d2cb18 (S13, PR #169).
+**PR:** #170, with `merge-when-green` and Auto-fix on.
 
 ## What was done
 
