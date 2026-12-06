@@ -77,6 +77,8 @@ export const LAZY_ONLY = [
   { what: 'WebGL', module: /^src\/gl\// },
   // The motion system schedules from the entry; whatever moves things arrives later.
   { what: 'the lazy half of the motion system', module: /^src\/motion\/lazy\// },
+  // The prerendered page already shows it, and React keeps that markup until its code comes.
+  { what: "the hero's drawing", module: /^src\/components\/sections\/hero\// },
   { what: 'the projects or terminal strings', module: /^src\/i18n\/locales\/[^/]+\/(projects|terminal)\.json$/ },
   { what: 'framer-motion', module: /^node_modules\/(framer-motion|motion-dom|motion-utils)\// },
   { what: 'Leaflet', module: /^node_modules\/leaflet\// },

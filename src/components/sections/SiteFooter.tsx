@@ -8,7 +8,7 @@ import { TERMINAL_ID, useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { SiteFooterContent, SiteFooterSettings } from '@norav/content-schema'
 
-const LINK = 'break-words text-body-small text-tertiary-ink/70 hover:text-tertiary-ink transition-colors duration-150'
+const LINK = 'break-words text-body-small text-tertiary-ink/70 hover:text-tertiary-ink transition-colors duration-quick'
 
 /**
  * The bottom of every page: where else to go, how to reach me, how the site is
@@ -109,7 +109,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
               aria-expanded={terminalOpen}
               aria-controls={TERMINAL_ID}
               onClick={() => setTerminalOpen(!terminalOpen)}
-              className="font-mono text-body-small text-tertiary-ink/70 hover:text-tertiary-ink transition-colors duration-150"
+              className="font-mono text-body-small text-tertiary-ink/70 hover:text-tertiary-ink transition-colors duration-quick"
             >
               {terminalOpen ? content.terminalCloseLabel || content.terminalOpenLabel : content.terminalOpenLabel}
             </button>

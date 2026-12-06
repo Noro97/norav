@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { generate, readTokens } from '../../scripts/build.mjs'
-import { defaults, tokenNames, tokens } from '..'
+import { defaults, motion, tokenNames, tokens } from '..'
 
 const ROOT = join(__dirname, '..', '..')
 
@@ -57,6 +57,32 @@ describe('design tokens', () => {
     expect(defaults['--color-text-primary']).toBe('#e0e0e0')
     expect(defaults['--color-primary-500']).toBe('#338316')
     expect(defaults['--color-interactive-subtle']).toBe('color-mix(in srgb, #338316 10%, transparent)')
+  })
+
+  describe('motion', () => {
+    const css = () => readFileSync(join(ROOT, 'src', 'tokens.css'), 'utf8')
+
+    it('gives code numbers, since WAAPI and timers take no var()', () => {
+      expect(motion.duration).toEqual({ instant: 100, quick: 150, base: 300, slow: 500 })
+      expect(motion.easing).toEqual({ arrive: 'cubic-bezier(0.22, 1, 0.36, 1)', linear: 'linear' })
+      expect(motion.reveal).toEqual({ rise: 8, step: 60, steps: 4 })
+    })
+
+    it('puts every value on :root under its own name', () => {
+      expect(css()).toMatch(/--motion-duration-instant: 100ms;/)
+      expect(css()).toMatch(/--motion-duration-slow: 500ms;/)
+      expect(css()).toMatch(/--motion-easing-arrive: cubic-bezier\(0\.22, 1, 0\.36, 1\);/)
+      expect(css()).toMatch(/--motion-easing-linear: linear;/)
+      expect(css()).toMatch(/--motion-reveal-rise: 8px;/)
+      expect(css()).toMatch(/--motion-reveal-step: 60ms;/)
+      expect(tokenNames.motion.duration.quick).toBe('--motion-duration-quick')
+      expect(defaults['--motion-easing-arrive']).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
+    })
+
+    it('gives Tailwind `duration-quick` and `ease-arrive`, aliasing the same variables', () => {
+      expect(css()).toMatch(/--transition-duration-quick: var\(--motion-duration-quick\);/)
+      expect(css()).toMatch(/--ease-arrive: var\(--motion-easing-arrive\);/)
+    })
   })
 
   it('the roles alias the physical names the CMS writes, never the other way', () => {

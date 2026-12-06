@@ -4,7 +4,8 @@ Three colour roles, one type scale, and a lint rule that says so. Everything a
 component on this site paints or sets type with is a name from this page.
 
 The system lives in one file: `packages/design-tokens/tokens.json`, the source
-of truth for every colour, type size, spacing step, breakpoint and radius, and
+of truth for every colour, type size, spacing step, breakpoint, radius and
+motion duration and curve, and
 the responsive variants of the ones that change with the viewport. `npm run
 tokens` generates `tokens.css` (which `src/index.css` imports) and a
 TypeScript module from it; a test keeps the three in step. `eslint.config.js`
@@ -225,6 +226,180 @@ Radius: `rounded-full` for pills and dots, `rounded-lg` (12 px) for inputs and
 small tiles, `rounded-xl` (20 px) for icon wells, `rounded-2xl` (28 px) for
 cards.
 
+## Motion
+
+D5 asks for one animated or interactive idea per section, one that explains
+the work, and nothing else moving. This section is how. The principles behind
+it are in `docs/plan/milestone-3.md`, under "Principles".
+
+### Tokens
+
+| Token | Value | For |
+| --- | --- | --- |
+| `duration.instant` | 100 ms | A press, and anything that answers the pointer at once |
+| `duration.quick` | 150 ms | Hover, colour, and the gentle form of anything that moves |
+| `duration.base` | 300 ms | Something arriving: the reveal, a panel, a layer parting. The longest a control takes |
+| `duration.slow` | 500 ms | A larger move that explains something, never on a control |
+| `easing.arrive` | `cubic-bezier(0.22, 1, 0.36, 1)` | Anything entering or answering: quick to start, long to settle |
+| `easing.linear` | `linear` | Constant motion, such as a packet in transit |
+| `reveal.rise`, `step`, `steps` | 8 px, 60 ms, 4 | How far a revealed element rises, the gap between elements that arrive together, and the most steps before the rest arrive at once |
+
+They are the `motion` group of `tokens.json`. CSS reads
+`--motion-duration-*`, `--motion-easing-*` and `--motion-reveal-*`, and a class
+uses `duration-instant`, `duration-quick`, `duration-base`, `duration-slow` and
+`ease-arrive`. Code that can't take `var()`, such as Web Animations and timers,
+imports the numbers: `import { motion } from '@norav/design-tokens'`, and
+`motion.duration.base` is `300`. A duration or a curve typed by hand is a
+finding in review.
+
+### When to animate
+
+- To explain how something works, to show that a state changed, or to answer
+  the pointer. Not to decorate.
+- As often as it's seen. What a reader does many times a visit, such as
+  navigating or the terminal's commands, answers within `instant` or doesn't
+  animate. What they see once a visit, such as the hero's request, may take a
+  sequence of `base` steps.
+- A control's motion takes `base` or less. Longer is for a move that explains
+  something.
+- Only `transform` and `opacity` move. Entering and answering use `arrive`.
+  Nothing uses `ease-in`, and nothing transitions `all`.
+- Keyboard shortcuts never animate, and a button pressed from the keyboard does
+  exactly what a click does.
+- Hover motion applies only under `(hover: hover) and (pointer: fine)`, because
+  a touch screen sends a hover with each tap. Tailwind's `hover:` checks only
+  `(hover: hover)`, which is enough for a colour. Motion on hover needs the
+  full query: in CSS a media query, and in code a `matchMedia` check before any
+  pointer listener is added.
+
+### Static first
+
+- Every visual is in the prerendered HTML in its final, readable state, and
+  motion is added after hydration. Nothing above the fold starts invisible and
+  waits for script. What only the motion uses, such as the hero's packet and the
+  outlines that light as it lands, may start hidden, because the drawing is
+  complete without them.
+- The hero's text and the H1 never move. One of them is the LCP element: the
+  thesis on `/` and on a wide `/ru/`, and the subtitle under it on a phone-width
+  `/ru/`.
+- A drawing reserves its box, with `width`, `height` and `viewBox` on the `svg`
+  and `h-auto w-full`, so its motion can't shift anything. Below the width it's
+  drawn from, it's `display: none`. A wrapper that exists only for the wide
+  layout is `display: contents` below it, so the narrow layout is exactly what
+  it was without it, its shifts included.
+
+### `Enhance`
+
+```tsx
+const loadMotion = () => import('@/motion/lazy/systems-stack')
+
+<Enhance load={loadMotion} className="hidden lg:block">
+  <SystemsDrawing />
+</Enhance>
+```
+
+`Enhance` (`src/motion/Enhance.tsx`) renders its child on the server and on the
+first client render, so hydration matches. Then it waits for `load`, for the
+element to come within 200 px of the viewport, and for an idle moment (two
+seconds at most), imports the motion, and starts it on its wrapper. The motion
+plays only while the element is on screen in a visible tab. If the chunk fails
+to arrive, the static form stays and nothing is reported to the reader. A heavy
+form, such as canvas or WebGL, passes `when={canRunHeavy}`. `canRunHeavy()` says
+no under reduced motion or Save-Data, on a 2g connection, below 4 GB of memory
+or 4 cores, or without WebGL2.
+
+A motion module exports `start(root, { mode })`, which returns
+`{ play, pause, stop }` (`src/motion/types.ts`):
+
+- `start` sets everything up paused. `Enhance` plays it while it's visible.
+- `play` resumes. It never restarts a motion that has finished.
+- `stop` removes the module's listeners and cancels its animations, which
+  leaves the drawing as React rendered it.
+- It moves things with the Web Animations API, never through React state, so
+  the markup never changes.
+
+The module lives in `src/motion/lazy/`. `chunks:check` keeps that folder off
+the first page, and the build names its chunk `motion-<file>-<hash>.js`, which
+has its own budget. A module placed anywhere else falls under the "any other"
+budget unseen.
+
+A visual's static form needs no code on the first page either. The hero loads
+`SystemsStack`, and `Enhance` and its schedule with it, through `lazy()` inside
+`Suspense`. The prerendered page already shows the drawing, and React keeps
+that markup until the chunk comes. A visit from another page renders first, so
+the fallback holds the drawing's box. `chunks:check` keeps
+`src/components/sections/hero/` off the first page. Hold that chunk back with
+`motion:check -- --hold /assets/SystemsStack- --hold-ms 3000` to see nothing
+move while it comes.
+
+### The gentle form
+
+Under reduced motion there are fewer and gentler changes, not none.
+`useMotionPreference()` returns `gentle`, and `Enhance` passes it to the module
+as `mode`. In the gentle form nothing travels, slides or parts while you watch.
+What changes is opacity or colour, over `quick` at most. Step buttons replace
+playback, and a press still gives feedback. A state the gentle form shows from
+the start, such as the hero's parted stack, comes from a `motion-reduce:`
+class, so it's in the first paint.
+
+Under reduced motion, the clamp in `src/index.css` cuts every CSS animation and
+transition to 0.01 ms. It's the safety net for Tailwind's transitions and the
+kit's CSS. It doesn't reach Web Animations, so a module owns its gentle form.
+
+Each module has a test that starts it with `mode: 'gentle'` and checks that no
+animation changes `transform`. `src/motion/__tests__/systems-stack.test.tsx` is
+the pattern.
+
+### Budgets
+
+The limits live in `scripts/check-bundle-size.mjs` (the entry and the
+stylesheet, `npm run size:check`) and `scripts/chunk-graph.mjs` (each lazy chunk,
+`npm run chunks:check`). Each route's LCP limit lives in `lighthouserc.json`.
+The current figures are in `.tasks/STATE.md`. Two follow from them:
+
+- The entry has little room left, about 1.2 KB of gzip on CI. A visual's code
+  goes in a lazy component, as the hero's does. `size:check` prints the bytes
+  left: read CI's figure, because a Mac's gzip reads about 100 bytes smaller.
+- When a limit trips, build with `--sourcemap` and read what the first page
+  carries before raising it. Twice the answer was code that didn't need to be
+  there.
+- The stylesheet is near its limit, so scroll-linked motion sets its styles
+  inline from its lazy chunk.
+
+### Checking motion
+
+The same steps are the `motion-check` skill on the owner's machine.
+
+1. Build what Vercel ships, after `npm ci`:
+   `VITE_CMS_URL=https://cms.norav.dev npm run build`. Then run
+   `npm run size:check`, `npm run chunks:check` and `npm run prerender:check`.
+2. Serve it with `site-built` from `.claude/launch.json`.
+3. Run `npm run motion:check -- --paths /,/ru/` with the pages the change
+   touches. It reads each page at 1440, 1024, 375 and 320 px, with reduced
+   motion off and on, in headless Chrome. Run it again with `--hold-ms 3000`,
+   which holds back every `/assets/motion-` request. It fails on a console error,
+   on sideways scroll, or when anything on the first screen moves between its
+   two reads. The rest of each line is yours to read:
+   - `lcp` is the thesis, or on a phone-width `/ru/` the subtitle.
+   - `shifts` are what `main`'s build gives under the same command.
+   - `chunks` lists the motion, diagram and WebGL chunks fetched, and names
+     none at a width where the visual is hidden.
+   - `held at the first read: 1` shows the chunk was really held.
+4. Look at the screenshots it writes, in both forms, and at a frame in the
+   middle of the motion if it matters.
+5. Run Lighthouse, `npx -y @lhci/cli@0.16.0 collect`, on the same pages: the
+   mobile preset, three runs each, with `cms.norav.dev` blocked as in
+   `lighthouserc.json`. That file starts its own server on the port
+   `site-built` holds, so collect with a copy in a scratch folder that keeps
+   its `settings` and drops `startServerCommand`. Compare the medians with the latest baseline in
+   `STATE.md`. Each report names its LCP element in `lcp-breakdown-insight`.
+6. Review the motion code with the `review-animations` skill, and record the
+   results in the PR.
+
+Without Chrome at its usual macOS path, pass `--chrome`. By hand, DevTools has
+each piece: Rendering emulates `prefers-reduced-motion`, Network blocks or
+throttles a chunk, and Performance shows layout shifts.
+
 ## Refactored examples
 
 The section heading — the idiom that appeared thirteen times, three ways:
@@ -308,6 +483,11 @@ enforces the rest by omission: a class that is not in the system compiles to
 nothing. `src/__tests__/colour-classes.test.ts` turns that into a failure. It
 compiles every colour class Tailwind finds in `src/` and fails on any that
 produces no rule, a mistyped role or a step that doesn't exist included.
+`src/__tests__/dead-classes.test.ts` does the same for every class the source
+puts on an element, read from the code itself. A class passes if the
+stylesheet or an imported stylesheet has a rule for it, or if code selects it,
+as `useReveal`'s hooks are. Anything else has to be listed in the test with a
+reason.
 
 ## What this pass changed
 

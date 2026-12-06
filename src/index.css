@@ -64,8 +64,8 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 280ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: var(--motion-duration-base);
+  animation-timing-function: var(--motion-easing-arrive);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,11 +170,13 @@ html { scroll-behavior: smooth; }
 @layer base {
   .reveal {
     /* The site's one curve for things arriving: quick to start, long to settle. */
-    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      opacity var(--motion-duration-base) var(--motion-easing-arrive),
+      transform var(--motion-duration-base) var(--motion-easing-arrive);
   }
   .reveal--pending {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--motion-reveal-rise));
   }
   @media (prefers-reduced-motion: reduce) {
     .reveal { transition: none; }
@@ -188,7 +190,7 @@ html { scroll-behavior: smooth; }
    It fades in only when it arrives after the page is up; reduced motion makes
    that instant through the clamp above. */
 .lab-plate img {
-  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--motion-duration-base) var(--motion-easing-arrive);
   mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 .lab-plate img.plate--loading { opacity: 0; }
@@ -317,14 +319,14 @@ html { position: relative; }
   [role="button"]:not([aria-disabled="true"]),
   .press,
   .pf-kit .btn {
-    transition: scale 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: scale var(--motion-duration-base) var(--motion-easing-arrive);
   }
   button:not(:disabled):active,
   [role="button"]:not([aria-disabled="true"]):active,
   .press:active,
   .pf-kit .btn:active {
     scale: 0.97;
-    transition-duration: 100ms;
+    transition-duration: var(--motion-duration-instant);
   }
 }
 

@@ -378,7 +378,7 @@ export function ProofWidget({ first }: BlockComponentProps) {
                   <div key={node.key}>
                     {/* Node */}
                     <div
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-500 ${
+                      className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-slow ${
                         status === 'active'
                           ? 'border-primary-500/50 bg-primary-500/5 shadow-[0_0_20px_color-mix(in_srgb,_var(--color-primary-500)_15%,_transparent)]'
                           : status === 'done'
@@ -387,7 +387,7 @@ export function ProofWidget({ first }: BlockComponentProps) {
                       }`}
                     >
                       {/* Icon */}
-                      <div className={`w-8 h-8 rounded-md flex items-center justify-center font-mono text-caption font-semibold transition-colors duration-500 ${
+                      <div className={`w-8 h-8 rounded-md flex items-center justify-center font-mono text-caption font-semibold transition-colors duration-slow ${
                         status === 'active'
                           ? 'bg-primary-500/20 text-primary-400'
                           : status === 'done'
@@ -404,7 +404,7 @@ export function ProofWidget({ first }: BlockComponentProps) {
                       </div>
 
                       {/* Label */}
-                      <span className={`font-mono text-body-small transition-colors duration-500 ${
+                      <span className={`font-mono text-body-small transition-colors duration-slow ${
                         status === 'active' ? 'text-primary-400' :
                         status === 'done' ? 'text-status-success/70' : 'text-tertiary-ink/55'
                       }`}>
@@ -431,7 +431,7 @@ export function ProofWidget({ first }: BlockComponentProps) {
                     {/* Connector line */}
                     {i < PIPELINE_NODES.length - 1 && (
                       <div className="flex justify-center py-0.5">
-                        <div className={`h-4 border-l-2 border-dashed transition-colors duration-500 ${
+                        <div className={`h-4 border-l-2 border-dashed transition-colors duration-slow ${
                           nodeStatuses[i] === 'done'
                             ? 'border-status-success/30'
                             : nodeStatuses[i] === 'active'

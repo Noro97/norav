@@ -30,7 +30,7 @@ export function Testimonials({ blockId }: { blockId?: string }) {
           {content.quotes.map((quote, index) => (
             <div
               key={index}
-              className="quote-card group relative overflow-hidden rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent backdrop-blur-xl p-6 flex flex-col gap-5 transition-all duration-300 hover:border-primary-500/20"
+              className="quote-card group relative overflow-hidden rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent backdrop-blur-xl p-6 flex flex-col gap-5 transition-all duration-base hover:border-primary-500/20"
             >
               <span aria-hidden="true" className="font-display text-heading-medium text-primary-500/40">
                 &ldquo;

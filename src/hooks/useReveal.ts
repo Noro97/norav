@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import { motion } from '@norav/design-tokens'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 /**
@@ -29,8 +30,8 @@ export const REVEAL_CLASS = 'reveal'
 export const PENDING_CLASS = 'reveal--pending'
 
 /** Elements that come into view together arrive one after another, this far apart, at most four steps. */
-export const STAGGER_MS = 60
-const STAGGER_STEPS = 4
+export const STAGGER_MS = motion.reveal.step
+const STAGGER_STEPS = motion.reveal.steps
 
 export function useReveal(ref: RefObject<HTMLElement | null>, selector?: string): void {
   const reducedMotion = useReducedMotion()

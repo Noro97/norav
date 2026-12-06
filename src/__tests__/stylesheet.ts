@@ -16,8 +16,8 @@ const stylesheets: Record<string, string> = {
   '@norav/design-tokens/tokens.css': path.join(root, 'packages/design-tokens/src/tokens.css'),
 }
 
-/** Returns a function that gives the utilities layer the candidates produce, without the rest of the stylesheet. */
-export async function loadUtilities(): Promise<(candidates: string[]) => string> {
+/** Returns a function that compiles the whole stylesheet for the candidates: `index.css`'s own rules and the utilities they produce. */
+export async function loadStylesheet(): Promise<(candidates: string[]) => string> {
   const entry = path.join(root, 'src/index.css')
   const compiler = await compile(await readFile(entry, 'utf8'), {
     base: path.dirname(entry),
@@ -27,15 +27,21 @@ export async function loadUtilities(): Promise<(candidates: string[]) => string>
       return { path: file, base: path.dirname(file), content: await readFile(file, 'utf8') }
     },
   })
+  return (candidates) => compiler.build(candidates)
+}
+
+/** Returns a function that gives the utilities layer the candidates produce, without the rest of the stylesheet. */
+export async function loadUtilities(): Promise<(candidates: string[]) => string> {
+  const build = await loadStylesheet()
   return (candidates) => {
-    const css = compiler.build(candidates)
+    const css = build(candidates)
     const start = css.indexOf('@layer utilities {')
     return start === -1 ? '' : css.slice(start, css.indexOf('\n}\n', start) + 2)
   }
 }
 
-/** The class as it appears in a selector, escaped the way Tailwind escapes it. */
-export const selectorOf = (cls: string) => '.' + cls.replace(/[^\w-]/g, (c) => `\\${c}`)
+/** The class as it appears in a selector, escaped the way Tailwind escapes it: a leading digit as its code point, so `2xl:p-4` is `.\32 xl\:p-4`. */
+export const selectorOf = (cls: string) => '.' + cls.replace(/[^\w-]/g, (c) => `\\${c}`).replace(/^\d/, (d) => `\\3${d} `)
 
 /** Whether the CSS has a rule for the class, with or without a variant around it. */
 export function hasRuleFor(css: string, cls: string): boolean {

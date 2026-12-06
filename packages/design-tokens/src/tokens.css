@@ -156,6 +156,27 @@
   --color-status-info: var(--color-info);
 }
 
+/* ---------- Motion — durations, easings and the reveal. `duration-quick` and `ease-arrive` alias these. ---------- */
+:root {
+  --motion-duration-instant: 100ms;
+  --motion-duration-quick: 150ms;
+  --motion-duration-base: 300ms;
+  --motion-duration-slow: 500ms;
+  --motion-easing-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-easing-linear: linear;
+  --motion-reveal-rise: 8px;
+  --motion-reveal-step: 60ms;
+  --motion-reveal-steps: 4;
+}
+
+@theme inline {
+  --transition-duration-instant: var(--motion-duration-instant);
+  --transition-duration-quick: var(--motion-duration-quick);
+  --transition-duration-base: var(--motion-duration-base);
+  --transition-duration-slow: var(--motion-duration-slow);
+  --ease-arrive: var(--motion-easing-arrive);
+}
+
 /* ---------- By intent — for style objects, canvas, SVG and plain CSS. In a class, use the role. ---------- */
 :root {
   --color-background-page: var(--color-tertiary-bg);
