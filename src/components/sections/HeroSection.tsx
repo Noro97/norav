@@ -1,9 +1,16 @@
-import { Fragment } from 'react'
+import { Fragment, lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
-import { SystemsStack } from './hero/SystemsStack'
+
+// The drawing's code, and the scheduling of its motion with it, comes in a chunk
+// of its own. The prerendered page already shows the drawing, and React keeps
+// that markup until the chunk has come, so the entry carries none of it.
+const SystemsStack = lazy(async () => ({ default: (await import('./hero/SystemsStack')).SystemsStack }))
+
+/** Where the drawing sits, from 1024 px. */
+const DRAWING_BOX = 'hidden lg:block lg:self-center w-[clamp(15rem,22vw,20rem)]'
 
 /** Segments are space-joined, except one that opens with punctuation. */
 function needsLeadingSpace(text: string): boolean {
@@ -100,7 +107,11 @@ export function HeroSection() {
             )}
           </div>
 
-          <SystemsStack className="hidden lg:block lg:self-center w-[clamp(15rem,22vw,20rem)]" />
+          {/* A visit from another page renders before the chunk has come, so it
+              holds the drawing's box: 240 by 260, the drawing's viewBox. */}
+          <Suspense fallback={<div className={`${DRAWING_BOX} aspect-[12/13]`} />}>
+            <SystemsStack className={DRAWING_BOX} />
+          </Suspense>
         </div>
       </div>
     </section>

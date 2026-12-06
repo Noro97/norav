@@ -321,8 +321,16 @@ A motion module exports `start(root, { mode })`, which returns
 The module lives in `src/motion/lazy/`. `chunks:check` keeps that folder off
 the first page, and the build names its chunk `motion-<file>-<hash>.js`, which
 has its own budget. A module placed anywhere else falls under the "any other"
-budget unseen. Only the scheduling half belongs in the entry: `Enhance`, its
-schedule, `useMotionPreference` and `canRunHeavy`.
+budget unseen.
+
+A visual's static form needs no code on the first page either. The hero loads
+`SystemsStack`, and `Enhance` and its schedule with it, through `lazy()` inside
+`Suspense`. The prerendered page already shows the drawing, and React keeps
+that markup until the chunk comes. A visit from another page renders first, so
+the fallback holds the drawing's box. `chunks:check` keeps
+`src/components/sections/hero/` off the first page. Hold that chunk back with
+`motion:check -- --hold /assets/SystemsStack- --hold-ms 3000` to see nothing
+move while it comes.
 
 ### The gentle form
 
@@ -349,8 +357,12 @@ stylesheet, `npm run size:check`) and `scripts/chunk-graph.mjs` (each lazy chunk
 `npm run chunks:check`). Each route's LCP limit lives in `lighthouserc.json`.
 The current figures are in `.tasks/STATE.md`. Two follow from them:
 
-- The entry has almost no room left. A motion that needs code on the first page
-  raises the entry's limit in its own PR and says why.
+- The entry has little room left, about 1.2 KB of gzip on CI. A visual's code
+  goes in a lazy component, as the hero's does. `size:check` prints the bytes
+  left: read CI's figure, because a Mac's gzip reads about 100 bytes smaller.
+- When a limit trips, build with `--sourcemap` and read what the first page
+  carries before raising it. Twice the answer was code that didn't need to be
+  there.
 - The stylesheet is near its limit, so scroll-linked motion sets its styles
   inline from its lazy chunk.
 

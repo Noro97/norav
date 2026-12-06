@@ -165,8 +165,9 @@ function main() {
       console.log(`[size]   ${file.path}  ${kb(file.raw)}, ${kb(file.gzip)} gzip`)
     }
     const { raw, gzip } = sizes.totals[kind]
+    // In bytes too: CI's gzip reads differently from a Mac's, so tenths of a KB hide a small margin.
     console.log(
-      `[size] ${kind}: ${kb(raw)} of ${kb(LIMITS[kind].raw)}, ${kb(gzip)} of ${kb(LIMITS[kind].gzip)} gzip`,
+      `[size] ${kind}: ${kb(raw)} of ${kb(LIMITS[kind].raw)}, ${kb(gzip)} of ${kb(LIMITS[kind].gzip)} gzip, ${LIMITS[kind].gzip - gzip} bytes of gzip left`,
     )
   }
 
@@ -189,7 +190,7 @@ function main() {
   }
   if (over.length > 0) {
     for (const { kind, measure, size, limit } of over) {
-      console.error(`[size] ${kind} ${measure} is ${kb(size)}, past its limit of ${kb(limit)}.`)
+      console.error(`[size] ${kind} ${measure} is ${size} bytes, past its limit of ${limit}.`)
     }
     console.error('[size] Load it later, or raise the limit in scripts/check-bundle-size.mjs and say why in the PR.')
     process.exit(1)

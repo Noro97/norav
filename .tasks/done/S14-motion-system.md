@@ -42,6 +42,7 @@
 5. **The hero drawing, "Systems under the interface".**
    - Four isometric planes as inline SVG in the prerender. It is `aria-hidden` and has no words.
    - From 1024 px it sits beside everything under the thesis. Below that it is `display: none`.
+   - Its code, with `Enhance` and its schedule, is a lazy component, `SystemsStack-*.js` (1.8 KB gzip). The prerendered markup stays until it comes. A visit from another page holds the drawing's box meanwhile.
    - The motion chunk, `motion-systems-stack-*.js`, is 1.2 KB gzip. Once loaded, a request drops in, lands on each plane on the way down, and passes back up once.
    - Under a fine pointer, the layers part on hover after the request has gone.
    - Gentle: the stylesheet parts the stack from the first paint, and hover only lifts the outlines.
@@ -55,7 +56,7 @@
 
 - **Node 26, the site's commands:**
   - `tsc` and lint;
-  - 609 tests, up from 549;
+  - 612 tests, up from 549;
   - the Vercel-like build;
   - `size:check`, `chunks:check`, and `prerender:check` on 26 routes.
 - **Tests first:**
@@ -79,7 +80,9 @@
   - `stop`, and a browser without Web Animations.
   - The generated tokens.
   - The class reader, 16 cases.
-  - The hero: the H1's classes untouched, and the drawing after the words, `aria-hidden`, in a box its viewBox reserves.
+  - The hero: the H1's classes untouched, and the drawing after the words, `aria-hidden`, in a box its viewBox reserves. Before its chunk comes, a fallback holds that box.
+  - `/` prerendered and hydrated: the drawing hydrates in place, with no recoverable error.
+  - `chunks:check` fails if `src/components/sections/hero/` reaches the first page.
 - **`npm run motion:check`**, the last run on 02eb84d:
   - `/` and `/ru/` at 1440, 1024, 375 and 320 px;
   - reduced motion off and on;
@@ -90,6 +93,10 @@
   - nothing on the first screen moved between the reads;
   - no chunk was fetched below 1024 px;
   - the font-swap shifts on phones match `main`'s build to the digit.
+- **CI's first run failed `size:check`.** The entry read 104,544 bytes of gzip on a Mac and over 104,600 on CI, for the same file. The drawing became a lazy component, and the entry went to 103.3 KB gzip. On that build:
+  - `motion:check` was all ok plain, with the motion chunk held, and with the drawing's chunk held 3 s;
+  - Lighthouse read the same medians;
+  - the hover check passed again.
 - **Lighthouse**, local, mobile and desktop presets, three runs each, against `main` built the same way: the same LCP and no more CLS. The table is in `STATE.md`.
 - **The LCP element** is the thesis, except on a phone-width `/ru/`, where it's the subtitle `p.mt-8`. It's the same on `main`.
 - **Hover during the request, in headless Chrome at 1440 px:**
@@ -105,7 +112,7 @@
     - the class reader threw on `classList.toString()`;
     - the hydration case above was untested.
   - Kept as they are:
-    - `Enhance` doesn't catch a throw from a module's `start`. That would be a bug in the module: unhandled, it shows as a console error, which `motion:check` fails on, while caught it would hide. The static drawing stays either way, and the entry has 56 bytes.
+    - `Enhance` doesn't catch a throw from a module's `start`. That would be a bug in the module: unhandled, it shows as a console error, which `motion:check` fails on, while caught it would hide. The static drawing stays either way.
     - A change of `mode` restarts `Enhance`'s effect. That's intended: turning reduced motion on mid-session has to stop the full motion.
     - `watchOnScreen` has no guard for a signal that's already aborted, and a device that switches between touch and a mouse keeps the hover it started with. Neither can happen today.
 
@@ -115,6 +122,7 @@
 - **Hidden below 1024 px, not left out.** The prerender doesn't know the width, so the markup ships at every width and is `display: none` below 1024 px. `Enhance`'s observer never sees a hidden element, so its motion is never fetched there.
 - **`display: contents` below 1024 px.** The grid's two wrappers changed `/`'s font-swap shift at 375 px from 0.0179 to 0.0185, though the drawing is hidden there. As `display: contents` below 1024 px, they leave the narrow layout exactly as it was.
 - **The LCP element on a phone-width `/ru/` is the subtitle,** not the thesis, on `main` as on this branch.
+- **The drawing's code is a lazy chunk, not in the entry.** The prompt put the scheduling half in the entry. With the drawing there too, CI read the entry past its limit. Below 1024 px the drawing's chunk still comes as the page hydrates, 1.8 KB gzip, because React renders it at every width. Its motion never does.
 - **The view transition went from 280 to 300 ms,** the `base` token. The plan has no 280.
 - **The motion check is a tracked script, not commands in the skill.** The skill lives only on the owner's machine. `npm run motion:check` works in any checkout, and the skill and "Checking motion" both call it.
 - **The skill isn't in the main checkout yet.** A worktree hook refuses writes there. See the hand-over note.
@@ -133,4 +141,4 @@
   These are in the Tech debt register for S23's sweep.
 - **The CI-only font-swap CLS** on the hero's subtitle (0.022 on `/`, 0.090 on `/ru/`) is still open. S14 didn't add to it. Metric-matched fallback faces would remove it.
 - **The English hero subtitle in version 36 ends in a space.** HTML collapses it, so nothing shows. Trim it at the next publish that touches the hero.
-- **The entry has 56 bytes of gzip left.** The next thing on the first page needs room made for it first.
+- **The entry has about 1.2 KB of gzip left on CI** (1,326 bytes on a Mac). The next thing on the first page needs room made for it first.

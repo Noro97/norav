@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroSection } from '../HeroSection'
@@ -57,9 +57,13 @@ describe('HeroSection', () => {
     )
   })
 
-  it('draws the systems stack after the words, hidden from assistive tech and below 1024 px, in a box its viewBox reserves', () => {
+  it('draws the systems stack after the words, hidden from assistive tech and below 1024 px, in a box its viewBox reserves', async () => {
     const { container } = renderHero()
-    const drawing = container.querySelector('svg[data-drawing="systems-stack"]')
+    const drawing = await waitFor(() => {
+      const svg = container.querySelector('svg[data-drawing="systems-stack"]')
+      expect(svg).not.toBeNull()
+      return svg
+    })
 
     expect(drawing).toHaveAttribute('aria-hidden', 'true')
     expect(drawing?.textContent).toBe('')

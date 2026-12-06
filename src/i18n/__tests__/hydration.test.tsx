@@ -127,6 +127,21 @@ describe('a prerendered page whose sections read the projects strings', () => {
   )
 })
 
+describe('the home page', () => {
+  it(
+    "keeps the hero's prerendered drawing, and hydrates it once its chunk has come",
+    async () => {
+      await openPage('/', 'Interfaces at scale,')
+      const drawing = document.querySelector('svg[data-drawing="systems-stack"]')
+      expect(drawing).not.toBeNull()
+      await waitFor(() => expect(isHydrated(drawing!)).toBe(true))
+      expect(drawing!.isConnected).toBe(true)
+      expect(hydrationProblems().join('\n\n')).toBe('')
+    },
+    PAGE_TIMEOUT,
+  )
+})
+
 describe('the terminal', () => {
   it(
     'fetches its strings as it opens and answers in them',

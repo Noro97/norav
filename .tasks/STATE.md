@@ -21,7 +21,7 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 3 started 2026-12-05: S13 and S14 are done, and S15 is next.** S14 gave motion its tokens and `Enhance`, which renders a visual's static form first and fetches its motion after `load`, near the viewport and on idle. From 1024 px the hero draws "Systems under the interface" beside everything under the thesis, and a 1.2 KB gzip chunk sends one request through it. A test fails on any class with no CSS and no code selecting it. The first paint is `main`'s: the same LCP and no more CLS locally, and the same font-swap shifts on phones. The entry has 56 bytes of gzip left. Details in `.tasks/done/S14-motion-system.md`. S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
+**Milestone 3 started 2026-12-05: S13 and S14 are done, and S15 is next.** S14 gave motion its tokens and `Enhance`, which renders a visual's static form first and fetches its motion after `load`, near the viewport and on idle. From 1024 px the hero draws "Systems under the interface" beside everything under the thesis, and a 1.2 KB gzip chunk sends one request through it. A test fails on any class with no CSS and no code selecting it. The first paint is `main`'s: the same LCP and no more CLS locally, and the same font-swap shifts on phones. The drawing's code loads as a lazy component, so the entry is 103.3 KB gzip of 104.6. Details in `.tasks/done/S14-motion-system.md`. S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
 
 | Session | Status |
 | --- | --- |
@@ -103,11 +103,11 @@ See "Session rules" in `docs/plan/README.md`.
 ## Entry bundle, 2026-12-06, S14
 
 On the build Vercel ships, with version 36:
-- JS 321.9 KB raw of 322.5 and 104.5 KB gzip of 104.6: 321,852 and 104,544 bytes, so 56 bytes of gzip are left. S13 left 1.5 KB gzip for this session; the hero drawing, `Enhance` and its schedule took it. Without the hero the entry is 103.1 KB gzip. Measure the margin in bytes, as `size:check` does: `gzipSync(bytes, { level: 9 })`.
+- JS 318.5 KB raw of 322.5 and 103.3 KB gzip of 104.6: 318,466 and 103,274 bytes on a Mac, so 1,326 bytes of gzip are left there. CI's gzip reads about 100 bytes more, and `size:check` now prints the bytes left: read CI's line. The first push had the drawing, `Enhance` and its schedule in the entry, 104,544 bytes on a Mac, and CI read it past 104,600. The drawing became a lazy component (`HeroSection.tsx`), and `chunks:check` keeps `src/components/sections/hero/` off the first page.
 - CSS 102.6 KB raw and 15.4 KB gzip of 17;
 - content unchanged: 54.9 KB raw and 18.7 KB gzip in English, 70.4 and 22.7 in Russian.
 
-New lazy chunks, gzip: `motion-systems-stack-*.js`, the hero's motion, 1.2 KB of the motion budget's 3 (2,387 bytes raw, 1,205 gzip); and a 153-byte `index-*.js` holding the motion tokens the lazy chunks share. The rest of S13's table below is unchanged.
+New lazy chunks, gzip: `SystemsStack-*.js`, the hero's drawing with `Enhance` and its schedule, 1.8 KB under "any other" (3,916 bytes raw, 1,775 gzip), fetched as the page hydrates at every width; `motion-systems-stack-*.js`, the hero's motion, 1.2 KB of the motion budget's 3 (2,387 bytes raw, 1,205 gzip), fetched from 1024 px only; a 221-byte `useReducedMotion-*.js` they share; and a 153-byte `index-*.js` holding the motion tokens. The rest of S13's table below is unchanged.
 
 ## Entry bundle, 2026-12-05, S13
 
@@ -160,6 +160,8 @@ Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, median of 3, on `site-built` servi
 | `/` | desktop | S14 | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 286 KB |
 | `/ru/` | desktop | main | 100 | 100 | 100 | 100 | 0.24 s | 0.004 | 315 KB |
 | `/ru/` | desktop | S14 | 100 | 100 | 100 | 100 | 0.24 s | 0.002 | 320 KB |
+
+With the drawing a lazy component, the fix for CI's first run on PR #170, each row read the same LCP, CLS and scores. Transfer grew by 1–2 KB, the drawing's chunk: 286 and 321 KB on mobile, 288 and 322 KB on desktop.
 
 - **The LCP element** is the thesis on `/` at every width, and on `/ru/` from 1024 px. On a phone-width `/ru/` it's the subtitle `p.mt-8`, on `main` too. Both are text in the prerender, so the paint time is the same.
 - **`npm run motion:check`**, on both pages at 1440, 1024, 375 and 320 px, reduced motion off and on, plain and with the motion chunk held 3 s: every line ok, an empty console, nothing on the first screen moves between the two reads. The font-swap shifts match `main`'s to the digit on phones: `/` 0.0179 at 375 px and none at 320; `/ru/` 0.0398 at 375 and 0.0248 at 320. At 1440 `/ru/` reads 0.0019, against `main`'s 0.0027. No chunk is fetched below 1024 px, and with the hold, one is still on its way at the first read from 1024 px up.

@@ -4,6 +4,15 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-06: CI's gzip reads more than a Mac's
+
+PR #170 failed `size:check`. The entry read 104,544 bytes of gzip on a Mac, 56 under the limit, and over 104,600 on CI. It was the same file, with the same hash, measured the same way: `gzipSync(bytes, { level: 9 })` on Node 26. CI runs Linux on x64, and its zlib finds other matches. The script said "between Node versions", and it differs between machines too.
+- Keep a margin of a few hundred bytes by a Mac's figure, or read CI's. `size:check` now prints the bytes left on every line, so CI's log shows the real margin.
+- The fix freed room instead of raising the limit. The drawing's code didn't need to be in the entry. `HeroSection` loads `SystemsStack`, with `Enhance` and its schedule, through `lazy()` inside `Suspense`. The prerendered markup stays until the chunk comes, and the fallback holds the drawing's box for a visit from another page. The entry went to 103.3 KB gzip, 1,326 bytes under the limit on a Mac.
+- Hold the new chunk back to check it: `motion:check -- --hold /assets/SystemsStack- --hold-ms 3000` read no shift. `hydration.test.tsx` now hydrates `/` and waits for the drawing to hydrate in place.
+
+This is the second time, after "When a budget trips, read the source map before raising the limit", that a budget trip had a better answer than a higher limit. It's now a bullet in "Budgets" in `docs/DESIGN_SYSTEM.md`.
+
 ### 2026-12-05: The entry has 56 bytes of gzip left
 
 S13 left 1.5 KB gzip of room for S14. The hero drawing, `Enhance` and its schedule took nearly all of it: the entry went from 103.0 to 104.5 KB gzip, 104,544 of 104,600 bytes.
@@ -11,6 +20,8 @@ S13 left 1.5 KB gzip of room for S14. The hero drawing, `Enhance` and its schedu
 - Two changes bought back about 30 bytes: a grid of 4 cells, whose coordinates come out exact so the path needs no rounding code, and `vector-effect` as one CSS rule instead of an attribute on every path.
 
 Anything new on the first page needs room made for it first. Everything else goes in a lazy chunk.
+
+**Correction, 2026-12-06:** CI read this entry past the limit. See "CI's gzip reads more than a Mac's" above.
 
 ### 2026-12-05: The repo has no formatter config
 
