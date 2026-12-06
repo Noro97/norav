@@ -8,8 +8,9 @@
 //
 // For every page and width, with reduced motion off and on, it loads the page, reads the first
 // screen 1.5 s after `load`, and again once a held chunk has arrived and played. It reports
-// layout shifts, the LCP element, motion chunks fetched and whether the drawing shows. With
-// --hold-ms, a proxy in front of --base holds back every request whose path contains --hold.
+// layout shifts, the LCP element, the motion, diagram and WebGL chunks fetched, and whether the
+// drawing shows. With --hold-ms, a proxy in front of --base holds back every request whose path
+// contains --hold.
 // cms.norav.dev answers only norav.dev's origin, so its GETs are fetched from Node and answered
 // for localhost. Exits 1 on a console error, sideways scroll, or anything on the first screen
 // moving between the two reads.
@@ -35,6 +36,8 @@ const FIRST_READ_MS = 1500
 const PLAY_MS = 4000
 const HEIGHT = 900
 const PHONE_WIDTH = 768
+/** The lazy chunks `npm run chunks:check` budgets by name: what a visual and its motion load. */
+const VISUAL_CHUNK = /\/(motion|diagrams|gl)-[^/]*\.js/
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -161,7 +164,7 @@ async function check(path, width, reduced) {
       errors.push(params.args.map((arg) => arg.value ?? arg.description).join(' '))
     }
     if (method === 'Log.entryAdded' && ['error', 'warning'].includes(params.entry.level)) errors.push(`${params.entry.text} ${params.entry.url ?? ''}`)
-    if (method === 'Network.requestWillBeSent' && /\/motion-[^/]*\.js/.test(params.request.url)) {
+    if (method === 'Network.requestWillBeSent' && VISUAL_CHUNK.test(params.request.url)) {
       chunks.set(params.requestId, { name: params.request.url.split('/').pop(), arrived: false })
     }
     if (method === 'Network.loadingFinished' && chunks.has(params.requestId)) chunks.get(params.requestId).arrived = true
@@ -203,7 +206,7 @@ async function check(path, width, reduced) {
       `${problems.length ? 'FAIL' : 'ok  '} ${path} ${width}${reduced ? ' reduced' : ''}`,
       `lcp ${last.lcp}`,
       `shifts ${JSON.stringify(last.shifts.map((shift) => `${shift.value.toFixed(4)} at ${shift.at} ms ${shift.from}`))}${late ? ', some after the first read' : ''}`,
-      `motion ${[...chunks.values()].map((chunk) => chunk.name).join(' ') || 'none'}${holdMs ? `, held at the first read: ${heldAtFirstRead}` : ''}`,
+      `chunks ${[...chunks.values()].map((chunk) => chunk.name).join(' ') || 'none'}${holdMs ? `, held at the first read: ${heldAtFirstRead}` : ''}`,
       `drawing ${last.drawing ?? 'none'}, ${last.running} running`,
       ...problems,
     ].join(' | '),

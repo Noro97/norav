@@ -370,7 +370,8 @@ The same steps are the `motion-check` skill on the owner's machine.
    two reads. The rest of each line is yours to read:
    - `lcp` is the thesis, or on a phone-width `/ru/` the subtitle.
    - `shifts` are what `main`'s build gives under the same command.
-   - `motion` names no chunk at a width where the visual is hidden.
+   - `chunks` lists the motion, diagram and WebGL chunks fetched, and names
+     none at a width where the visual is hidden.
    - `held at the first read: 1` shows the chunk was really held.
 4. Look at the screenshots it writes, in both forms, and at a frame in the
    middle of the motion if it matters.
