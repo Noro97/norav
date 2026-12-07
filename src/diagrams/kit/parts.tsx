@@ -1,4 +1,4 @@
-import { centre } from './layout'
+import { centre, last } from './layout'
 import type { Box, Point } from './types'
 
 /*
@@ -20,8 +20,8 @@ const pathOf = (points: readonly Point[]) => points.map((point, index) => `${ind
 
 /** A small triangle at the end of a line, pointing the way its last segment runs. */
 function arrowhead(points: readonly Point[]) {
-  const tip = points.at(-1)!
-  const before = points.at(-2)!
+  const tip = last(points)!
+  const before = last(points, 1)!
   const dx = Math.sign(tip.x - before.x)
   const dy = Math.sign(tip.y - before.y)
   const base = { x: tip.x - dx * ARROW.length, y: tip.y - dy * ARROW.length }

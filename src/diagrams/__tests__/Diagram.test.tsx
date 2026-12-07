@@ -36,8 +36,15 @@ const LABELS: DiagramLabels = {
 
 const never = () => new Promise<never>(() => {})
 
-const draw = (caption?: string) =>
+const draw = (caption = 'How a thing gets done') =>
   render(<Diagram spec={SPEC} labels={LABELS} caption={caption} load={never} className="story-part" />)
+
+/** The server's HTML, placed in this document, so its elements are this realm's. */
+function serverMarkup() {
+  const host = document.createElement('div')
+  host.innerHTML = renderToString(<Diagram spec={SPEC} labels={LABELS} caption="Caption" load={never} />)
+  return host
+}
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -50,23 +57,21 @@ beforeAll(() => {
 })
 
 describe('a diagram', () => {
-  it('is a figure, captioned', () => {
-    draw('How a thing gets done')
+  it('is a figure, named by its caption', () => {
+    draw()
     const figure = screen.getByRole('figure', { name: 'How a thing gets done' })
     expect(figure).toHaveClass('story-part')
   })
 
-  it('reads its steps, in order, from a list only a screen reader sees', () => {
+  it('reads its steps, in order, from a list only a screen reader sees, named by the caption', () => {
     draw()
-    const list = screen.getByRole('list')
+    const list = screen.getByRole('list', { name: 'How a thing gets done' })
     expect(list).toHaveClass('sr-only')
     expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Write', 'Check', 'Show'])
   })
 
   it('draws both layouts into the HTML, and lets the stylesheet pick one by width', () => {
-    const html = renderToString(<Diagram spec={SPEC} labels={LABELS} load={never} />)
-    const page = new DOMParser().parseFromString(html, 'text/html')
-    const drawings = [...page.querySelectorAll('svg[data-drawing="small"]')]
+    const drawings = [...serverMarkup().querySelectorAll('svg[data-drawing="small"]')]
     expect(drawings.map((svg) => svg.getAttribute('data-layout'))).toEqual(['wide', 'narrow'])
     expect(drawings[0]).toHaveClass('hidden', 'md:block')
     expect(drawings[1]).toHaveClass('md:hidden')
@@ -77,6 +82,14 @@ describe('a diagram', () => {
       )
       expect(svg.querySelectorAll('[data-edge]')).toHaveLength(3)
       expect(svg.querySelector('[data-edge="c>left"] path')).toHaveAttribute('stroke-dasharray')
+    }
+  })
+
+  it('reserves its box: each drawing has its size and viewBox', () => {
+    for (const svg of serverMarkup().querySelectorAll('svg[data-drawing]')) {
+      expect(svg).toHaveAttribute('width')
+      expect(svg).toHaveAttribute('height')
+      expect(svg.getAttribute('viewBox')).toBe(`0 0 ${svg.getAttribute('width')} ${svg.getAttribute('height')}`)
     }
   })
 
@@ -101,10 +114,11 @@ describe('a diagram', () => {
     expect(live).toBeEmptyDOMElement()
   })
 
-  it('remembers a press made before its motion arrives, so the motion can play it', () => {
+  it('says what a press shows even before its motion arrives, and keeps the press for the motion to play', () => {
     const { container } = draw()
     fireEvent.click(screen.getByRole('button', { name: 'Lose it' }))
     expect(container.querySelector('[data-diagram="small"]')).toHaveAttribute('data-pending', 'lost')
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('It was lost.')
   })
 
   it('leaves a press to the motion once the motion is there', () => {
@@ -113,5 +127,13 @@ describe('a diagram', () => {
     diagram.setAttribute('data-ready', '')
     fireEvent.click(screen.getByRole('button', { name: 'Go' }))
     expect(diagram).not.toHaveAttribute('data-pending')
+    expect(container.querySelector('[aria-live="polite"]')).toBeEmptyDOMElement()
+  })
+
+  it('refuses to draw a part it has no word for, rather than draw it blank', () => {
+    const missing = { ...LABELS, nodes: { a: 'Write', b: 'Check' } }
+    expect(() => renderToString(<Diagram spec={SPEC} labels={missing} caption="Caption" load={never} />)).toThrow(
+      'small: no label for c',
+    )
   })
 })

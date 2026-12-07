@@ -15,6 +15,9 @@ export const centre = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y
 
 export const edgeKey = (edge: Pick<EdgeSpec, 'from' | 'to'>) => `${edge.from}>${edge.to}`
 
+/** The last item, or the one `back` places before it. `lib` is ES2020, which has no `.at()`. */
+export const last = <T>(items: readonly T[], back = 0): T | undefined => items[items.length - 1 - back]
+
 /** The smallest box round some boxes, with a zone's padding. */
 function around(boxes: Box[]): Box {
   const x = Math.min(...boxes.map((box) => box.x)) - ZONE_PAD.x

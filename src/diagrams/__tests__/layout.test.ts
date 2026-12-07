@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layout, ways, ZONE_PAD } from '../kit/layout'
+import { last, layout, ways, ZONE_PAD } from '../kit/layout'
 import type { Box, DiagramSpec, Point } from '../kit/types'
 import { PUBLISH_PIPELINE } from '../publish-pipeline/spec'
 
@@ -66,7 +66,7 @@ describe('the layout', () => {
     const { nodes, edges } = layout(SMALL, 'wide')
     const line = edges['b>c']!
     expect(line[0]).toEqual({ x: right(nodes.b!), y: centre(nodes.b!).y })
-    expect(line.at(-1)).toEqual({ x: nodes.c!.x, y: centre(nodes.c!).y })
+    expect(last(line)).toEqual({ x: nodes.c!.x, y: centre(nodes.c!).y })
     const middle = (right(nodes.b!) + nodes.c!.x) / 2
     expect(line.slice(1, -1).every((point) => point.x === middle)).toBe(true)
   })
@@ -114,7 +114,7 @@ describe('the publish pipeline, laid out', () => {
       for (const edge of PUBLISH_PIPELINE.edges) {
         const line = drawn.edges[`${edge.from}>${edge.to}`]!
         expect(onBorder(line[0]!, drawn.nodes[edge.from]!)).toBe(true)
-        expect(onBorder(line.at(-1)!, drawn.nodes[edge.to] ?? drawn.zones[edge.to]!)).toBe(true)
+        expect(onBorder(last(line)!, drawn.nodes[edge.to] ?? drawn.zones[edge.to]!)).toBe(true)
       }
     })
 
@@ -143,13 +143,13 @@ describe('the ways a packet takes', () => {
     const way = ways(PUBLISH_PIPELINE, drawn)['edit>validate']!
     expect(way[0]).toEqual(centre(drawn.nodes.edit!))
     expect(way.slice(1, -1)).toEqual(drawn.edges['edit>validate'])
-    expect(way.at(-1)).toEqual(centre(drawn.nodes.validate!))
+    expect(last(way)).toEqual(centre(drawn.nodes.validate!))
   })
 
   it('stops a request at the border of the system it asks', () => {
     const drawn = layout(PUBLISH_PIPELINE, 'wide')
     const way = ways(PUBLISH_PIPELINE, drawn)['checksum>cms']!
-    expect(way.at(-1)).toEqual(drawn.edges['checksum>cms']!.at(-1))
+    expect(last(way)).toEqual(last(drawn.edges['checksum>cms']!))
   })
 
   it('runs the answer back the way the request came', () => {
