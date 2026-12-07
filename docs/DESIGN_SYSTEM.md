@@ -364,7 +364,27 @@ The current figures are in `.tasks/STATE.md`. Two follow from them:
   carries before raising it. Twice the answer was code that didn't need to be
   there.
 - The stylesheet is near its limit, so scroll-linked motion sets its styles
-  inline from its lazy chunk.
+  inline from its lazy chunk. A page whose first screen is text carries all of
+  it in its head (`scripts/inline-stylesheet.mjs`), so every byte added there
+  lands in every such page.
+
+### Measuring LCP
+
+Lighthouse's mobile LCP is simulated from the trace it observed, so what it reads
+depends on what the paint depended on, not on bytes alone.
+
+- A text LCP counts the document, any linked stylesheet, and the tasks of the
+  first parse, layout and paint, along with any request one of those tasks
+  handled. A picture LCP counts every request that started before the paint.
+- In the simulation every request starts after the document has finished. A
+  document past 14.6 KB gzip, the first round trip, costs one round trip more,
+  150 ms. That is why a text page carries the stylesheet and a picture page
+  links it.
+- Before changing anything for LCP, read which requests finished before the
+  observed paint (`lcp-breakdown-insight`, the trace), and test a guess by
+  blocking a request in five runs.
+- Compare two builds on one server, interleaved. The estimate moves in steps of
+  one round trip, and identical files read 2853 and 3004 ms on two servers.
 
 ### Checking motion
 

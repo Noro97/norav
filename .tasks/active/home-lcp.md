@@ -33,3 +33,23 @@ With the stylesheet in the head every page is about 15.5 KB gzip larger: `/about
 - `site-built` in Chrome: `/` at 1440 px loads `SystemsStack` and the motion chunk and no `index-*.css`; `/demos/nexusroute` draws the map at 460 px and fetches only `MapView-*.css`; `/writing` fetches only `KitFrame-*.css`; `/about` at 500 px, the window's least, has no sideways scroll. The console holds only the CMS's CORS refusal of `localhost`, which a build with `VITE_CMS_URL` always shows there.
 - `npm run motion:check`, plain on `/`, `/ru/`, `/about` and `/work/norav`, and with `--hold-ms 3000`: all pass, with the same font-swap shifts as `main`.
 - Lighthouse 13.6 via `@lhci/cli` 0.16, five runs per page on this Mac, `main` against this branch: `/` 903 → 781 ms, `/ru/` 903 → 792, `/work/norav` 903 → 775. Performance 100 on the text pages. `/about` is `main`'s file, and read 2853 ms in the interleaved runs above.
+
+## Local baseline for STATE
+
+Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 5, Chrome 158, `cms.norav.dev` blocked. "main" is 95bc9f0 and "PR" is 5ebf4e9, both built with `VITE_CMS_URL=https://cms.norav.dev` and served by `vite preview`. `/about` is the interleaved figure from "Why picture pages link the file"; the same file read 3.00 s in a plain five-run set on another server.
+
+| Page | Build | Perf | A11y | BP | SEO | LCP | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 279 KB |
+| `/` | PR | 100 | 100 | 100 | 100 | 0.78 s | 0.004 | 279 KB |
+| `/ru/` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 313 KB |
+| `/ru/` | PR | 100 | 100 | 100 | 100 | 0.79 s | 0.000 | 313 KB |
+| `/work/norav` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 317 KB |
+| `/work/norav` | PR | 100 | 100 | 100 | 100 | 0.77 s | 0.000 | 317 KB |
+| `/about` | main and PR, one file | 96 | 100 | 100 | 100 | 2.85 s | 0.000 | 317 KB |
+
+## Left, handed to the next session on 2026-12-08
+
+1. CI's five attempts on the PR's head commit: one run, then `gh run rerun` four times. Each attempt keeps a `lighthouse-<attempt>` artifact. Take each attempt's median LCP for `/`, `/ru/`, `/work/norav` and `/about`. A new limit is the median of the five plus 10%, rounded up to 50 ms, as in `ci.yml`. Write it in `lighthouserc.json`, in `ci.yml`'s comment, and as a table in `STATE.md` like S13's.
+2. `STATE.md`: a "Baseline, 2026-12-08, home LCP" section with the table above, and a line in the focus paragraph.
+3. Put the `merge-when-green` label on. After the merge, run `npm run measure:live` on production, post it on the PR, and record it in STATE's line on `/work/norav`'s "under a second". Then move this file to `.tasks/done/`.
