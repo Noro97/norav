@@ -34,6 +34,23 @@ function marks(spec: DiagramSpec, drawn: Drawn): { id: string; at: Point }[] {
   })
 }
 
+interface Steps {
+  /** The system these steps run in, if any. */
+  zone?: string
+  nodes: string[]
+}
+
+/** The steps in order, each run of them under the system it runs in: what the list a screen reader reads holds. */
+function steps(spec: DiagramSpec): Steps[] {
+  const zoneOf = (id: string) => spec.zones.find((zone) => zone.nodes.includes(id))?.id
+  return spec.nodes.reduce<Steps[]>((groups, id) => {
+    const zone = zoneOf(id)
+    const previous = last(groups)
+    if (zone && previous?.zone === zone) return [...groups.slice(0, -1), { zone, nodes: [...previous.nodes, id] }]
+    return [...groups, { zone, nodes: [id] }]
+  }, [])
+}
+
 interface DrawingProps {
   spec: DiagramSpec
   labels: DiagramLabels
@@ -94,7 +111,7 @@ interface DiagramProps {
   spec: DiagramSpec
   /** The words, in the page's language. */
   labels: DiagramLabels
-  /** One line under the drawing. It names the figure and the list of steps. */
+  /** One line under the drawing, which names the figure. */
   caption?: string
   /** The diagram's motion, defined at module scope so it keeps one identity (see `Enhance`). */
   load: () => Promise<MotionModule>
@@ -102,9 +119,10 @@ interface DiagramProps {
 }
 
 /**
- * A system, drawn. The figure reads its steps from a list only a screen reader
- * sees; the drawing is for the eye. Its buttons run the system one way or
- * another once the motion has arrived, and say what the run showed.
+ * A system, drawn. The figure reads its steps, under the systems they run in,
+ * from a list only a screen reader sees; the drawing is for the eye. Its
+ * buttons run the system one way or another once the motion has arrived, and
+ * say what the run showed.
  */
 export function Diagram({ spec, labels, caption, load, className }: DiagramProps) {
   const captionId = useId()
@@ -113,9 +131,18 @@ export function Diagram({ spec, labels, caption, load, className }: DiagramProps
     <figure className={className} aria-labelledby={named}>
       <Enhance load={load}>
         <div data-diagram={spec.id}>
-          <ol className="sr-only" aria-labelledby={named}>
-            {spec.nodes.map((id) => (
-              <li key={id}>{word(spec, labels.nodes, id)}</li>
+          <ol className="sr-only">
+            {steps(spec).map(({ zone, nodes }) => (
+              <li key={nodes[0]}>
+                {zone ? word(spec, labels.zones, zone) : word(spec, labels.nodes, nodes[0]!)}
+                {zone && (
+                  <ol>
+                    {nodes.map((id) => (
+                      <li key={id}>{word(spec, labels.nodes, id)}</li>
+                    ))}
+                  </ol>
+                )}
+              </li>
             ))}
           </ol>
           {LAYOUTS.map(({ name, className: shown }) => (

@@ -210,6 +210,8 @@ async function check(path, width, reduced) {
   const first = await read()
   const heldAtFirstRead = [...chunks.values()].filter((chunk) => !chunk.arrived).length
   await sleep(holdMs + PLAY_MS)
+  // A label's fit is measured in the web font, not in the fallback it replaces.
+  await call('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => true)', awaitPromise: true })
   const last = await read()
   const name = `${path.replace(/\W+/g, '_')}${width}${reduced ? '-reduced' : ''}`
   const { data } = await call('Page.captureScreenshot', { format: 'png' })

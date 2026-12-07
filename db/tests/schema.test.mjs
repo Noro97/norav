@@ -1764,6 +1764,19 @@ await expectError(
   const edited = await rows()
   await db.exec(file)
   check('a second run changes nothing, an edit made since included', JSON.stringify(await rows()) === JSON.stringify(edited))
+
+  await db.exec(
+    `update block_translations t set content = (t.content - 'diagram') || '{"diagramCaption": "Typed first"}'
+       from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'work/norav' and b.type = 'case_study' and t.locale = 'en'`,
+  )
+  await db.exec(file)
+  const typed = await rows()
+  check(
+    'an English caption typed before the run is kept, and the drawing is still named',
+    typed.en.diagram === 'publish-pipeline' && typed.en.diagramCaption === 'Typed first',
+    JSON.stringify([typed.en.diagram, typed.en.diagramCaption]),
+  )
 }
 
 // ---------------------------------------------------------------------------

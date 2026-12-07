@@ -1,6 +1,8 @@
 -- =============================================================================
 -- norav CMS · 0045 · The publish pipeline diagram
 --
+-- Written as a draft. Nothing here is live until a release publishes it.
+--
 -- /work/norav's case study draws how a publish reaches the page (S15). The
 -- drawing and its labels are the site's (src/diagrams/); the row only names it
 -- and gives the line under it. `diagram` isn't translated, so it goes in the
@@ -11,8 +13,7 @@
 -- =============================================================================
 
 update block_translations t
-   set content = t.content
-                 || jsonb_build_object('diagram', 'publish-pipeline', 'diagramCaption', 'How a publish reaches the page')
+   set content = t.content || jsonb_build_object('diagram', 'publish-pipeline')
   from blocks b
   join pages p on p.id = b.page_id
  where t.block_id = b.id
@@ -23,11 +24,16 @@ update block_translations t
    and not (t.content ? 'diagram');
 
 update block_translations t
-   set content = t.content || jsonb_build_object('diagramCaption', 'Как публикация попадает на страницу')
+   set content = t.content || jsonb_build_object(
+         'diagramCaption',
+         case t.locale
+           when 'en' then 'How a publish reaches the page'
+           else 'Как публикация попадает на страницу'
+         end)
   from blocks b
   join pages p on p.id = b.page_id
  where t.block_id = b.id
-   and t.locale = 'ru'
+   and t.locale in ('en', 'ru')
    and p.slug = 'work/norav'
    and b.type = 'case_study'
    and b.deleted_at is null

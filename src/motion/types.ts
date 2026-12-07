@@ -16,8 +16,9 @@ export interface MotionHandle {
    * Ends the motion and leaves the drawing as the server rendered it, with every
    * listener, animation and attribute the motion added gone: `Enhance` stops and
    * starts a module again when the reader's motion setting changes, and twice on
-   * mount under StrictMode. A diagram's motion takes `data-ready` and
-   * `data-pending` off its root (`src/diagrams/kit/motion.ts`).
+   * mount under StrictMode. What `start` took from the static form and hasn't
+   * used yet goes back: a diagram's motion takes `data-ready` off its root and
+   * puts back as `data-pending` a press it hasn't played (`src/diagrams/kit/motion.ts`).
    */
   stop(): void
 }

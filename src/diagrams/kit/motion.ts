@@ -83,28 +83,12 @@ const showAtEnd = (total: number): Keyframe[] => [
   { offset: 1, opacity: 1 },
 ]
 
-/**
- * A diagram of the kit, run by its buttons. In full, a press sends the packet
- * through the run's stops and lights each as it lands; a run that is refused
- * or lost ends on a cross, and what stays lit says how it ended. In the gentle
- * form nothing travels: each press lights the run's next stop, over `quick`.
- * Either way the live region says what the run showed once it's over.
- *
- * `start` marks the diagram ready, which tells `Diagram` to leave presses to
- * this, and plays a press made before it arrived the first time it plays,
- * without saying it again. `stop` cancels every animation and takes both marks
- * off, so the drawing is the server's again: `Enhance` starts a module afresh
- * on a change of mode, and twice under StrictMode.
- */
-export function start(root: HTMLElement, { mode }: { mode: MotionMode }): MotionHandle {
-  const diagram = root.querySelector<HTMLElement>('[data-diagram]')
-  const found = diagramFor(diagram?.dataset.diagram)
-  if (!diagram || !found || typeof root.animate !== 'function') return STILL
-  const { spec } = found
-  const live = diagram.querySelector('[data-live]')
+type Animate = (element: Element | null, keyframes: Keyframe[], options: KeyframeAnimationOptions) => Animation | undefined
 
+/** Every animation the motion has started, so they can be held, resumed or cancelled together. */
+function playing() {
   let current: Animation[] = []
-  const animate = (element: Element | null, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
+  const animate: Animate = (element, keyframes, options) => {
     if (!element) return undefined
     const animation = element.animate(keyframes, { fill: 'forwards', ...options })
     current.push(animation)
@@ -114,16 +98,46 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     current.forEach((animation) => animation.cancel())
     current = []
   }
-  const say = (text: string) => {
-    if (live) live.textContent = text
+  return {
+    animate,
+    clear,
+    resume: () => current.forEach((animation) => animation.playState === 'paused' && animation.play()),
+    hold: () => current.forEach((animation) => animation.playState === 'running' && animation.pause()),
   }
-  const outcome = (scenario: ScenarioSpec) =>
-    diagram.querySelector<HTMLElement>(`[data-scenario="${scenario.id}"]`)?.dataset.outcome ?? ''
+}
 
-  const run = (scenario: ScenarioSpec, quiet: boolean) => {
+/** What a form of the motion needs of the diagram it plays in. */
+interface Stage {
+  diagram: HTMLElement
+  spec: DiagramSpec
+  animate: Animate
+  /** Cancels every animation the motion is playing. */
+  clear: () => void
+  say: (text: string) => void
+}
+
+/** A form of the motion: what a press does, and how it forgets its runs when stopped. */
+interface Form {
+  press: (scenario: ScenarioSpec, quiet: boolean) => void
+  reset: () => void
+}
+
+const outcome = (diagram: HTMLElement, scenario: ScenarioSpec) =>
+  diagram.querySelector<HTMLElement>(`[data-scenario="${scenario.id}"]`)?.dataset.outcome ?? ''
+
+/**
+ * The full form. A press sends the packet through the run's stops and lights
+ * each as it lands; a run that is refused or lost ends on a cross, and what
+ * stays lit says how it ended. The outcome is said as the run ends, with what
+ * the eye sees, and the live region is emptied as a run starts, so a second
+ * run of the same is said again.
+ */
+function full({ diagram, spec, animate, clear, say }: Stage): Form {
+  const press = (scenario: ScenarioSpec, quiet: boolean) => {
     clear()
     const svg = shown(diagram)
     if (!svg) return
+    if (!quiet) say('')
     const glow = (id: string) => svg.querySelector(`[data-part="${id}"] [data-glow]`)
     const { frames, visits, total } = schedule(spec, svg.dataset.layout as LayoutName, scenario)
     const packet = animate(svg.querySelector('[data-packet]'), frames, { duration: total })
@@ -140,10 +154,17 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     if (scenario.down || scenario.refused) {
       animate(svg.querySelector(`[data-mark="${scenario.id}"]`), showAtEnd(total), { duration: total })
     }
-    if (!quiet) packet?.addEventListener('finish', () => say(outcome(scenario)), { once: true })
+    if (!quiet) packet?.addEventListener('finish', () => say(outcome(diagram, scenario)), { once: true })
   }
+  return { press, reset: () => {} }
+}
 
-  /** In the gentle form, the run a press is stepping through and the stop it has reached. */
+/**
+ * The gentle form. Nothing travels: each press lights the run's next stop over
+ * `quick` and says its name, and the last says what the run showed. A press
+ * after the last step, or on another run, starts from the first.
+ */
+function gentle({ diagram, spec, animate, clear, say }: Stage): Form {
   let stepping: { scenario: ScenarioSpec; stop: number } | undefined
   const lit = new Map<Element, number>()
   const fade = (element: Element | null, to: number) => {
@@ -152,7 +173,7 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     lit.set(element, to)
   }
 
-  const step = (scenario: ScenarioSpec, quiet: boolean) => {
+  const press = (scenario: ScenarioSpec, quiet: boolean) => {
     const svg = shown(diagram)
     if (!svg) return
     const restart = stepping?.scenario !== scenario || stepping.stop === scenario.stops.length - 1
@@ -171,42 +192,67 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     if (scenario.down) fade(svg.querySelector(`[data-cut="${scenario.down}"]`), CUT)
     if (ending && (scenario.down || scenario.refused)) fade(svg.querySelector(`[data-mark="${scenario.id}"]`), 1)
     const name = svg.querySelector(`[data-part="${stop}"] text`)?.textContent ?? ''
-    if (!quiet) say(ending ? `${name}. ${outcome(scenario)}` : name)
+    if (!quiet) say(ending ? `${name}. ${outcome(diagram, scenario)}` : name)
   }
+  const reset = () => {
+    lit.clear()
+    stepping = undefined
+  }
+  return { press, reset }
+}
 
-  const press = mode === 'full' ? run : step
+/**
+ * A diagram of the kit, run by its buttons, in the full or the gentle form.
+ *
+ * `start` marks the diagram ready, which tells `Diagram` to leave presses to
+ * this, and plays a press made before it arrived the first time it plays,
+ * without saying it again; a press made since replaces it. `stop` cancels
+ * every animation and takes the ready mark off, so the drawing is the
+ * server's again, and hands back a press it hasn't played yet as
+ * `data-pending`: `Enhance` starts a module afresh on a change of mode, and
+ * twice under StrictMode.
+ */
+export function start(root: HTMLElement, { mode }: { mode: MotionMode }): MotionHandle {
+  const diagram = root.querySelector<HTMLElement>('[data-diagram]')
+  const found = diagramFor(diagram?.dataset.diagram)
+  if (!diagram || !found || typeof root.animate !== 'function') return STILL
+  const { spec } = found
+  const live = diagram.querySelector('[data-live]')
+  const say = (text: string) => {
+    if (live) live.textContent = text
+  }
+  const animations = playing()
+  const { press, reset } = (mode === 'full' ? full : gentle)({ diagram, spec, animate: animations.animate, clear: animations.clear, say })
+
+  let pending = spec.scenarios.find((each) => each.id === diagram.dataset.pending)
   const listening = new AbortController()
   diagram.addEventListener(
     'click',
     (event) => {
       const button = (event.target as Element).closest<HTMLElement>('[data-scenario]')
       const scenario = spec.scenarios.find((each) => each.id === button?.dataset.scenario)
-      if (scenario) press(scenario, false)
+      if (!scenario) return
+      pending = undefined
+      press(scenario, false)
     },
     { signal: listening.signal },
   )
-
-  let pending = spec.scenarios.find((each) => each.id === diagram.dataset.pending)
   diagram.removeAttribute('data-pending')
   diagram.setAttribute('data-ready', '')
 
   return {
     play: () => {
-      if (pending) {
-        press(pending, true)
-        pending = undefined
-        return
-      }
-      current.forEach((animation) => animation.playState === 'paused' && animation.play())
+      if (!pending) return animations.resume()
+      press(pending, true)
+      pending = undefined
     },
-    pause: () => current.forEach((animation) => animation.playState === 'running' && animation.pause()),
+    pause: animations.hold,
     stop: () => {
       listening.abort()
-      clear()
-      lit.clear()
-      stepping = undefined
+      animations.clear()
+      reset()
       diagram.removeAttribute('data-ready')
-      diagram.removeAttribute('data-pending')
+      if (pending) diagram.setAttribute('data-pending', pending.id)
       say('')
     },
   }

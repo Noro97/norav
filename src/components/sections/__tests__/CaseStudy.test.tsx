@@ -88,13 +88,13 @@ describe('CaseStudy', () => {
   it('draws no system for a row without one, as every row before the field', () => {
     withContent({ problem: 'The problem.' })
     const { container } = render(<CaseStudy blockId="a" />)
-    expect(container.querySelector('svg, figure')).toBeNull()
+    expect(container.querySelector('[data-diagram]')).toBeNull()
   })
 
   it("draws nothing for a diagram the kit doesn't know, and the rest of the story still shows", () => {
     withContent({ problem: 'The problem.', diagram: 'nothing-drawn', diagramCaption: 'A caption' })
     const { container } = render(<CaseStudy blockId="a" />)
-    expect(container.querySelector('svg, figure')).toBeNull()
+    expect(container.querySelector('[data-diagram]')).toBeNull()
     expect(screen.getByText('The problem.')).toBeInTheDocument()
   })
 
