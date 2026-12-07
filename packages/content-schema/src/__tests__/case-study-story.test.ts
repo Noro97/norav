@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { getBlockDefinition, validateBlockContent } from '../blocks'
 import { pickLocalized } from '../define-block'
 import { DIAGRAM_IDS } from '../diagrams'
+import { mergeLocale } from '../locales'
 
 const definition = getBlockDefinition('case_study')!
 const figure = { image: 'media:x', alt: 'What it shows' }
@@ -66,7 +67,13 @@ describe('the case_study block', () => {
   it('parses a row with no diagram, as every row published before the field is', () => {
     const result = validateBlockContent('case_study', {})
     expect(result.ok && result.data).not.toHaveProperty('diagram')
-    expect(result.ok && result.data).not.toHaveProperty('diagramCaption')
+    expect(result.ok && result.data).toHaveProperty('diagramCaption', '')
+  })
+
+  it('keeps a caption written only in Russian, because English always has the key', () => {
+    const english = validateBlockContent('case_study', { diagram: 'publish-pipeline' })
+    const merged = mergeLocale(english.ok && english.data, { diagramCaption: 'Как публикация попадает на страницу' })
+    expect(merged).toMatchObject({ diagram: 'publish-pipeline', diagramCaption: 'Как публикация попадает на страницу' })
   })
 
   it('takes a diagram the kit draws, with its caption', () => {

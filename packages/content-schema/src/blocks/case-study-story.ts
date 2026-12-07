@@ -51,7 +51,9 @@ const content = z.object({
   context: z.string().max(800).default(''),
   problem: z.string().max(800).default(''),
   diagram,
-  diagramCaption: z.string().max(200).optional(),
+  // A default, unlike `diagram`: `mergeLocale` walks the English row's keys, so a
+  // caption missing there would drop the Russian one at publish.
+  diagramCaption: z.string().max(200).default(''),
   figures: z.array(figure).max(8).default([]),
   decisions: z
     .array(z.object({ title: z.string().min(1).max(80), body: z.string().min(1).max(500) }))
@@ -88,6 +90,7 @@ export const caseStudyBlock = defineBlock({
       techStack: [],
       context: '',
       problem: '',
+      diagramCaption: '',
       figures: [],
       decisions: [],
       outcome: '',

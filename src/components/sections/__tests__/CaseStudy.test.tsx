@@ -4,7 +4,7 @@ import { getBlockDefinition } from '@norav/content-schema'
 import { CaseStudy } from '../CaseStudy'
 
 const useBlock = vi.hoisted(() => vi.fn())
-vi.mock('@/content/ContentProvider', () => ({ useBlock }))
+vi.mock('@/content/ContentProvider', () => ({ useBlock, useContent: () => ({ locale: 'en' }) }))
 
 const EMPTY = getBlockDefinition('case_study')!.defaults.content as Record<string, unknown>
 
@@ -66,6 +66,36 @@ describe('CaseStudy', () => {
     expect(order.every((position) => position >= 0)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(screen.getByRole('link', { name: 'Source' })).toHaveAttribute('target', '_blank')
+  })
+
+  it('draws its system after the problem, named by its caption', () => {
+    withContent({
+      problem: 'The problem.',
+      diagram: 'publish-pipeline',
+      diagramCaption: 'How a publish reaches the page',
+      decisions: [{ title: 'Bake it in', body: 'Because the CMS can fail.' }],
+    })
+    const { container } = render(<CaseStudy blockId="a" />)
+
+    const figure = screen.getByRole('figure', { name: 'How a publish reaches the page' })
+    expect(figure).toHaveClass('story-part')
+    expect(figure.querySelectorAll('svg[data-drawing="publish-pipeline"]')).toHaveLength(2)
+    const text = container.textContent!
+    expect(text.indexOf('The problem.')).toBeLessThan(text.indexOf('How a publish reaches the page'))
+    expect(text.indexOf('How a publish reaches the page')).toBeLessThan(text.indexOf('Bake it in'))
+  })
+
+  it('draws no system for a row without one, as every row before the field', () => {
+    withContent({ problem: 'The problem.' })
+    const { container } = render(<CaseStudy blockId="a" />)
+    expect(container.querySelector('svg, figure')).toBeNull()
+  })
+
+  it("draws nothing for a diagram the kit doesn't know, and the rest of the story still shows", () => {
+    withContent({ problem: 'The problem.', diagram: 'nothing-drawn', diagramCaption: 'A caption' })
+    const { container } = render(<CaseStudy blockId="a" />)
+    expect(container.querySelector('svg, figure')).toBeNull()
+    expect(screen.getByText('The problem.')).toBeInTheDocument()
   })
 
   it('hides every part with nothing in it, labels included', () => {

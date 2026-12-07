@@ -133,7 +133,18 @@ const READ = `JSON.stringify({
   shifts: window.__shifts,
   lcp: window.__lcp,
   sideways: document.documentElement.scrollWidth > innerWidth,
-  drawing: document.querySelector('svg[data-drawing]') && getComputedStyle(document.querySelector('svg[data-drawing]').parentElement).display,
+  drawing: [...document.querySelectorAll('svg[data-drawing]')]
+    .filter((svg) => svg.getBoundingClientRect().width > 0)
+    .map((svg) => svg.dataset.drawing + (svg.dataset.layout ? '/' + svg.dataset.layout : ''))
+    .join(' ') || null,
+  overflowing: [...document.querySelectorAll('svg[data-drawing] [data-part]')]
+    .filter((part) => part.getBoundingClientRect().width > 0 && part.querySelector('rect') && part.querySelector('text'))
+    .filter((part) => {
+      const room = part.querySelector('rect').getBBox()
+      const words = part.querySelector('text').getBBox()
+      return words.x < room.x || words.x + words.width > room.x + room.width
+    })
+    .map((part) => part.dataset.part),
   running: document.getAnimations().filter((animation) => animation.playState === 'running').length,
 })`
 
@@ -210,6 +221,7 @@ async function check(path, width, reduced) {
   const problems = [
     ...(errors.length ? [`console: ${errors.join(' / ')}`] : []),
     ...(last.sideways ? ['scrolls sideways'] : []),
+    ...(last.overflowing.length ? [`labels past their box: ${last.overflowing.join(' ')}`] : []),
     ...(moved.length || first.boxes.length !== last.boxes.length ? [`moved after the first read: ${moved.join(' ; ')}`] : []),
   ]
   const late = last.shifts.some((shift) => shift.at > FIRST_READ_MS)
@@ -219,7 +231,7 @@ async function check(path, width, reduced) {
       `lcp ${last.lcp}`,
       `shifts ${JSON.stringify(last.shifts.map((shift) => `${shift.value.toFixed(4)} at ${shift.at} ms ${shift.from}`))}${late ? ', some after the first read' : ''}`,
       `chunks ${[...chunks.values()].map((chunk) => chunk.name).join(' ') || 'none'}${holdMs ? `, held at the first read: ${heldAtFirstRead}` : ''}`,
-      `drawing ${last.drawing ?? 'none'}, ${last.running} running`,
+      `drawing ${last.drawing ?? 'none shown'}, ${last.running} running`,
       ...problems,
     ].join(' | '),
   )

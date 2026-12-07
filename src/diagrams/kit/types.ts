@@ -83,9 +83,3 @@ export interface DiagramLabels {
   /** What each run shows, said to a screen reader once it's over. */
   outcomes: Readonly<Record<string, string>>
 }
-
-/** What a diagram's motion needs: the packet's way between two stops in each layout, and each button's run. */
-export interface DiagramMotion {
-  layouts: Readonly<Record<string, { ways: Readonly<Record<string, readonly Point[]>> }>>
-  scenarios: readonly ScenarioSpec[]
-}
