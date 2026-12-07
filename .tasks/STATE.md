@@ -21,7 +21,7 @@ See "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
 
-**Milestone 3 started 2026-12-05: S13 and S14 are done, and S15 is next.** S14 gave motion its tokens and `Enhance`, which renders a visual's static form first and fetches its motion after `load`, near the viewport and on idle. From 1024 px the hero draws "Systems under the interface" beside everything under the thesis, and a 1.2 KB gzip chunk sends one request through it. A test fails on any class with no CSS and no code selecting it. The first paint is `main`'s: the same LCP and no more CLS locally, and the same font-swap shifts on phones. The drawing's code loads as a lazy component, so the entry is 103.3 KB gzip of 104.6. Details in `.tasks/done/S14-motion-system.md`. S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
+**Milestone 3 started 2026-12-05: S13 and S14 are done, and S15 is next.** S14 gave motion its tokens and `Enhance`, which renders a visual's static form first and fetches its motion after `load`, near the viewport and on idle. From 1024 px the hero draws "Systems under the interface" beside everything under the thesis, and a 1.2 KB gzip chunk sends one request through it. A test fails on any class with no CSS and no code selecting it. The first paint is `main`'s: the same LCP and no more CLS locally, and the same font-swap shifts on phones. The drawing's code loads as a lazy component, so the entry is 103.3 KB gzip of 104.6. Details in `.tasks/done/S14-motion-system.md`. PR #171, from S15's session, puts the site's stylesheet in the head of every page whose first screen is text, so its first paint asks for nothing but the page: locally `/` reads 0.78 s against 0.90, and CI's LCP limit on `/`, `/ru/` and `/work/norav` is 0.9 s, down from 1.0. `/about` and `/ru/about`, whose first screen is the photo, link the file as before. Details in `.tasks/active/home-lcp.md` and "Baseline, 2026-12-08, home LCP". S13 moved the site to Node 26, took the `projects` and `terminal` strings out of the entry, and added `chunks:check`, `measure:live` and Lighthouse CI on four routes; details in `.tasks/done/S13-guardrails.md`. Eleven short sessions, S13 to S23, make the site show the work as well as tell it: one purposeful animated or interactive idea per section, systems drawn in code, one WebGL piece, and a landing page that still paints in under a second. The table is in "Sessions" in `docs/plan/README.md`, the design in `docs/plan/milestone-3.md`, and each session's prompt in `docs/plan/prompts/`. "Decided 2026-12-04: Milestone 3" below says what the owner changed.
 
 | Session | Status |
 | --- | --- |
@@ -145,6 +145,32 @@ On Node 20, with version 34:
 - content 54.8 KB raw and 18.7 KB gzip in English, 70.2 and 22.7 in Russian, of 76 and 25. Cyrillic is two bytes a letter.
 
 Before S12 the snapshot sat in the entry: 362.7 KB raw and 118.2 KB gzip with version 32.
+
+## Baseline, 2026-12-08, home LCP
+
+PR #171 puts the entry's stylesheet in the head of every page whose first screen is text, and keeps it linked on `/about` and `/ru/about`, whose first screen is the photo. Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 5, Chrome 158, `cms.norav.dev` blocked. "main" is 95bc9f0 and "PR" is 5ebf4e9, both built with `VITE_CMS_URL=https://cms.norav.dev` and served by `vite preview` on this Mac. `/about` is the figure from four interleaved rounds on one server; the same file read 3.00 s in a plain five-run set on another server.
+
+| Page | Build | Perf | A11y | BP | SEO | LCP | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 279 KB |
+| `/` | PR | 100 | 100 | 100 | 100 | 0.78 s | 0.004 | 279 KB |
+| `/ru/` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 313 KB |
+| `/ru/` | PR | 100 | 100 | 100 | 100 | 0.79 s | 0.000 | 313 KB |
+| `/work/norav` | main | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 317 KB |
+| `/work/norav` | PR | 100 | 100 | 100 | 100 | 0.77 s | 0.000 | 317 KB |
+| `/about` | main and PR, one file | 96 | 100 | 100 | 100 | 2.85 s | 0.000 | 317 KB |
+
+- **CI's own figures**, five attempts of three runs each on PR #171's head, 46f2351 (run 47909665839, attempts 2 to 6). Each figure is the run LHCI asserts on, the one closest to the median FCP and TTI; the median of each attempt's LCPs gives the same limits.
+
+  | Page | LCP, each attempt's median run | Median | Limit | Perf | CLS |
+  | --- | --- | --- | --- | --- | --- |
+  | `/` | 795, 755, 806, 818, 761 ms | 795 ms | 900 ms | 96–100 | 0.022 |
+  | `/ru/` | 814, 757, 813, 825, 757 ms | 813 ms | 900 ms | 98 | 0.090 |
+  | `/work/norav` | 788, 813, 792, 755, 757 ms | 788 ms | 900 ms | 100 | 0.001 |
+  | `/about` | 2854, 2908, 2856, 2909, 2858 ms | 2858 ms | 3150 ms | 95–96 | 0.006 |
+
+  The limit is the median plus 10%, rounded up to 50 ms, as in S13. The worst attempt sits at 0.92 of its limit, as in S13, but the text pages' attempts now fall in two groups, about 757 and 790–825 ms, where S13's lay within 1%: the margin above the worst is about the spread between attempts, not four to ten times it. The first run of `/` in each attempt is the slowest, 899–1442 ms, and was never the run asserted on.
+- Attempt 1's artifact dropped out of the API's list once the run was rerun, so the five are attempts 2 to 6, each downloaded as soon as it finished.
 
 ## Baseline, 2026-12-06, S14
 
@@ -482,7 +508,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - Migrations 0016–0027 hold old copy, and they are append-only, so a brand-new database still gets it in its drafts. 0034 rewrites what the live pages show, and leaves a database with no hero untouched.
 - Four kit sections have no placed row and no use: `kit_process`, `kit_compare_table`, `kit_tool_stack`, `kit_cta_banner`. `kit_writing` is placed on `/writing` since S12. Their stylesheet is in a lazy chunk, and a prerendered page that renders a kit section links it in its head (`prerender.mjs`, checked by `prerender:check`). → S23 removes the four, with `capabilities` and `proof_detail`, in two steps.
 - The terminal's `neofetch` says "Shell: zsh 5.9" because its published title bar and status line say zsh. The lines that name libraries, versions and the package count are checked against `package.json` by `terminal-strings.test.ts`; the `ls` tags are not.
-- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28), 0.99 s (S13, before its merge), 0.94 s (S13, after it). Since S13, CI fails `/`, `/ru/` and `/work/norav` above 1.0 s on its own runner, and `npm run measure:live` fails above 1.0 s on production. CI can't see the network or the edge, so run `measure:live` after any deploy that could move the first paint. The live median sits close to the line.
+- `/work/norav` says the home page's LCP is under a second. Live medians: 0.92 s (S8), 0.95 s (S11), 0.94 s (2026-11-28), 0.99 s (S13, before its merge), 0.94 s (S13, after it), 1.06 and 1.03 s (the 2026-12-07 audit, which PR #171 answered). CI fails `/`, `/ru/` and `/work/norav` above 0.9 s on its own runner since PR #171 (1.0 s from S13), and `npm run measure:live` fails above 1.0 s on production. CI can't see the network or the edge, so run `measure:live` after any deploy that could move the first paint. The live median sits close to the line.
 - The hero's subtitle moves when the web fonts swap in, on CI's runner only. Lighthouse CI reads CLS 0.022 on `/` (the same on `main` on 2026-12-03, so it predates S13) and 0.090 on `/ru/`, every run. The culprit is `p.mt-8` under the H1, after Inter Tight 900 and the Cyrillic Inter 600 load. Local runs and live runs read 0.000–0.004, because the fonts arrive before the first paint. 0.1 is the line for "good", and nothing asserts CLS yet. Metric-matched fallback faces would remove it. S14 changed the hero without adding to it: `motion:check` reads `main`'s shifts at 375 and 320 px, and less at 1440.
 - The Russian copy follows English by hand: a change to English copy needs its Russian row changed too, or Russian shows the old line. The Russian row holds only translated leaves, so names, addresses and numbers follow English on their own. → S21 makes `release` warn when English changed and Russian didn't.
 - `main` has been protected since 2026-11-21, admins included, so a merge past a red check is refused. A merge by the job's token doesn't run CI on `main`, because GitHub skips workflows for it, and the branch doesn't have to be up to date first. Vercel still deploys.

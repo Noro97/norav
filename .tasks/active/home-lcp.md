@@ -48,8 +48,12 @@ Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 5, Chrome
 | `/work/norav` | PR | 100 | 100 | 100 | 100 | 0.77 s | 0.000 | 317 KB |
 | `/about` | main and PR, one file | 96 | 100 | 100 | 100 | 2.85 s | 0.000 | 317 KB |
 
-## Left, handed to the next session on 2026-12-08
+## Handed over on 2026-12-08, and done the same day
 
-1. CI's five attempts on the PR's head commit: one run, then `gh run rerun` four times. Each attempt keeps a `lighthouse-<attempt>` artifact. Take each attempt's median LCP for `/`, `/ru/`, `/work/norav` and `/about`. A new limit is the median of the five plus 10%, rounded up to 50 ms, as in `ci.yml`. Write it in `lighthouserc.json`, in `ci.yml`'s comment, and as a table in `STATE.md` like S13's.
-2. `STATE.md`: a "Baseline, 2026-12-08, home LCP" section with the table above, and a line in the focus paragraph.
-3. Put the `merge-when-green` label on. After the merge, run `npm run measure:live` on production, post it on the PR, and record it in STATE's line on `/work/norav`'s "under a second". Then move this file to `.tasks/done/`.
+1. CI's five attempts on 46f2351, attempts 2 to 6 of run 47909665839. Their median runs gave limits of 900, 900, 900 and 3150 ms for `/`, `/ru/`, `/work/norav` and `/about`, now in `lighthouserc.json` and `ci.yml`'s comment. The table and what it says about the margin are in STATE's "Baseline, 2026-12-08, home LCP".
+2. That section holds the local table above too, and the focus paragraph has a line on this PR.
+3. The `merge-when-green` label is on.
+
+## Left
+
+After the merge, run `npm run measure:live` on production, post it on the PR, and record it in STATE's line on `/work/norav`'s "under a second". Then move this file to `.tasks/done/`. S15's code PR does it, after rebasing onto the merge.

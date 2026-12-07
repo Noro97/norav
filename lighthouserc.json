@@ -29,19 +29,19 @@
         {
           "matchingUrlPattern": "^http://localhost:4173/$",
           "assertions": {
-            "largest-contentful-paint": ["error", { "maxNumericValue": 1000, "aggregationMethod": "median-run" }]
+            "largest-contentful-paint": ["error", { "maxNumericValue": 900, "aggregationMethod": "median-run" }]
           }
         },
         {
           "matchingUrlPattern": "^http://localhost:4173/ru/$",
           "assertions": {
-            "largest-contentful-paint": ["error", { "maxNumericValue": 1000, "aggregationMethod": "median-run" }]
+            "largest-contentful-paint": ["error", { "maxNumericValue": 900, "aggregationMethod": "median-run" }]
           }
         },
         {
           "matchingUrlPattern": "^http://localhost:4173/work/norav$",
           "assertions": {
-            "largest-contentful-paint": ["error", { "maxNumericValue": 1000, "aggregationMethod": "median-run" }]
+            "largest-contentful-paint": ["error", { "maxNumericValue": 900, "aggregationMethod": "median-run" }]
           }
         },
         {
