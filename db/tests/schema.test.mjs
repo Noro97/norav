@@ -1715,6 +1715,58 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0045: the publish pipeline diagram
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0045_the_publish_pipeline_diagram.sql'), 'utf8')
+  const rows = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `select t.locale, t.content
+             from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+            where p.slug = 'work/norav' and b.type = 'case_study' and b.deleted_at is null and t.locale in ('en', 'ru')`,
+        )
+      ).rows.map((row) => [row.locale, row.content]),
+    )
+  const without = (content, ...keys) => Object.fromEntries(Object.entries(content).filter(([key]) => !keys.includes(key)))
+
+  const before = await rows()
+  await db.exec(file)
+  const after = await rows()
+
+  check(
+    'no row named a diagram before',
+    !('diagram' in before.en) && !('diagram' in before.ru) && !before.en.diagramCaption && !before.ru.diagramCaption,
+    JSON.stringify([before.en.diagram, before.ru.diagram]),
+  )
+  check(
+    'English names the publish pipeline and captions it',
+    after.en.diagram === 'publish-pipeline' && after.en.diagramCaption === 'How a publish reaches the page',
+    JSON.stringify([after.en.diagram, after.en.diagramCaption]),
+  )
+  check(
+    'Russian captions it and leaves the drawing to English, since `diagram` is not translated',
+    !('diagram' in after.ru) && after.ru.diagramCaption === 'Как публикация попадает на страницу',
+    JSON.stringify(after.ru),
+  )
+  check(
+    'every other field is untouched',
+    JSON.stringify(without(after.en, 'diagram', 'diagramCaption')) === JSON.stringify(without(before.en, 'diagram', 'diagramCaption')) &&
+      JSON.stringify(without(after.ru, 'diagramCaption')) === JSON.stringify(without(before.ru, 'diagramCaption')),
+  )
+
+  await db.exec(
+    `update block_translations t set content = t.content || '{"diagramCaption": "Edited since"}'
+       from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'work/norav' and b.type = 'case_study' and t.locale = 'ru'`,
+  )
+  const edited = await rows()
+  await db.exec(file)
+  check('a second run changes nothing, an edit made since included', JSON.stringify(await rows()) === JSON.stringify(edited))
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
