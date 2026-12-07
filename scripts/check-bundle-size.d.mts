@@ -12,6 +12,7 @@ export interface MeasuredFile extends SizePair {
 }
 export const LIMITS: BundleLimits
 export function entryAssets(html: string): { js: string[]; css: string[]; content: string[] }
+export function headStyles(html: string): string[]
 export function measure(dist: string): {
   files: { js: MeasuredFile[]; css: MeasuredFile[]; content: MeasuredFile[] }
   totals: BundleLimits

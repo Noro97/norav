@@ -37,6 +37,11 @@ describe('entryAssets', () => {
     })
   })
 
+  it("leaves out a disabled stylesheet, which the browser doesn't fetch", () => {
+    const html = INDEX.replace('href="/assets/index-c.css">', 'href="/assets/index-c.css" disabled>')
+    expect(entryAssets(html).css).toEqual([])
+  })
+
   it('keeps a chunk that only starts with "snapshot" in the code', () => {
     const html = '<script type="module" src="/assets/index-a.js"></script><link rel="modulepreload" href="/assets/snapshots-f.js">'
     expect(entryAssets(html)).toEqual({ js: ['/assets/index-a.js', '/assets/snapshots-f.js'], css: [], content: [] })
@@ -58,6 +63,24 @@ describe('measure', () => {
     expect(totals.content.raw).toBe(700)
     expect(totals.js.gzip).toBeGreaterThan(0)
     expect(totals.js.gzip).toBeLessThan(totals.js.raw)
+  })
+
+  it('counts a stylesheet the head carries as CSS, and a style inside the page not at all', () => {
+    const css = 'c'.repeat(300)
+    const html = INDEX.replace('<link rel="stylesheet" crossorigin href="/assets/index-c.css">', `<style>${css}</style>\n  <link rel="stylesheet" crossorigin href="/assets/index-c.css" disabled>`).replace(
+      '</head></html>',
+      '</head><body><svg><style>.x{fill:red}</style></svg></body></html>',
+    )
+    const dist = distWith(html, {
+      'assets/index-a.js': 'a'.repeat(1000),
+      'assets/motion-b.js': 'b'.repeat(500),
+      'assets/index-c.css': 'c'.repeat(300),
+      'assets/snapshot.en-e1.js': 'e'.repeat(700),
+    })
+    const { files, totals } = measure(dist)
+    expect(files.css.map((file) => file.path)).toEqual(['<style> in the head'])
+    expect(totals.css.raw).toBe(300)
+    expect(totals.css.gzip).toBeGreaterThan(0)
   })
 
   it('refuses an index.html with nothing to measure, rather than passing it as small', () => {

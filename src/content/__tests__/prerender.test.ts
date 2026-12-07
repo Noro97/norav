@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
 import { fileFor, fillShell, hasKitSection, kitStylesheets, languageAssets } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
@@ -85,6 +86,25 @@ describe('fillShell, with a page’s own share image', () => {
     const plain = fillShell(CARD_SHELL, { path: '/x', title: 'Proof App', body: '' })
     expect(plain).toContain('<meta property="og:image:width" content="1200" />')
     expect(plain).toContain(`<meta property="og:image:alt" content="The site's card." />`)
+  })
+})
+
+describe('fillShell, with the stylesheet in the shell', () => {
+  const built = SHELL.replace(
+    '</head>',
+    '  <script type="module" crossorigin src="/assets/index-a1.js"></script>\n    <link rel="stylesheet" crossorigin href="/assets/index-b2.css">\n  </head>',
+  )
+  const shell = inlineStylesheet(built, '/assets/index-b2.css', 'body{margin:0}')
+
+  it('keeps it in the head of a page whose first screen is text', () => {
+    expect(carriesStylesheet(fillShell(shell, route))).toBe(true)
+  })
+
+  it('links it from a page whose first screen is a picture, so the picture is asked for sooner', () => {
+    const body = '<link rel="preload" as="image" href="/assets/img/me.webp" fetchPriority="high"/><main>Hello</main>'
+    const html = fillShell(shell, { ...route, body })
+    expect(html).toContain('<link rel="stylesheet" crossorigin href="/assets/index-b2.css">')
+    expect(html).not.toContain('<style>')
   })
 })
 

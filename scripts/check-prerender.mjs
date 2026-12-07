@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { suitsFirstPaint } from './inline-stylesheet.mjs'
 import { fileFor, hasKitSection } from './prerender.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -49,6 +50,9 @@ for (const route of routes()) {
   if (!html.includes(`<link rel="canonical" href="${route.canonical}"`)) problems.push(`${route.path}: no canonical`)
   if (!html.includes(`<meta property="og:url" content="${route.canonical}"`)) problems.push(`${route.path}: no og:url`)
   if (!/<main\b/.test(html)) problems.push(`${route.path}: no content`)
+  if (!suitsFirstPaint(html)) {
+    problems.push(`${route.path}: its stylesheet should be in its head, or linked if its first screen is a picture (scripts/inline-stylesheet.mjs)`)
+  }
   if (route.card) {
     // The committed snapshot's pages all draw: a missing card here is a renderer that broke.
     const image = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1]
