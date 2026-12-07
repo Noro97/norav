@@ -1,0 +1,122 @@
+import type { MouseEvent } from 'react'
+import { Enhance } from '@/motion/Enhance'
+import type { MotionModule } from '@/motion/types'
+import { edgeKey, layout, type LayoutName } from './layout'
+import { Cut, Edge, Mark, Node, Packet, Zone } from './parts'
+import type { DiagramLabels, DiagramSpec, Drawn, Point } from './types'
+
+/** Both layouts go into the HTML; the stylesheet shows one, so nothing waits on script to fit. */
+const LAYOUTS: { name: LayoutName; className: string }[] = [
+  { name: 'wide', className: 'hidden md:block' },
+  { name: 'narrow', className: 'md:hidden' },
+]
+
+/** How far inside a refusing node's right edge its cross sits, clear of the centred name. */
+const REFUSAL_INSET = 14
+
+/** Where each run that ends badly shows its cross: inside the node that refused, or where a request was lost. */
+function marks(spec: DiagramSpec, drawn: Drawn): { id: string; at: Point }[] {
+  return spec.scenarios.flatMap((scenario) => {
+    const last = scenario.stops.at(-1)!
+    if (scenario.refused) {
+      const box = drawn.nodes[last]!
+      return [{ id: scenario.id, at: { x: box.x + box.width - REFUSAL_INSET, y: box.y + box.height / 2 } }]
+    }
+    const line = scenario.down ? drawn.edges[`${scenario.stops.at(-2)}>${last}`] : undefined
+    return line ? [{ id: scenario.id, at: line.at(-1)! }] : []
+  })
+}
+
+function Drawing({ spec, labels, name, className }: { spec: DiagramSpec; labels: DiagramLabels; name: LayoutName; className: string }) {
+  const drawn = layout(spec, name)
+  const down = [...new Set(spec.scenarios.flatMap((scenario) => (scenario.down ? [scenario.down] : [])))]
+  return (
+    <svg
+      data-drawing={spec.id}
+      data-layout={name}
+      aria-hidden="true"
+      viewBox={`0 0 ${drawn.width} ${drawn.height}`}
+      width={drawn.width}
+      height={drawn.height}
+      className={`${className} h-auto max-w-full`}
+    >
+      {spec.zones.map((zone) => (
+        <Zone key={zone.id} id={zone.id} box={drawn.zones[zone.id]!} label={labels.zones[zone.id] ?? ''} />
+      ))}
+      {spec.edges.map((edge) => (
+        <Edge key={edgeKey(edge)} id={edgeKey(edge)} line={drawn.edges[edgeKey(edge)]!} request={edge.request} />
+      ))}
+      {spec.nodes.map((id) => (
+        <Node key={id} id={id} box={drawn.nodes[id]!} label={labels.nodes[id] ?? ''} />
+      ))}
+      {down.map((id) => (
+        <Cut key={id} id={id} box={drawn.zones[id]!} />
+      ))}
+      {marks(spec, drawn).map((mark) => (
+        <Mark key={mark.id} id={mark.id} at={mark.at} />
+      ))}
+      <Packet />
+    </svg>
+  )
+}
+
+/**
+ * A press before the motion has arrived is kept on the diagram, and the motion
+ * plays it once it starts. After that, the motion handles presses itself and
+ * marks the diagram ready, so this leaves them alone.
+ */
+function remember(event: MouseEvent<HTMLButtonElement>) {
+  const diagram = event.currentTarget.closest('[data-diagram]')
+  const scenario = event.currentTarget.dataset.scenario
+  if (diagram && scenario && !diagram.hasAttribute('data-ready')) diagram.setAttribute('data-pending', scenario)
+}
+
+interface DiagramProps {
+  spec: DiagramSpec
+  /** The words, in the page's language. */
+  labels: DiagramLabels
+  caption?: string
+  /** The diagram's motion, defined at module scope so it keeps one identity (see `Enhance`). */
+  load: () => Promise<MotionModule>
+  className?: string
+}
+
+/**
+ * A system, drawn. The figure reads its steps from a list only a screen reader
+ * sees; the drawing is for the eye. Its buttons run the system one way or
+ * another once the motion has arrived, and say what the run showed.
+ */
+export function Diagram({ spec, labels, caption, load, className }: DiagramProps) {
+  return (
+    <figure className={className}>
+      <Enhance load={load}>
+        <div data-diagram={spec.id}>
+          <ol className="sr-only">
+            {spec.nodes.map((id) => (
+              <li key={id}>{labels.nodes[id]}</li>
+            ))}
+          </ol>
+          {LAYOUTS.map(({ name, className: shown }) => (
+            <Drawing key={name} spec={spec} labels={labels} name={name} className={shown} />
+          ))}
+          <div className="mt-6 flex flex-wrap gap-2">
+            {spec.scenarios.map((scenario) => (
+              <button
+                key={scenario.id}
+                type="button"
+                data-scenario={scenario.id}
+                data-outcome={labels.outcomes[scenario.id]}
+                onClick={remember}
+                className="inline-flex min-h-11 items-center rounded-full border border-tertiary-ink/[0.1] px-4 font-mono text-caption text-tertiary-ink/70 transition-colors hover:border-tertiary-ink/25 hover:text-tertiary-ink"
+              >
+                {labels.scenarios[scenario.id]}
+              </button>
+            ))}
+          </div>
+          <p data-live="" aria-live="polite" className="sr-only" />
+        </div>
+      </Enhance>
+      {caption && <figcaption className="mt-3 text-caption text-tertiary-ink/60">{caption}</figcaption>}
+    </figure>
+  )
+}

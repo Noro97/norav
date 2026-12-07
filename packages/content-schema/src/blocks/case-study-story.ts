@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
+import { DIAGRAM_IDS } from '../diagrams'
 
 /**
  * The whole story of one piece of work: context, the problem, the decisions, the
@@ -35,6 +36,13 @@ const figure = z.object({
   height: z.number().int().positive().optional(),
 })
 
+/**
+ * A drawing of the system, placed after the problem. Optional with no default, so
+ * a row written before the field existed parses as it did. The form's empty choice
+ * arrives as '', and means none.
+ */
+const diagram = z.preprocess((value) => (value === '' ? undefined : value), z.enum(DIAGRAM_IDS).optional())
+
 const content = z.object({
   sectionLabel: z.string().max(60).default(''),
   title: z.string().max(140).default(''),
@@ -42,6 +50,8 @@ const content = z.object({
   techStack: z.array(z.object({ name: z.string().min(1).max(40) })).max(12).default([]),
   context: z.string().max(800).default(''),
   problem: z.string().max(800).default(''),
+  diagram,
+  diagramCaption: z.string().max(200).optional(),
   figures: z.array(figure).max(8).default([]),
   decisions: z
     .array(z.object({ title: z.string().min(1).max(80), body: z.string().min(1).max(500) }))
@@ -117,6 +127,18 @@ export const caseStudyBlock = defineBlock({
     },
     { field: 'context', control: 'textarea', label: 'Context', help: 'Where this happened, and what mattered.' },
     { field: 'problem', control: 'textarea', label: 'The problem', help: 'What was actually hard.' },
+    {
+      field: 'diagram',
+      control: 'select',
+      label: 'Diagram',
+      localized: false,
+      help: 'A drawing of the system, after the problem. Its labels come with it, in every language.',
+      options: [
+        { value: '', label: 'None' },
+        { value: 'publish-pipeline', label: 'How a publish reaches the page' },
+      ],
+    },
+    { field: 'diagramCaption', control: 'text', label: 'Diagram caption', help: 'One line under the drawing.' },
     {
       field: 'figures',
       control: 'repeater',

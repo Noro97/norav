@@ -103,8 +103,8 @@ See "Session rules" in `docs/plan/README.md`.
 ## Entry bundle, 2026-12-06, S14
 
 On the build Vercel ships, with version 36:
-- JS 318.5 KB raw of 322.5 and 103.3 KB gzip of 104.6: 318,466 and 103,274 bytes on a Mac, so 1,326 bytes of gzip are left there. CI's gzip reads about 100 bytes more, and `size:check` now prints the bytes left: read CI's line. The first push had the drawing, `Enhance` and its schedule in the entry, 104,544 bytes on a Mac, and CI read it past 104,600. The drawing became a lazy component (`HeroSection.tsx`), and `chunks:check` keeps `src/components/sections/hero/` off the first page.
-- CSS 102.6 KB raw and 15.4 KB gzip of 17;
+- JS 318.5 KB raw of 322.5 and 103.3 KB gzip of 104.6: 318,466 and 103,274 bytes on a Mac, so 1,326 bytes of gzip are left there. CI's `size:check` on 5a42d52, the commit that merged: 103,425 bytes, so 1,175 are left. CI's gzip reads 151 bytes more than the Mac's, and `size:check` now prints the bytes left: read CI's line. The first push had the drawing, `Enhance` and its schedule in the entry, 104,544 bytes on a Mac, and CI read it past 104,600. The drawing became a lazy component (`HeroSection.tsx`), and `chunks:check` keeps `src/components/sections/hero/` off the first page.
+- CSS 102.6 KB raw and 15.4 KB gzip of 17, with 1,588 bytes of gzip left on CI;
 - content unchanged: 54.9 KB raw and 18.7 KB gzip in English, 70.4 and 22.7 in Russian.
 
 New lazy chunks, gzip: `SystemsStack-*.js`, the hero's drawing with `Enhance` and its schedule, 1.8 KB under "any other" (3,916 bytes raw, 1,775 gzip), fetched as the page hydrates at every width; `motion-systems-stack-*.js`, the hero's motion, 1.2 KB of the motion budget's 3 (2,387 bytes raw, 1,205 gzip), fetched from 1024 px only; a 221-byte `useReducedMotion-*.js` they share; and a 153-byte `index-*.js` holding the motion tokens. The rest of S13's table below is unchanged.
@@ -189,6 +189,7 @@ Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, median of 3, on `site-built` servi
 
 With the drawing a lazy component, the fix for CI's first run on PR #170, each row read the same LCP, CLS and scores. Transfer grew by 1–2 KB, the drawing's chunk: 286 and 321 KB on mobile, 288 and 322 KB on desktop.
 
+- **`npm run measure:live` after the merge**, 2026-12-06, on merge commit 95bc9f0, deployed as `index-bRWVY0qp.js`: `/` 0.98 s and `/ru/` 0.95 s, median of 5, first byte 85 and 87 ms. S13 read 0.94 s on both. Three more runs on `/` read 0.94, 1.03 and 1.06 s: in two of them the drawing's chunk started after the observed LCP, and in the third beside the seven lazy section chunks `/` fetched before S14, so the live spread is wider than S14's change. From the comment on PR #170.
 - **The LCP element** is the thesis on `/` at every width, and on `/ru/` from 1024 px. On a phone-width `/ru/` it's the subtitle `p.mt-8`, on `main` too. Both are text in the prerender, so the paint time is the same.
 - **`npm run motion:check`**, on both pages at 1440, 1024, 375 and 320 px, reduced motion off and on, plain and with the motion chunk held 3 s: every line ok, an empty console, nothing on the first screen moves between the two reads. The font-swap shifts match `main`'s to the digit on phones: `/` 0.0179 at 375 px and none at 320; `/ru/` 0.0398 at 375 and 0.0248 at 320. At 1440 `/ru/` reads 0.0019, against `main`'s 0.0027. No chunk is fetched below 1024 px, and with the hold, one is still on its way at the first read from 1024 px up.
 

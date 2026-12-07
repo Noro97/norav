@@ -1,0 +1,127 @@
+import type { Box, DiagramSpec, Drawn, EdgeSpec, Point } from './types'
+
+export type LayoutName = keyof DiagramSpec['layouts']
+
+/** Room inside a zone's border: its name sits in the top. */
+export const ZONE_PAD = { x: 12, top: 28, bottom: 12 }
+/** How far outside every box a request runs, to the right and over the top. */
+const LANE = 20
+/** Round the whole drawing, for strokes and arrowheads. */
+const MARGIN = 8
+
+const right = (box: Box) => box.x + box.width
+const bottom = (box: Box) => box.y + box.height
+export const centre = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
+
+export const edgeKey = (edge: Pick<EdgeSpec, 'from' | 'to'>) => `${edge.from}>${edge.to}`
+
+/** The smallest box round some boxes, with a zone's padding. */
+function around(boxes: Box[]): Box {
+  const x = Math.min(...boxes.map((box) => box.x)) - ZONE_PAD.x
+  const y = Math.min(...boxes.map((box) => box.y)) - ZONE_PAD.top
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map(right)) + ZONE_PAD.x - x,
+    height: Math.max(...boxes.map(bottom)) + ZONE_PAD.bottom - y,
+  }
+}
+
+/** From one node to another: straight between the sides that face, or turning once through the gap between columns. */
+function between(from: Box, to: Box): Point[] {
+  const [a, b] = [centre(from), centre(to)]
+  if (from.x === to.x) {
+    return to.y > from.y
+      ? [{ x: a.x, y: bottom(from) }, { x: b.x, y: to.y }]
+      : [{ x: a.x, y: from.y }, { x: b.x, y: bottom(to) }]
+  }
+  const forward = to.x > from.x
+  const leave = forward ? right(from) : from.x
+  const enter = forward ? to.x : right(to)
+  if (from.y === to.y) return [{ x: leave, y: a.y }, { x: enter, y: b.y }]
+  const middle = (leave + enter) / 2
+  return [
+    { x: leave, y: a.y },
+    { x: middle, y: a.y },
+    { x: middle, y: b.y },
+    { x: enter, y: b.y },
+  ]
+}
+
+/**
+ * From a node to a whole system: out to a lane right of everything, then in
+ * from the system's right side, or, when another box stands in the way there,
+ * over the top and down into it.
+ */
+function request(from: Box, to: Box, others: Box[]): Point[] {
+  const everything = [...others, to]
+  const lane = Math.max(...everything.map(right)) + LANE
+  const start = { x: right(from), y: centre(from).y }
+  const out = { x: lane, y: start.y }
+  const level = centre(to).y
+  const blocked = others.some((box) => box.y < level && bottom(box) > level && right(box) > right(to))
+  if (!blocked) return [start, out, { x: lane, y: level }, { x: right(to), y: level }]
+  const top = Math.min(...everything.map((box) => box.y)) - LANE
+  return [start, out, { x: lane, y: top }, { x: centre(to).x, y: top }, { x: centre(to).x, y: to.y }]
+}
+
+const mapValues = <T, U>(record: Readonly<Record<string, T>>, map: (value: T) => U): Record<string, U> =>
+  Object.fromEntries(Object.entries(record).map(([key, value]) => [key, map(value)]))
+
+/** One layout of a diagram worked out: its boxes and lines, moved so the drawing starts at its margin. */
+export function layout(spec: DiagramSpec, name: LayoutName): Drawn {
+  const { node, gap, place } = spec.layouts[name]
+  const nodes = mapValues(place, ([column, row]) => ({
+    x: column * (node.width + gap.x),
+    y: row * (node.height + gap.y),
+    width: node.width,
+    height: node.height,
+  }))
+  const zones = Object.fromEntries(spec.zones.map((zone) => [zone.id, around(zone.nodes.map((id) => nodes[id]!))]))
+  const edges = Object.fromEntries(
+    spec.edges.map((edge) => {
+      const from = nodes[edge.from]!
+      const to = nodes[edge.to]
+      if (to) return [edgeKey(edge), between(from, to)]
+      const inside = spec.zones.find((zone) => zone.id === edge.to)!.nodes
+      const others = [
+        ...Object.entries(zones).filter(([id]) => id !== edge.to),
+        ...Object.entries(nodes).filter(([id]) => !inside.includes(id)),
+      ].map(([, box]) => box)
+      return [edgeKey(edge), request(from, zones[edge.to]!, others)]
+    }),
+  )
+
+  const boxes = [...Object.values(nodes), ...Object.values(zones)]
+  const points = Object.values(edges).flat()
+  const dx = MARGIN - Math.min(...boxes.map((box) => box.x), ...points.map((point) => point.x))
+  const dy = MARGIN - Math.min(...boxes.map((box) => box.y), ...points.map((point) => point.y))
+  const move = (box: Box): Box => ({ ...box, x: box.x + dx, y: box.y + dy })
+  const shift = (point: Point): Point => ({ x: point.x + dx, y: point.y + dy })
+
+  return {
+    width: Math.max(...boxes.map(right), ...points.map((point) => point.x)) + dx + MARGIN,
+    height: Math.max(...boxes.map(bottom), ...points.map((point) => point.y)) + dy + MARGIN,
+    nodes: mapValues(nodes, move),
+    zones: mapValues(zones, move),
+    edges: mapValues(edges, (line) => line.map(shift)),
+  }
+}
+
+/**
+ * Where a packet runs between two stops: out of the centre of one, along the
+ * line, into the centre of the next. A request ends at the border of the system
+ * it asks, and the answer comes back the same way.
+ */
+export function ways(spec: DiagramSpec, drawn: Drawn): Record<string, Point[]> {
+  return Object.fromEntries(
+    spec.edges.flatMap((edge) => {
+      const to = drawn.nodes[edge.to]
+      const way = [centre(drawn.nodes[edge.from]!), ...drawn.edges[edgeKey(edge)]!, ...(to ? [centre(to)] : [])]
+      return [
+        [edgeKey(edge), way],
+        [edgeKey({ from: edge.to, to: edge.from }), [...way].reverse()],
+      ]
+    }),
+  )
+}

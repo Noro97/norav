@@ -359,7 +359,7 @@ The current figures are in `.tasks/STATE.md`. Two follow from them:
 
 - The entry has little room left, about 1.2 KB of gzip on CI. A visual's code
   goes in a lazy component, as the hero's does. `size:check` prints the bytes
-  left: read CI's figure, because a Mac's gzip reads about 100 bytes smaller.
+  left: read CI's figure, because a Mac's gzip reads about 150 bytes smaller.
 - When a limit trips, build with `--sourcemap` and read what the first page
   carries before raising it. Twice the answer was code that didn't need to be
   there.
