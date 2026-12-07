@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { CHUNK_GRAPH, chunkPrefix, describeChunks, moduleName } from './scripts/chunk-graph.mjs'
+import { inlineStylesheet } from './scripts/inline-stylesheet.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
 import { profilePlugin } from './vite-profile-plugin'
 import { previewLikeVercelPlugin } from './vite-preview-plugin'
@@ -24,6 +25,30 @@ function preloadSnapshotPlugin(): Plugin {
         )
         if (!chunk) throw new Error('[preload-snapshot] the build has no chunk for src/content/snapshot.en.json')
         return [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' }]
+      },
+    },
+  }
+}
+
+/**
+ * Writes the site's stylesheet into the head as a `<style>`, ahead of the entry script,
+ * so the first paint asks for nothing but the page. scripts/inline-stylesheet.mjs says
+ * why, and why the file stays in the build behind a disabled link.
+ */
+function inlineStylesheetPlugin(): Plugin {
+  return {
+    name: 'norav:inline-stylesheet',
+    apply: (_config, env) => env.command === 'build' && !env.isSsrBuild,
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle, chunk }) {
+        const sheets = [...(chunk?.viteMetadata?.importedCss ?? [])]
+        const asset = sheets.length === 1 ? bundle?.[sheets[0]] : undefined
+        if (asset?.type !== 'asset') {
+          throw new Error(`[inline-stylesheet] the entry should import one stylesheet, and imports ${sheets.length}`)
+        }
+        const css = typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source)
+        return inlineStylesheet(html, `/${asset.fileName}`, css)
       },
     },
   }
@@ -54,7 +79,15 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
   return {
   // No SPA fallback in `vite preview`. See vite-preview-plugin.ts.
   appType: isPreview ? 'mpa' : 'spa',
-  plugins: [react(), apiDevPlugin(), profilePlugin(), previewLikeVercelPlugin(), preloadSnapshotPlugin(), chunkGraphPlugin()],
+  plugins: [
+    react(),
+    apiDevPlugin(),
+    profilePlugin(),
+    previewLikeVercelPlugin(),
+    preloadSnapshotPlugin(),
+    inlineStylesheetPlugin(),
+    chunkGraphPlugin(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

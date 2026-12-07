@@ -49,9 +49,10 @@ jobs:
       # D11 on /, /ru/, /work/norav and /about, the median of three runs each, with
       # @lhci/cli 0.16 and Lighthouse 13, the version behind the baselines in
       # .tasks/STATE.md. Each route's LCP limit in lighthouserc.json is the median of five
-      # attempts' medians on this job plus 10%, rounded up to 50 ms (S13, 2026-12-05):
-      # 907, 906, 906 and 2857 ms gave 1000, 1000, 1000 and 3150. Recalibrate the same way
-      # when a change moves one on purpose. This measures `vite preview` on the runner, so a
+      # attempts' median runs on this job plus 10%, rounded up to 50 ms. S13 set them on
+      # 2026-12-05; PR #171, which put the stylesheet in a text page's head, reset them on
+      # 2026-12-08: 795, 813, 788 and 2858 ms gave 900, 900, 900 and 3150. Recalibrate the
+      # same way when a change moves one on purpose. This measures `vite preview` on the runner, so a
       # pass doesn't prove the target on production: `npm run measure:live` does.
       - name: Lighthouse
         run: npx -y @lhci/cli@0.16.0 autorun

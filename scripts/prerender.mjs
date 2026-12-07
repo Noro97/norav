@@ -14,6 +14,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { leadsWithPicture, linkStylesheet } from './inline-stylesheet.mjs'
 
 const escapeAttribute = (value) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -114,10 +115,12 @@ export function fillShell(
   for (const href of styles) head.push(`<link rel="stylesheet" crossorigin href="${escapeAttribute(href)}">`)
   html = html.replace('</head>', `${head.map((tag) => `  ${tag}`).join('\n')}\n  </head>`)
 
-  return html.replace(
+  const page = html.replace(
     '<div id="root"></div>',
     `<div id="root" data-prerendered="${escapeAttribute(path)}">${body}</div>`,
   )
+  // A page whose first screen is a picture links the stylesheet, so its head stays small (scripts/inline-stylesheet.mjs).
+  return leadsWithPicture(body) ? linkStylesheet(page) : page
 }
 
 /**

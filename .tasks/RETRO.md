@@ -4,6 +4,22 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-08: A simulated LCP moves with what finishes beside the paint, and with the document's size
+
+`/` read 1.03–1.06 s on production. The cause wasn't the bytes on the first page. On `/` the LCP is text, and Lighthouse's estimate counts the document, the linked stylesheet, and the first parse, layout and paint. The task that handled the stylesheet's arrival also handled the entry script's or the snapshot's whenever one landed in the same moment, so the estimate waited for that download too: 991–1031 ms against 915–920. With the stylesheet in the head, the paint depends on the document alone: `/` 903 → 781 ms on the same Mac.
+- The opposite holds where the LCP is a picture. The simulation starts every request after the document has finished. 15 KB of stylesheet took `/about` past the first round trip's 14.6 KB, and the photo read 150 ms later. So text pages carry the stylesheet, and picture pages link it (`scripts/inline-stylesheet.mjs`).
+- To find the cause, read the trace: which requests finished before the observed paint, and which task handled them. Blocking a request (`lhci collect --settings.blockedUrlPatterns=…`) tests a guess in five runs.
+
+This is the second lesson on how the simulation builds LCP, after 2026-12-05's "counts every request that starts before the paint". It's now "Measuring LCP" in `docs/DESIGN_SYSTEM.md`.
+
+### 2026-12-08: Compare two builds interleaved, on one server
+
+`/about`'s file was byte-identical to `main`'s, and it read 2853 ms on one `vite preview` and 3004 on another, five runs each. The first comparison had served each build from its own server, and blamed the change for the difference. Swapping the file on one server, four rounds of three runs each, read linked 2853 and inline 3005 in 9 of 12 runs each. Lighthouse's estimate takes discrete steps of one round trip, so noise doesn't average out across a few runs. Interleave, on one server, before calling a difference.
+
+### 2026-12-08: Vite's preload helper fetches an entry stylesheet the page doesn't link
+
+A lazy chunk that imports the entry lists the entry's stylesheet among its dependencies. Vite's helper looks for `link[href="…"][rel="stylesheet"]` and adds one when there is none. Deleting the file after inlining it would fail those imports with "Unable to preload CSS". `build.modulePreload.resolveDependencies` can't drop it, because Vite appends the CSS after that hook has run. A `disabled` link satisfies the helper, and Chrome neither fetches nor applies it: check that on a test page before relying on a browser's handling of an attribute.
+
 ### 2026-12-06: CI's gzip reads more than a Mac's
 
 PR #170 failed `size:check`. The entry read 104,544 bytes of gzip on a Mac, 56 under the limit, and over 104,600 on CI. It was the same file, with the same hash, measured the same way: `gzipSync(bytes, { level: 9 })` on Node 26. CI runs Linux on x64, and its zlib finds other matches. The script said "between Node versions", and it differs between machines too.

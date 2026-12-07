@@ -5,7 +5,8 @@
 //
 // Reads dist/index.html, so it counts what the browser is told to fetch before
 // anything else: the entry script, the chunks preloaded with it, and the
-// stylesheets. Lazy chunks don't count. The baked snapshot is preloaded too, and
+// stylesheets, linked or carried in the head (scripts/inline-stylesheet.mjs).
+// Lazy chunks don't count. The baked snapshot is preloaded too, and
 // counts against a budget of its own, so that content and code can't eat into
 // each other's.
 //
@@ -18,6 +19,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { isDisabled } from './inline-stylesheet.mjs'
 
 /**
  * Bytes, on CI's Node 26. Gzip output differs slightly between Node versions, so a
@@ -48,7 +50,8 @@ import { gzipSync } from 'node:zlib'
  * body should load with its page rather than with every page.
  *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
- * counts here.
+ * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
+ * it, and the same bytes are measured from the `<style>`.
  */
 export const LIMITS = {
   js: { raw: 322_500, gzip: 104_600 },
@@ -80,15 +83,28 @@ export function entryAssets(html) {
     for (const path of [script, preload]) {
       if (path) (SNAPSHOT.test(path) ? content : js).push(path)
     }
-    if (rel === 'stylesheet' && href && ASSET.test(href)) css.push(href)
+    if (rel === 'stylesheet' && href && ASSET.test(href) && !isDisabled(tag)) css.push(href)
   }
 
   return { js, css, content }
 }
 
-function measureFile(dist, path) {
-  const bytes = readFileSync(join(dist, path))
+/**
+ * The stylesheets the head carries as text: the site's own, on a page whose first
+ * screen is text (scripts/inline-stylesheet.mjs). A style inside the page, such as
+ * one in an SVG, isn't a stylesheet the first paint loads, and doesn't count.
+ */
+export function headStyles(html) {
+  const head = html.slice(0, Math.max(html.indexOf('</head>'), 0))
+  return [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])
+}
+
+function measureBytes(path, bytes) {
   return { path, raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length }
+}
+
+function measureFile(dist, path) {
+  return measureBytes(path, readFileSync(join(dist, path)))
 }
 
 function total(files) {
@@ -101,14 +117,17 @@ function total(files) {
  * wait a round trip for it.
  */
 export function measure(dist) {
-  const assets = entryAssets(readFileSync(join(dist, 'index.html'), 'utf8'))
-  if (assets.js.length === 0 || assets.css.length === 0) {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8')
+  const assets = entryAssets(html)
+  const inline = headStyles(html).map((css) => measureBytes('<style> in the head', Buffer.from(css)))
+  if (assets.js.length === 0 || assets.css.length + inline.length === 0) {
     throw new Error(`${join(dist, 'index.html')} lists no entry script or stylesheet. Run the build first.`)
   }
   if (assets.content.length === 0) {
     throw new Error(`${join(dist, 'index.html')} preloads no baked snapshot. See preloadSnapshotPlugin in vite.config.ts.`)
   }
-  const files = Object.fromEntries(KINDS.map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
+  const linked = Object.fromEntries(KINDS.map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
+  const files = { ...linked, css: [...linked.css, ...inline] }
   return { files, totals: Object.fromEntries(KINDS.map((kind) => [kind, total(files[kind])])) }
 }
 
