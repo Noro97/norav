@@ -27,7 +27,7 @@ See "Session rules" in `docs/plan/README.md`.
 | --- | --- |
 | S13 Guardrails and room | Done, version 36 unchanged |
 | S14 Motion system | Done, version 36 unchanged |
-| S15 Diagram kit and the publish pipeline | Next |
+| S15 Diagram kit and the publish pipeline | In progress on `claude/quirky-wilson-640326`, not pushed. See the audit in its task file |
 | S16 The queue and the contract | Planned |
 | S17 The Lab specimen | Planned |
 | S18 The work index comes alive | Planned |
