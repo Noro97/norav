@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-08: What sits beside a label is checked in the browser, at 320 px, in both languages
+
+Every test passed while the refusal cross on Nova Prism's narrow drawing overlapped "70 operations" by 3 px and "70 операций" by 1 px. The layout tests estimate label widths from a per-character size, and `motion:check` fails a label wider than its box, but nothing set the cross against the label. Pressing the button in Chrome at an emulated 320 px showed it, and `getBBox` on the text and the cross measured it in the web font. The narrow drawing was already at its 272 px, so the fix was a rule rather than room: every cross now sits on the border where its packet is stopped, where no label is. Measure any mark, badge or icon that shares a box with text in the browser, at the narrowest width, in each language.
+
+### 2026-12-08: `motion:check` against production says whether a shift is yours
+
+The local check showed early shifts on `/work/nova-prism` of up to 0.0306 and on `/work/norav` of up to 0.0136, near the figures the change had added. The same command with `--base https://norav.dev` measured the same values, to the digit, on version 37, which had no new drawing there. One run settles it, read-only, before any time goes into a shift that isn't the change's.
+
 ### 2026-12-08: Read the published version from health, and narrow the page by emulating it
 
 Right after version 37's release, `curl` on the manifest still read version 36. The CDN keeps the manifest for 60 seconds and may serve it stale once while it fetches again; `api/health` is `no-store` and read 37. Then `resize_page` to 375 px left the page at 500 without an error, and `innerWidth` was the only sign. The 2026-11-05 tool notes already record that floor twice, for a window and for headless Chrome. Both points are now in "Check the result" in `docs/plan/runbook-publish.md`.
@@ -533,3 +541,5 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - GateGuard's Bash gate wants the refused command sent again unchanged once the facts are given. A different command counts as a new first command and is refused too.
 - `vercel inspect <deployment-id> --logs --scope noro97s-projects` prints a deployment's build log from the CLI on this machine, previews included. A PR's own previews show the Node version Vercel picked before anything merges. The IDs are in `gh pr checks`.
 - A CMS test on PGlite with every migration applied has no published pages, because the content migrations do nothing on a database without a live hero. Insert the pages and blocks the test needs, as `publish-figure-sizes.test.ts` does.
+- To load a page under reduced motion in the chrome-devtools MCP, give `navigate_page` an `initScript` that replaces `window.matchMedia` for `prefers-reduced-motion` with a plain object (`matches`, `media`, no-op listeners). `MediaQueryList.matches` has only a getter, so assigning it throws before the app starts, and the page never hydrates.
+- The VS Code extension has no `set_monitor`, as it has no `start_session`, so Auto-fix can't be turned on there. After labelling a PR, one wait on `gh pr view <n> --json state` until it says MERGED stands in for it.
