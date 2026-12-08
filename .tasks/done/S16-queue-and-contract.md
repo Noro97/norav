@@ -47,6 +47,10 @@
 - Rehearsal on a private Postgres restored from it: 0046 applied, and the dry run showed 8 lines, `diagram` and `diagramCaption` on both case studies in both languages, the approved copy, checksum `06c75cf76488…`.
 - On production: 0046 applied, the dry run identical to the rehearsal's but for `pg`'s SSL notice, and version 38 released at 18:12 UTC with that checksum. `health` and the manifest read 38. `rebuild: not_configured`, as expected, so the snapshot PR rebuilds the site.
 - The snapshot PR's Vercel-like build prerenders all three drawings, in both languages; 767 tests, `size:check`, `chunks:check` and `prerender:check` pass.
+- After #177 merged as d8a3975 and Vercel deployed it, `health` read 46 migrations and version 38. Signed out on norav.dev, the four pages carry their drawing and caption in the prerendered HTML. At 1440 px the wide drawing shows and at an emulated 375 px the narrow one, in both languages. Every button plays to its outcome, said in the page's language, nothing scrolls sideways and the console has no errors. Drop Realtime ends with its cross on Realtime's border, and the route outside the contract on the border of 70 operations.
+- `measure:live`, two reads: `/` 0.98 and 0.94 s, `/ru/` 1.02 and 1.01 s, past the 1.0 s line. S16 didn't change the home page: CI's `[size]` line reads the same entry, 318.5 KB and 103.5 KB gzip, on PR #175 before S16 and on #176 and #177, and `index.html` is 106.85 kB on all three. The 2026-12-07 audit read `/ru/` at 1.05 and 0.97 s, so this is the live spread around the line.
+- Once, right after loading `/work/nova-prism`, the tab stood on `/contact`. Two more loads didn't repeat it, and nothing in `src/` navigates without a click.
+- The backup went to the Trash.
 
 ## Decided
 
