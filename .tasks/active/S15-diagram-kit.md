@@ -1,6 +1,6 @@
 # S15: Diagram kit and the publish pipeline
 
-**Status:** in review, 2026-12-08. The code PR, with 0045, waits for the copy review (G3) without the `merge-when-green` label.
+**Status:** in review, 2026-12-08. The owner approved the copy (G3); PR #172, with 0045, merges when green. Then version 37.
 **Origin:** `docs/plan/prompts/S15-diagram-kit.md`. S14 couldn't start it at 93% of the weekly limit (D24's 85% rule), so the owner started it.
 **Branch:** `claude/s15-diagram-kit`. It began as `claude/quirky-wilson-640326` from `main` at 95bc9f0 (S14, PR #170) and was rebased onto 1701bdf (PR #171) on 2026-12-08. The old name's remote still holds the audit's two commits from before the rebase, and nothing else.
 **Production at the start:** 44 migrations, version 36, published 2026-12-04 16:57 UTC.
@@ -80,9 +80,9 @@ Every finding above is folded in, as "Built" and "Decided" below say, except one
 - Reviews: `ecc:code-reviewer`, `ecc:react-reviewer` and `ecc:security-reviewer` found nothing critical or high. Fixed from them: the English caption in 0045 is guarded on its own; `start` is 45 lines, with each form in its own function; a live press replaces one made before the chunk came; `stop` hands back a press it hasn't played; the list and the live region as above; tests for hydration, a figure with no caption, start-stop-start, the wide layout, each leg's end, and a gentle press made early.
 - Left as they are: a resize across 768 px during a run lets it finish in the drawing now hidden, and the next press uses the one shown; without script the buttons do nothing, and the caption and the list still tell the system. Coverage isn't measured, because `@vitest/coverage-v8` isn't a dependency. `review-animations` isn't installed on this machine.
 
-## The copy for review (G3)
+## The copy, approved (G3)
 
-New words, in `src/diagrams/publish-pipeline/labels.ts` and `db/migrations/0045_the_publish_pipeline_diagram.sql`. The step names come from the published copy.
+The owner approved every item as recommended on 2026-12-08, so nothing changed. New words, in `src/diagrams/publish-pipeline/labels.ts` and `db/migrations/0045_the_publish_pipeline_diagram.sql`. The step names come from the published copy.
 
 | Item | English | Russian |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ New words, in `src/diagrams/publish-pipeline/labels.ts` and `db/migrations/0045_
 
 ## Left
 
-1. The owner's copy review (G3). Change `labels.ts` and 0045 if the copy changes, then put the `merge-when-green` label on.
+1. The owner's copy review (G3): approved as recommended on 2026-12-08. PR #172 has the `merge-when-green` label.
 2. Version 37 through `docs/plan/runbook-publish.md`: backup, rehearsal on a copy, migrate, the dry run read line by line, release, check. The dry run may show `diagramCaption: ""` on the other case-study rows, from the new default. Then the snapshot PR, and `measure:live` after it deploys.
 3. Move this file to `.tasks/done/` with the approved copy; update `STATE.md` and `RETRO.md`.
 4. Start S16 as D24 says.
