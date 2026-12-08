@@ -321,7 +321,7 @@ A motion module exports `start(root, { mode })`, which returns
 The module lives in `src/motion/lazy/`. `chunks:check` keeps that folder off
 the first page, and the build names its chunk `motion-<file>-<hash>.js`, which
 has its own budget. A module placed anywhere else falls under the "any other"
-budget unseen.
+budget unseen. A diagram's motion is the one exception, under "Diagrams" below.
 
 A visual's static form needs no code on the first page either. The hero loads
 `SystemsStack`, and `Enhance` and its schedule with it, through `lazy()` inside
@@ -331,6 +331,38 @@ the fallback holds the drawing's box. `chunks:check` keeps
 `src/components/sections/hero/` off the first page. Hold that chunk back with
 `motion:check -- --hold /assets/SystemsStack- --hold-ms 3000` to see nothing
 move while it comes.
+
+### Diagrams
+
+A system drawn in code is a diagram, in `src/diagrams/`. Its spec places each
+node on a grid for each layout, draws zones around the systems the nodes run
+in, joins them with edges, and lists the runs its buttons send through it
+(`publish-pipeline/spec.ts`). Its words, EN and RU, sit beside it in a module of
+their own, because the snapshot has no room for them. `registry.ts` maps the id
+a `case_study` row names to both, and an id it doesn't know draws nothing.
+
+```tsx
+<SystemDiagram id={diagram} caption={diagramCaption} className="story-part" />
+```
+
+- `Diagram` renders a `figure` named by its caption. Inside it are a hidden
+  ordered list of the steps, each under the system it runs in; a wide drawing
+  from 768 px and a narrow one below, both `aria-hidden` and both in the HTML,
+  so the stylesheet picks one; and a button for each run. A word missing in
+  either language fails the prerender.
+- The buttons are in the static form. A press before the motion has arrived
+  says the run's outcome at once in the figure's live region, and stays on the
+  root as `data-pending`. The motion plays it once it starts, without saying it
+  again.
+- One module, `kit/motion.ts`, runs every diagram from its spec, in the layout
+  the reader sees. In full, a packet travels each leg in `base`, at one pace,
+  and lights each stop as it lands, and the outcome is said as the run ends. In
+  the gentle form each press lights the next stop over `quick` and says its
+  name. Its chunk is `diagrams-motion-<hash>.js`, within the diagrams budget of
+  12 KB gzip, and `chunks:check` keeps `src/diagrams/` off the first page.
+- A new diagram is a spec, its words, a line in `registry.ts` and an id in
+  `packages/content-schema/src/diagrams.ts`. `registry.test.ts` checks each one
+  against its spec, in both languages.
 
 ### The gentle form
 
@@ -397,14 +429,19 @@ The same steps are the `motion-check` skill on the owner's machine.
 3. Run `npm run motion:check -- --paths /,/ru/` with the pages the change
    touches. It reads each page at 1440, 1024, 375 and 320 px, with reduced
    motion off and on, in headless Chrome. Run it again with `--hold-ms 3000`,
-   which holds back every `/assets/motion-` request. It fails on a console error,
-   on sideways scroll, or when anything on the first screen moves between its
-   two reads. The rest of each line is yours to read:
+   which holds back every `/assets/motion-` request, or what `--hold` names,
+   such as `/assets/diagrams-`. It fails on a console error, on sideways
+   scroll, when anything on the first screen moves between its two reads, or
+   when a drawing's label is wider than its box in the web font. The rest of
+   each line is yours to read:
    - `lcp` is the thesis, or on a phone-width `/ru/` the subtitle.
    - `shifts` are what `main`'s build gives under the same command.
    - `chunks` lists the motion, diagram and WebGL chunks fetched, and names
-     none at a width where the visual is hidden.
+     none at a width where the visual is hidden, or where it's further down
+     than `Enhance` looks.
    - `held at the first read: 1` shows the chunk was really held.
+   - `drawing` names each drawing shown and its layout, and counts the
+     animations still running at the last read.
 4. Look at the screenshots it writes, in both forms, and at a frame in the
    middle of the motion if it matters.
 5. Run Lighthouse, `npx -y @lhci/cli@0.16.0 collect`, on the same pages: the

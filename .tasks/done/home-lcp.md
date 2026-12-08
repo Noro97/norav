@@ -1,6 +1,6 @@
 # The home page's first paint waits for no stylesheet request
 
-**Status:** in review, 2026-12-08.
+**Status:** done, 2026-12-08. PR #171 merged as 1701bdf.
 **Origin:** the 2026-12-07 audit. `npm run measure:live` read `/` at 1.06 and 1.03 s and `/ru/` at 1.05 and 0.97 s, against D11's 1.0 s, while `/work/norav` says the home page's LCP is under a second. The owner asked to start S15's session with this.
 **Branch:** `claude/home-lcp`, from `main` at 95bc9f0. Its own PR, so the fix doesn't wait on S15's copy review.
 **Production at the start:** 44 migrations, version 36.
@@ -54,6 +54,9 @@ Lighthouse 13.6.0 through `@lhci/cli` 0.16.0, mobile preset, median of 5, Chrome
 2. That section holds the local table above too, and the focus paragraph has a line on this PR.
 3. The `merge-when-green` label is on.
 
-## Left
+## After the merge
 
-After the merge, run `npm run measure:live` on production, post it on the PR, and record it in STATE's line on `/work/norav`'s "under a second". Then move this file to `.tasks/done/`. S15's code PR does it, after rebasing onto the merge.
+- CI on the merged head, 06683e9, passed under the new limits: `/` 830 ms, `/ru/` 759 and `/work/norav` 818 against 900, `/about` 2900 against 3150. `/` at 830 is above all five calibration attempts, at 0.92 of its limit.
+- Production served the new head within minutes: `/` has the `<style>` and the disabled `index-DERRvFDw.css` link, and its entry is still `index-bRWVY0qp.js`.
+- `npm run measure:live`, two reads of five runs each, first byte 86–89 ms: `/` 1.01 and 0.97 s, `/ru/` 0.99 and 0.99 s, against 1.06 and 1.03 s, and 1.05 and 0.97 s, in the audit. The live median moved about 0.05 s on `/`, where the local runs moved 0.12 s, and it still sits on the 1.0 s line. Posted on PR #171, and recorded in STATE's line on `/work/norav`'s "under a second".
+- S15's code PR moved this file here, after rebasing onto the merge.
