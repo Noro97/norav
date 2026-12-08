@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-08: Read the published version from health, and narrow the page by emulating it
+
+Right after version 37's release, `curl` on the manifest still read version 36. The CDN keeps the manifest for 60 seconds and may serve it stale once while it fetches again; `api/health` is `no-store` and read 37. Then `resize_page` to 375 px left the page at 500 without an error, and `innerWidth` was the only sign. The 2026-11-05 tool notes already record that floor twice, for a window and for headless Chrome. Both points are now in "Check the result" in `docs/plan/runbook-publish.md`.
+
 ### 2026-12-08: LHCI asserts on the median run, and a rerun drops the earlier attempts' reports
 
 Recalibrating PR #171's LCP limits took five CI attempts of one run. Once the run was rerun, the API no longer listed attempt 1's `lighthouse-1` artifact, so the five became attempts 2 to 6, each downloaded with `gh run download` as soon as it finished. `aggregationMethod: "median-run"` asserts on the run whose FCP and TTI sit closest to their medians, not on the median LCP; a passing run records no value in `assertion-results.json`. Both readings gave the same limits this time, but the table in STATE gives the median runs, since those are what CI compares.

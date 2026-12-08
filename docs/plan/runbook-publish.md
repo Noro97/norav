@@ -119,10 +119,16 @@ A publish with no changes comes back `unchanged: true`, and makes no new version
 ## Check the result
 
 ```bash
-curl https://cms.norav.dev/api/public/manifest
+curl https://cms.norav.dev/api/health
 ```
 
-Then load the pages you changed at desktop and 375px, with no sign-in, and read them.
+```bash
+curl "https://cms.norav.dev/api/public/manifest?after=$(date +%s)"
+```
+
+`health` reads the database on every request (`no-store`). The CDN caches the manifest for 60 seconds and may serve it stale once while it fetches again (`s-maxage=60, stale-while-revalidate=600`). Read the plain URL right after a release and you may still see the old version, as on 2026-12-08. The query string skips the cache.
+
+Then load the pages you changed at desktop and 375px, with no sign-in, and read them. A browser window can't be made narrower than 500 px: resizing it to 375 leaves the page at 500 without an error. Emulate the viewport instead, with the chrome-devtools MCP's `emulate` (`375x812x2,mobile,touch`) or Puppeteer's `setViewport` with `isMobile`. Read `innerWidth` before trusting the check.
 
 ## Forgot the CMS password
 
