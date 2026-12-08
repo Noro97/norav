@@ -55,9 +55,9 @@ export function Zone({ id, box, label }: { id: string; box: Box; label: string }
   )
 }
 
-/** Laid over a zone when it is down, dimming everything in it. Drawn after the nodes, so it covers them. */
-export function Cut({ id, box }: { id: string; box: Box }) {
-  return <rect data-cut={id} {...box} rx={ZONE_RADIUS} opacity={0} className="fill-tertiary-bg" />
+/** Laid over a zone or a single step when it is down, dimming it. Drawn after the nodes, so it covers them. */
+export function Cut({ id, box, step = false }: { id: string; box: Box; step?: boolean }) {
+  return <rect data-cut={id} {...box} rx={step ? NODE_RADIUS : ZONE_RADIUS} opacity={0} className="fill-tertiary-bg" />
 }
 
 /** An arrow. A request and its answer are dashed. */

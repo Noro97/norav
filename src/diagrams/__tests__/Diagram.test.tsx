@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
+import { LOCALES } from '@norav/content-schema'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { Diagram } from '../kit/Diagram'
 import type { DiagramLabels, DiagramSpec } from '../kit/types'
+import { DIAGRAMS } from '../registry'
 
 const SPEC: DiagramSpec = {
   id: 'small',
@@ -36,6 +38,12 @@ const LABELS: DiagramLabels = {
 }
 
 const never = () => new Promise<never>(() => {})
+
+/** Where a cross is centred: the middle of its first stroke, whatever its size. */
+function crossAt(svg: Element, id: string) {
+  const [x1, y1, x2, y2] = svg.querySelector(`[data-mark="${id}"]`)!.getAttribute('d')!.match(/^M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/)!.slice(1).map(Number)
+  return { x: (x1! + x2!) / 2, y: (y1! + y2!) / 2 }
+}
 
 const draw = (caption = 'How a thing gets done') =>
   render(<Diagram spec={SPEC} labels={LABELS} caption={caption} load={never} className="story-part" />)
@@ -181,6 +189,54 @@ describe('a diagram', () => {
     const missing = { ...LABELS, nodes: { a: 'Write', b: 'Check' } }
     expect(() => renderToString(<Diagram spec={SPEC} labels={missing} caption="Caption" load={never} />)).toThrow(
       'small: no label for c',
+    )
+  })
+
+  it('marks a refusal on the border the packet arrives through, clear of the step it names', () => {
+    const backAgain: DiagramSpec = {
+      ...SPEC,
+      scenarios: [...SPEC.scenarios, { id: 'back', stops: ['a', 'b', 'a'], refused: true, keep: ['a'] }],
+    }
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<Diagram spec={backAgain} labels={{ ...LABELS, scenarios: { ...LABELS.scenarios, back: 'Back' }, outcomes: { ...LABELS.outcomes, back: 'Sent back.' } }} caption="Caption" load={never} />)
+    const narrow = host.querySelector('svg[data-layout="narrow"]')!
+    const box = (id: string) => {
+      const rect = narrow.querySelector(`[data-part="${id}"] rect`)!
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((side) => Number(rect.getAttribute(side)))
+      return { x: x!, y: y!, width: width!, height: height! }
+    }
+    const [a, b] = [box('a'), box('b')]
+    expect(crossAt(narrow, 'stop')).toEqual({ x: b.x + b.width / 2, y: b.y })
+    expect(crossAt(narrow, 'back')).toEqual({ x: a.x + a.width / 2, y: a.y + a.height })
+  })
+
+  it('dims a step that is down, and marks where a run is lost at its border', () => {
+    const lostStep: DiagramSpec = {
+      ...SPEC,
+      scenarios: [{ id: 'lost', stops: ['a', 'b'], down: 'b', resume: ['c', 'b'], keep: ['c'] }],
+    }
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<Diagram spec={lostStep} labels={LABELS} caption="Caption" load={never} />)
+    const narrow = host.querySelector('svg[data-layout="narrow"]')!
+    const step = narrow.querySelector('[data-part="b"] rect')!
+    const cut = narrow.querySelector('[data-cut="b"]')!
+    for (const side of ['x', 'y', 'width', 'height']) expect(cut.getAttribute(side)).toBe(step.getAttribute(side))
+    expect(crossAt(narrow, 'lost')).toEqual({
+      x: Number(step.getAttribute('x')) + Number(step.getAttribute('width')) / 2,
+      y: Number(step.getAttribute('y')),
+    })
+  })
+})
+
+describe.each(Object.entries(DIAGRAMS))('the %s diagram on the server', (_, { spec, labels }) => {
+  it.each(LOCALES)('draws every word it has in %s', (locale) => {
+    const html = renderToString(<Diagram spec={spec} labels={labels[locale]} caption="Caption" load={never} />)
+    const host = document.createElement('div')
+    host.innerHTML = html
+    const drawn = [...host.querySelectorAll('svg[data-layout="narrow"] text')].map((text) => text.textContent)
+    expect(drawn).toEqual(expect.arrayContaining([...Object.values(labels[locale].nodes), ...Object.values(labels[locale].zones)]))
+    expect([...host.querySelectorAll('button')].map((button) => button.textContent)).toEqual(
+      spec.scenarios.map((scenario) => labels[locale].scenarios[scenario.id]),
     )
   })
 })

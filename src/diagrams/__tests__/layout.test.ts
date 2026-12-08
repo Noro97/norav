@@ -1,7 +1,9 @@
+import { LOCALES } from '@norav/content-schema'
 import { describe, expect, it } from 'vitest'
 import { last, layout, ways, ZONE_PAD } from '../kit/layout'
 import type { Box, DiagramSpec, Point } from '../kit/types'
 import { PUBLISH_PIPELINE } from '../publish-pipeline/spec'
+import { DIAGRAMS } from '../registry'
 
 const LAYOUTS = ['wide', 'narrow'] as const
 
@@ -15,6 +17,10 @@ function crosses(a: Point, b: Point, box: Box) {
   const [y1, y2] = [Math.min(a.y, b.y), Math.max(a.y, b.y)]
   return x2 > box.x && x1 < right(box) && y2 > box.y && y1 < bottom(box)
 }
+
+/** A zone's name: 12 px monospace capitals, about 0.6 em a character, from 12 px in, across the zone's top band. */
+const MONO_CHARACTER = 7.2
+const nameBand = (zone: Box, name: string): Box => ({ x: zone.x + 12, y: zone.y, width: name.length * MONO_CHARACTER, height: ZONE_PAD.top })
 
 const onBorder = (point: Point, box: Box) =>
   ((point.x === box.x || point.x === right(box)) && point.y >= box.y && point.y <= bottom(box)) ||
@@ -71,6 +77,17 @@ describe('the layout', () => {
     expect(line.slice(1, -1).every((point) => point.x === middle)).toBe(true)
   })
 
+  it('runs a line marked `around` out to the lane right of everything and into the node from its right side', () => {
+    const spec: DiagramSpec = { ...SMALL, edges: [...SMALL.edges, { from: 'c', to: 'a', around: true }] }
+    const { nodes, edges, zones } = layout(spec, 'narrow')
+    const line = edges['c>a']!
+    const lane = line[1]!.x
+    expect(line[0]).toEqual({ x: right(nodes.c!), y: centre(nodes.c!).y })
+    expect(lane).toBeGreaterThan(Math.max(...[...Object.values(nodes), ...Object.values(zones)].map(right)))
+    expect(line[2]).toEqual({ x: lane, y: centre(nodes.a!).y })
+    expect(last(line)).toEqual({ x: right(nodes.a!), y: centre(nodes.a!).y })
+  })
+
   it('sizes the drawing to hold every box and line, inside a margin', () => {
     for (const name of LAYOUTS) {
       const drawn = layout(PUBLISH_PIPELINE, name)
@@ -92,11 +109,33 @@ describe('the layout', () => {
   })
 })
 
-describe('the publish pipeline, laid out', () => {
+/** Whether two axis-aligned segments run along the same line for some length. */
+function overlaps([a, b]: [Point, Point], [c, d]: [Point, Point]) {
+  const along = (p: number, q: number, r: number, s: number) =>
+    Math.min(Math.max(p, q), Math.max(r, s)) - Math.max(Math.min(p, q), Math.min(r, s)) > 0
+  if (a.x === b.x && c.x === d.x && a.x === c.x) return along(a.y, b.y, c.y, d.y)
+  if (a.y === b.y && c.y === d.y && a.y === c.y) return along(a.x, b.x, c.x, d.x)
+  return false
+}
+
+const segments = (line: readonly Point[]): [Point, Point][] => line.slice(1).map((point, index) => [line[index]!, point])
+
+describe.each(Object.values(DIAGRAMS).map(({ spec, labels }) => [spec.id, spec, labels] as const))('the %s diagram, laid out', (_, spec, labels) => {
   for (const name of LAYOUTS) {
+    it(`never runs two lines along each other (${name})`, () => {
+      const lines = Object.entries(layout(spec, name).edges)
+      lines.forEach(([key, line], index) => {
+        for (const [other, next] of lines.slice(index + 1)) {
+          for (const one of segments(line)) {
+            for (const two of segments(next)) expect(overlaps(one, two), `${key} and ${other}`).toBe(false)
+          }
+        }
+      })
+    })
+
     it(`draws every line square, round every node it doesn't join (${name})`, () => {
-      const drawn = layout(PUBLISH_PIPELINE, name)
-      for (const edge of PUBLISH_PIPELINE.edges) {
+      const drawn = layout(spec, name)
+      for (const edge of spec.edges) {
         const line = drawn.edges[`${edge.from}>${edge.to}`]!
         expect(line.length).toBeGreaterThanOrEqual(2)
         line.slice(1).forEach((point, index) => {
@@ -110,30 +149,47 @@ describe('the publish pipeline, laid out', () => {
     })
 
     it(`ends each line on the border of what it points at (${name})`, () => {
-      const drawn = layout(PUBLISH_PIPELINE, name)
-      for (const edge of PUBLISH_PIPELINE.edges) {
+      const drawn = layout(spec, name)
+      for (const edge of spec.edges) {
         const line = drawn.edges[`${edge.from}>${edge.to}`]!
         expect(onBorder(line[0]!, drawn.nodes[edge.from]!)).toBe(true)
         expect(onBorder(last(line)!, drawn.nodes[edge.to] ?? drawn.zones[edge.to]!)).toBe(true)
       }
     })
 
-    it(`keeps a request to a system outside every other system on its way (${name})`, () => {
-      const drawn = layout(PUBLISH_PIPELINE, name)
-      const line = drawn.edges['checksum>cms']!
-      const others = Object.entries(drawn.zones).filter(([id]) => id !== 'cms')
-      line.slice(2).forEach((point, index) => {
-        for (const [, box] of others) expect(crosses(line[index + 1]!, point, box)).toBe(false)
-      })
+    it(`keeps a line through the lane outside every system but the one it reaches (${name})`, () => {
+      const drawn = layout(spec, name)
+      for (const edge of spec.edges.filter((each) => each.around || !drawn.nodes[each.to])) {
+        const line = drawn.edges[`${edge.from}>${edge.to}`]!
+        const reached = spec.zones.filter((zone) => zone.id === edge.to || zone.nodes.includes(edge.to)).map((zone) => zone.id)
+        const others = Object.entries(drawn.zones).filter(([id]) => !reached.includes(id))
+        line.slice(2).forEach((point, index) => {
+          for (const [, box] of others) expect(crosses(line[index + 1]!, point, box)).toBe(false)
+        })
+      }
+    })
+  }
+
+  for (const name of LAYOUTS) {
+    it.each(LOCALES)(`keeps every line off each system's name, and the name inside its system, in %s (${name})`, (locale) => {
+      const drawn = layout(spec, name)
+      for (const zone of spec.zones) {
+        const box = drawn.zones[zone.id]!
+        const band = nameBand(box, labels[locale].zones[zone.id]!)
+        expect(right(band), zone.id).toBeLessThanOrEqual(right(box) - ZONE_PAD.x)
+        for (const [key, line] of Object.entries(drawn.edges)) {
+          line.slice(1).forEach((point, index) => expect(crosses(line[index]!, point, band), `${key} over ${zone.id}`).toBe(false))
+        }
+      }
     })
   }
 
   it('fits the narrow drawing in the 272 px a 320 px screen leaves between its gutters', () => {
-    expect(layout(PUBLISH_PIPELINE, 'narrow').width).toBeLessThanOrEqual(272)
+    expect(layout(spec, 'narrow').width).toBeLessThanOrEqual(272)
   })
 
   it('fits the wide drawing in the 688 px a 768 px screen leaves between its gutters', () => {
-    expect(layout(PUBLISH_PIPELINE, 'wide').width).toBeLessThanOrEqual(688)
+    expect(layout(spec, 'wide').width).toBeLessThanOrEqual(688)
   })
 })
 

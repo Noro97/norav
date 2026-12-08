@@ -1,7 +1,7 @@
 import { motion } from '@norav/design-tokens'
 import type { MotionHandle, MotionMode } from '@/motion/types'
 import { diagramFor } from '../registry'
-import { last, layout, ways, type LayoutName } from './layout'
+import { last, layout, stoppedAt, ways, type LayoutName } from './layout'
 import type { DiagramSpec, Point, ScenarioSpec } from './types'
 
 const { instant, quick, base } = motion.duration
@@ -31,38 +31,57 @@ interface Visit {
  * A run in time: the packet's way through every stop, one `base` a leg at one
  * pace within it, with an `instant` beat on each stop, and when it lands on
  * each part. Lines are drawn square, so a leg's length is its turns' sum.
+ *
+ * A packet refused, or sent to a step that is down, is stopped at the border
+ * it arrives through. When something else carries a lost run on, the packet
+ * fades there and shows again where the run resumes. `lost` is when the first
+ * walk ends, which is when a cross shows.
  */
 function schedule(spec: DiagramSpec, layoutName: LayoutName, scenario: ScenarioSpec) {
   const paths = ways(spec, layout(spec, layoutName))
-  const first = scenario.stops[0]!
-  const origin = paths[`${first}>${scenario.stops[1]}`]![0]!
-  const timed: { time: number; frame: Keyframe }[] = [{ time: instant, frame: { transform: at(origin), opacity: 1, easing: LINEAR } }]
-  const visits: Visit[] = [{ part: first, at: instant }]
-  let time = instant
-  let resting = origin
+  const way = (from: string, to: string, short = false) => {
+    const path = paths[`${from}>${to}`]!
+    return short ? stoppedAt(spec, path, to) : path
+  }
+  const timed: { time: number; frame: Keyframe }[] = []
+  const visits: Visit[] = []
+  let time = 0
+  let resting: Point = { x: 0, y: 0 }
 
-  scenario.stops.slice(1).forEach((stop, index) => {
-    const way = paths[`${scenario.stops[index]}>${stop}`]!
-    const length = way.slice(1).reduce((sum, point, step) => sum + distance(way[step]!, point), 0) || 1
-    let walked = 0
-    way.slice(1).forEach((point, step) => {
-      walked += distance(way[step]!, point)
-      timed.push({ time: time + (base * walked) / length, frame: { transform: at(point), opacity: 1, easing: LINEAR } })
-    })
-    time += base
-    visits.push({ part: stop, at: time })
-    resting = last(way)!
+  const walk = (stops: readonly string[], stopped = false) => {
+    resting = way(stops[0]!, stops[1]!)[0]!
+    timed.push({ time, frame: { transform: at(resting), opacity: 0, easing: EASE } })
     time += instant
-    timed.push({ time, frame: { transform: at(resting), opacity: 1, easing: EASE } })
-  })
+    timed.push({ time, frame: { transform: at(resting), opacity: 1, easing: LINEAR } })
+    visits.push({ part: stops[0]!, at: time })
+    stops.slice(1).forEach((stop, index) => {
+      const leg = way(stops[index]!, stop, stopped && index === stops.length - 2)
+      const length = leg.slice(1).reduce((sum, point, step) => sum + distance(leg[step]!, point), 0) || 1
+      let walked = 0
+      leg.slice(1).forEach((point, step) => {
+        walked += distance(leg[step]!, point)
+        timed.push({ time: time + (base * walked) / length, frame: { transform: at(point), opacity: 1, easing: LINEAR } })
+      })
+      time += base
+      visits.push({ part: stop, at: time })
+      resting = last(leg)!
+      time += instant
+      timed.push({ time, frame: { transform: at(resting), opacity: 1, easing: EASE } })
+    })
+  }
 
+  walk(scenario.stops, Boolean(scenario.refused || scenario.down))
+  const lost = time
+  if (scenario.resume) {
+    time += quick
+    timed.push({ time, frame: { transform: at(resting), opacity: 0 } })
+    time += instant
+    walk(scenario.resume)
+  }
   const total = time + quick
   timed.push({ time: total, frame: { transform: at(resting), opacity: 0 } })
-  const frames: Keyframe[] = [
-    { offset: 0, transform: at(origin), opacity: 0, easing: EASE },
-    ...timed.map(({ time: when, frame }) => ({ ...frame, offset: when / total })),
-  ]
-  return { frames, visits, total }
+  const frames = timed.map(({ time: when, frame }): Keyframe => ({ ...frame, offset: when / total }))
+  return { frames, visits, total, lost }
 }
 
 /** A part's outline lights as the packet lands on it and fades after, unless the run keeps it lit. */
@@ -76,12 +95,16 @@ function glowFrames(times: number[], total: number, kept: boolean): Keyframe[] {
   return frames
 }
 
-/** Hidden until the run's last moment, then shown over `quick`, and held. */
-const showAtEnd = (total: number): Keyframe[] => [
+/** Hidden until `time`, then shown over `quick`, and held to the run's end. */
+const showFrom = (time: number, total: number): Keyframe[] => [
   { offset: 0, opacity: 0 },
-  { offset: Math.max(total - quick, 0) / total, opacity: 0, easing: EASE },
+  { offset: Math.max(time, 0) / total, opacity: 0, easing: EASE },
+  { offset: Math.min(time + quick, total) / total, opacity: 1 },
   { offset: 1, opacity: 1 },
 ]
+
+/** Hidden until the run's last moment, then shown over `quick`, and held. */
+const showAtEnd = (total: number): Keyframe[] => showFrom(total - quick, total)
 
 type Animate = (element: Element | null, keyframes: Keyframe[], options: KeyframeAnimationOptions) => Animation | undefined
 
@@ -127,8 +150,9 @@ const outcome = (diagram: HTMLElement, scenario: ScenarioSpec) =>
 
 /**
  * The full form. A press sends the packet through the run's stops and lights
- * each as it lands; a run that is refused or lost ends on a cross, and what
- * stays lit says how it ended. The outcome is said as the run ends, with what
+ * each as it lands; a run that is refused ends on a cross, one that is lost is
+ * crossed out where it was lost, even when something else carries it on, and
+ * what stays lit says how it ended. The outcome is said as the run ends, with what
  * the eye sees, and the live region is emptied as a run starts, so a second
  * run of the same is said again.
  */
@@ -139,7 +163,7 @@ function full({ diagram, spec, animate, clear, say }: Stage): Form {
     if (!svg) return
     if (!quiet) say('')
     const glow = (id: string) => svg.querySelector(`[data-part="${id}"] [data-glow]`)
-    const { frames, visits, total } = schedule(spec, svg.dataset.layout as LayoutName, scenario)
+    const { frames, visits, total, lost } = schedule(spec, svg.dataset.layout as LayoutName, scenario)
     const packet = animate(svg.querySelector('[data-packet]'), frames, { duration: total })
     for (const id of new Set(visits.map((visit) => visit.part))) {
       const times = visits.filter((visit) => visit.part === id).map((visit) => visit.at)
@@ -152,7 +176,7 @@ function full({ diagram, spec, animate, clear, say }: Stage): Form {
       animate(svg.querySelector(`[data-cut="${scenario.down}"]`), [{ opacity: 0 }, { opacity: CUT }], { duration: quick, easing: EASE })
     }
     if (scenario.down || scenario.refused) {
-      animate(svg.querySelector(`[data-mark="${scenario.id}"]`), showAtEnd(total), { duration: total })
+      animate(svg.querySelector(`[data-mark="${scenario.id}"]`), showFrom(lost, total), { duration: total })
     }
     if (!quiet) packet?.addEventListener('finish', () => say(outcome(diagram, scenario)), { once: true })
   }
@@ -161,8 +185,10 @@ function full({ diagram, spec, animate, clear, say }: Stage): Form {
 
 /**
  * The gentle form. Nothing travels: each press lights the run's next stop over
- * `quick` and says its name, and the last says what the run showed. A press
- * after the last step, or on another run, starts from the first.
+ * `quick` and says its name, then the stops where it resumes after a loss, and
+ * the last says what the run showed. The cross shows from the step where the
+ * run is refused or lost. A press after the last step, or on another run,
+ * starts from the first.
  */
 function gentle({ diagram, spec, animate, clear, say }: Stage): Form {
   let stepping: { scenario: ScenarioSpec; stop: number } | undefined
@@ -176,21 +202,23 @@ function gentle({ diagram, spec, animate, clear, say }: Stage): Form {
   const press = (scenario: ScenarioSpec, quiet: boolean) => {
     const svg = shown(diagram)
     if (!svg) return
-    const restart = stepping?.scenario !== scenario || stepping.stop === scenario.stops.length - 1
+    const run = [...scenario.stops, ...(scenario.resume ?? [])]
+    const restart = stepping?.scenario !== scenario || stepping.stop === run.length - 1
     if (restart) {
       clear()
       lit.clear()
     }
     const reached = restart ? 0 : stepping!.stop + 1
     stepping = { scenario, stop: reached }
-    const stop = scenario.stops[reached]!
-    const ending = reached === scenario.stops.length - 1
+    const stop = run[reached]!
+    const ending = reached === run.length - 1
     const glowing = ending ? scenario.keep : [stop]
     for (const id of [...spec.nodes, ...spec.zones.map((zone) => zone.id)]) {
       fade(svg.querySelector(`[data-part="${id}"] [data-glow]`), glowing.includes(id) ? 1 : 0)
     }
     if (scenario.down) fade(svg.querySelector(`[data-cut="${scenario.down}"]`), CUT)
-    if (ending && (scenario.down || scenario.refused)) fade(svg.querySelector(`[data-mark="${scenario.id}"]`), 1)
+    const crossed = reached >= scenario.stops.length - 1
+    if (crossed && (scenario.down || scenario.refused)) fade(svg.querySelector(`[data-mark="${scenario.id}"]`), 1)
     const name = svg.querySelector(`[data-part="${stop}"] text`)?.textContent ?? ''
     if (!quiet) say(ending ? `${name}. ${outcome(diagram, scenario)}` : name)
   }

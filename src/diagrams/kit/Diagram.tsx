@@ -1,7 +1,7 @@
 import { useId, type MouseEvent } from 'react'
 import { Enhance } from '@/motion/Enhance'
 import type { MotionModule } from '@/motion/types'
-import { edgeKey, last, layout, type LayoutName } from './layout'
+import { edgeKey, last, layout, stoppedAt, ways, type LayoutName } from './layout'
 import { Cut, Edge, Mark, Node, Packet, Zone } from './parts'
 import type { DiagramLabels, DiagramSpec, Drawn, Point } from './types'
 
@@ -11,9 +11,6 @@ const LAYOUTS: { name: LayoutName; className: string }[] = [
   { name: 'narrow', className: 'md:hidden' },
 ]
 
-/** How far inside a refusing node's right edge its cross sits, clear of the centred name. */
-const REFUSAL_INSET = 14
-
 /** A word the drawing needs. Without one the prerender fails, rather than a blank box going live. */
 function word(spec: DiagramSpec, words: Readonly<Record<string, string>>, id: string): string {
   const found = words[id]
@@ -21,16 +18,20 @@ function word(spec: DiagramSpec, words: Readonly<Record<string, string>>, id: st
   return found
 }
 
-/** Where each run that ends badly shows its cross: inside the node that refused, or where a request was lost. */
+/**
+ * Where each run that ends badly shows its cross: where its packet was
+ * stopped, on the border it arrives through, whether the last stop refused it
+ * or was down. On a border, a cross never sits on a name.
+ */
 function marks(spec: DiagramSpec, drawn: Drawn): { id: string; at: Point }[] {
+  const paths = ways(spec, drawn)
   return spec.scenarios.flatMap((scenario) => {
+    if (!scenario.refused && !scenario.down) return []
     const end = last(scenario.stops)!
-    if (scenario.refused) {
-      const box = drawn.nodes[end]!
-      return [{ id: scenario.id, at: { x: box.x + box.width - REFUSAL_INSET, y: box.y + box.height / 2 } }]
-    }
-    const line = scenario.down ? drawn.edges[edgeKey({ from: last(scenario.stops, 1)!, to: end })] : undefined
-    return line ? [{ id: scenario.id, at: last(line)! }] : []
+    const key = `${last(scenario.stops, 1)}>${end}`
+    const way = paths[key]
+    if (!way) throw new Error(`${spec.id}: ${scenario.id} ends on ${key}, which no line joins`)
+    return [{ id: scenario.id, at: last(stoppedAt(spec, way, end))! }]
   })
 }
 
@@ -81,7 +82,7 @@ function Drawing({ spec, labels, name, className }: DrawingProps) {
         <Node key={id} id={id} box={drawn.nodes[id]!} label={word(spec, labels.nodes, id)} />
       ))}
       {down.map((id) => (
-        <Cut key={id} id={id} box={drawn.zones[id]!} />
+        <Cut key={id} id={id} box={drawn.nodes[id] ?? drawn.zones[id]!} step={spec.nodes.includes(id)} />
       ))}
       {marks(spec, drawn).map((mark) => (
         <Mark key={mark.id} id={mark.id} at={mark.at} />

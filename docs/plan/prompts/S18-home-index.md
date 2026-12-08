@@ -13,6 +13,7 @@ You're giving each row of the work index a picture of what it leads to: a schema
 
 - `/` and `/work` list the three case studies and four demos as a ruled index with no pictures.
 - S15 and S16 drew each case study's system with the diagram kit.
+- A spec names no main run. The first run that is neither refused nor down is `publish` (norav), `after` (Proof) and `register` (Nova Prism). Proof's narrow drawing runs to 13 rows, and its wide one to 3 columns by 5 rows, so a schematic is likely to come from the wide layout.
 - The demos are live widgets on `/demos/*`. D12 puts real recordings in its first tier.
 
 ## 3. Goal and principles
