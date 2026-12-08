@@ -4,6 +4,25 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-08: LHCI asserts on the median run, and a rerun drops the earlier attempts' reports
+
+Recalibrating PR #171's LCP limits took five CI attempts of one run. Once the run was rerun, the API no longer listed attempt 1's `lighthouse-1` artifact, so the five became attempts 2 to 6, each downloaded with `gh run download` as soon as it finished. `aggregationMethod: "median-run"` asserts on the run whose FCP and TTI sit closest to their medians, not on the median LCP; a passing run records no value in `assertion-results.json`. Both readings gave the same limits this time, but the table in STATE gives the median runs, since those are what CI compares.
+
+- Download each attempt's report when it finishes, before starting the next.
+- Compute the median run as Lighthouse does when the limit is close.
+
+### 2026-12-08: A local LCP gain shrank on production
+
+Inlining the stylesheet took `/` from 0.90 to 0.78 s locally and from about 907 to 755–830 ms on CI's median runs, but production moved about 0.05 s: 1.01 and 0.97 s after the merge, against 1.06 and 1.03 before. The live median still sits on the 1.0 s line. A local or CI gain is a direction, and only `measure:live` after the deploy says where production landed.
+
+### 2026-12-08: A pushed branch that was rebased goes up under a new name
+
+S15's branch had the audit's two commits on origin. After the rebase onto #171, the force-push with lease was refused by the permission check, so the same history went up as `claude/s15-diagram-kit`, and the old name's remote kept only those two commits. Plan for it: once a branch is pushed, rebase it only if a new name is acceptable, or merge `main` into it instead.
+
+### 2026-12-08: A runbook step runs as its own short command
+
+The rehearsal's restore, sent as one chain that first cleared the data folder recursively, was refused. Split into the runbook's own steps, into a folder that didn't exist yet, each step ran and reported its exit code, which also shows which step failed.
+
 ### 2026-12-08: A simulated LCP moves with what finishes beside the paint, and with the document's size
 
 `/` read 1.03–1.06 s on production. The cause wasn't the bytes on the first page. On `/` the LCP is text, and Lighthouse's estimate counts the document, the linked stylesheet, and the first parse, layout and paint. The task that handled the stylesheet's arrival also handled the entry script's or the snapshot's whenever one landed in the same moment, so the estimate waited for that download too: 991–1031 ms against 915–920. With the stylesheet in the head, the paint depends on the document alone: `/` 903 → 781 ms on the same Mac.
