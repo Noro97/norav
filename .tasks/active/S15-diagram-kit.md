@@ -2,7 +2,7 @@
 
 **Status:** in review, 2026-12-08. The code PR, with 0045, waits for the copy review (G3) without the `merge-when-green` label.
 **Origin:** `docs/plan/prompts/S15-diagram-kit.md`. S14 couldn't start it at 93% of the weekly limit (D24's 85% rule), so the owner started it.
-**Branch:** `claude/quirky-wilson-640326`, from `main` at 95bc9f0 (S14, PR #170), rebased onto 1701bdf (PR #171) on 2026-12-08.
+**Branch:** `claude/s15-diagram-kit`. It began as `claude/quirky-wilson-640326` from `main` at 95bc9f0 (S14, PR #170) and was rebased onto 1701bdf (PR #171) on 2026-12-08. The old name's remote still holds the audit's two commits from before the rebase, and nothing else.
 **Production at the start:** 44 migrations, version 36, published 2026-12-04 16:57 UTC.
 
 ## What's being done
