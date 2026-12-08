@@ -1,6 +1,6 @@
 # S15: Diagram kit and the publish pipeline
 
-**Status:** in review, 2026-12-08. The owner approved the copy (G3); PR #172, with 0045, merges when green. Then version 37.
+**Status:** done, 2026-12-08. PR #172 merged as 259d654; 0045 on production; version 37 live; the snapshot PR bakes it.
 **Origin:** `docs/plan/prompts/S15-diagram-kit.md`. S14 couldn't start it at 93% of the weekly limit (D24's 85% rule), so the owner started it.
 **Branch:** `claude/s15-diagram-kit`. It began as `claude/quirky-wilson-640326` from `main` at 95bc9f0 (S14, PR #170) and was rebased onto 1701bdf (PR #171) on 2026-12-08. The old name's remote still holds the audit's two commits from before the rebase, and nothing else.
 **Production at the start:** 44 migrations, version 36, published 2026-12-04 16:57 UTC.
@@ -96,9 +96,15 @@ The owner approved every item as recommended on 2026-12-08, so nothing changed. 
 | Steps | Edit, Validate, Publication vN, Bake, Prerender, First paint, Idle checksum, Swap | Правка, Проверка, Публикация vN, Запекание, Пререндер, Первая отрисовка, Контрольная сумма, Подмена |
 | Systems | CMS, Build, Page | CMS, Сборка, Страница |
 
-## Left
+## Published, 2026-12-08
 
-1. The owner's copy review (G3): approved as recommended on 2026-12-08. PR #172 has the `merge-when-green` label.
-2. Version 37 through `docs/plan/runbook-publish.md`: backup, rehearsal on a copy, migrate, the dry run read line by line, release, check. The dry run may show `diagramCaption: ""` on the other case-study rows, from the new default. Then the snapshot PR, and `measure:live` after it deploys.
-3. Move this file to `.tasks/done/` with the approved copy; update `STATE.md` and `RETRO.md`.
-4. Start S16 as D24 says.
+- The owner approved the copy as recommended (G3), so PR #172 carried it unchanged. It merged as 259d654 at 15:38 UTC.
+- Rollback point: version 36, checksum `ea094787cd37`, 44 migrations. Backup `~/Desktop/norav-content-2026-12-08.dump`, which goes to the Trash once the snapshot PR's deploy is checked.
+- Rehearsal: the backup restored into a private Postgres, 0045 applied, and it wrote exactly the two `/work/norav` rows. The dry run showed 8 changes: `diagram` and the caption on `/work/norav` in each language, and an empty `diagramCaption` on `/work/nova-prism` and `/work/proof` in each, from the new default, which draws nothing. Checksum `e324074cfe01`.
+- Production: 0045 applied, 45 migrations. The dry run matched the rehearsal's line for line, with the same checksum, and version 37 was released at 15:39 UTC with `rebuild: not_configured`.
+- The snapshot PR bakes version 37. On its build `/work/norav` and `/ru/work/norav` prerender the drawing; `/work/proof` and `/work/nova-prism` have none; `motion:check` reads every line ok with the same shifts as before; the Russian content is 22.8 of 25 KB gzip.
+
+## Left for later
+
+- A resize across 768 px during a run, and buttons without script, as "Verified" says.
+- `/` sits on D11's 1.0 s line live: 1.01 and 0.97 s after PR #171.
