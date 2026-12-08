@@ -52,12 +52,11 @@ function between(from: Box, to: Box): Point[] {
 }
 
 /**
- * From a node to a whole system: out to a lane right of everything, then in
- * from the system's right side, or, when another box stands in the way there,
- * over the top and down into it.
+ * Through the lane right of everything: out of a node's right side, along the
+ * lane, and in from the right side of a system or a node, or, when a box that
+ * doesn't hold it stands in the way there, over the top and down into it.
  */
-function request(from: Box, to: Box, others: Box[]): Point[] {
-  const everything = [...others, to]
+function aroundTo(from: Box, to: Box, everything: Box[], others: Box[]): Point[] {
   const lane = Math.max(...everything.map(right)) + LANE
   const start = { x: right(from), y: centre(from).y }
   const out = { x: lane, y: start.y }
@@ -81,17 +80,19 @@ export function layout(spec: DiagramSpec, name: LayoutName): Drawn {
     height: node.height,
   }))
   const zones = Object.fromEntries(spec.zones.map((zone) => [zone.id, around(zone.nodes.map((id) => nodes[id]!))]))
+  const everything = [...Object.values(nodes), ...Object.values(zones)]
   const edges = Object.fromEntries(
     spec.edges.map((edge) => {
       const from = nodes[edge.from]!
-      const to = nodes[edge.to]
-      if (to) return [edgeKey(edge), between(from, to)]
-      const inside = spec.zones.find((zone) => zone.id === edge.to)!.nodes
+      const toNode = nodes[edge.to]
+      if (toNode && !edge.around) return [edgeKey(edge), between(from, toNode)]
+      const inside = toNode ? [edge.to] : spec.zones.find((zone) => zone.id === edge.to)!.nodes
+      const holding = spec.zones.filter((zone) => zone.id === edge.to || zone.nodes.includes(edge.to)).map((zone) => zone.id)
       const others = [
-        ...Object.entries(zones).filter(([id]) => id !== edge.to),
+        ...Object.entries(zones).filter(([id]) => !holding.includes(id)),
         ...Object.entries(nodes).filter(([id]) => !inside.includes(id)),
       ].map(([, box]) => box)
-      return [edgeKey(edge), request(from, zones[edge.to]!, others)]
+      return [edgeKey(edge), aroundTo(from, toNode ?? zones[edge.to]!, everything, others)]
     }),
   )
 
@@ -109,6 +110,15 @@ export function layout(spec: DiagramSpec, name: LayoutName): Drawn {
     zones: mapValues(zones, move),
     edges: mapValues(edges, (line) => line.map(shift)),
   }
+}
+
+/**
+ * The way a packet takes when it's stopped at a part rather than let in, as a
+ * refusal or a step that is down stops it: it ends on the border it arrives
+ * through, short of a node's centre. A way to a system already ends there.
+ */
+export function stoppedAt(spec: DiagramSpec, way: readonly Point[], to: string): readonly Point[] {
+  return spec.nodes.includes(to) ? way.slice(0, -1) : way
 }
 
 /**

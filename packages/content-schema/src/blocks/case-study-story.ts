@@ -139,6 +139,8 @@ export const caseStudyBlock = defineBlock({
       options: [
         { value: '', label: 'None' },
         { value: 'publish-pipeline', label: 'How a publish reaches the page' },
+        { value: 'judging-queue', label: 'Proof App: judging on a queue' },
+        { value: 'api-contract', label: 'Nova Prism: the API contract' },
       ],
     },
     { field: 'diagramCaption', control: 'text', label: 'Diagram caption', help: 'One line under the drawing.' },

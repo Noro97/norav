@@ -23,6 +23,12 @@ export interface EdgeSpec {
   to: string
   /** A request and its answer, drawn dashed, rather than the flow itself. */
   request?: boolean
+  /**
+   * To a node, run through the lane right of everything, as a line to a whole
+   * system does, rather than straight or through the gap between columns: for
+   * a line back up a column that would cross the steps between.
+   */
+  around?: boolean
 }
 
 /** A box drawn around some nodes, named in the drawing: the system they run in. */
@@ -45,8 +51,16 @@ export interface LayoutSpec {
 export interface ScenarioSpec {
   id: string
   stops: readonly string[]
-  /** A zone that is down for the whole run. A packet sent to it is lost at its edge. */
+  /**
+   * A zone or a node that is down for the whole run. A packet sent to it is
+   * lost at its edge, so `stops` end there.
+   */
   down?: string
+  /**
+   * Where the run carries on after the loss, as something else takes over:
+   * stops along arrows again, from a stop the lost packet never reached.
+   */
+  resume?: readonly string[]
   /** The last stop refuses the packet. */
   refused?: boolean
   /** What stays lit once the run is over. */

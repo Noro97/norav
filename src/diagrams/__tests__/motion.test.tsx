@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { motion } from '@norav/design-tokens'
 import { Diagram } from '../kit/Diagram'
-import { last, layout, ways, type LayoutName } from '../kit/layout'
+import { centre, last, layout, ways, type LayoutName } from '../kit/layout'
 import { start } from '../kit/motion'
 import { DIAGRAMS } from '../registry'
 
@@ -178,6 +178,12 @@ describe('the diagram in full', () => {
     const mark = root.querySelector('svg[data-layout="narrow"] [data-mark="invalid"]')
     expect(endOpacity(running().find((animation) => animation.target === mark)!)).toBe(1)
     expect(litAtEnd(root)).toEqual(['validate'])
+
+    const drawn = layout(spec, 'narrow')
+    const transforms = packetRun()!.keyframes.map((frame) => frame.transform)
+    const border = last(drawn.edges['edit>validate']!)!
+    expect(transforms).not.toContain(`translate(${centre(drawn.nodes.validate!).x}px, ${centre(drawn.nodes.validate!).y}px)`)
+    expect(last(transforms)).toBe(`translate(${border.x}px, ${border.y}px)`)
   })
 
   it('cuts the CMS, loses the request at its edge, and the page still paints', () => {
@@ -333,5 +339,80 @@ describe('the diagram, gentle', () => {
     expect(litAtEnd(root)).toEqual(['bake'])
     const cut = root.querySelector('svg[data-layout="narrow"] [data-cut="cms"]')
     expect(endOpacity(running().filter((animation) => animation.target === cut).pop()!)).toBeGreaterThan(0)
+  })
+})
+
+describe('a run lost at a step, then carried on by something else', () => {
+  const queue = DIAGRAMS['judging-queue']
+  const WORDS = queue.labels.en
+  const drop = queue.spec.scenarios.find((scenario) => scenario.id === 'drop-realtime')!
+  const drawn = layout(queue.spec, 'narrow')
+  const place = (point: { x: number; y: number }) => `translate(${point.x}px, ${point.y}px)`
+  const border = place(last(drawn.edges['verdict>realtime']!)!)
+  const phone = place(centre(drawn.nodes['phone-again']!))
+
+  function queueDrawing() {
+    const { container } = render(<Diagram spec={queue.spec} labels={WORDS} caption="Judging on a queue" load={never} />)
+    return narrow(container as HTMLElement)
+  }
+  const pressDrop = () => fireEvent.click(screen.getByRole('button', { name: WORDS.scenarios['drop-realtime'] }))
+  const markOf = (root: HTMLElement) => root.querySelector(`svg[data-layout="narrow"] [data-mark="${drop.id}"]`)
+  const latestOf = (target: Element | null) => running().filter((animation) => animation.target === target).pop()
+
+  it('in full, loses the packet at the border of the step that is down and sends it on, unseen between, from where the run carries on', () => {
+    const root = queueDrawing()
+    start(root, { mode: 'full' }).play()
+
+    pressDrop()
+
+    const frames = packetRun()!.keyframes
+    expect(frames.map((frame) => frame.transform)).not.toContain(place(centre(drawn.nodes.realtime!)))
+    const lost = frames.findIndex((frame) => frame.transform === border)
+    expect(lost).toBeGreaterThan(0)
+    const leaving = frames.findIndex((frame, index) => index > lost && frame.transform !== border)
+    expect(frames[leaving - 1]).toMatchObject({ transform: border, opacity: 0 })
+    expect(frames[leaving]).toMatchObject({ transform: phone, opacity: 0 })
+
+    const after = frames.slice(leaving).map((frame) => frame.transform)
+    const verdict = after.indexOf(place(centre(drawn.nodes.verdict!)))
+    expect(verdict).toBeGreaterThan(0)
+    expect(after.indexOf(phone, verdict)).toBeGreaterThan(verdict)
+    expect(endOpacity(packetRun()!)).toBe(0)
+
+    const mark = latestOf(markOf(root))!
+    const shownAt = mark.keyframes.find((frame) => frame.opacity === 1)!.offset!
+    expect(shownAt).toBeLessThanOrEqual(frames[leaving]!.offset!)
+    expect(endOpacity(mark)).toBe(1)
+    expect(endOpacity(latestOf(root.querySelector('svg[data-layout="narrow"] [data-cut="realtime"]'))!)).toBeGreaterThan(0)
+
+    packetRun()!.finish()
+    expect(live(root)).toHaveTextContent(WORDS.outcomes['drop-realtime']!)
+    expect(litAtEnd(root)).toEqual(['phone-again'])
+  })
+
+  it('gently, crosses the loss out at its step and goes on through the steps that carry the run, then starts over', () => {
+    const root = queueDrawing()
+    start(root, { mode: 'gentle' }).play()
+
+    drop.stops.slice(0, -1).forEach(pressDrop)
+    expect(latestOf(markOf(root))).toBeUndefined()
+
+    pressDrop()
+    expect(litAtEnd(root)).toEqual(['realtime'])
+    expect(live(root)).toHaveTextContent(WORDS.nodes.realtime!)
+    expect(endOpacity(latestOf(markOf(root))!)).toBe(1)
+
+    pressDrop()
+    expect(litAtEnd(root)).toEqual(['phone-again'])
+    expect(endOpacity(latestOf(markOf(root))!)).toBe(1)
+
+    drop.resume!.slice(1).forEach(pressDrop)
+    expect(litAtEnd(root)).toEqual(['phone-again'])
+    expect(live(root)).toHaveTextContent(`${WORDS.nodes['phone-again']}. ${WORDS.outcomes['drop-realtime']}`)
+
+    pressDrop()
+    expect(litAtEnd(root)).toEqual(['phone'])
+    expect(latestOf(markOf(root))).toBeUndefined()
+    expect(animations.some(moves)).toBe(false)
   })
 })

@@ -1780,6 +1780,121 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0046: the queue and contract diagrams
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0046_the_queue_and_contract_diagrams.sql'), 'utf8')
+  const STUDIES = {
+    'work/proof': {
+      diagram: 'judging-queue',
+      en: 'How the phone gets its verdict, before and after the queue',
+      ru: 'Как телефон получает вердикт: до очереди и после',
+    },
+    'work/nova-prism': {
+      diagram: 'api-contract',
+      en: 'The contract the API registers its routes from',
+      ru: 'Контракт, по которому API регистрирует маршруты',
+    },
+  }
+  const KEYS = ['diagram', 'diagramCaption']
+  // Every case study's rows, keyed "slug locale", so the other studies can be checked untouched.
+  const rows = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `select p.slug, t.locale, t.content
+             from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+            where b.type = 'case_study' and b.deleted_at is null and t.locale in ('en', 'ru')
+            order by p.slug, t.locale`,
+        )
+      ).rows.map((row) => [`${row.slug} ${row.locale}`, row.content]),
+    )
+  const without = (content, ...keys) => Object.fromEntries(Object.entries(content).filter(([key]) => !keys.includes(key)))
+  const studyRow = (slug, locale) => `${slug} ${locale}`
+
+  const before = await rows()
+  await db.exec(file)
+  const after = await rows()
+
+  for (const [slug, study] of Object.entries(STUDIES)) {
+    const [en, ru] = [after[studyRow(slug, 'en')], after[studyRow(slug, 'ru')]]
+    const [wasEn, wasRu] = [before[studyRow(slug, 'en')], before[studyRow(slug, 'ru')]]
+    check(
+      `${slug}: both rows are there, and neither named a diagram before`,
+      Boolean(wasEn && wasRu) && !('diagram' in wasEn) && !('diagram' in wasRu) && !wasEn.diagramCaption && !wasRu.diagramCaption,
+      JSON.stringify([wasEn?.diagram, wasRu?.diagram]),
+    )
+    check(
+      `${slug}: English names ${study.diagram} and captions it`,
+      en?.diagram === study.diagram && en?.diagramCaption === study.en,
+      JSON.stringify([en?.diagram, en?.diagramCaption]),
+    )
+    check(
+      `${slug}: Russian captions it and leaves the drawing to English`,
+      Boolean(ru) && !('diagram' in ru) && ru.diagramCaption === study.ru,
+      JSON.stringify(ru),
+    )
+  }
+  check(
+    'every other field, and every other case study, is untouched',
+    Object.keys(after).length === Object.keys(before).length &&
+      Object.entries(before).every(([key, content]) => {
+        const studied = key.split(' ')[0] in STUDIES
+        return studied
+          ? JSON.stringify(without(after[key], ...KEYS)) === JSON.stringify(without(content, ...KEYS))
+          : JSON.stringify(after[key]) === JSON.stringify(content)
+      }),
+  )
+
+  await db.exec(
+    `update block_translations t set content = t.content || '{"diagramCaption": "Edited since"}'
+       from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'work/nova-prism' and b.type = 'case_study' and t.locale = 'ru'`,
+  )
+  const edited = await rows()
+  await db.exec(file)
+  check('a second run changes nothing, an edit made since included', JSON.stringify(await rows()) === JSON.stringify(edited))
+
+  await db.exec(
+    `update block_translations t set content = (t.content - 'diagram') || '{"diagramCaption": "Typed first"}'
+       from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'work/proof' and b.type = 'case_study' and t.locale = 'en'`,
+  )
+  await db.exec(file)
+  const typed = (await rows())[studyRow('work/proof', 'en')]
+  check(
+    'an English caption typed before the run is kept, and the drawing is still named',
+    typed.diagram === 'judging-queue' && typed.diagramCaption === 'Typed first',
+    JSON.stringify([typed.diagram, typed.diagramCaption]),
+  )
+
+  await db.exec(
+    `update block_translations t set content = t.content || '{"diagram": "publish-pipeline"}'
+       from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'work/nova-prism' and b.type = 'case_study' and t.locale = 'en'`,
+  )
+  await db.exec(file)
+  const chosen = (await rows())[studyRow('work/nova-prism', 'en')]
+  check('a drawing chosen before the run is kept', chosen.diagram === 'publish-pipeline', chosen.diagram)
+
+  const {
+    rows: [gone],
+  } = await db.query(
+    `insert into blocks (page_id, type, position, deleted_at)
+     select id, 'case_study', 9000, now() from pages where slug = 'work/proof' returning id`,
+  )
+  await db.query(`insert into block_translations (block_id, locale, content) values ($1, 'en', '{}'::jsonb), ($1, 'ru', '{}'::jsonb)`, [gone.id])
+  await db.exec(file)
+  const left = (await db.query(`select content from block_translations where block_id = $1`, [gone.id])).rows
+  check(
+    'a deleted case study on the same page is left alone',
+    left.length === 2 && left.every((row) => JSON.stringify(row.content) === '{}'),
+    JSON.stringify(left),
+  )
+  await db.query(`delete from blocks where id = $1`, [gone.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

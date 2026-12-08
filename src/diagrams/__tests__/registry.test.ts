@@ -49,12 +49,31 @@ describe.each(Object.entries(DIAGRAMS))('the %s diagram', (id, { spec, labels })
   it('runs every scenario along its arrows, and ends each the way it says', () => {
     for (const scenario of spec.scenarios) {
       expect(scenario.stops.length).toBeGreaterThan(1)
-      scenario.stops.slice(1).forEach((stop, index) => expect(joined).toContain(`${scenario.stops[index]}>${stop}`))
+      for (const stops of [scenario.stops, scenario.resume ?? []]) {
+        stops.slice(1).forEach((stop, index) => expect(joined).toContain(`${stops[index]}>${stop}`))
+      }
       for (const kept of scenario.keep) expect(parts).toContain(kept)
       const end = scenario.stops[scenario.stops.length - 1]!
       if (scenario.refused) expect(spec.nodes).toContain(end)
-      if (scenario.down) expect(end).toBe(scenario.down)
+      if (scenario.down) {
+        expect(parts).toContain(scenario.down)
+        expect(end).toBe(scenario.down)
+      }
+      expect(Boolean(scenario.refused && scenario.down), `${scenario.id} is refused or lost, not both`).toBe(false)
     }
+  })
+
+  it('carries a run on only after a loss, and never back through what was lost', () => {
+    for (const scenario of spec.scenarios.filter((each) => each.resume)) {
+      expect(scenario.down).toBeDefined()
+      expect(scenario.resume!.length).toBeGreaterThan(1)
+      expect(scenario.resume).not.toContain(scenario.down)
+      expect(scenario.keep).not.toContain(scenario.down)
+    }
+  })
+
+  it('runs a line through the lane only between two nodes', () => {
+    for (const edge of spec.edges.filter((each) => each.around)) expect(spec.nodes).toContain(edge.to)
   })
 
   it.each(LOCALES)('has every word it draws in %s, and no other', (locale) => {

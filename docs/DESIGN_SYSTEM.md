@@ -360,6 +360,17 @@ a `case_study` row names to both, and an id it doesn't know draws nothing.
   the gentle form each press lights the next stop over `quick` and says its
   name. Its chunk is `diagrams-motion-<hash>.js`, within the diagrams budget of
   12 KB gzip, and `chunks:check` keeps `src/diagrams/` off the first page.
+- A run is `stops` along arrows. Its last stop can refuse it, or be `down`, a
+  whole system or a single step, which is cut. Either way the packet is
+  stopped on the border it arrives through, under a cross, so a cross never
+  sits on a name. `resume` carries a lost run on from elsewhere, as a fallback
+  does: the packet fades where it was lost and shows again at the first stop
+  of `resume`, and the gentle form steps on through it. An edge marked
+  `around` runs through the lane right of the drawing, for a line back up a
+  column, such as a poll, that would otherwise cross the steps between.
+  `layout.test.ts` holds every diagram, in both layouts, to the same rules: no
+  line along another, through a node it doesn't join or across a system's name
+  in either language, and each drawing within 272 px narrow and 688 px wide.
 - A new diagram is a spec, its words, a line in `registry.ts` and an id in
   `packages/content-schema/src/diagrams.ts`. `registry.test.ts` checks each one
   against its spec, in both languages.

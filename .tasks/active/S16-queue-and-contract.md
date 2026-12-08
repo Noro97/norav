@@ -1,0 +1,48 @@
+# S16: The queue and the contract
+
+**Status:** in progress, started 2026-12-08.
+**Origin:** `docs/plan/prompts/S16-queue-and-contract.md`. `start_session` isn't available in the VS Code extension, so the owner asked S15's conversation to run it, in its own worktree.
+**Branch:** `claude/s16-queue-and-contract`, from `main` at e14e6c6 (PR #174).
+**Production at the start:** 45 migrations, version 37, published 2026-12-08 15:39 UTC (`api/health`).
+
+## What's being done
+
+1. Proof App's diagram, `judging-queue`: at first and now, side by side. At first, one request waits for Gemini and Supabase cuts it off with HTTP 546. Now, a pending row, a trigger, a pgmq job, a worker, Gemini, the verdict over Realtime, and polling when Realtime drops. Buttons: Before, After, Drop Realtime.
+2. Nova Prism's diagram, `api-contract`: the contract in the middle, 70 operations and 25 events, the API's routes registered from it, and the test that calls every operation. "Add a route outside the contract" is refused at the contract.
+3. The kit, only where these need it: a line to a node through the lane, a node that is down, and a run that carries on after a loss.
+4. Migration 0046 in the code PR: each study's `diagram` in its English row and `diagramCaption` in both, only where unset.
+5. The code PR without the label, the owner's copy review (G3), the merge, the publish and the snapshot PR.
+
+## How it'll be verified
+
+- Tests first for the kit's additions, both specs against the registry's checks in both languages, and the motion's full and gentle forms on a run that carries on after a loss.
+- `tsc`, lint, tests, the Vercel-like build, `size:check`, `chunks:check`, `prerender:check`; `npm --prefix db test`; the schema and CMS tests and builds, since `DIAGRAM_IDS` is shared.
+- Version 37 renders as before: no drawing on either page.
+- With 0046's content patched into a local build: both pages' prerender holds the whole drawing; `motion:check` on `/work/proof`, `/ru/work/proof`, `/work/nova-prism` and `/ru/work/nova-prism` at 1440, 768, 375 and 320 px, reduced motion on and off, plain and with the diagrams chunk held 3 s.
+- Russian labels at 320 and 375 px; `/ecc:code-review`, `/ecc:react-review`, and `ecc:security-reviewer` for the migration.
+
+## Done so far
+
+- The kit:
+  - `EdgeSpec.around`: a line to a node through the lane right of the drawing, for Proof's poll back up the column.
+  - `down` can name a single step; its `Cut` takes the node's radius.
+  - `ScenarioSpec.resume`: the packet fades where it was lost and shows again where the fallback starts; the gentle form steps on through it.
+  - Every cross now sits where its packet is stopped, on the border it arrives through (`stoppedAt` in `layout.ts`), for a refusal as for a loss.
+  - A new layout test keeps lines off each zone's name and the name inside its zone, in both languages.
+- The diagrams: `judging-queue` and `api-contract`, with EN and RU words, in `registry.ts` and `DIAGRAM_IDS`. The CMS select lists both.
+- Migration 0046 and its test block. `ecc:security-reviewer` found nothing CRITICAL or HIGH. Two cases were added from its LOW findings: a drawing chosen before the run is kept, and a deleted case study is left alone.
+- Checks:
+  - Site: 767 tests, `tsc`, lint, the Vercel-like build, `size:check`, `chunks:check` (diagrams 2.1 of 12 KB gzip) and `prerender:check`.
+  - Schema: 267 checks. CMS: typecheck, 165 tests and the build.
+  - Version 37 renders as before.
+  - With 0046 patched into a local build:
+    - the prerender holds both full drawings;
+    - `motion:check` on Proof, Nova Prism and norav in EN and RU, at four widths, with reduced motion on and off: 48 of 48, plain and with the chunk held 3 s.
+- `/ecc:code-review` approved, with two LOW notes. `/ecc:react-review` found nothing CRITICAL or HIGH. Its fixes: `marks()` names a missing line, `Cut` asks the spec whether an id is a step, and the tests read a cross's centre from its stroke.
+
+## Decided
+
+- **A refusal's cross moved from inside the node to its border.** At 320 px the old cross overlapped "70 operations" by 3 px (EN) and "70 операций" by 1 px (RU). The narrow drawing is already at its 272 px limit, so the node can't widen. One rule now places every cross, and none can land on a name. This also changes the live "Invalid block" run on /work/norav: its cross now sits on Validate's border.
+- **The Proof caption doesn't repeat decision 01's title.** The drawing sits between the Problem and the decisions, so "Judge the video on a queue, not in the request" follows it.
+- **The arrow from "25 events" to Socket.IO stays.** The page says one typed file "describes all 25 Socket.IO events". Registration is claimed, as the page claims it, only for REST routes.
+- **The early layout shifts on /work/nova-prism (up to 0.0306) and /work/norav (up to 0.0136) aren't from this change.** `motion:check` measures the same values on production version 37. So does Proof's 0.0048 at 320 px.
