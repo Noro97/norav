@@ -151,5 +151,15 @@ jobs:
           # The app stops watching a closed PR, so a comment right before the merge never
           # reached the session. The session may merge first once it's awake.
           sleep 120
-          gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA" ||
-            [ "$(gh pr view "$PR" --json state --jq .state)" = "MERGED" ]
+
+          # GitHub's API fails now and then ("GraphQL: Something went wrong" on PR #174),
+          # so the merge gets three tries, 30 seconds apart.
+          for attempt in 1 2 3; do
+            if gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"; then exit 0; fi
+            now="$(gh pr view "$PR" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"' || true)"
+            if [ "${now%% *}" = "MERGED" ]; then echo "Already merged."; exit 0; fi
+            if [ -n "$now" ] && [ "$now" != "OPEN $HEAD_SHA" ]; then echo "A newer commit or a closed PR: nothing to merge here."; exit 0; fi
+            echo "Merge attempt $attempt failed."
+            if [ "$attempt" != "3" ]; then sleep 30; fi
+          done
+          exit 1
