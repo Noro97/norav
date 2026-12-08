@@ -46,3 +46,32 @@
 - **The Proof caption doesn't repeat decision 01's title.** The drawing sits between the Problem and the decisions, so "Judge the video on a queue, not in the request" follows it.
 - **The arrow from "25 events" to Socket.IO stays.** The page says one typed file "describes all 25 Socket.IO events". Registration is claimed, as the page claims it, only for REST routes.
 - **The early layout shifts on /work/nova-prism (up to 0.0306) and /work/norav (up to 0.0136) aren't from this change.** `motion:check` measures the same values on production version 37. So does Proof's 0.0048 at 320 px.
+
+## The copy for review (G3)
+
+The steps and the outcomes of Before, After, Register routes, Add a route outside the contract and Run the test are the published case studies' own words, in both languages. The rest is new.
+
+### Proof App, `judging-queue`
+
+| | EN | RU |
+| --- | --- | --- |
+| Caption | How the phone gets its verdict, before and after the queue | Как телефон получает вердикт: до очереди и после |
+| Systems | Before · After | До · После |
+| Buttons | Before · After · Drop Realtime | До · После · Отключить Realtime |
+| Steps, before | Phone → Request → Gemini | Телефон → Запрос → Gemini |
+| Steps, after | Phone → Pending row → Trigger → pgmq job → Worker → Gemini → Verdict → Realtime → Phone, and a dashed poll from Phone to Verdict | Телефон → Строка ожидания → Триггер → Задача pgmq → Воркер → Gemini → Вердикт → Realtime → Телефон |
+| Before shows | The request waited for Gemini, up to 90 seconds, and Supabase cut it off with HTTP 546. | Запрос ждал Gemini до 90 секунд, и Supabase обрывал его с HTTP 546. |
+| After shows | The phone inserts a pending row. A trigger puts a job on a pgmq queue, a worker calls Gemini, and the verdict comes back over Realtime. | Телефон вставляет строку в статусе ожидания. Триггер ставит задачу в очередь pgmq, воркер вызывает Gemini, а вердикт возвращается через Realtime. |
+| Drop Realtime shows | Realtime drops, and polling brings the verdict back instead. | Realtime обрывается, и вердикт возвращает опрос. |
+
+### Nova Prism, `api-contract`
+
+| | EN | RU |
+| --- | --- | --- |
+| Caption | The contract the API registers its routes from | Контракт, по которому API регистрирует маршруты |
+| Systems | Contract · API | Контракт · API |
+| Steps | Test → 70 operations → Routes; 25 events → Socket.IO | Тест → 70 операций → Маршруты; 25 событий → Socket.IO |
+| Buttons | Register routes · Add a route outside the contract · Run the test | Зарегистрировать маршруты · Добавить маршрут вне контракта · Запустить тест |
+| Register routes shows | The API registers its routes from the contract. | API регистрирует маршруты по контракту. |
+| Outside shows | The API refuses a route that isn't in the contract. | API отказывается регистрировать маршрут, которого нет в контракте. |
+| Run the test shows | A test fails unless every operation is registered and has been called successfully. | Тест падает, если хоть одна операция не зарегистрирована или ни разу не была успешно вызвана. |
