@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import type { z } from 'zod'
 import { getBlockDefinition, validateBlockContent } from '../blocks'
+import { pickLocalized } from '../define-block'
+import { DIAGRAM_IDS } from '../diagrams'
+import { mergeLocale } from '../locales'
 
 const definition = getBlockDefinition('case_study')!
 const figure = { image: 'media:x', alt: 'What it shows' }
@@ -57,7 +61,45 @@ describe('the case_study block', () => {
 
   it('has a form input for every field', () => {
     const inForm = definition.form.map((field) => field.field).sort()
-    expect(inForm).toEqual(Object.keys(definition.defaults.content as object).sort())
+    expect(inForm).toEqual(Object.keys((definition.content as z.ZodObject).shape).sort())
+  })
+
+  it('parses a row with no diagram, as every row published before the field is', () => {
+    const result = validateBlockContent('case_study', {})
+    expect(result.ok && result.data).not.toHaveProperty('diagram')
+    expect(result.ok && result.data).toHaveProperty('diagramCaption', '')
+  })
+
+  it('keeps a caption written only in Russian, because English always has the key', () => {
+    const english = validateBlockContent('case_study', { diagram: 'publish-pipeline' })
+    const merged = mergeLocale(english.ok && english.data, { diagramCaption: 'Как публикация попадает на страницу' })
+    expect(merged).toMatchObject({ diagram: 'publish-pipeline', diagramCaption: 'Как публикация попадает на страницу' })
+  })
+
+  it('takes a diagram the kit draws, with its caption', () => {
+    const result = validateBlockContent('case_study', { diagram: 'publish-pipeline', diagramCaption: 'How a publish reaches the page' })
+    expect(result.ok && result.data).toMatchObject({ diagram: 'publish-pipeline', diagramCaption: 'How a publish reaches the page' })
+  })
+
+  it("reads the form's empty choice as no diagram", () => {
+    const result = validateBlockContent('case_study', { diagram: '' })
+    expect(result.ok).toBe(true)
+    expect(result.ok && (result.data as { diagram?: string }).diagram).toBeUndefined()
+  })
+
+  it("refuses a diagram the kit doesn't draw", () => {
+    expect(validateBlockContent('case_study', { diagram: 'nothing-drawn' }).ok).toBe(false)
+  })
+
+  it('offers every diagram the kit draws in its form, and none', () => {
+    const select = definition.form.find((field) => field.field === 'diagram')!
+    expect(select.control).toBe('select')
+    expect(select.options!.map((option) => option.value)).toEqual(['', ...DIAGRAM_IDS])
+  })
+
+  it('picks the diagram once for every language, and translates its caption', () => {
+    const translated = pickLocalized(definition.form, { diagram: 'publish-pipeline', diagramCaption: 'A caption' })
+    expect(translated).toEqual({ diagramCaption: 'A caption' })
   })
 
   it('marks the video field, so the picker offers videos there and not images', () => {

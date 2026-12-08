@@ -19,6 +19,16 @@ This is the second lesson on how the simulation builds LCP, after 2026-12-05's "
 ### 2026-12-08: Vite's preload helper fetches an entry stylesheet the page doesn't link
 
 A lazy chunk that imports the entry lists the entry's stylesheet among its dependencies. Vite's helper looks for `link[href="…"][rel="stylesheet"]` and adds one when there is none. Deleting the file after inlining it would fail those imports with "Unable to preload CSS". `build.modulePreload.resolveDependencies` can't drop it, because Vite appends the CSS after that hook has run. A `disabled` link satisfies the helper, and Chrome neither fetches nor applies it: check that on a test page before relying on a browser's handling of an attribute.
+### 2026-12-07: The main checkout doesn't follow merges, and a stopped session's work can sit in its worktree
+
+The owner looked for S13 and S14 in the main checkout and found nothing. Its `main` was 35 commits behind `origin/main`, because sessions merge through PRs from their worktrees and nothing pulls the main checkout. Nine finished worktrees were still there, and one of them held S15's kit, uncommitted, on no branch.
+- At the start, `git fetch --prune` and `git rev-list --count main..origin/main`. After a merge, `git -C <main checkout> merge --ff-only origin/main`.
+- Before removing a worktree, read its `git status`. `git worktree remove` without `--force` refuses a dirty one, which is the guard: never add `--force` to get past it.
+- Commit at each green step, so a session that stops at its limit leaves its work on a branch.
+
+### 2026-12-07: Vitest runs what `tsc` refuses
+
+S15's `.at()` calls passed their tests and failed `tsc`, because `tsconfig.json` has `lib: ES2020` and Vitest doesn't type-check. Run `npx tsc --noEmit` with the tests during TDD, not only before the PR.
 
 ### 2026-12-06: CI's gzip reads more than a Mac's
 

@@ -4,6 +4,7 @@ import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
 import { figureFrame } from '@/content/figure-frame'
 import { VideoPlayer } from '@/components/ui/VideoPlayer'
+import { SystemDiagram } from '@/diagrams/SystemDiagram'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyStoryContent } from '@norav/content-schema'
 
@@ -70,8 +71,22 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   useReveal(sectionRef, '.story-part')
 
   if (!block) return null
-  const { sectionLabel, title, description, techStack, context, problem, figures, decisions, outcome, metrics, retro, links } =
-    block.content
+  const {
+    sectionLabel,
+    title,
+    description,
+    techStack,
+    context,
+    problem,
+    diagram,
+    diagramCaption,
+    figures,
+    decisions,
+    outcome,
+    metrics,
+    retro,
+    links,
+  } = block.content
 
   const written = [title, description, context, problem, outcome, retro].some(Boolean)
   const listed = [techStack, figures, decisions, metrics, links].some((rows) => rows.length > 0)
@@ -112,6 +127,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
 
         <Part label={t('caseStudy.context')} text={context} />
         <Part label={t('caseStudy.problem')} text={problem} />
+        <SystemDiagram id={diagram} caption={diagramCaption} className="story-part" />
 
         {figures.length > 0 && (
           <div className="grid gap-10 md:grid-cols-3">

@@ -12,11 +12,22 @@ export interface MotionHandle {
   play(): void
   /** Holds the motion where it is. */
   pause(): void
-  /** Ends the motion and leaves the drawing as the server rendered it. */
+  /**
+   * Ends the motion and leaves the drawing as the server rendered it, with every
+   * listener, animation and attribute the motion added gone: `Enhance` stops and
+   * starts a module again when the reader's motion setting changes, and twice on
+   * mount under StrictMode. What `start` took from the static form and hasn't
+   * used yet goes back: a diagram's motion takes `data-ready` off its root and
+   * puts back as `data-pending` a press it hasn't played (`src/diagrams/kit/motion.ts`).
+   */
   stop(): void
 }
 
-/** A motion module, as its lazy chunk exports it. `start` sets the motion up paused. */
+/**
+ * A motion module, as its lazy chunk exports it. `start` sets the motion up
+ * paused. Whatever the static form kept for it, such as a diagram's press made
+ * before the chunk arrived, `start` takes, and the first `play` plays once.
+ */
 export interface MotionModule {
   start(root: HTMLElement, options: { mode: MotionMode }): MotionHandle
 }

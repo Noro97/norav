@@ -9,7 +9,7 @@ You're drawing the other two case studies with S15's kit: Proof App's queue and 
 - `docs/plan/milestone-3.md`: the Proof App and Nova Prism rows
 - `docs/plan/runbook-publish.md`, `docs/plan/facts.md`
 - The published `/work/proof` and `/work/nova-prism` in both snapshots
-- `src/diagrams/` and the pipeline diagram S15 built
+- `src/diagrams/` and the pipeline diagram S15 built, and "Diagrams" in `docs/DESIGN_SYSTEM.md`: a new diagram is a spec, its words, a line in `registry.ts` and an id in the schema's `diagrams.ts`
 
 ## 2. Where we are
 
@@ -39,8 +39,8 @@ You're drawing the other two case studies with S15's kit: Proof App's queue and 
 2. **Nova Prism, the contract.** The contract at the centre, 70 operations and 25 events, the API's routes registered from it. "Add a route outside the contract" is refused at the contract. Gentle: step buttons.
 3. Extend the kit only where these need it, with tests. Keep the diagrams chunk inside its budget, or raise it in the PR with the reason.
 4. **Check** with the `motion-check` procedure at 1440, 768, 375 and 320 px, reduced motion on and off, in English and Russian, with the chunk held back. Both pages' prerendered HTML holds the full static diagram.
-5. **Open the code PR** and merge it. It renders correctly with the content published now.
-6. **Migration 0046** sets each study's `diagram` and `diagramCaption` in `en` and `ru`, with its test block. **Report to me and wait** for the copy review of the captions and button labels, on the finished pages in both languages (G3).
+5. **Migration 0046** sets each study's `diagram` and `diagramCaption` in `en` and `ru`, only where each is unset, with its test block. It goes in the code PR, because `migrate` runs from `main` (S15).
+6. **Open the code PR** without the `merge-when-green` label. It renders correctly with the content published now. **Report to me and wait** for the copy review of the captions, button labels and what each run says, on the finished pages in both languages (G3). Merge after my yes, with the copy as approved.
 7. **Publish** through the runbook, then the snapshot PR.
 
 ## 7. At the end
