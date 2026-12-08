@@ -51,6 +51,8 @@
 
 The steps and the outcomes of Before, After, Register routes, Add a route outside the contract and Run the test are the published case studies' own words, in both languages. The rest is new.
 
+**Approved as written by the owner on 2026-12-08**, every item as recommended: the Proof caption that doesn't repeat decision 01, Before and After, the second step named Phone, Drop Realtime and its outcome, the Nova Prism caption, and its buttons.
+
 ### Proof App, `judging-queue`
 
 | | EN | RU |
