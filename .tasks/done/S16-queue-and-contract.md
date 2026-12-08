@@ -1,6 +1,6 @@
 # S16: The queue and the contract
 
-**Status:** in progress, started 2026-12-08.
+**Status:** done, 2026-12-08. 0046 on production, version 38 live. Code in #176, merged as 6b4b23a; snapshots in the PR that moves this file.
 **Origin:** `docs/plan/prompts/S16-queue-and-contract.md`. `start_session` isn't available in the VS Code extension, so the owner asked S15's conversation to run it, in its own worktree.
 **Branch:** `claude/s16-queue-and-contract`, from `main` at e14e6c6 (PR #174).
 **Production at the start:** 45 migrations, version 37, published 2026-12-08 15:39 UTC (`api/health`).
@@ -39,6 +39,14 @@
     - the prerender holds both full drawings;
     - `motion:check` on Proof, Nova Prism and norav in EN and RU, at four widths, with reduced motion on and off: 48 of 48, plain and with the chunk held 3 s.
 - `/ecc:code-review` approved, with two LOW notes. `/ecc:react-review` found nothing CRITICAL or HIGH. Its fixes: `marks()` names a missing line, `Cut` asks the spec whether an id is a step, and the tests read a cross's centre from its stroke.
+
+## Published
+
+- After #176 merged and both Vercel projects had deployed it, `health` read 45 migrations and version 37: the rollback point.
+- A content backup went to the Desktop, `norav-content-2026-12-08.dump`, without accounts, sessions or the audit log.
+- Rehearsal on a private Postgres restored from it: 0046 applied, and the dry run showed 8 lines, `diagram` and `diagramCaption` on both case studies in both languages, the approved copy, checksum `06c75cf76488…`.
+- On production: 0046 applied, the dry run identical to the rehearsal's but for `pg`'s SSL notice, and version 38 released at 18:12 UTC with that checksum. `health` and the manifest read 38. `rebuild: not_configured`, as expected, so the snapshot PR rebuilds the site.
+- The snapshot PR's Vercel-like build prerenders all three drawings, in both languages; 767 tests, `size:check`, `chunks:check` and `prerender:check` pass.
 
 ## Decided
 

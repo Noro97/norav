@@ -937,6 +937,7 @@
             "retro": "I'd split the engine from the API before adding anything else. Today the price feed, the engine, the sockets and the REST API share one Node process and one SQLite file. That kept it simple to build and to test. It's also the first thing to move if it ever needs a second machine.",
             "title": "Nova Prism",
             "context": "Nova Prism is a trading platform in one pnpm monorepo. A landing site shows live prices. In the client portal, people watch markets, open leveraged positions, set alerts and talk to support. In the host panel, the operator manages clients, balances and live positions. Under all three is one API on Node 24: REST, WebSocket, a trading engine and price feeds.",
+            "diagram": "api-contract",
             "figures": [
               {
                 "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
@@ -1034,7 +1035,7 @@
             ],
             "description": "A trading platform in four apps: a landing site with live prices, a client portal for leveraged trading, a host panel, and the API under them. Fastify and Socket.IO, a trading engine, contracts checked against OpenAPI, and 58 test files.",
             "sectionLabel": "Case study",
-            "diagramCaption": ""
+            "diagramCaption": "The contract the API registers its routes from"
           },
           "anchorId": null,
           "settings": {}
@@ -1091,6 +1092,7 @@
             "retro": "I'd test the database first. The rules that matter most, points, energy and payments, are SQL, and nothing checked them but people using the app. I'd start with the queue and an event-driven worker, instead of meeting the timeout and the quota one at a time. And I'd keep to the core loop until it had real users: seasonal events and a paywall A/B test went in first.",
             "title": "",
             "context": "Proof App is a fitness game inside Telegram. You film a set of squats or push-ups, a model judges it, and you earn points, a streak and a level. I built it alone, from November 2025 to June 2026: the Mini App, the Postgres backend, 16 Edge Functions, and payments in Telegram Stars. It reached a closed beta and went no further. It has no automated tests.",
+            "diagram": "judging-queue",
             "figures": [],
             "metrics": [
               {
@@ -1129,7 +1131,7 @@
             "techStack": [],
             "description": "",
             "sectionLabel": "",
-            "diagramCaption": ""
+            "diagramCaption": "How the phone gets its verdict, before and after the queue"
           },
           "anchorId": null,
           "settings": {}
@@ -1178,8 +1180,8 @@
     }
   ],
   "locale": "en",
-  "version": 37,
-  "checksum": "e324074cfe01f13738726cdfb3c1d3ebb6a638d979a77d7ba4a11d9c0eba2681",
+  "version": 38,
+  "checksum": "06c75cf7648835266a6657b046bd7fa6caa7e2fc7b4cf971e63c955781564be4",
   "settings": {
     "site": {},
     "theme": {
@@ -1903,5 +1905,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-08T15:39:05.449Z"
+  "publishedAt": "2026-12-08T18:12:03.726Z"
 }
