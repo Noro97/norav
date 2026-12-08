@@ -103,6 +103,7 @@ The owner approved every item as recommended on 2026-12-08, so nothing changed. 
 - Rehearsal: the backup restored into a private Postgres, 0045 applied, and it wrote exactly the two `/work/norav` rows. The dry run showed 8 changes: `diagram` and the caption on `/work/norav` in each language, and an empty `diagramCaption` on `/work/nova-prism` and `/work/proof` in each, from the new default, which draws nothing. Checksum `e324074cfe01`.
 - Production: 0045 applied, 45 migrations. The dry run matched the rehearsal's line for line, with the same checksum, and version 37 was released at 15:39 UTC with `rebuild: not_configured`.
 - The snapshot PR bakes version 37. On its build `/work/norav` and `/ru/work/norav` prerender the drawing; `/work/proof` and `/work/nova-prism` have none; `motion:check` reads every line ok with the same shifts as before; the Russian content is 22.8 of 25 KB gzip.
+- After PR #173's deploy, I checked signed out on norav.dev. At 1280 px the wide drawing shows; at an emulated 375 px the narrow one shows, in both languages. The labels fit their boxes, nothing scrolls sideways, the console has no errors, and a press says the outcome in each language. `measure:live`: `/` 0.98 s, `/ru/` 0.95 s. The backup went to the Trash.
 
 ## Left for later
 
