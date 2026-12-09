@@ -156,6 +156,25 @@ describe('LabTeaser', () => {
       expect(plate?.getAttribute('width')).toBeTruthy()
       expect(plate?.getAttribute('height')).toBeTruthy()
       expect(screen.getByText('Generated image').tagName).toBe('FIGCAPTION')
+      // Covered, not removed: the canvas finds its place from the poster's box.
+      expect(container.querySelector('[data-specimen-poster]')?.classList.contains('invisible')).toBe(true)
+    })
+
+    it('gives the drawn poster back when the image fails, before or after the page mounts', () => {
+      withPlate('/assets/plates/lab-v1.webp', 'Generated image')
+      useCollection.mockReturnValue([exhibit('thermal')])
+      const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false)
+      const first = render(<LabTeaser blockId="lab" />)
+      fireEvent.error(first.container.querySelector('.lab-plate img')!)
+      expect(first.container.querySelector('.lab-plate')).toBeNull()
+      expect(first.container.querySelector('[data-specimen-poster]')?.classList.contains('invisible')).toBe(false)
+      first.unmount()
+
+      complete.mockReturnValue(true)
+      vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0)
+      const second = render(<LabTeaser blockId="lab" />)
+      expect(second.container.querySelector('.lab-plate')).toBeNull()
+      expect(second.container.querySelector('[data-specimen-poster]')?.classList.contains('invisible')).toBe(false)
     })
 
     it('is not shown without a caption saying it is generated', () => {
