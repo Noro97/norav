@@ -375,6 +375,40 @@ a `case_study` row names to both, and an id it doesn't know draws nothing.
   `packages/content-schema/src/diagrams.ts`. `registry.test.ts` checks each one
   against its spec, in both languages.
 
+### WebGL
+
+The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
+context per page.
+
+- `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
+  one context, and a second caller gets nothing and keeps its poster.
+  `createStage()` compiles one fragment shader over a full-screen triangle,
+  in parallel where the browser can, caps the pixel ratio at 1.5 and the
+  buffer at 600,000 pixels, and gives the poster back when the context is lost.
+- The poster is the static form. It's drawn in code from the geometry the
+  shader uses (`lab-specimen/geometry.ts`), and it sits in the prerendered HTML
+  in a box the stylesheet reserves. The canvas reads where the poster sits and
+  draws onto it, so the two line up at every width. A published plate covers
+  the drawn poster, which keeps its box.
+- `Enhance` starts it with `when={canRunHeavy}`. It measures its first frames
+  at 1% opacity, which over a poster of the same drawing is as good as unseen:
+  5 to warm up, then 45. It holds when their median is within 20 ms and their
+  90th percentile within 34 ms, and then fades in over `base`. If it doesn't
+  hold, the contour field is measured next, and if that doesn't either, the
+  poster stays. `data-gl` on the box says which one shows. Never measure at
+  opacity 0: Chrome then skips the GPU's work, and every frame seems to hold.
+- It draws only while something changes: the measuring, and the light that
+  eases after a fine pointer. At rest and off screen it asks for no frames.
+- Its chunk is `gl-<file>-<hash>.js`, within the gl budget of 8 KB gzip, and
+  `chunks:check` keeps `src/gl/` off the first page.
+- `motion:check` reads the first screen, and the piece is further down, so
+  check it in the browser. Throttle the network after `load`, scroll to it, and
+  compare the box's rect and the `layout-shift` entries while the chunk comes
+  and after. Force a context loss with `WEBGL_lose_context`, and count
+  `drawArrays` calls at rest. CPU throttling doesn't slow a shader. To see the
+  fallbacks, keep the main thread busy for 30 ms in each frame, or load the GPU
+  with a heavy shader in a visible canvas of its own while the piece measures.
+
 ### The gentle form
 
 Under reduced motion there are fewer and gentler changes, not none.

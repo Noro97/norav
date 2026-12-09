@@ -15,6 +15,8 @@ You're giving each row of the work index a picture of what it leads to: a schema
 - S15 and S16 drew each case study's system with the diagram kit.
 - A spec names no main run. The first run that is neither refused nor down is `publish` (norav), `after` (Proof) and `register` (Nova Prism). Proof's narrow drawing runs to 13 rows, and its wide one to 3 columns by 5 rows, so a schematic is likely to come from the wide layout.
 - The demos are live widgets on `/demos/*`. D12 puts real recordings in its first tier.
+- `LabCard`, in `src/components/sections/LabTeaser.tsx`, already loads its clip only on the first mouse hover or keyboard focus, and never under reduced motion or for a touch. Its tests are in `LabTeaser.test.tsx`. `useHoverClip` can start from it, and the Lab cards can then use the hook.
+- On `/` the work index sits below the first screen, and the first screen is all `motion:check` reads. S17 checked its piece below the fold in the browser instead: "WebGL" in `docs/DESIGN_SYSTEM.md` says how.
 
 ## 3. Goal and principles
 
@@ -25,7 +27,7 @@ You're giving each row of the work index a picture of what it leads to: a schema
 ## 4. Reference
 
 - **ECC:** `ecc:planner`, `tdd-workflow`, `verification-loop`, `/ecc:code-review`, `/ecc:react-review`.
-- **Skills:** `emil-design-eng` (hover frequency, durations), `animation-performance`, `accessibility` (focus, `aria-hidden` on decoration), `break-ui`, `review-animations`, and the `motion-check` procedure.
+- **Skills:** `emil-design-eng` (hover frequency, durations), `animation-performance`, `accessibility` (focus, `aria-hidden` on decoration), `break-ui`, `review-animations`, and the `motion-check` procedure. A worktree has no `.claude/skills/`, which is gitignored, so read a skill there from the main checkout's copy.
 - Recording: headless Chrome as in `RETRO.md`'s tool notes, then `ffmpeg`, which is installed.
 
 ## 5. Rules

@@ -4,6 +4,18 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-09: Map a pointer through a rect read at the event
+
+Every test passed while the Lab specimen's light landed in the wrong place after any scroll. `onPointer` used the box's rect from the last layout, and only a ResizeObserver ran layout, which a scroll never wakes. jsdom's rects never move, so no unit test could see it. Moving the mouse in Chrome after a scroll did, counted through `drawArrays`. Read `getBoundingClientRect()` in the handler, and keep from layout only what a scroll can't change: offsets inside the box and the scale.
+
+### 2026-12-09: A canvas at opacity 0 costs the GPU nothing, so it measures nothing
+
+To stop the specimen swapping for the contour field in view, which `review-animations` counts as a jarring change, it first measured its frames at opacity 0. The code reviewer doubted that, and a test settled it. A heavy shader in Chrome took 50 ms a frame at opacity 1, 16.7 ms at 0 and 50 ms at 0.01. At 0 the compositor skips the layer, and the GPU's work goes with it. So every device would have passed the frame rule. The piece now measures at 0.01. With a heavy shader loading the GPU from a visible canvas beside it, the piece fell back to the poster, as it should. Neither CPU throttling, which left the frames at 16.7 ms, nor a busy main thread tests a GPU: the busy thread tests only the fallback's code path. "WebGL" in `docs/DESIGN_SYSTEM.md` has the procedure.
+
+### 2026-12-09: Don't build while a check reads `dist`
+
+A `motion:check` run that overlapped a rebuild stopped at 14 of its 16 lines and stood there for 15 minutes without an error. Build, then check, and run again any check that overlapped a build. The 2026-11-05 tool notes said the same of edits during a browser check, so this is now a rule under "Commands" in `CLAUDE.md`. Separately, a new worktree has no `.claude/skills/`, because it's gitignored. A skill the plan names, such as `review-animations`, is read from the main checkout's copy.
+
 ### 2026-12-08: What sits beside a label is checked in the browser, at 320 px, in both languages
 
 Every test passed while the refusal cross on Nova Prism's narrow drawing overlapped "70 operations" by 3 px and "70 операций" by 1 px. The layout tests estimate label widths from a per-character size, and `motion:check` fails a label wider than its box, but nothing set the cross against the label. Pressing the button in Chrome at an emulated 320 px showed it, and `getBBox` on the text and the cross measured it in the web font. The narrow drawing was already at its 272 px, so the fix was a rule rather than room: every cross now sits on the border where its packet is stopped, where no label is. Measure any mark, badge or icon that shares a box with text in the browser, at the narrowest width, in each language.
