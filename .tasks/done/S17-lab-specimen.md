@@ -1,6 +1,6 @@
 # S17: The Lab specimen
 
-**Status:** done, 2026-12-09. Nothing ran on production; the site's version 38 is unchanged. Code in the PR that moves this file.
+**Status:** done, 2026-12-09. Nothing ran on production; the site's version 38 is unchanged. Code in PR #179, and the live check in the PR after it.
 **Origin:** `docs/plan/prompts/S17-lab-specimen.md`. `start_session` isn't available in the VS Code extension, so the owner asked S16's conversation to run it, in its own worktree.
 **Branch:** `claude/s17-lab-specimen`, from `main` at ebd9962 (PR #178).
 **Production at the start:** 46 migrations, version 38, published 2026-12-08 18:12 UTC (`api/health`). The Lab teaser has no plate: `plate` and `plateCaption` are empty.
@@ -62,6 +62,17 @@
   | `/ru/` | 100 | 100 | 100 | 100 | 0.79 s | 0.000 | 316 KB |
 
   The baseline read 0.78 and 0.79 s, CLS 0.004 and 0.000, and 279 and 313 KB. Lighthouse never scrolls to the teaser, so no run requested the gl chunk.
+
+## After the merge
+
+- PR #179 merged as 237b09a on 2026-12-09 at 08:22 UTC, with every check green, and Vercel deployed it. `health` still read 46 migrations and version 38.
+- On norav.dev, signed out, `/` and `/ru/` carry the poster in their HTML, and the live entry is the one built locally, `index-ELrOOHBL.js`.
+- In Chrome:
+  - at 1440 px on `/`, no gl request until the box was scrolled into view. Then `data-gl="specimen"`, the canvas at opacity 1 and 819×344;
+  - at an emulated 375 px with DPR 2 on `/ru/`, the same, with the canvas 327×184 on a 490×275 buffer and no sideways scroll.
+
+  The console was empty both times.
+- `measure:live`, two reads: `/` 0.98 and 0.95 s, `/ru/` 0.95 and 0.96 s, all within 1.0 s. After S16 they read 0.98 and 0.94 s, and 1.02 and 1.01 s.
 
 ## Found and fixed while checking
 
