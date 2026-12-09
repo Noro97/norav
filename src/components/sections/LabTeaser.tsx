@@ -3,6 +3,7 @@ import { useBlock, useCollection } from '@/content/ContentProvider'
 import { useReveal } from '@/hooks/useReveal'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { LabContent, LabData, LabTeaserContent, LabTeaserSettings } from '@norav/content-schema'
+import { LabSpecimen } from './lab-specimen/LabSpecimen'
 
 type LabRow = LabData & LabContent
 
@@ -94,50 +95,6 @@ function LabCard({ row }: { row: LabRow }) {
 }
 
 /**
- * A generated atmosphere image behind the heading (D12): never the work, always
- * captioned as generated, so a plate without its caption isn't shown at all.
- * Its black is the page's own background, so it has no edge to frame.
- *
- * It fades in only if it is still loading when the page mounts. One that loaded
- * before, or a page without script, shows it at once.
- */
-function Plate({ src, caption }: { src: string; caption: string }) {
-  const image = useRef<HTMLImageElement>(null)
-
-  useEffect(() => {
-    const element = image.current
-    if (!element || element.complete) return
-    element.classList.add('plate--loading')
-    const shown = () => element.classList.remove('plate--loading')
-    element.addEventListener('load', shown, { once: true })
-    element.addEventListener('error', shown, { once: true })
-    return () => {
-      element.removeEventListener('load', shown)
-      element.removeEventListener('error', shown)
-      shown()
-    }
-  }, [src])
-
-  return (
-    <figure className="lab-plate relative mb-8 md:absolute md:inset-y-0 md:right-0 md:mb-0 md:w-[64%]">
-      <img
-        ref={image}
-        src={src}
-        alt=""
-        width={1600}
-        height={686}
-        loading="lazy"
-        decoding="async"
-        className="aspect-[16/9] w-full object-cover object-[78%_50%] md:aspect-auto md:h-full"
-      />
-      <figcaption className="mt-2 text-right text-caption text-tertiary-ink/55 md:absolute md:bottom-0 md:right-0 md:mt-0">
-        {caption}
-      </figcaption>
-    </figure>
-  )
-}
-
-/**
  * A short look at Creative-Lab, low on the home page: the first few exhibits
  * from the Lab collection and the way into the rest. Craft, shown briefly; it
  * doesn't set the direction (docs/plan, Goal).
@@ -160,8 +117,8 @@ export function LabTeaser({ blockId }: BlockComponentProps) {
   return (
     <section className="relative px-gutter-x py-20 md:py-28">
       <div className="w-full max-w-content mx-auto">
-        <div className={plate ? 'relative md:flex md:min-h-[clamp(16rem,27vw,21.5rem)] md:items-center' : undefined}>
-          {plate && <Plate {...plate} />}
+        <div className="lab-heading">
+          <LabSpecimen plate={plate} />
           <div className="relative max-w-3xl">
             {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
             <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3 text-balance">{content.title}</h2>
