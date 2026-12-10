@@ -78,6 +78,17 @@ describe('useHoverClip', () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
   })
 
+  it('keeps playing while one of hover and focus remains, and stops when both have gone', () => {
+    render(<Card src={SRC} />)
+    fireEvent.focus(screen.getByRole('link'))
+    fireEvent.pointerEnter(card(), { pointerType: 'mouse' })
+    fireEvent.pointerLeave(card(), { pointerType: 'mouse' })
+    expect(HTMLMediaElement.prototype.pause).not.toHaveBeenCalled()
+
+    fireEvent.blur(screen.getByRole('link'))
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
+  })
+
   it('shows the clip only once it plays, and not if the pointer left before it did', () => {
     render(<Card src={SRC} />)
     fireEvent.pointerEnter(card(), { pointerType: 'mouse' })

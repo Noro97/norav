@@ -42,16 +42,21 @@ export interface HoverClip {
  */
 export function useHoverClip(src: string | undefined): HoverClip {
   const ref = useRef<HTMLVideoElement>(null)
+  /** What holds the card now: a pointer over it, focus inside it, or both. */
+  const holding = useRef({ hover: false, focus: false })
   const [mounted, setMounted] = useState(false)
   const [wanted, setWanted] = useState(false)
   const [showing, setShowing] = useState(false)
 
-  const start = () => {
+  const start = (by: 'hover' | 'focus') => {
     if (!src || !mayPlay()) return
+    holding.current = { ...holding.current, [by]: true }
     setMounted(true)
     setWanted(true)
   }
-  const stop = () => {
+  const stop = (by: 'hover' | 'focus') => {
+    holding.current = { ...holding.current, [by]: false }
+    if (holding.current.hover || holding.current.focus) return
     setWanted(false)
     setShowing(false)
   }
@@ -70,11 +75,11 @@ export function useHoverClip(src: string | undefined): HoverClip {
   return {
     triggers: {
       onPointerEnter: (event) => {
-        if (event.pointerType !== 'touch') start()
+        if (event.pointerType !== 'touch') start('hover')
       },
-      onPointerLeave: stop,
-      onFocus: start,
-      onBlur: stop,
+      onPointerLeave: () => stop('hover'),
+      onFocus: () => start('focus'),
+      onBlur: () => stop('focus'),
     },
     mounted,
     showing,
