@@ -2,10 +2,10 @@ import { motion } from '@norav/design-tokens'
 import type { MotionHandle, MotionMode } from '@/motion/types'
 import { diagramFor } from '../registry'
 import type { LayoutName } from './layout'
-import { schedule } from './schedule'
+import { glowFrames, schedule } from './schedule'
 import type { DiagramSpec, ScenarioSpec } from './types'
 
-const { instant, quick, base } = motion.duration
+const { quick } = motion.duration
 const EASE = motion.easing.arrive
 
 /** How far a system that is down fades under its cut. */
@@ -17,17 +17,6 @@ const STILL: MotionHandle = { play() {}, pause() {}, stop() {} }
 function shown(root: Element): SVGSVGElement | undefined {
   const drawings = [...root.querySelectorAll<SVGSVGElement>('svg[data-drawing]')]
   return drawings.find((svg) => getComputedStyle(svg).display !== 'none') ?? drawings[0]
-}
-
-/** A part's outline lights as the packet lands on it and fades after, unless the run keeps it lit. */
-function glowFrames(times: number[], total: number, kept: boolean): Keyframe[] {
-  const frames: Keyframe[] = [{ offset: 0, opacity: 0 }]
-  times.forEach((time, index) => {
-    frames.push({ offset: Math.max(time - instant, 0) / total, opacity: 0, easing: EASE }, { offset: time / total, opacity: 1 })
-    if (!(kept && index === times.length - 1)) frames.push({ offset: Math.min(time + base, total) / total, opacity: 0 })
-  })
-  frames.push({ offset: 1, opacity: kept ? 1 : 0 })
-  return frames
 }
 
 /** Hidden until `time`, then shown over `quick`, and held to the run's end. */

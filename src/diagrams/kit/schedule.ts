@@ -20,6 +20,17 @@ export interface Pace {
   beat: number
 }
 
+/** A part's outline lights as the packet lands on it and fades after, unless the run keeps it lit. */
+export function glowFrames(times: number[], total: number, kept: boolean): Keyframe[] {
+  const frames: Keyframe[] = [{ offset: 0, opacity: 0 }]
+  times.forEach((time, index) => {
+    frames.push({ offset: Math.max(time - instant, 0) / total, opacity: 0, easing: EASE }, { offset: time / total, opacity: 1 })
+    if (!(kept && index === times.length - 1)) frames.push({ offset: Math.min(time + base, total) / total, opacity: 0 })
+  })
+  frames.push({ offset: 1, opacity: kept ? 1 : 0 })
+  return frames
+}
+
 /** A case study's diagram, which a reader asks to run and watches. */
 export const FULL_PACE: Pace = { leg: base, beat: instant }
 
