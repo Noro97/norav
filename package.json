@@ -22,6 +22,7 @@
     "prerender:check": "node scripts/check-prerender.mjs",
     "measure:live": "node scripts/measure-live.mjs",
     "motion:check": "node scripts/motion-check.mjs",
+    "record:demos": "node scripts/record-demos.mjs",
     "lint": "eslint src packages server api vite-api-plugin.ts vite-profile-plugin.ts vite-preview-plugin.ts vite.config.ts --max-warnings=0",
     "preview": "vite preview",
     "test": "vitest run",
