@@ -8,15 +8,15 @@ import type { Box, Point } from './types'
  * without its motion.
  */
 
-const NODE_RADIUS = 8
-const ZONE_RADIUS = 12
+export const NODE_RADIUS = 8
+export const ZONE_RADIUS = 12
 /** Where a zone's name sits inside its top-left corner. */
 const ZONE_NAME = { x: 12, y: 18 }
 const ARROW = { length: 7, half: 3.5 }
 /** Half the stroke of a cross that marks a refusal or a loss. */
 const CROSS = 4
 
-const pathOf = (points: readonly Point[]) => points.map((point, index) => `${index ? 'L' : 'M'}${point.x} ${point.y}`).join('')
+export const pathOf = (points: readonly Point[]) => points.map((point, index) => `${index ? 'L' : 'M'}${point.x} ${point.y}`).join('')
 
 /** A small triangle at the end of a line, pointing the way its last segment runs. */
 function arrowhead(points: readonly Point[]) {
