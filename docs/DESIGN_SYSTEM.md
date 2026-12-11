@@ -400,6 +400,42 @@ box. The rows gain no words.
   the header. A new take gets a new version in its file names, in
   `src/components/sections/workClips.ts`.
 
+### Proof and time
+
+- **A number's proof.** An impact stat with an `href` links to the page that
+  proves it. The whole stat is the link, named by its number, words and
+  source. At rest the source is underlined, or the label when there's no
+  source. On a fine pointer's hover, or keyboard focus, a 1 px `primary-400`
+  line draws down beside the words, from under the number to the source:
+  `scale-y` over `base` with `arrive`, and the underline turns `primary-400`.
+  Under reduced motion the line appears at once. It follows `:focus-visible`,
+  so the focus a click or tap gives draws nothing. A path the app renders is a
+  router `Link`. A stat with no `href` renders as it did before.
+- **The time axis.** `ExperienceTimeline` draws the roles on one axis above
+  the list, from the first role's start to "Present", which is the snapshot's
+  `publishedAt`, never the clock, so the prerendered and hydrated pages agree.
+  `careerAxis()` in `src/content/career.ts` computes each bar's place when the
+  page is built. The HTML carries it as `--a`, `--b` and `--lane`, and
+  `.career-axis` in `src/index.css` places the bars, with no layout script. A
+  month counts from its middle, so roles that hand over meet exactly, and
+  overlapping roles take their own lane. The current role ends in a
+  `secondary-500` dot, the axis's one live mark. From 768 px the axis runs
+  left to right with a tick at each January. Below, it runs top to bottom with
+  the present at the top, as the list does. The axis is `aria-hidden`: the
+  list, with its periods, is what a screen reader reads. With no role dated
+  there is no axis.
+- **Stack to roles.** On `/about`, a stack item that names a tool in some
+  role's stack is a button with `aria-pressed`. Choosing it writes `?tool=`
+  with `replace` and no scroll. It marks each role that used the tool with a
+  `primary-400` rule in the gutter and the tool's name in its stack line,
+  lights its bars and takes the other bars to 30% opacity. Only bars dim, so
+  no text loses contrast. The stack also lists the roles in a polite live
+  region, because the rows are further up the page. The prerendered page is
+  one file for every query, so `?tool=` applies after hydration. Bars change
+  colour and opacity over `quick`, and under reduced motion at once.
+- Tailwind 4's `scale-y-*` sets the CSS `scale` property, so a check reads
+  `getComputedStyle(line).scale`, not `transform`.
+
 ### WebGL
 
 The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
