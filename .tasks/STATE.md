@@ -420,6 +420,8 @@ Details are in `.tasks/done/figure-real-ratio.md`.
 
 The owner asked for ECC in this project, used for every task. It is the `ecc@ecc` plugin at v2.2.3, declared in `.claude/settings.json`, with its `common`, `typescript`, `web` and `react` rules in `.claude/rules/ecc/`. Hooks run on the `standard` profile, with two of them off, and superpowers is off in this project. How to work with it, and where the plan overrides it, is in "ECC" in `CLAUDE.md`. The owner also asked for ECC to keep memory and instructions current: every session now ends with `/ecc:learn-eval`, and "Memory and instructions" in `CLAUDE.md` gives each kind of fact one home. Details are in `.tasks/done/ecc-setup.md`.
 
+On 2026-12-11 the owner approved trimming what ECC loads: eight agents listed instead of 68, and no SessionStart context. Details in `.tasks/done/ecc-trim.md`.
+
 ## Decided 2026-12-03: `user:add` hides the password
 
 - On a terminal it asks twice, because a typo nobody saw would re-password the live account to something nobody knows. Piped input is read once.

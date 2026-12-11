@@ -18,6 +18,7 @@
     "ECC_HOOK_PROFILE": "standard",
     "ECC_DISABLED_HOOKS": "stop:desktop-notify,pre:bash:auto-tmux-dev",
     "ECC_CONTEXT_MONITOR_COST_WARNINGS": "off",
+    "ECC_SESSION_START_CONTEXT": "off",
     "GATEGUARD_EXEMPT_GLOBS": "**,/**",
     "GATEGUARD_BASH_ROUTINE_DISABLED": "1"
   },
