@@ -89,6 +89,35 @@ describe('useHoverClip', () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
   })
 
+  it('stops when the pointer leaves after a click, though the click left focus on the link', () => {
+    render(<Card src={SRC} />)
+    const link = screen.getByRole('link')
+    fireEvent.pointerEnter(card(), { pointerType: 'mouse' })
+    fireEvent.pointerDown(link, { pointerType: 'mouse' })
+    fireEvent.focus(link)
+    fireEvent.pointerUp(link, { pointerType: 'mouse' })
+    fireEvent.pointerLeave(card(), { pointerType: 'mouse' })
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
+  })
+
+  it('loads nothing for a tap that focuses the link, on a laptop with a touch screen', () => {
+    render(<Card src={SRC} />)
+    const link = screen.getByRole('link')
+    fireEvent.pointerDown(link, { pointerType: 'touch' })
+    fireEvent.focus(link)
+    fireEvent.pointerUp(link, { pointerType: 'touch' })
+    expect(clip()).toBeNull()
+  })
+
+  it('still plays for the keyboard after a click elsewhere on the card', () => {
+    render(<Card src={SRC} />)
+    const link = screen.getByRole('link')
+    fireEvent.pointerDown(card(), { pointerType: 'mouse' })
+    fireEvent.pointerUp(card(), { pointerType: 'mouse' })
+    fireEvent.focus(link)
+    expect(clip()).not.toBeNull()
+  })
+
   it('shows the clip only once it plays, and not if the pointer left before it did', () => {
     render(<Card src={SRC} />)
     fireEvent.pointerEnter(card(), { pointerType: 'mouse' })

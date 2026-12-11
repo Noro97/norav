@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { layout } from '../kit/layout'
-import { schedule } from '../kit/schedule'
+import { glowFrames, schedule } from '../kit/schedule'
 import { mainRun, schematicPace } from '../schematic/run'
 import { Schematic } from '../schematic/Schematic'
 import { SPECS } from '../specs'
@@ -42,6 +42,28 @@ describe.each(Object.entries(SPECS))('the %s schematic', (id, spec) => {
     const { total } = schedule(spec, 'wide', run, schematicPace(run))
     expect(total).toBeGreaterThanOrEqual(1500)
     expect(total).toBeLessThanOrEqual(2500)
+  })
+
+  it('lights each part in keyframes the browser accepts, however close its visits come', () => {
+    const run = mainRun(spec)!
+    const { visits, total } = schedule(spec, 'wide', run, schematicPace(run))
+    for (const part of new Set(visits.map((visit) => visit.part))) {
+      const times = visits.filter((visit) => visit.part === part).map((visit) => visit.at)
+      expect(ascending(glowFrames(times, total, false)), part).toBe(true)
+    }
+  })
+})
+
+/** Web Animations throws on keyframes whose offsets go back, which would leave a row that never runs again. */
+const ascending = (frames: Keyframe[]) =>
+  frames.every((frame, index) => index === 0 || (frame.offset ?? 0) >= (frames[index - 1]!.offset ?? 0))
+
+describe('glowFrames', () => {
+  it('keeps a part lit from one visit to the next when the second comes before the first has faded', () => {
+    const frames = glowFrames([500, 700], 2000, false)
+    expect(ascending(frames)).toBe(true)
+    const between = frames.filter((frame) => (frame.offset ?? 0) > 0.25 && (frame.offset ?? 0) < 0.35)
+    expect(between.every((frame) => frame.opacity === 1)).toBe(true)
   })
 })
 

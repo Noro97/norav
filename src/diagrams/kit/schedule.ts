@@ -23,9 +23,16 @@ export interface Pace {
 /** A part's outline lights as the packet lands on it and fades after, unless the run keeps it lit. */
 export function glowFrames(times: number[], total: number, kept: boolean): Keyframe[] {
   const frames: Keyframe[] = [{ offset: 0, opacity: 0 }]
+  let litUntil = 0
   times.forEach((time, index) => {
-    frames.push({ offset: Math.max(time - instant, 0) / total, opacity: 0, easing: EASE }, { offset: time / total, opacity: 1 })
-    if (!(kept && index === times.length - 1)) frames.push({ offset: Math.min(time + base, total) / total, opacity: 0 })
+    const from = Math.max(time - instant, 0)
+    // A visit that comes before the last has faded keeps the part lit through
+    // to it, rather than send the offsets back, which Web Animations refuses.
+    if (from >= litUntil) frames.push({ offset: from / total, opacity: 0, easing: EASE })
+    else frames.pop()
+    frames.push({ offset: time / total, opacity: 1 })
+    litUntil = Math.min(time + base, total)
+    if (!(kept && index === times.length - 1)) frames.push({ offset: litUntil / total, opacity: 0 })
   })
   frames.push({ offset: 1, opacity: kept ? 1 : 0 })
   return frames

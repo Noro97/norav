@@ -1,27 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
-
-interface Connection {
-  saveData?: boolean
-}
-
-/**
- * Asked at the moment someone points or tabs in, not on render: the answer only
- * decides whether a clip loads, and the page's HTML must not depend on it.
- */
-function mayPlay(): boolean {
-  const connection = (navigator as Navigator & { connection?: Connection }).connection
-  return (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    !connection?.saveData
-  )
-}
+import { mayMoveOnHover } from '@/motion/hoverMotion'
 
 export interface HoverClip {
   /** For the element someone points at or tabs into: the card, or the row. */
   triggers: {
     onPointerEnter: (event: PointerEvent) => void
     onPointerLeave: () => void
+    onPointerDown: () => void
+    onPointerUp: () => void
     onFocus: () => void
     onBlur: () => void
   }
@@ -44,12 +30,18 @@ export function useHoverClip(src: string | undefined): HoverClip {
   const ref = useRef<HTMLVideoElement>(null)
   /** What holds the card now: a pointer over it, focus inside it, or both. */
   const holding = useRef({ hover: false, focus: false })
+  /**
+   * Whether a press is under way. The focus a click or a tap gives the link is
+   * not a keyboard reaching it: it would keep a clip playing after the mouse
+   * left, and load one for a tap on a touch screen that also has a trackpad.
+   */
+  const pressing = useRef(false)
   const [mounted, setMounted] = useState(false)
   const [wanted, setWanted] = useState(false)
   const [showing, setShowing] = useState(false)
 
   const start = (by: 'hover' | 'focus') => {
-    if (!src || !mayPlay()) return
+    if (!src || !mayMoveOnHover()) return
     holding.current = { ...holding.current, [by]: true }
     setMounted(true)
     setWanted(true)
@@ -77,8 +69,19 @@ export function useHoverClip(src: string | undefined): HoverClip {
       onPointerEnter: (event) => {
         if (event.pointerType !== 'touch') start('hover')
       },
-      onPointerLeave: () => stop('hover'),
-      onFocus: () => start('focus'),
+      onPointerLeave: () => {
+        pressing.current = false
+        stop('hover')
+      },
+      onPointerDown: () => {
+        pressing.current = true
+      },
+      onPointerUp: () => {
+        pressing.current = false
+      },
+      onFocus: () => {
+        if (!pressing.current) start('focus')
+      },
       onBlur: () => stop('focus'),
     },
     mounted,

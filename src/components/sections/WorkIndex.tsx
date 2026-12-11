@@ -7,6 +7,7 @@ import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
 import { useHoverClip, type HoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
+import { mayMoveOnHover } from '@/motion/hoverMotion'
 import { clipFor, type WorkClip } from './workClips'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
@@ -14,14 +15,6 @@ import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 /** The schematics' motion, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
-/**
- * A schematic runs for a mouse or for keyboard focus, so a touch screen never
- * fetches its motion, and neither does a reader who asked for less motion: the
- * gentle form moves nothing.
- */
-const pointerHovers = () =>
-  window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A row's picture: a 16:10 box that keeps its place whatever it holds, the Lab cards' frame. */
 const PICTURE_BOX =
@@ -74,7 +67,9 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
         </div>
 
         {drawsSchematics ? (
-          <Enhance load={loadSchematicMotion} when={pointerHovers}>
+          // A schematic runs for a mouse or keyboard focus, so a touch screen, a
+          // reader who asked for less motion and one saving data never fetch it.
+          <Enhance load={loadSchematicMotion} when={mayMoveOnHover}>
             {list}
           </Enhance>
         ) : (
