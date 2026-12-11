@@ -36,12 +36,12 @@ You're tying the home page's numbers to their proof, putting the career on one t
 
 ## 6. Tasks in order
 
-1. **Schema**, tests first: each impact stat gains an optional `href`; each experience entry gains optional `start` and `end` as `YYYY-MM`, with `end` absent for the current role. No defaults, so version 36's rows still parse.
-2. **Impact strip.** A number with an `href` is a link to its proof. On hover or focus a line draws from the number toward its source; gentle: the line appears without drawing. Root-relative links stay in the app, as `rendersHere` decides.
+1. **Schema**, tests first: each impact stat gains an optional `href`; each experience entry gains optional `start` and `end` as `YYYY-MM`, with `end` absent for the current role. No defaults, so the published version's rows still parse (38 at S18's end; read it from `api/health`).
+2. **Impact strip.** A number with an `href` is a link to its proof. On hover or focus a line draws from the number toward its source; gentle: the line appears without drawing. S18's `mayMoveOnHover` (`src/motion/hoverMotion.ts`) gates motion that answers a pointer, and `useHoverClip` shows how to ignore the focus a click or tap gives a link. Root-relative links stay in the app, as `rendersHere` decides.
 3. **Time axis.** The timeline draws the roles on one axis from the first role's start to "Present", widths computed at build time and in the prerendered HTML. "Present" is the snapshot's `publishedAt`, never the clock at render time, so hydration matches. Overlapping roles take their own lane. The current role ends in a rust live mark. Below 768 px it's vertical. A screen reader gets the roles as a list with their periods.
 4. **Stack to roles.** Choosing a tool on `/about` highlights the roles whose `stack` names it, and writes `?tool=` to the address so the view can be shared. The page loads with `?tool=` applied. Gentle: the highlight changes with no transition.
 5. **Migration 0047**, data only: each stat's `href` to the page that proves it, and each role's `start` and `end` from `facts.md`, in `en` and `ru`. Its test block, and the mapping recorded in the PR.
-6. **Check** with the `motion-check` procedure at 1440, 768, 375 and 320 px, reduced motion on and off, English and Russian. The code PR renders correctly with version 36, which has none of the new fields. Open it and merge it.
+6. **Check** with the `motion-check` procedure at 1440, 768, 375 and 320 px, reduced motion on and off, English and Russian. The code PR renders correctly with the published version, which has none of the new fields. Open it and merge it.
 7. **Publish** through the runbook, then the snapshot PR.
 
 ## 7. At the end

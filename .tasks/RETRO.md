@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-11: A check that needs images or focus runs in its own Chrome, after a `curl`
+
+Twice the work rows looked empty in the browser pane. A hidden pane never loads lazy images. And twice the `site-built` server on 4173 had died without a word: `curl` read `000`, and every check after that measured an error page. Then keyboard focus seemed not to play a clip, because headless Chrome has no window focus, so `element.focus()` fires no `focus` event. Start every browser check with `curl -s -o /dev/null -w '%{http_code}' localhost:4173`. Restart with `preview_start site-built` on `000`. Run checks that need lazy images or focus over CDP in a Chrome from `scripts/devtools.mjs`, with `Emulation.setFocusEmulationEnabled` on.
+
+### 2026-12-11: Lighthouse on a phone caught a font shift `motion:check` reads as nothing
+
+Lighthouse mobile read CLS 0.029 on `/ru/work/`, while `motion:check` at 375 px read 0.0001. The Russian H1 re-wraps when its Cyrillic face arrives, and localhost serves that face before the first paint. Throttled Lighthouse, and a 412 px emulation against production, both showed the list moving up 45 px at about 1.4 s, on `main` as on the branch. This is the rule under "Commands" in `CLAUDE.md`, hold the file back before calling a shift fixed, applied to fonts. The 2026-12-08 lesson, measure production with the same tool, settled whose shift it was. The fix is a debt line in `STATE.md`.
+
 ### 2026-12-09: Map a pointer through a rect read at the event
 
 Every test passed while the Lab specimen's light landed in the wrong place after any scroll. `onPointer` used the box's rect from the last layout, and only a ResizeObserver ran layout, which a scroll never wakes. jsdom's rects never move, so no unit test could see it. Moving the mouse in Chrome after a scroll did, counted through `drawArrays`. Read `getBoundingClientRect()` in the handler, and keep from layout only what a scroll can't change: offsets inside the box and the scale.

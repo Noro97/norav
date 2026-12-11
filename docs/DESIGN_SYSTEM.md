@@ -490,12 +490,12 @@ depends on what the paint depended on, not on bytes alone.
 
 ### Checking motion
 
-The same steps are the `motion-check` skill on the owner's machine.
-
 1. Build what Vercel ships, after `npm ci`:
    `VITE_CMS_URL=https://cms.norav.dev npm run build`. Then run
    `npm run size:check`, `npm run chunks:check` and `npm run prerender:check`.
-2. Serve it with `site-built` from `.claude/launch.json`.
+2. Serve it with `site-built` from `.claude/launch.json`. The server can die
+   without a word, so before each run check that
+   `curl -s -o /dev/null -w '%{http_code}' localhost:4173` reads 200.
 3. Run `npm run motion:check -- --paths /,/ru/` with the pages the change
    touches. It reads each page at 1440, 1024, 375 and 320 px, with reduced
    motion off and on, in headless Chrome. Run it again with `--hold-ms 3000`,
@@ -522,6 +522,11 @@ The same steps are the `motion-check` skill on the owner's machine.
    `STATE.md`. Each report names its LCP element in `lcp-breakdown-insight`.
 6. Review the motion code with the `review-animations` skill, and record the
    results in the PR.
+
+A check that needs lazy images, a hover or keyboard focus runs over CDP in a
+Chrome from `launchChrome()` in `scripts/devtools.mjs`, not in the browser
+pane, which loads no lazy image while hidden. Turn on
+`Emulation.setFocusEmulationEnabled`, or headless Chrome fires no `focus`.
 
 Without Chrome at its usual macOS path, pass `--chrome`. By hand, DevTools has
 each piece: Rendering emulates `prefers-reduced-motion`, Network blocks or
