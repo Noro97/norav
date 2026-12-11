@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-11: `claude -p` doesn't load a plugin synced from claude.ai
+
+The Vercel plugin comes from the owner's claude.ai account, not from any `settings.json`. The desktop app downloads it under `~/Library/Application Support/Claude/local-agent-mode-sessions/*/*/rpm/plugin_<id>/` and passes it to each session as a plugin folder. A plain headless run doesn't have it, so a measurement there reads 0 characters whatever the setting, and any cut looks like it worked. Pass `--plugin-dir <that folder>`, and run the same command without the change first to see the plugin's text arrive. Find a plugin's folder from its hook file: `find ~/Library/Application\ Support/Claude -name <hook>.mjs`.
+
 ### 2026-12-11: A settings change reaches the desktop app only through the main checkout
 
 PR #185 denied 60 ECC agents and exempted routine commands from GateGuard, and was checked with `claude -p` in its worktree, which reads the worktree's own settings. The desktop app reads `.claude/settings.json` from the main checkout, which was four commits behind, so no session got the change: they still listed 68 agents, and GateGuard still stopped the first command. Pulling the main checkout dropped the 60 agents from a running session at once. Check a settings change in a desktop session after pulling the main checkout: `env | grep <variable>`, or the agent list in its transcript. This is the second time a stale main checkout cost a session, so pulling it is now a rule in `CLAUDE.md`. Also: `skillOverrides` and `Skill(...)` deny rules don't shorten a plugin's skill list.
