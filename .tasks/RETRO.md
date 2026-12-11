@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-11: A settings change reaches the desktop app only through the main checkout
+
+PR #185 denied 60 ECC agents and exempted routine commands from GateGuard, and was checked with `claude -p` in its worktree, which reads the worktree's own settings. The desktop app reads `.claude/settings.json` from the main checkout, which was four commits behind, so no session got the change: they still listed 68 agents, and GateGuard still stopped the first command. Pulling the main checkout dropped the 60 agents from a running session at once. Check a settings change in a desktop session after pulling the main checkout: `env | grep <variable>`, or the agent list in its transcript. This is the second time a stale main checkout cost a session, so pulling it is now a rule in `CLAUDE.md`. Also: `skillOverrides` and `Skill(...)` deny rules don't shorten a plugin's skill list.
+
 ### 2026-12-11: A hook that writes the address is tested on the hash and on the same address
 
 Every unit test passed while choosing a tool on `/about` dropped the hash, and with it a preview token, and while a link to the page the reader was on stopped scrolling to its top. Two review agents found both. react-router's `setSearchParams` navigates to `?query` alone, so the hash goes. The scroll hook had learned to skip a change of the query by remembering the path, and that also skipped a second navigation to the same path. Now `choose` navigates with `{ search, hash }`, and the hook runs on `location.key` and skips only when the path is the same and the query differs. A hook that writes the address gets a test that starts with a hash, and one that navigates to where it already is.
