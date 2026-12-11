@@ -5,6 +5,8 @@ export interface WorkCard {
   title: string
   description: string
   stack: string[]
+  /** The diagram a case study on the page names, which its row draws small. */
+  diagram?: string
 }
 
 interface Described {
@@ -34,7 +36,11 @@ export function workCards(snapshot: Snapshot, pages: string[]): WorkCard[] {
     const stack = Array.isArray(opening?.techStack)
       ? (opening.techStack as { name?: unknown }[]).map((item) => text(item?.name)).filter(Boolean)
       : []
-    cards.push({ page: slug, title, description: text(opening?.description), stack })
+    const diagram = page.blocks
+      .filter((block) => block.type === 'case_study')
+      .map((block) => text((block.content as { diagram?: unknown } | undefined)?.diagram))
+      .find(Boolean)
+    cards.push({ page: slug, title, description: text(opening?.description), stack, ...(diagram ? { diagram } : {}) })
   }
   return cards
 }

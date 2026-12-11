@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useRef } from 'react'
 import { useBlock, useCollection } from '@/content/ContentProvider'
+import { useHoverClip } from '@/hooks/useHoverClip'
 import { useReveal } from '@/hooks/useReveal'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { LabContent, LabData, LabTeaserContent, LabTeaserSettings } from '@norav/content-schema'
@@ -10,49 +11,15 @@ type LabRow = LabData & LabContent
 const LINK = 'text-body-small font-semibold text-primary-400 underline-offset-4 hover:underline'
 
 /**
- * Asked at the moment someone points, not on render: the answer only decides
- * whether a clip loads, and the page's HTML must not depend on it.
- */
-function mayPlay(): boolean {
-  return (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
-
-/**
  * One exhibit: its poster, its name and its line, the whole card one plain link
  * into the Lab. A clip, if it has one, is not on the page until someone points
- * at the card or tabs to it, and it stops when they leave.
+ * at the card or tabs to it, and it stops when they leave (`useHoverClip`).
  */
 function LabCard({ row }: { row: LabRow }) {
-  const video = useRef<HTMLVideoElement>(null)
-  const [mounted, setMounted] = useState(false)
-  const [wanted, setWanted] = useState(false)
-  const [showing, setShowing] = useState(false)
-
-  const start = () => {
-    if (!row.clip || !mayPlay()) return
-    setMounted(true)
-    setWanted(true)
-  }
-  const stop = () => {
-    setWanted(false)
-    setShowing(false)
-  }
-  const onPointerEnter = (event: PointerEvent) => {
-    if (event.pointerType !== 'touch') start()
-  }
-
-  useEffect(() => {
-    const element = video.current
-    if (!element) return
-    if (wanted) void element.play().catch(() => {})
-    else element.pause()
-  }, [wanted, mounted])
+  const clip = useHoverClip(row.clip)
 
   return (
-    <li className="group relative" onPointerEnter={onPointerEnter} onPointerLeave={stop} onFocus={start} onBlur={stop}>
+    <li className="group relative" {...clip.triggers}>
       <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-shade">
         {/* The title names the link, so the picture adds nothing for a screen reader. */}
         <img
@@ -64,9 +31,9 @@ function LabCard({ row }: { row: LabRow }) {
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {mounted && (
+        {clip.mounted && (
           <video
-            ref={video}
+            {...clip.video}
             src={row.clip}
             aria-hidden="true"
             tabIndex={-1}
@@ -74,8 +41,7 @@ function LabCard({ row }: { row: LabRow }) {
             loop
             playsInline
             preload="auto"
-            onPlaying={() => setShowing(wanted)}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${showing ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${clip.showing ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
       </div>

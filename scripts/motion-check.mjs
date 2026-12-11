@@ -14,11 +14,11 @@
 // cms.norav.dev answers only norav.dev's origin, so its GETs are fetched from Node and answered
 // for localhost. Exits 1 on a console error, sideways scroll, or anything on the first screen
 // moving between the two reads.
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { launchChrome, SYSTEM_CHROME } from './devtools.mjs'
 
 const args = Object.fromEntries(
   process.argv.slice(2).flatMap((arg, i, all) => (arg.startsWith('--') ? [[arg.slice(2), all[i + 1]]] : [])),
@@ -29,7 +29,7 @@ const widths = (args.widths ?? '1440,1024,375,320').split(',').map(Number)
 const holdMs = Number(args['hold-ms'] ?? 0)
 const hold = args.hold ?? '/assets/motion-'
 const out = args.out ?? join(tmpdir(), 'motion-check')
-const chrome = args.chrome ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const chrome = args.chrome ?? SYSTEM_CHROME
 /** When the first screen is read, after `load`: past the fonts, before most motion has played. */
 const FIRST_READ_MS = 1500
 /** Long enough for a held chunk's motion to play through after it arrives. */
@@ -65,51 +65,7 @@ if (holdMs > 0) {
   origin = `http://localhost:${proxy.address().port}`
 }
 
-const profile = mkdtempSync(join(tmpdir(), 'motion-check-profile-'))
-const browser = spawn(chrome, [
-  '--headless',
-  '--remote-debugging-port=0',
-  `--user-data-dir=${profile}`,
-  '--no-first-run',
-  '--no-default-browser-check',
-  '--hide-scrollbars',
-  'about:blank',
-])
-const endpoint = await new Promise((resolve, reject) => {
-  let said = ''
-  browser.stderr.on('data', (chunk) => {
-    said += chunk
-    const found = said.match(/DevTools listening on (ws:\/\/\S+)/)
-    if (found) resolve(found[1])
-  })
-  browser.on('error', reject)
-  browser.on('exit', () => reject(new Error(`Chrome exited before it listened:\n${said}`)))
-})
-
-const socket = new WebSocket(endpoint)
-await new Promise((resolve) => socket.addEventListener('open', resolve, { once: true }))
-let lastId = 0
-const pending = new Map()
-const listeners = new Set()
-socket.addEventListener('message', ({ data }) => {
-  const message = JSON.parse(data)
-  const waiting = message.id && pending.get(message.id)
-  if (!waiting) return listeners.forEach((listen) => listen(message))
-  pending.delete(message.id)
-  if (message.error) waiting.reject(new Error(message.error.message))
-  else waiting.resolve(message.result)
-})
-// If Chrome goes away, every call still waiting fails instead of hanging the check.
-socket.addEventListener('close', () => {
-  pending.forEach((waiting) => waiting.reject(new Error('Chrome closed the DevTools connection')))
-  pending.clear()
-})
-const send = (method, params = {}, sessionId) =>
-  new Promise((resolve, reject) => {
-    const id = ++lastId
-    pending.set(id, { resolve, reject })
-    socket.send(JSON.stringify({ id, method, params, sessionId }))
-  })
+const { send, listeners, close } = await launchChrome(chrome)
 
 /** Runs in the page before its own scripts: every layout shift, and the latest LCP element. */
 const OBSERVE = `
@@ -250,12 +206,8 @@ try {
     }
   }
 } finally {
-  socket.close()
   proxy?.close()
-  const exited = new Promise((resolve) => browser.once('exit', resolve))
-  browser.kill()
-  await exited
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 })
+  await close()
 }
 console.log(`Screenshots in ${out}`)
 process.exit(passed ? 0 : 1)
