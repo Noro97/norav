@@ -31,8 +31,8 @@ See "Session rules" in `docs/plan/README.md`.
 | S16 The queue and the contract | Done, 0046 on production, version 38 live. Proof's judging queue and Nova Prism's API contract drawn |
 | S17 The Lab specimen | Done, version 38 unchanged. The WebGL specimen on the Lab teaser, over a drawn poster |
 | S18 The work index comes alive | Done, version 38 unchanged. Schematics on case study rows, recorded clips on live demo rows |
-| S19 Evidence and time | Next |
-| S20 Between pages | Planned |
+| S19 Evidence and time | Done, 0047 on production, version 39 live. Each home number links to its proof, `/about` draws the roles on one time axis, a chosen tool lights its roles |
+| S20 Between pages | Next |
 | S21 Covers, one renderer, translations | Planned |
 | S22 Demo pages | Planned |
 | S23 Terminal, sweep and close | Planned |
@@ -67,8 +67,9 @@ See "Session rules" in `docs/plan/README.md`.
 - **Stylesheets, since S9 (`creative-lab` #3):** the page loads one sorted utilities sheet, 183 KB raw and 49 KB gzip (it was 536 KB and 94 KB). Each exhibit's scoped scene CSS, 290–2,713 B, loads with the exhibit through `withScene` in `packages/catalog/src/catalog.ts`. The public build leaves out the hidden exhibits' sources with `@source not`. Utilities can't be split per exhibit: a later sheet's duplicate class beats an earlier responsive one (see RETRO). `check-exhibits` and `check-public-build` enforce all of this.
 - The Lab's CI runs lint, types, tests, both builds and `check:lab`, which reads the finished public build for `.glb` files and the hidden exhibits' titles. There is no `merge-when-green` there: read the checks and merge by hand with `--match-head-commit`.
 
-## Production, as of 2026-12-08
+## Production, as of 2026-12-11
 
+- `cms.norav.dev/api/health`: 47 migrations of 47, `publishedVersion` 39, published 2026-12-11 09:11 UTC, checksum `2df4c0c42cc8`. Version 39 is S19's, written by 0047: each impact stat's `href` and each experience role's `start` and `end`. No new copy.
 - `cms.norav.dev/api/health`: 46 migrations applied of 46 in the repo, `publishedVersion` 38, published 2026-12-08 18:12 UTC. Checksum `06c75cf76488`. The site bakes version 38, in English and Russian.
 - Version 38 is S16's, written by 0046. `/work/proof`'s case study names `judging-queue`, captioned "How the phone gets its verdict, before and after the queue" and «Как телефон получает вердикт: до очереди и после». `/work/nova-prism`'s names `api-contract`, captioned "The contract the API registers its routes from" and «Контракт, по которому API регистрирует маршруты». The owner approved them, the buttons and what each run says on 2026-12-08. The dry run showed those 8 lines, the same on the rehearsal and on production, with the same checksum.
 - Version 37 is S15's, written by 0045: `/work/norav`'s case study names the publish pipeline diagram, captioned "How a publish reaches the page" and «Как публикация попадает на страницу», approved by the owner on 2026-12-08. The dry run showed 8 lines, the same on the rehearsal and on production, with the same checksum: those 4 and, from the new default, an empty `diagramCaption` on `/work/nova-prism`'s and `/work/proof`'s case studies in both languages, which draws nothing.

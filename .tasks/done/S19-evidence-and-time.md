@@ -23,3 +23,10 @@
 - `tsc`, lint, tests, build, `size:check`, `chunks:check`, `prerender:check`, CMS and schema tests.
 - `motion:check` plain and held, Lighthouse mobile on `/`, `/ru/`, `/about`, `/ru/about`.
 - In the browser with a fixture snapshot that has the new fields, since version 38 has none: the axis at four widths in both languages, `?tool=` on load, the links' targets.
+
+## After the merge
+
+- **The code.** PR #183 merged as 08f944f on 2026-12-11 at 09:10 UTC, every check green.
+- **Production.** Backup `norav-content-2026-12-11.dump`, rehearsal on a restored copy, 0047 applied, and the production dry run identical to the rehearsal's: 34 lines (four hrefs and 13 dates, in `en` and `ru`), checksum `2df4c0c42cc8`. Version 39 released at 09:11:36 UTC; `health` reads 47 migrations and version 39. `rebuild: not_configured`, so the snapshot PR rebuilds the site.
+- **The snapshot build.** JS 103.5 of 104.6 KB gzip, CSS 16.2 of 17.0, Russian content 71.0 of 76.0 KB; 52 lazy chunks within limits; 26 routes prerendered without problems. `/` and `/ru/` carry four proof lines, and `/`, `/ru/`, `/about` and `/ru/about` a two-lane axis with seven bars. `motion:check` with `--hold-ms 3000` passed 32 of 32; the plain run passed 31, the other failing only on a refused fetch of the production manifest from localhost.
+- **Still to do:** `npm run measure:live` after this PR deploys, clicking the proof links on norav.dev in both languages, `/ecc:learn-eval`, and starting S20.
