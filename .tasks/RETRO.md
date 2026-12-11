@@ -4,6 +4,18 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-11: A hook that writes the address is tested on the hash and on the same address
+
+Every unit test passed while choosing a tool on `/about` dropped the hash, and with it a preview token, and while a link to the page the reader was on stopped scrolling to its top. Two review agents found both. react-router's `setSearchParams` navigates to `?query` alone, so the hash goes. The scroll hook had learned to skip a change of the query by remembering the path, and that also skipped a second navigation to the same path. Now `choose` navigates with `{ search, hash }`, and the hook runs on `location.key` and skips only when the path is the same and the query differs. A hook that writes the address gets a test that starts with a hash, and one that navigates to where it already is.
+
+### 2026-12-11: Tailwind 4's `scale-y` is the `scale` property, not `transform`
+
+The first check of the proof line read `transform: none` at rest, mid-hover and fully hovered, which looked like a line that never drew. Tailwind 4 writes `scale-*` to the CSS `scale` property. `getComputedStyle(line).scale` read `1 0`, `1 0.91` at 120 ms and `1`. "Proof and time" in `docs/DESIGN_SYSTEM.md` says so.
+
+### 2026-12-11: The schema tests have only the rows the migrations made
+
+0047's dates checked out on fendr and proof-app and failed on the other five roles, because the test database never had them. Production's older roles came from the first seed, not a migration. A test block for a data migration plants the rows it expects and checks it planted them, as 0034's block does.
+
 ### 2026-12-11: Put `merge-when-green` on the PR when it's opened
 
 S18 opened PR #181 bare, finished a check, then added the label. CI had already started on the open, and its merge job read no label, said "this PR waits" and exited green. A label runs no workflow: `ci.yml` listens to `pull_request` with its default types, and `labeled` isn't one. The PR sat green and open until `gh run rerun <run> --job <merge job>`, which reads the labels afresh. Pass `--label merge-when-green` to `gh pr create`. If a check still has to run first, leave the label off and re-run the merge job once it's added.

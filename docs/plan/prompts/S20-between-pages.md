@@ -17,6 +17,8 @@ You're making the moves between pages feel like one site: real transitions, a 40
 - `useRouterLinks` takes a click only when `rendersHere` says the app can draw the address.
 - The 404 page is `NotFound`, prerendered as `404.html`, with no map of the site.
 - The contact block's published copy says the owner works from Yerevan (UTC+4), remotely, with EU and US hours overlapping. Armenia has no daylight saving time.
+- `useScrollToTopOnNavigate` runs on every navigation (`location.key`) and skips only a change of the query alone, which is how a tool is chosen on `/about` (S19, `useChosenTool`: a `replace` with `preventScrollReset`). Choosing a tool isn't a move between pages, so it gets no page transition either.
+- `useChosenTool` keeps the hash when it writes `?tool=`, because the preview token rides there. `useRouterLinks` still navigates to `pathname + search` and drops it, so a reload after an in-app click in preview shows published content. Decide that while the navigation is open anyway.
 
 ## 3. Goal and principles
 

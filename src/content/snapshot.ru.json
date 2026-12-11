@@ -518,6 +518,7 @@
             "label": "В цифрах",
             "stats": [
               {
+                "href": "/about",
                 "label": "лет на JavaScript и TypeScript",
                 "value": 8,
                 "prefix": "",
@@ -525,6 +526,7 @@
                 "suffix": "+"
               },
               {
+                "href": "/about",
                 "label": "пользователей в месяц в экосистеме моей дизайн-системы",
                 "value": 10,
                 "prefix": "",
@@ -532,6 +534,7 @@
                 "suffix": "M+"
               },
               {
+                "href": "/about",
                 "label": "одновременных сессий без единого рассинхрона состояния",
                 "value": 50,
                 "prefix": "",
@@ -539,6 +542,7 @@
                 "suffix": "K+"
               },
               {
+                "href": "/work/proof",
                 "label": "миграций Postgres, 40+ таблиц с row-level security",
                 "value": 70,
                 "prefix": "",
@@ -1180,8 +1184,8 @@
     }
   ],
   "locale": "ru",
-  "version": 38,
-  "checksum": "06c75cf7648835266a6657b046bd7fa6caa7e2fc7b4cf971e63c955781564be4",
+  "version": 39,
+  "checksum": "2df4c0c42cc814a6ce993886543e1cd9d667db34218ce97ce3bc5bc674de2bc1",
   "settings": {
     "site": {},
     "theme": {
@@ -1610,6 +1614,7 @@
               "name": "Orval"
             }
           ],
+          "start": "2026-09",
           "period": "сен 2026 — сейчас",
           "company": "Fendr (через TIRSoft LLC)",
           "description": "Два веб-приложения в монорепозитории на Turborepo, настроенном с нуля.",
@@ -1630,6 +1635,7 @@
       {
         "id": "999dfae3-70ff-4baf-a22d-396343a0886a",
         "data": {
+          "end": "2026-06",
           "role": "Founder & Fullstack Engineer",
           "type": "Удалённо",
           "image": "",
@@ -1650,6 +1656,7 @@
               "name": "Telegram Mini Apps"
             }
           ],
+          "start": "2025-11",
           "period": "ноя 2025 — июн 2026",
           "company": "Proof App",
           "description": "Фитнес-приложение в Telegram, которое я сделал единственным инженером и довёл до закрытой беты.",
@@ -1670,6 +1677,7 @@
       {
         "id": "cd716ab1-9c35-47af-9863-192b63e09dd8",
         "data": {
+          "end": "2026-02",
           "role": "Lead Frontend Engineer (Fullstack Delivery)",
           "type": "Контракт, удалённо",
           "image": "",
@@ -1687,6 +1695,7 @@
               "name": "REST"
             }
           ],
+          "start": "2025-09",
           "period": "сен 2025 — фев 2026",
           "company": "Vizogen",
           "description": "Мультитенантный AI SaaS-модуль для 500+ корпоративных пользователей.",
@@ -1713,6 +1722,7 @@
       {
         "id": "b3b4a4f9-efb0-4c34-8eeb-7d095f0eaebe",
         "data": {
+          "end": "2025-06",
           "role": "Core Frontend Engineer / UI Architect",
           "type": "Удалённо",
           "image": "",
@@ -1730,6 +1740,7 @@
               "name": "Storybook"
             }
           ],
+          "start": "2024-02",
           "period": "фев 2024 — июн 2025",
           "company": "MTS Web Services",
           "description": "Дизайн-система и платформа микрофронтендов в экосистеме с 10M+ MAU.",
@@ -1753,6 +1764,7 @@
       {
         "id": "87c4f7da-9a42-407a-9925-2b2f0d87c558",
         "data": {
+          "end": "2024-01",
           "role": "Senior Frontend Engineer",
           "type": "Контракт, удалённо",
           "image": "",
@@ -1770,6 +1782,7 @@
               "name": "WebSockets"
             }
           ],
+          "start": "2023-09",
           "period": "сен 2023 — янв 2024",
           "company": "Appfox",
           "description": "Высоконагруженный iGaming-портал на 50K+ одновременных сессий без единого рассинхрона состояния.",
@@ -1793,6 +1806,7 @@
       {
         "id": "b9fe706a-48dc-4cde-afbb-f74c69942b31",
         "data": {
+          "end": "2023-09",
           "role": "Lead Frontend Developer",
           "type": "Ереван",
           "image": "",
@@ -1810,6 +1824,7 @@
               "name": "Node.js"
             }
           ],
+          "start": "2020-05",
           "period": "май 2020 — сен 2023",
           "company": "TIRSoft LLC",
           "description": "Фронтенд-лид в 8+ SaaS-продуктах.",
@@ -1833,6 +1848,7 @@
       {
         "id": "94b5c062-827d-4e98-ba22-ec4d0681c4d3",
         "data": {
+          "end": "2020-05",
           "role": "Frontend Developer",
           "type": "Ереван",
           "image": "",
@@ -1847,6 +1863,7 @@
               "name": "Sass"
             }
           ],
+          "start": "2018-08",
           "period": "авг 2018 — май 2020",
           "company": "TIRSoft LLC",
           "description": "React-интерфейсы для клиентских продуктов.",
@@ -1905,5 +1922,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-08T18:12:03.726Z"
+  "publishedAt": "2026-12-11T09:11:36.345Z"
 }
