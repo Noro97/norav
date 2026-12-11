@@ -375,6 +375,31 @@ a `case_study` row names to both, and an id it doesn't know draws nothing.
   `packages/content-schema/src/diagrams.ts`. `registry.test.ts` checks each one
   against its spec, in both languages.
 
+### Work index pictures
+
+Each row of a work index has a picture under its title, in a 16:10 box the
+page reserves, at most 320 px wide. A row whose page has no picture has no
+box. The rows gain no words.
+
+- A case study's row draws its diagram small, from the same spec, in
+  `<Schematic>`: zones, edges and nodes, no labels, in the HTML. Its motion is
+  a chunk of its own, `src/diagrams/schematic/motion.ts`, loaded through
+  `Enhance` only for a fine pointer without reduced motion or Save-Data
+  (`mayMoveOnHover`). When a mouse comes onto the row, or keyboard focus
+  reaches it, the packet runs the longest run that ends well once, at about
+  two seconds in all, lighting each step it lands on. A tap, reduced motion or
+  Save-Data leaves the drawing still.
+- A live demo's row shows the demo's first frame as a lazy WebP, and plays
+  five seconds of the demo in use while a pointer or keyboard focus is on the
+  row (`useHoverClip`, the Lab cards' hook). The `<video>` isn't in the page
+  until then, and never is for touch, reduced motion or Save-Data. The focus a
+  click or tap gives the row doesn't count as keyboard focus. WebM comes
+  first and MP4 second, each within 400 KB (`workClips.test.ts`).
+- `npm run record:demos` records the clips from the built site in the system
+  Chrome, with real clicks and keys, and cuts each widget out at 16:10 below
+  the header. A new take gets a new version in its file names, in
+  `src/components/sections/workClips.ts`.
+
 ### WebGL
 
 The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
