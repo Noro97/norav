@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
 /**
@@ -12,12 +12,16 @@ import { useLocation, useNavigationType } from 'react-router'
  *
  * Instant, not smooth: the page is smooth-scrolled (index.css), but a reader
  * who has just arrived has nowhere to have come from. Only the path counts —
- * the preview token rides in the hash, and changing it is not a new page.
+ * the preview token rides in the hash, and a tool chosen on About rides in the
+ * query with a replace, which would otherwise read as a navigation.
  */
 export function useScrollToTopOnNavigate() {
   const { pathname } = useLocation()
   const type = useNavigationType()
+  const shown = useRef(pathname)
   useEffect(() => {
+    if (shown.current === pathname) return
+    shown.current = pathname
     if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, type])
 }

@@ -1895,6 +1895,127 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0047: each number links to its proof, and each role has dates
+// ---------------------------------------------------------------------------
+{
+  // It ran before the fixtures and 0034's replay made the strip, so it is
+  // replayed here, then once more. Production's older roles came from the
+  // first seed, not a migration, so the ones missing here are planted first.
+  const file = readFileSync(join(root, 'migrations', '0047_each_number_links_to_its_proof_and_each_role_has_dates.sql'), 'utf8')
+  const PROOF = ['/about', '/about', '/about', '/work/proof']
+  const DATES = {
+    fendr: ['2026-09', undefined],
+    'proof-app': ['2025-11', '2026-06'],
+    vizogen: ['2025-09', '2026-02'],
+    'mts-web-services': ['2024-02', '2025-06'],
+    appfox: ['2023-09', '2024-01'],
+    'tirsoft-lead': ['2020-05', '2023-09'],
+    'tirsoft-frontend': ['2018-08', '2020-05'],
+  }
+  const onStrip = `from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = 'home' and b.type = 'impact_strip' and b.deleted_at is null and t.locale = 'en'`
+  const strip = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `select t.locale, t.content
+             from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+            where p.slug = 'home' and b.type = 'impact_strip' and b.deleted_at is null
+            order by t.locale`,
+        )
+      ).rows.map((row) => [row.locale, row.content]),
+    )
+  // Every live entry's data, keyed "collection slug", so the rest can be checked untouched.
+  const entries = async () =>
+    Object.fromEntries(
+      (await db.query(`select collection, slug, data from entries where deleted_at is null order by collection, slug`)).rows.map(
+        (row) => [`${row.collection} ${row.slug}`, row.data],
+      ),
+    )
+  const omit = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)))
+  const unlinked = (content) => ({ ...content, stats: content.stats.map((stat) => omit(stat, 'href')) })
+
+  await db.query(
+    `insert into entries (collection, slug, position, data)
+     select 'experience', slug, 8000 + place, '{"stack": [{"name": "React"}], "image": ""}'::jsonb
+       from unnest($1::text[]) with ordinality as planted (slug, place)
+      where not exists (select 1 from entries e where e.collection = 'experience' and e.slug = planted.slug and e.deleted_at is null)`,
+    [Object.keys(DATES)],
+  )
+  const [stripBefore, entriesBefore] = [await strip(), await entries()]
+  await db.exec(file)
+  const [stripAfter, entriesAfter] = [await strip(), await entries()]
+
+  check(
+    'the English strip holds its four numbers, none linked yet',
+    stripBefore.en?.stats?.length === 4 && stripBefore.en.stats.every((stat) => !('href' in stat)),
+    JSON.stringify(stripBefore.en?.stats),
+  )
+  check(
+    'each number links to the page that proves it',
+    JSON.stringify(stripAfter.en.stats.map((stat) => stat.href)) === JSON.stringify(PROOF),
+    JSON.stringify(stripAfter.en.stats.map((stat) => stat.href)),
+  )
+  check(
+    'the links go in the English row alone, since `href` is not translated',
+    JSON.stringify(stripAfter.ru) === JSON.stringify(stripBefore.ru),
+    JSON.stringify(stripAfter.ru),
+  )
+  check('every other field of the strip is untouched', JSON.stringify(unlinked(stripAfter.en)) === JSON.stringify(unlinked(stripBefore.en)))
+  for (const [slug, [start, end]] of Object.entries(DATES)) {
+    const [was, now] = [entriesBefore[`experience ${slug}`], entriesAfter[`experience ${slug}`]]
+    check(
+      `${slug}: had no dates, and now runs from ${start} to ${end ?? 'the present'}`,
+      Boolean(was && now) && !('start' in was) && !('end' in was) && now.start === start && (end ? now.end === end : !('end' in now)),
+      JSON.stringify([was?.start, was?.end, now?.start, now?.end]),
+    )
+  }
+  check(
+    'every other field of every entry is untouched',
+    Object.keys(entriesAfter).length === Object.keys(entriesBefore).length &&
+      Object.entries(entriesBefore).every(
+        ([key, data]) => JSON.stringify(omit(entriesAfter[key], 'start', 'end')) === JSON.stringify(data),
+      ),
+  )
+
+  await db.exec(`update block_translations t set content = jsonb_set(t.content, '{stats,1,href}', '""') ${onStrip}`)
+  await db.exec(`update entries set data = (data - 'end') || '{"start": "2025-10"}' where collection = 'experience' and slug = 'vizogen'`)
+  await db.exec(`update entries set data = data || '{"end": "2024-02"}' where collection = 'experience' and slug = 'appfox'`)
+  const edited = JSON.stringify([await strip(), await entries()])
+  await db.exec(file)
+  check(
+    'a second run changes nothing: a link cleared by hand stays cleared, and dates typed by hand are kept',
+    JSON.stringify([await strip(), await entries()]) === edited,
+  )
+
+  await db.exec(
+    `update block_translations t
+        set content = jsonb_set(t.content, '{stats}', (
+              select jsonb_agg(stat - 'href' order by place desc)
+                from jsonb_array_elements(t.content -> 'stats') with ordinality as s (stat, place)))
+       ${onStrip}`,
+  )
+  await db.exec(file)
+  const reordered = (await strip()).en.stats
+  check(
+    'a strip reordered since gets no link meant for another number',
+    JSON.stringify(reordered.map((stat) => stat.value)) === '[70,50,10,8]' && reordered.every((stat) => !('href' in stat)),
+    JSON.stringify(reordered),
+  )
+  await db.query(`update block_translations t set content = $1 ${onStrip}`, [stripAfter.en])
+
+  const {
+    rows: [gone],
+  } = await db.query(
+    `insert into entries (collection, slug, position, data, deleted_at) values ('experience', 'appfox', 9000, '{}', now()) returning id`,
+  )
+  await db.exec(file)
+  const left = (await db.query(`select data from entries where id = $1`, [gone.id])).rows[0]
+  check('a deleted role with the same slug is left alone', JSON.stringify(left?.data) === '{}', JSON.stringify(left))
+  await db.query(`delete from entries where id = $1`, [gone.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

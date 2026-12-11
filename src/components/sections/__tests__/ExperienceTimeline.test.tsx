@@ -1,0 +1,117 @@
+import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ExperienceTimeline } from '../ExperienceTimeline'
+
+const useBlock = vi.hoisted(() => vi.fn())
+const useCollection = vi.hoisted(() => vi.fn())
+vi.mock('@/content/ContentProvider', () => ({
+  useBlock,
+  useCollection,
+  useContent: () => ({ snapshot: { publishedAt: '2026-12-08T18:12:04.061Z' } }),
+}))
+vi.mock('@/content/useProfile', () => ({
+  useProfile: () => ({ skills: [{ group: 'Frontend', items: 'React 19, Next.js 16, Storybook' }] }),
+}))
+
+const role = (slug: string, company: string, period: string, stack: string[], dates: { start?: string; end?: string }) => ({
+  id: slug,
+  slug,
+  data: {
+    role: 'Engineer',
+    company,
+    type: 'Remote',
+    period,
+    description: `${company}, described.`,
+    achievements: [],
+    image: '',
+    stack: stack.map((name) => ({ name })),
+    ...dates,
+  },
+})
+
+const dated = [
+  role('fendr', 'Fendr', 'Sep 2026 — Present', ['React', 'TypeScript'], { start: '2026-09' }),
+  role('proof-app', 'Proof App', 'Nov 2025 — Jun 2026', ['React', 'Supabase'], { start: '2025-11', end: '2026-06' }),
+  role('vizogen', 'Vizogen', 'Sep 2025 — Feb 2026', ['React'], { start: '2025-09', end: '2026-02' }),
+  role('appfox', 'Appfox', 'Sep 2023 — Jan 2024', ['Next.js'], { start: '2023-09', end: '2024-01' }),
+]
+/** Version 38: the same rows, without dates. */
+const undated = dated.map(({ data: { start: _start, end: _end, ...data }, ...rest }) => ({ ...rest, data }))
+
+const block = (compact: boolean) => ({
+  content: { sectionLabel: 'Experience', title: 'Since 2018, role by role.', description: '', linkLabel: 'Full experience' },
+  settings: { compact, linkHref: '/about' },
+  anchorId: 'experience',
+})
+
+const renderAt = (url = '/about') => {
+  const view = render(
+    <MemoryRouter initialEntries={[url]}>
+      <ExperienceTimeline />
+    </MemoryRouter>,
+  )
+  return { ...view, axis: view.container.querySelector('[data-career-axis]') }
+}
+
+describe('ExperienceTimeline', () => {
+  beforeEach(() => {
+    useBlock.mockReturnValue(block(false))
+    useCollection.mockReturnValue(dated)
+  })
+
+  it('lists the roles with their periods, for every reader', () => {
+    renderAt()
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    expect(items).toHaveLength(4)
+    expect(items[0]).toHaveTextContent('Sep 2026 — Present')
+    expect(items[0]).toHaveTextContent('Fendr')
+  })
+
+  it('draws no axis for rows without dates, as version 38 publishes them', () => {
+    useCollection.mockReturnValue(undated)
+    const { axis } = renderAt()
+    expect(axis).toBeNull()
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  })
+
+  it('draws the roles on one axis, for the eye alone, the current one ending in a live mark', () => {
+    const { axis } = renderAt()
+    expect(axis).toHaveAttribute('aria-hidden', 'true')
+    const bars = axis?.querySelectorAll('[data-role]') ?? []
+    expect([...bars].map((bar) => bar.getAttribute('data-role'))).toEqual(['fendr', 'proof-app', 'vizogen', 'appfox'])
+    expect([...bars].filter((bar) => bar.hasAttribute('data-current')).map((bar) => bar.getAttribute('data-role'))).toEqual(['fendr'])
+    expect(axis).toHaveTextContent('2024')
+  })
+
+  it('writes each bar’s place into the page, so the prerendered HTML is final', () => {
+    const { axis } = renderAt()
+    const appfox = axis?.querySelector('[data-role="appfox"]') as HTMLElement
+    expect(appfox.style.getPropertyValue('--a')).toBe('0')
+    expect(Number(appfox.style.getPropertyValue('--b'))).toBeGreaterThan(0)
+    expect(appfox.style.getPropertyValue('--lane')).toBe('0')
+    const proof = axis?.querySelector('[data-role="proof-app"]') as HTMLElement
+    expect(proof.style.getPropertyValue('--lane')).toBe('1')
+  })
+
+  it('draws the axis on the home page too', () => {
+    useBlock.mockReturnValue(block(true))
+    const { axis } = renderAt('/')
+    expect(axis).not.toBeNull()
+  })
+
+  it('marks the roles that used the tool in ?tool=, in the list and on the axis', () => {
+    const { axis } = renderAt('/about?tool=next.js')
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    expect(items.map((item) => item.hasAttribute('data-uses'))).toEqual([false, false, false, true])
+    const lit = axis?.querySelectorAll('[data-lit]') ?? []
+    expect([...lit].map((bar) => bar.getAttribute('data-role'))).toEqual(['appfox'])
+    expect(within(items[3]!).getByText('Next.js')).toHaveAttribute('data-chosen')
+  })
+
+  it('marks nothing for a tool no one can choose', () => {
+    const { axis } = renderAt('/about?tool=TypeScript')
+    expect(screen.getAllByRole('listitem').some((item) => item.hasAttribute('data-uses'))).toBe(false)
+    expect(axis?.querySelector('[data-lit], [data-dim]')).toBeNull()
+  })
+})
