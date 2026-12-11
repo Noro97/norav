@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-11: Put `merge-when-green` on the PR when it's opened
+
+S18 opened PR #181 bare, finished a check, then added the label. CI had already started on the open, and its merge job read no label, said "this PR waits" and exited green. A label runs no workflow: `ci.yml` listens to `pull_request` with its default types, and `labeled` isn't one. The PR sat green and open until `gh run rerun <run> --job <merge job>`, which reads the labels afresh. Pass `--label merge-when-green` to `gh pr create`. If a check still has to run first, leave the label off and re-run the merge job once it's added.
+
 ### 2026-12-11: A check that needs images or focus runs in its own Chrome, after a `curl`
 
 Twice the work rows looked empty in the browser pane. A hidden pane never loads lazy images. And twice the `site-built` server on 4173 had died without a word: `curl` read `000`, and every check after that measured an error page. Then keyboard focus seemed not to play a clip, because headless Chrome has no window focus, so `element.focus()` fires no `focus` event. Start every browser check with `curl -s -o /dev/null -w '%{http_code}' localhost:4173`. Restart with `preview_start site-built` on `000`. Run checks that need lazy images or focus over CDP in a Chrome from `scripts/devtools.mjs`, with `Emulation.setFocusEmulationEnabled` on.

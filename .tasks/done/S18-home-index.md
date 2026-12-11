@@ -72,6 +72,20 @@ All local, on the build of a99f087 with the CMS refused, unless it says otherwis
   - `dist/work` and `dist/ru/work` reference the four posters, about 58 KB, and no video.
 - **Tests:** 95 files, 875 tests on the last commit, with `tsc` and lint clean. The budgets above were measured again on that build and hadn't moved.
 
+## After the merge
+
+- **The merge.** PR #181 merged as e71e845 on 2026-12-11 at 07:33 UTC, with every check green, and Vercel deployed it. `health` still read 46 migrations and version 38. norav.dev/work/ carries the four posters.
+- **It merged late.** The `merge-when-green` label went on after CI had started. The merge job saw no label and exited, and a label doesn't run it again. Re-running that one job merged it.
+- **`measure:live`, two reads:**
+  - `/` 1.00 and 1.00 s; `/ru/` 1.01 and 1.02 s, on D11's line.
+  - After S17 they read 0.98 and 0.95 s, and 0.95 and 0.96 s.
+  - After S16, `/ru/` read 1.02 and 1.01 s.
+- **Three more Lighthouse runs on production:**
+  - `/` read 0.95, 1.00 and 0.95 s; `/ru/` read 1.01, 1.00 and 1.00 s.
+  - No run requested a poster, a clip or a diagram chunk.
+  - The only weight S18 put on the first load is the three inline schematics on the home page: 1.3–1.4 KB gzip of HTML, about 7 ms on Lighthouse's throttled link.
+  - The readings sit within the spread live medians have shown since S16.
+
 ## Found and fixed while checking
 
 - **The first takes showed the site's header.** `frameBox` now takes the header's height as `top` and keeps the cut below it.
