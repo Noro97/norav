@@ -60,6 +60,7 @@ const fixed = (value: number) => Math.round(value * 10_000) / 10_000
  */
 export function careerAxis(roles: readonly DatedRole[], publishedAt: string): CareerAxis | undefined {
   const present = instantAt(publishedAt)
+  if (!Number.isFinite(present)) return undefined
   const spans = roles.flatMap((role) => {
     const start = monthAt(role.start)
     if (start === undefined) return []

@@ -30,7 +30,7 @@ function StackLine({ stack, tool }: { stack: ExperienceRow['stack']; tool: strin
   return (
     <p className="mt-4 text-caption text-tertiary-ink/55">
       {stack.map((tech, index) => (
-        <Fragment key={tech.name}>
+        <Fragment key={`${index} ${tech.name}`}>
           {index > 0 && ' · '}
           {tech.name === tool ? (
             <span data-chosen className="font-semibold text-primary-400">
@@ -70,7 +70,9 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
     roles.map(({ id, data }) => ({ key: id, start: data.start, end: data.end })),
     snapshot.publishedAt,
   )
-  const using = tool ? new Set(roles.filter(({ data }) => usesTool(data.stack, tool)).map(({ id }) => id)) : undefined
+  // The home page's list has no stack to choose from, so it shows no choice.
+  const shown = compact ? undefined : tool
+  const using = shown ? new Set(roles.filter(({ data }) => usesTool(data.stack, shown)).map(({ id }) => id)) : undefined
 
   return (
     <section className="relative px-gutter-x py-20 md:py-28">
@@ -119,7 +121,7 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
                       ))}
                     </ul>
                   )}
-                  {!compact && role.stack.length > 0 && <StackLine stack={role.stack} tool={tool} />}
+                  {!compact && role.stack.length > 0 && <StackLine stack={role.stack} tool={shown} />}
                 </div>
               </li>
             )

@@ -17,7 +17,7 @@ function Tools({ items, chosen }: { items: string; chosen: ChosenTool }) {
   return splitTools(items).map((item, index) => {
     const name = toolFor(item, chosen.tools)
     return (
-      <Fragment key={item}>
+      <Fragment key={`${index} ${item}`}>
         {index > 0 && ', '}
         {name ? (
           <button
@@ -77,7 +77,7 @@ export function Stack({ blockId }: BlockComponentProps) {
           ))}
         </dl>
 
-        <div aria-live="polite" data-testid="tool-roles" className="md:grid md:grid-cols-12 md:gap-8">
+        <div aria-live="polite" aria-atomic="true" data-testid="tool-roles" className="md:grid md:grid-cols-12 md:gap-8">
           {chosen.tool && (
             <div className="mt-6 border-l-2 border-primary-400 pl-4 md:col-span-8 md:col-start-5">
               <p className="text-body-regular font-semibold text-primary-400">{chosen.tool}</p>

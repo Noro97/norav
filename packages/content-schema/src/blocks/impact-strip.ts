@@ -19,14 +19,18 @@ const content = z.object({
         /**
          * The page that proves the number: a path on this site or a full
          * address. Optional with no default, like `source`. Empty is no link,
-         * which is what the admin saves for a field someone cleared.
+         * which is what the admin saves for a field someone cleared. A browser
+         * reads a backslash as a slash and drops tabs, so `/\host` would leave
+         * the site: neither, nor any space, is allowed.
          */
         href: z
           .string()
           .max(300)
           .refine(
             (value) =>
-              value === '' || (value.startsWith('/') && !value.startsWith('//')) || value.startsWith('https://'),
+              value === '' ||
+              (!/[\\\s]/.test(value) &&
+                ((value.startsWith('/') && !value.startsWith('//')) || value.startsWith('https://'))),
             { message: 'A path on this site, such as /about, or an address starting with https://' },
           )
           .optional(),

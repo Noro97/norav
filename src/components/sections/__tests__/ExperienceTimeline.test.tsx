@@ -109,6 +109,13 @@ describe('ExperienceTimeline', () => {
     expect(within(items[3]!).getByText('Next.js')).toHaveAttribute('data-chosen')
   })
 
+  it('marks nothing on the home page, where no tool can be chosen', () => {
+    useBlock.mockReturnValue(block(true))
+    const { axis } = renderAt('/?tool=next.js')
+    expect(screen.getAllByRole('listitem').some((item) => item.hasAttribute('data-uses'))).toBe(false)
+    expect(axis?.querySelector('[data-lit], [data-dim]')).toBeNull()
+  })
+
   it('marks nothing for a tool no one can choose', () => {
     const { axis } = renderAt('/about?tool=TypeScript')
     expect(screen.getAllByRole('listitem').some((item) => item.hasAttribute('data-uses'))).toBe(false)

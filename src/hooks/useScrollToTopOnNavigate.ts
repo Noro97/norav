@@ -6,22 +6,25 @@ import { useLocation, useNavigationType } from 'react-router'
  *
  * The router keeps the window where it was, so following a link from the
  * bottom of one page landed at the bottom of the next. So a link — a push or a
- * replace — scrolls to the top. Back and forward are a POP, and there the
- * browser's own scroll restoration puts the reader back where they left, which
- * is what the back button promises.
+ * replace — scrolls to the top, a link to the page the reader is on included.
+ * Back and forward are a POP, and there the browser's own scroll restoration
+ * puts the reader back where they left, which is what the back button promises.
+ *
+ * A change of the query alone, which is how a tool is chosen on About, keeps
+ * the reader where they are.
  *
  * Instant, not smooth: the page is smooth-scrolled (index.css), but a reader
- * who has just arrived has nowhere to have come from. Only the path counts —
- * the preview token rides in the hash, and a tool chosen on About rides in the
- * query with a replace, which would otherwise read as a navigation.
+ * who has just arrived has nowhere to have come from.
  */
 export function useScrollToTopOnNavigate() {
-  const { pathname } = useLocation()
+  const { pathname, search, key } = useLocation()
   const type = useNavigationType()
-  const shown = useRef(pathname)
+  const shown = useRef({ pathname, search })
   useEffect(() => {
-    if (shown.current === pathname) return
-    shown.current = pathname
-    if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname, type])
+    const was = shown.current
+    shown.current = { pathname, search }
+    if (type === 'POP') return
+    if (was.pathname === pathname && was.search !== search) return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, search, key, type])
 }

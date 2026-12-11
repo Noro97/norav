@@ -16,7 +16,7 @@ vi.mock('@/content/ContentProvider', () => ({
 }))
 
 const renderAt = (url: string) =>
-  renderHook(() => ({ ...useChosenTool(), search: useLocation().search }), {
+  renderHook(() => ({ ...useChosenTool(), search: useLocation().search, hash: useLocation().hash }), {
     wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>,
   }).result
 
@@ -47,6 +47,13 @@ describe('useChosenTool', () => {
     act(() => chosen.current.choose(undefined))
     expect(chosen.current.tool).toBeUndefined()
     expect(chosen.current.search).toBe('?lang=x')
+  })
+
+  it('keeps the hash, where a preview token rides', () => {
+    const chosen = renderAt('/about#preview=token')
+    act(() => chosen.current.choose('React'))
+    expect(chosen.current.search).toBe('?tool=React')
+    expect(chosen.current.hash).toBe('#preview=token')
   })
 
   it('chooses nothing in the prerendered page, which is the same file for every query', () => {

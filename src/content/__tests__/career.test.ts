@@ -22,6 +22,10 @@ describe('careerAxis', () => {
     expect(careerAxis([], publishedAt)).toBeUndefined()
   })
 
+  it('draws nothing when the publication date cannot be read, rather than bars with no place', () => {
+    expect(careerAxis(roles, 'not a date')).toBeUndefined()
+  })
+
   it('runs from the first start to the publication, with the bars in the list order', () => {
     const axis = careerAxis(roles, publishedAt)
     expect(axis?.bars.map((each) => each.key)).toEqual(roles.map((role) => role.key))

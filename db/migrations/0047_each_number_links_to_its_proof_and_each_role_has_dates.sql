@@ -12,7 +12,8 @@
 -- A number is matched by its place, its value and its suffix, so a strip
 -- reordered or rewritten since 0034 gets no link meant for another number.
 -- Each field is set only where it is still unset, so a second run, an edit
--- made since, or a database with no site changes nothing.
+-- made since, or a database with no site changes nothing. A link or a date
+-- cleared in the admin is saved as '' and counts as set, so it stays cleared.
 -- =============================================================================
 
 do $$
@@ -58,5 +59,5 @@ update entries e
  where e.collection = 'experience'
    and e.slug = d.slug
    and e.deleted_at is null
-   and coalesce(e.data ->> 'start', '') = ''
-   and coalesce(e.data ->> 'end', '') = '';
+   and not (e.data ? 'start')
+   and not (e.data ? 'end');

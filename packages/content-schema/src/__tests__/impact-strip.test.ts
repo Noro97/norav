@@ -23,7 +23,8 @@ describe('impact strip: a link to the proof', () => {
   })
 
   it('refuses anything a link to the proof should not be', () => {
-    for (const href of ['javascript:alert(1)', '//evil.example', 'http://norav.dev/about', 'about', 'data:text/html,x']) {
+    // A browser reads a backslash as a slash and drops tabs, so both of the last two would lead off the site.
+    for (const href of ['javascript:alert(1)', '//evil.example', 'http://norav.dev/about', 'about', 'data:text/html,x', '/\\evil.example', '/\t/evil.example']) {
       const result = validateBlockContent('impact_strip', strip({ href }))
       expect(result.ok, href).toBe(false)
       if (!result.ok) expect(result.issues[0]?.path).toBe('stats.0.href')

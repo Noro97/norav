@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import type { ExperienceData } from '@norav/content-schema'
 import { useCollection } from '@/content/ContentProvider'
 import { useProfile } from '@/content/useProfile'
@@ -31,26 +31,25 @@ export function useChosenTool(): ChosenTool {
     () => choosableTools(skills, roles.map((role) => role.data.stack.map((entry) => entry.name))),
     [skills, roles],
   )
-  const [params, setParams] = useSearchParams()
+  const { search, hash } = useLocation()
+  const navigate = useNavigate()
   const hydrated = useSyncExternalStore(
     neverChanges,
     () => true,
     () => false,
   )
 
+  // Not setSearchParams: it drops the hash, and a preview token rides there.
   const choose = useCallback(
-    (tool: string | undefined) =>
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (tool) next.set('tool', tool)
-          else next.delete('tool')
-          return next
-        },
-        { replace: true, preventScrollReset: true },
-      ),
-    [setParams],
+    (tool: string | undefined) => {
+      const next = new URLSearchParams(search)
+      if (tool) next.set('tool', tool)
+      else next.delete('tool')
+      const query = next.toString()
+      navigate({ search: query ? `?${query}` : '', hash }, { replace: true, preventScrollReset: true })
+    },
+    [search, hash, navigate],
   )
 
-  return { tools, tool: hydrated ? findTool(params.get('tool'), tools) : undefined, choose }
+  return { tools, tool: hydrated ? findTool(new URLSearchParams(search).get('tool'), tools) : undefined, choose }
 }

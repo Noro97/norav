@@ -34,6 +34,12 @@ describe('useScrollToTopOnNavigate', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
   })
 
+  it('starts at the top again when a link leads to the page the reader is on', () => {
+    const page = renderPage()
+    act(() => page.current.navigate('/about'))
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+  })
+
   it('leaves the reader where they are when only the query changes, as choosing a tool does', () => {
     const page = renderPage()
     act(() => page.current.setSearch({ tool: 'React' }, { replace: true }))

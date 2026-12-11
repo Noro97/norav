@@ -1981,10 +1981,11 @@ await expectError(
   await db.exec(`update block_translations t set content = jsonb_set(t.content, '{stats,1,href}', '""') ${onStrip}`)
   await db.exec(`update entries set data = (data - 'end') || '{"start": "2025-10"}' where collection = 'experience' and slug = 'vizogen'`)
   await db.exec(`update entries set data = data || '{"end": "2024-02"}' where collection = 'experience' and slug = 'appfox'`)
+  await db.exec(`update entries set data = data || '{"start": "", "end": ""}' where collection = 'experience' and slug = 'tirsoft-lead'`)
   const edited = JSON.stringify([await strip(), await entries()])
   await db.exec(file)
   check(
-    'a second run changes nothing: a link cleared by hand stays cleared, and dates typed by hand are kept',
+    'a second run changes nothing: a link or dates cleared by hand stay cleared, and dates typed by hand are kept',
     JSON.stringify([await strip(), await entries()]) === edited,
   )
 
