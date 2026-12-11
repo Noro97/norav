@@ -422,6 +422,8 @@ The owner asked for ECC in this project, used for every task. It is the `ecc@ecc
 
 On 2026-12-11 the owner approved trimming what ECC loads: eight agents listed instead of 68, and no SessionStart context. Details in `.tasks/done/ecc-trim.md`.
 
+The same day the owner approved the same for the Vercel plugin in this project: no SessionStart text, and its three agents denied. Its skills stay. Details in `.tasks/done/vercel-plugin-trim.md`.
+
 ## Decided 2026-12-03: `user:add` hides the password
 
 - On a terminal it asks twice, because a typo nobody saw would re-password the live account to something nobody knows. Piped input is read once.
