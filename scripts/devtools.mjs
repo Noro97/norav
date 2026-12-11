@@ -38,7 +38,17 @@ export async function launchChrome(chrome = SYSTEM_CHROME) {
   })
 
   const socket = new WebSocket(endpoint)
-  await new Promise((resolve) => socket.addEventListener('open', resolve, { once: true }))
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true })
+    socket.addEventListener(
+      'error',
+      () => {
+        browser.kill()
+        reject(new Error(`Could not connect to Chrome at ${endpoint}`))
+      },
+      { once: true },
+    )
+  })
   let lastId = 0
   const pending = new Map()
   const listeners = new Set()
@@ -65,9 +75,12 @@ export async function launchChrome(chrome = SYSTEM_CHROME) {
 
   const close = async () => {
     socket.close()
-    const exited = new Promise((resolve) => browser.once('exit', resolve))
-    browser.kill()
-    await exited
+    // A Chrome that already crashed has sent its exit, and waiting for another would hang.
+    if (browser.exitCode === null && browser.signalCode === null) {
+      const exited = new Promise((resolve) => browser.once('exit', resolve))
+      browser.kill()
+      await exited
+    }
     rmSync(profile, { recursive: true, force: true, maxRetries: 3 })
   }
 

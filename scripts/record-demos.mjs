@@ -11,9 +11,9 @@
 // Serve the build with `site-built` from .claude/launch.json first. A new take of a demo gets a
 // new version in its file names, so a browser that cached the old one fetches the new.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { launchChrome } from './devtools.mjs'
 import { CLIP, concatList, encodeArgs, frameBox, posterArgs } from './recording.mjs'
 
@@ -132,7 +132,8 @@ async function record(chrome, demo, scratch) {
       const file = join(scratch, `${demo.slug}-${String(frames.length).padStart(4, '0')}.jpg`)
       writeFileSync(file, Buffer.from(params.data, 'base64'))
       frames.push({ file, at: params.metadata.timestamp })
-      void call('Page.screencastFrameAck', { sessionId: params.sessionId })
+      // The page can close while an ack is on its way; the recording is over by then.
+      call('Page.screencastFrameAck', { sessionId: params.sessionId }).catch(() => {})
     }
   }
   chrome.listeners.add(listen)
@@ -192,37 +193,46 @@ async function record(chrome, demo, scratch) {
   return { frames, box, end: first + CLIP.seconds }
 }
 
-/** Encodes one format at the least compression that fits, and says which. */
-function encode(list, box, format) {
-  const file = join(out, `${list.slug}-${VERSION}.${format}`)
+/**
+ * Encodes one format at the least compression that fits, in the scratch folder,
+ * so a take that never fits leaves the committed clip as it was.
+ */
+function encode(list, box, format, scratch) {
+  const file = join(scratch, `${list.slug}-${VERSION}.${format}`)
   for (const crf of CRF[format]) {
     run(ffmpeg, encodeArgs({ list: list.path, box, out: file, format, crf }))
     const bytes = statSync(file).size
     if (bytes <= CLIP.maxBytes) return { file, bytes, crf }
   }
-  throw new Error(`${file} is still over ${CLIP.maxBytes} bytes at the most compression tried`)
+  throw new Error(`${basename(file)} is still over ${CLIP.maxBytes} bytes at the most compression tried`)
 }
+
+const unknown = (only ?? []).filter((slug) => !DEMOS.some((demo) => demo.slug === slug))
+if (unknown.length) throw new Error(`No demo called ${unknown.join(', ')}: the demos are ${DEMOS.map((demo) => demo.slug).join(', ')}`)
 
 mkdirSync(out, { recursive: true })
 const scratch = mkdtempSync(join(tmpdir(), 'record-demos-'))
-const chrome = await launchChrome(args.chrome)
+let chrome
 try {
+  chrome = await launchChrome(args.chrome)
   for (const demo of DEMOS.filter((each) => !only || only.includes(each.slug))) {
     const { frames, box, end } = await record(chrome, demo, scratch)
     const list = { slug: demo.slug, path: join(scratch, `${demo.slug}.txt`) }
     writeFileSync(list.path, concatList(frames, end))
-    const written = ['webm', 'mp4'].map((format) => encode(list, box, format))
-    const poster = join(out, `${demo.slug}-${VERSION}.webp`)
-    run(ffmpeg, posterArgs(written[1].file, poster))
+    const encoded = ['webm', 'mp4'].map((format) => encode(list, box, format, scratch))
+    const poster = join(scratch, `${demo.slug}-${VERSION}.webp`)
+    run(ffmpeg, posterArgs(encoded[1].file, poster))
+    // Only a take that fits in every format replaces what is committed.
+    for (const file of [...encoded.map((each) => each.file), poster]) copyFileSync(file, join(out, basename(file)))
     console.log(
       [
         `${demo.slug}: ${frames.length} frames, cut at ${box.width}x${box.height}+${box.x}+${box.y}`,
-        ...written.map(({ file, bytes, crf }) => `${file} ${(bytes / 1000).toFixed(0)} KB at crf ${crf}`),
-        `${poster} ${(statSync(poster).size / 1000).toFixed(0)} KB`,
+        ...encoded.map(({ file, bytes, crf }) => `${join(out, basename(file))} ${(bytes / 1000).toFixed(0)} KB at crf ${crf}`),
+        `${join(out, basename(poster))} ${(statSync(poster).size / 1000).toFixed(0)} KB`,
       ].join(' | '),
     )
   }
 } finally {
-  await chrome.close()
+  await chrome?.close()
   rmSync(scratch, { recursive: true, force: true })
 }
