@@ -37,5 +37,5 @@ After the change `vercel:vercel-cli` is still listed and `vercel:deployment-expe
 
 ## Left for later
 
-- The other projects on this machine that look like Vercel projects still get the text. Covering them means the same variable in `~/.claude/settings.json`, which is the owner's call.
+- Other projects keep the text, the owner's call on 2026-12-11: their saved transcripts hold a single injection, so there is little to save, and a new Vercel project may use the hints.
 - The installed Vercel CLI is 54.12.2 and the notice named 69.0.0 as current.
