@@ -7,6 +7,7 @@
   "help.date": "  date              Текущая дата",
   "help.echo": "  echo <text>       Вывести текст",
   "help.neofetch": "  neofetch          Информация о системе",
+  "help.pipeline": "  pipeline          Как публикация попадает на страницу",
   "help.sudo": "  sudo hire         Связаться со мной",
   "help.ask": "  ask <вопрос>      Спросить AI об этом портфолио",
   "help.clear": "  clear             Очистить терминал",

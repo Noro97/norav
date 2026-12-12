@@ -18,6 +18,18 @@ beforeAll(async () => {
 })
 
 describe('executeCommand', () => {
+  it("prints the publish pipeline in the page's language", async () => {
+    const i18n = (await import('@/i18n')).default
+    const printed = () => executeCommand('pipeline').map((l) => l.content).join('\n')
+    expect(printed()).toContain('Idle checksum ↔ CMS')
+    await i18n.changeLanguage('ru')
+    try {
+      expect(printed()).toContain('Контрольная сумма')
+    } finally {
+      await i18n.changeLanguage('en')
+    }
+  })
+
   it('returns empty array for empty input', () => {
     expect(executeCommand('')).toEqual([])
     expect(executeCommand('   ')).toEqual([])
