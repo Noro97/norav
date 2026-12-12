@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
 /**
@@ -14,13 +14,15 @@ import { useLocation, useNavigationType } from 'react-router'
  * the reader where they are.
  *
  * Instant, not smooth: the page is smooth-scrolled (index.css), but a reader
- * who has just arrived has nowhere to have come from.
+ * who has just arrived has nowhere to have come from. And before the paint, so
+ * the new page never shows a frame at the old one's scroll, and a page
+ * transition captures it at its top.
  */
 export function useScrollToTopOnNavigate() {
   const { pathname, search, key } = useLocation()
   const type = useNavigationType()
   const shown = useRef({ pathname, search })
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = shown.current
     shown.current = { pathname, search }
     if (type === 'POP') return

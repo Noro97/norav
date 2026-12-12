@@ -2017,6 +2017,103 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0048: the contact block tells the time in Yerevan
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0048_the_contact_block_tells_the_time_in_yerevan.sql'), 'utf8')
+  const COPY = {
+    en: { timeLabel: 'Time in Yerevan', timeAhead: '{gap} ahead of you', timeBehind: '{gap} behind you', timeSame: 'the same as yours' },
+    ru: {
+      timeLabel: 'Время в Ереване',
+      timeAhead: 'на {gap} позже, чем у вас',
+      timeBehind: 'на {gap} раньше, чем у вас',
+      timeSame: 'как у вас',
+    },
+  }
+  const KEYS = Object.keys(COPY.en)
+  // Every live block's rows, keyed "slug type locale", so the rest can be checked untouched.
+  const rows = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `select p.slug, b.type, t.locale, t.content
+             from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+            where b.deleted_at is null
+            order by p.slug, b.type, t.locale, b.id`,
+        )
+      ).rows.map((row) => [`${row.slug} ${row.type} ${row.locale}`, row.content]),
+    )
+  const contact = (all) => Object.entries(all).filter(([key]) => /^(home|contact) contact_cta (en|ru)$/.test(key))
+  const omit = (content, keys) => Object.fromEntries(Object.entries(content).filter(([key]) => !keys.includes(key)))
+  const onContact = (slug, locale) => `from blocks b join pages p on p.id = b.page_id
+      where t.block_id = b.id and p.slug = '${slug}' and b.type = 'contact_cta' and b.deleted_at is null and t.locale = '${locale}'`
+
+  // Production holds the Russian row on both pages (0042); the fixtures have none on the home page's block, so it is planted.
+  await db.query(
+    `insert into block_translations (block_id, locale, content)
+     select b.id, 'ru', t.content
+       from blocks b join pages p on p.id = b.page_id join block_translations t on t.block_id = b.id and t.locale = 'en'
+      where p.slug in ('home', 'contact') and b.type = 'contact_cta' and b.deleted_at is null
+     on conflict (block_id, locale) do nothing`,
+  )
+  const before = await rows()
+  await db.exec(file)
+  const after = await rows()
+
+  check(
+    'the home page and /contact each hold the block in both languages, none with a time line yet',
+    contact(before).length === 4 && contact(before).every(([, content]) => KEYS.every((key) => !content[key])),
+    JSON.stringify(contact(before).map(([key]) => key)),
+  )
+  check(
+    "each row gets its language's label and comparisons",
+    contact(after).every(([key, content]) => {
+      const locale = key.endsWith(' en') ? 'en' : 'ru'
+      return KEYS.every((field) => content[field] === COPY[locale][field])
+    }),
+    JSON.stringify(contact(after).map(([key, content]) => [key, content.timeLabel])),
+  )
+  check(
+    'every other field and row is untouched',
+    Object.keys(after).length === Object.keys(before).length &&
+      Object.entries(after).every(([key, content]) => JSON.stringify(omit(content, KEYS)) === JSON.stringify(omit(before[key], KEYS))) &&
+      Object.entries(after)
+        .filter(([key]) => !/^(home|contact) contact_cta (en|ru)$/.test(key))
+        .every(([key, content]) => JSON.stringify(content) === JSON.stringify(before[key])),
+  )
+
+  await db.exec(`update block_translations t set content = t.content || '{"timeLabel": "Edited since"}' ${onContact('contact', 'ru')}`)
+  const edited = await rows()
+  const stamps = async () =>
+    (
+      await db.query(
+        `select t.updated_at from block_translations t join blocks b on b.id = t.block_id join pages p on p.id = b.page_id
+          where p.slug in ('home', 'contact') and b.type = 'contact_cta' order by b.id, t.locale`,
+      )
+    ).rows.map((row) => String(row.updated_at))
+  const stampedBefore = await stamps()
+  await db.exec(file)
+  check('a second run changes nothing, an edit made since included', JSON.stringify(await rows()) === JSON.stringify(edited))
+  check('a row with nothing left to fill is not written at all', JSON.stringify(await stamps()) === JSON.stringify(stampedBefore))
+
+  await db.exec(
+    `update block_translations t
+        set content = (t.content - 'timeAhead' - 'timeBehind' - 'timeSame') || '{"timeLabel": "Typed first", "timeSame": ""}'
+       ${onContact('home', 'en')}`,
+  )
+  await db.exec(file)
+  const typed = (await rows())['home contact_cta en']
+  check(
+    'a label typed before the run is kept, and empty or missing comparisons are filled',
+    typed.timeLabel === 'Typed first' &&
+      typed.timeAhead === COPY.en.timeAhead &&
+      typed.timeBehind === COPY.en.timeBehind &&
+      typed.timeSame === COPY.en.timeSame,
+    JSON.stringify(typed),
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

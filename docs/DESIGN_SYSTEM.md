@@ -256,10 +256,12 @@ finding in review.
 
 - To explain how something works, to show that a state changed, or to answer
   the pointer. Not to decorate.
-- As often as it's seen. What a reader does many times a visit, such as
-  navigating or the terminal's commands, answers within `instant` or doesn't
-  animate. What they see once a visit, such as the hero's request, may take a
-  sequence of `base` steps.
+- As often as it's seen. What a reader does many times a visit, such as the
+  terminal's commands, answers within `instant` or doesn't animate. A move
+  between pages is the one exception: a `quick` crossfade that starts only
+  once the next page is ready, so it adds no wait ("Between pages"). What they
+  see once a visit, such as the hero's request, may take a sequence of `base`
+  steps.
 - A control's motion takes `base` or less. Longer is for a move that explains
   something.
 - Only `transform` and `opacity` move. Entering and answering use `arrive`.
@@ -436,6 +438,53 @@ box. The rows gain no words.
 - Tailwind 4's `scale-y-*` sets the CSS `scale` property, so a check reads
   `getComputedStyle(line).scale`, not `transform`.
 
+### Between pages
+
+- **A link the router follows** moves inside `document.startViewTransition`
+  (`src/lib/page-transition.ts`), because `BrowserRouter` ignores
+  react-router's `viewTransition`. The old page crossfades into the new over
+  `quick` with `arrive`. A link that is the text of an `h1`–`h3`, such as a
+  work row's title, travels into the next page's H1 over `base`: both carry
+  `data-page-title` for that one transition, and never under reduced motion,
+  where the crossfade alone is the gentle form.
+- **Nothing waits for it.** `useRouterLinks` fetches the next page's section
+  chunks and the transition's own 0.5 KB chunk when a link is pointed at,
+  focused or touched, and nothing under Save-Data. A click waits up to 400 ms
+  for those sections, then goes without a transition rather than show a
+  frozen frame. A click before the chunk arrives navigates as before, and so
+  does every click in a browser without view transitions. A section whose
+  chunk has loaded renders at once (`preloadable`), so the new page is
+  captured whole, not as its loaders.
+- **What gets none:** a link to the page the reader is on, which replaces its
+  history entry as `<Link>` does, back and forward, choosing a tool
+  (`?tool=`, a `replace`), and a fragment on the same page, which stays the
+  browser's jump. The other language is a full load and crossfades by
+  `@view-transition { navigation: auto }`.
+- **Fragments.** Another page starts at its top, so a router link drops its own
+  fragment; the content's only cross-page anchors point at `/lab/`, which the
+  server serves. In preview the `#preview=` fragment rides along to the next
+  page, so a reload still shows the draft.
+- **Scroll and focus.** `useScrollToTopOnNavigate` runs in a layout effect, so
+  the new page is captured at its top and never shows a frame at the old
+  page's scroll. Focus is where it was before the transitions.
+- **The 404 map.** `siteMap()` (`src/content/site-map.ts`) hangs every
+  published page from its nearest published ancestor, or from the page that
+  lists it, and `404.html` carries it as links. After the browser draws the
+  page, the address asked for appears as a struck-through dead end under the
+  page `nearestPage()` finds: an edit distance up to a quarter of its length,
+  then the deepest page it starts with, then home. From 768 px the first level
+  spreads into columns hung from one rule; below, it is an indented list. Its
+  styles are `src/styles/site-map.css`, which comes with the not-found chunk
+  and is linked in `404.html`, so no other page carries them.
+- **Your time and mine.** `ContactTime` draws the copy's label, the time in
+  the profile's zone and how far it runs ahead of the reader's device, with
+  the minute in `secondary-400`. The prerendered line is the label and the
+  zone. `useMinute()` gives no minute while hydrating, so the markup matches,
+  then fills in the clock and renews it each minute. The box is two lines
+  tall below 640 px, where the comparison takes its own line, and one above,
+  so the clock adds no shift. `Intl` formats the clock and the gap. No live
+  region: a clock that speaks every minute is noise.
+
 ### WebGL
 
 The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
@@ -495,16 +544,20 @@ stylesheet, `npm run size:check`) and `scripts/chunk-graph.mjs` (each lazy chunk
 `npm run chunks:check`). Each route's LCP limit lives in `lighthouserc.json`.
 The current figures are in `.tasks/STATE.md`. Two follow from them:
 
-- The entry has little room left, about 1.2 KB of gzip on CI. A visual's code
-  goes in a lazy component, as the hero's does. `size:check` prints the bytes
-  left: read CI's figure, because a Mac's gzip reads about 150 bytes smaller.
+- The entry has little room left, under 1 KB of gzip on CI. A visual's code
+  goes in a lazy component, as the hero's does, and code a click needs only
+  sometimes loads on intent, as the page transition does. `size:check` prints
+  the bytes left: read CI's figure, because a Mac's gzip reads about 150 bytes
+  smaller.
 - When a limit trips, build with `--sourcemap` and read what the first page
-  carries before raising it. Twice the answer was code that didn't need to be
-  there.
+  carries before raising it. Three times the answer was code that didn't need
+  to be there, once a dependency's fallback for an older React
+  (`src/lib/use-sync-external-store-shim.ts`).
 - The stylesheet is near its limit, so scroll-linked motion sets its styles
   inline from its lazy chunk. A page whose first screen is text carries all of
   it in its head (`scripts/inline-stylesheet.mjs`), so every byte added there
-  lands in every such page.
+  lands in every such page. Styles for one page go with its chunk, as the 404
+  map's do.
 
 ### Measuring LCP
 

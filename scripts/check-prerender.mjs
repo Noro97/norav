@@ -70,6 +70,9 @@ for (const route of routes()) {
 
 const notFound = existsSync(join(dist, '404.html')) ? readFileSync(join(dist, '404.html'), 'utf8') : ''
 if (!notFound.includes('name="robots" content="noindex"')) problems.push('404.html: missing, or not the not-found page')
+if (!/<link rel="stylesheet" crossorigin href="\/assets\/NotFound-[\w-]+\.css">/.test(notFound)) {
+  problems.push("404.html: the map's stylesheet isn't in its head")
+}
 
 for (const problem of problems) console.error(`[prerender] ${problem}`)
 console.log(`[prerender] ${routes().length} routes checked, ${problems.length} problems`)

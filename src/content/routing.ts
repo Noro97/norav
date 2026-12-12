@@ -51,6 +51,9 @@ export function readPath(pathname: string): Address {
   return { locale, slug: rest.join('/') || HOME_SLUG }
 }
 
+/** An address no page can have, for the markup of 404.html, which answers every address nobody published. */
+export const NOT_FOUND_PATH = '/__not-found__'
+
 /** The address of a page in a language. The inverse of readPath. */
 export function hrefFor(slug: string, locale: Locale): string {
   const path = slug === HOME_SLUG ? '' : `/${slug}`

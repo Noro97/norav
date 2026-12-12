@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { Suspense, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { useScrollToTopOnNavigate } from '@/hooks/useScrollToTopOnNavigate'
@@ -7,24 +7,33 @@ import { Navigation } from '@/components/navigation/Navigation'
 import { ScrollProgress } from '@/components/navigation/ScrollProgress'
 import { BlockRenderer } from '@/content/BlockRenderer'
 import { PageHead } from '@/content/PageHead'
-import { NotFound } from '@/components/NotFound'
+import { NotFoundPage } from '@/components/NotFoundPage'
+import { SectionLoader } from '@/content/SectionLoader'
 import { readPath, SITE_SLUG } from '@/content/routing'
 import { useContent } from '@/content/ContentProvider'
 import { resolveSlug } from '@/content/address'
 import { PostPage } from '@/components/posts/PostPage'
+import { loadedPageTransition } from '@/lib/load-page-transition'
 
 /** Where the skip link lands: the page's own content, past the menu. */
 export const MAIN_ID = 'main'
 
 function App() {
-  const { slug } = readPath(useLocation().pathname)
+  const { pathname, key } = useLocation()
+  const { slug } = readPath(pathname)
   const { snapshot, isPreview } = useContent()
   const { t } = useTranslation('common')
   const { exists, post } = resolveSlug(snapshot, slug, isPreview)
   useScrollToTopOnNavigate()
+  // After the scroll above, so a page transition captures the new page at its top.
+  useLayoutEffect(() => {
+    loadedPageTransition()?.pageDrawn()
+  }, [key])
 
+  const headerRef = useRef<HTMLElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const chromeRef = useRef<HTMLDivElement>(null)
+  useRouterLinks(headerRef)
   useRouterLinks(mainRef)
   useRouterLinks(chromeRef)
 
@@ -33,7 +42,7 @@ function App() {
       <a href={`#${MAIN_ID}`} className="skip-link">
         {t('a11y.skip')}
       </a>
-      <Navigation />
+      <Navigation ref={headerRef} />
       <ScrollProgress />
 
       {/* Sections, their order and their visibility all come from the CMS —
@@ -48,7 +57,9 @@ function App() {
         ) : post ? (
           <PostPage key={post.slug} post={post} />
         ) : (
-          <NotFound />
+          <Suspense fallback={<SectionLoader tall />}>
+            <NotFoundPage />
+          </Suspense>
         )}
       </main>
 

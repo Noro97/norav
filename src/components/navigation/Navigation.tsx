@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
@@ -61,7 +62,7 @@ export function LanguageSwitch({ slug, locale, className, full = false }: { slug
  * the same menu as the desktop: no sheet, and no dropdown labelled with the
  * page you're already on.
  */
-export function Navigation() {
+export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
   // isRefreshing is set the moment the manifest's checksum disagrees with the
   // one baked into this bundle — that is, when a different menu is already on
   // its way. Holding the items for that fetch is the lesser fault: a menu that
@@ -78,6 +79,7 @@ export function Navigation() {
 
   return (
     <header
+      ref={ref}
       data-surface="chrome"
       className="fixed top-0 left-0 right-0 z-50 border-b border-tertiary-ink/[0.06] bg-tertiary-bg/80 backdrop-blur-md"
     >

@@ -81,6 +81,8 @@ export const LAZY_ONLY = [
   { what: 'framer-motion', module: /^node_modules\/(framer-motion|motion-dom|motion-utils)\// },
   { what: 'Leaflet', module: /^node_modules\/leaflet\// },
   { what: 'canvas-confetti', module: /^node_modules\/canvas-confetti\// },
+  // Only an address nobody published draws it, and main.tsx fetches it before drawing 404.html.
+  { what: 'the not-found page and its map', module: /^src\/(components\/NotFound\.tsx|content\/site-map\.ts)$/ },
 ]
 
 /** Every module the page's first chunks hold that belongs in a lazy one. */

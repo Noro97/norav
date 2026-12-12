@@ -34,8 +34,7 @@ const snapshot = baked.en
 setCurrentSnapshots(baked)
 addRussian()
 
-/** An address no page can have, for the markup of 404.html. */
-export const NOT_FOUND_PATH = '/__not-found__'
+export { NOT_FOUND_PATH } from '@/content/routing'
 
 const url = (slug: string, locale: Locale) => `${SITE}${hrefFor(slug, locale)}`
 

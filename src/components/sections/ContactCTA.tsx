@@ -1,6 +1,8 @@
-import { useBlock } from '@/content/ContentProvider'
+import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
+import { useProfile } from '@/content/useProfile'
 import type { ContactCtaContent, ContactCtaSettings } from '@norav/content-schema'
+import { ContactTime } from './ContactTime'
 
 /**
  * The ask. It closes the home page and is the whole of /contact, where its
@@ -9,9 +11,13 @@ import type { ContactCtaContent, ContactCtaSettings } from '@norav/content-schem
  */
 export function ContactCTA({ blockId, first }: BlockComponentProps) {
   const block = useBlock<ContactCtaContent, ContactCtaSettings>('contact_cta', blockId)
+  const { locale } = useContent()
+  const { location } = useProfile()
   if (!block) return null
   const { content, settings } = block
   const Heading = first ? 'h1' : 'h2'
+  const { timeAhead, timeBehind, timeSame } = content
+  const phrases = timeAhead && timeBehind && timeSame ? { ahead: timeAhead, behind: timeBehind, same: timeSame } : undefined
 
   return (
     <section className={`relative px-gutter-x ${first ? 'pt-36 md:pt-44 pb-24' : 'py-24 md:py-32'}`}>
@@ -31,6 +37,9 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
           </Heading>
           {content.body && (
             <p className="mt-5 text-body-large text-tertiary-ink/70 max-w-[58ch] leading-relaxed">{content.body}</p>
+          )}
+          {content.timeLabel && location.timezone && (
+            <ContactTime label={content.timeLabel} phrases={phrases} zone={location.timezone} locale={locale} />
           )}
 
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
