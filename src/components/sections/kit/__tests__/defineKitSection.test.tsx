@@ -1,16 +1,16 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineKitSection } from '../defineKitSection'
-import { kitToolStackBlock } from '@norav/content-schema'
+import { kitWritingBlock } from '@norav/content-schema'
 
 const useBlock = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock }))
 vi.mock('@/content/theme', () => ({ useAccentColor: () => '#00ff00' }))
 
-const ToolStack = defineKitSection(
-  'kit_tool_stack',
-  () => import('@/components/portfolio-kit/sections/more-sections/tool-stack'),
-  'ToolStack',
+const Writing = defineKitSection(
+  'kit_writing',
+  () => import('@/components/portfolio-kit/sections/more-sections/writing'),
+  'Writing',
 )
 
 describe('a promoted kit section', () => {
@@ -18,49 +18,49 @@ describe('a promoted kit section', () => {
 
   it('renders nothing when the block is not on the page', () => {
     useBlock.mockReturnValue(undefined)
-    const { container } = render(<ToolStack />)
+    const { container } = render(<Writing />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('draws the copy the CMS holds, not the copy it was imported with', async () => {
     useBlock.mockReturnValue({
-      content: { ...kitToolStackBlock.defaults.content, tools: [{ name: 'Vitest', note: 'Tests', glyph: 'V' }] },
+      content: { ...kitWritingBlock.defaults.content, posts: [{ date: 'Dec 2026', reads: '4 min', title: 'Vitest', excerpt: 'Tests', href: '' }] },
       settings: { accent: '' },
       anchorId: null,
     })
-    render(<ToolStack />)
+    render(<Writing />)
 
     expect(await screen.findByText('Vitest')).toBeInTheDocument()
-    expect(screen.queryByText('Origami')).not.toBeInTheDocument()
+    expect(screen.queryByText('Why I stopped charging hourly')).not.toBeInTheDocument()
   })
 
   it('falls back to the section’s own defaults for a field left blank', async () => {
     useBlock.mockReturnValue({
-      content: { ...kitToolStackBlock.defaults.content, headLabel: '' },
+      content: { ...kitWritingBlock.defaults.content, headLabel: '' },
       settings: { accent: '' },
       anchorId: null,
     })
-    render(<ToolStack />)
+    render(<Writing />)
 
-    expect(await screen.findByText('Tool stack')).toBeInTheDocument()
+    expect(await screen.findByText('Field notes — recent writing')).toBeInTheDocument()
   })
 
   it('takes the published accent unless the block overrides it', async () => {
     useBlock.mockReturnValue({
-      content: { ...kitToolStackBlock.defaults.content, titleAccent: 'answered' },
+      content: { ...kitWritingBlock.defaults.content, titleAccent: 'answered' },
       settings: { accent: '' },
       anchorId: null,
     })
-    const { container } = render(<ToolStack />)
+    const { container } = render(<Writing />)
     await screen.findByText('answered')
 
     expect(container.querySelector('.section-title em')).toHaveStyle({ color: '#00ff00' })
   })
 
   it('scopes the imported stylesheet to a wrapper of its own', async () => {
-    useBlock.mockReturnValue({ content: kitToolStackBlock.defaults.content, settings: { accent: '' }, anchorId: 'faq' })
-    const { container } = render(<ToolStack />)
-    await screen.findByText('Tool stack')
+    useBlock.mockReturnValue({ content: kitWritingBlock.defaults.content, settings: { accent: '' }, anchorId: 'faq' })
+    const { container } = render(<Writing />)
+    await screen.findByText('Field notes — recent writing')
 
     const wrapper = container.querySelector('.pf-kit')
     expect(wrapper).not.toBeNull()
@@ -72,10 +72,10 @@ describe('a promoted kit section', () => {
   })
 
   it('asks for its own row, so a page can carry several', async () => {
-    useBlock.mockReturnValue({ content: kitToolStackBlock.defaults.content, settings: { accent: '' }, anchorId: null })
-    render(<ToolStack blockId="block-9" />)
-    await screen.findByText('Tool stack')
+    useBlock.mockReturnValue({ content: kitWritingBlock.defaults.content, settings: { accent: '' }, anchorId: null })
+    render(<Writing blockId="block-9" />)
+    await screen.findByText('Field notes — recent writing')
 
-    expect(useBlock).toHaveBeenCalledWith('kit_tool_stack', 'block-9')
+    expect(useBlock).toHaveBeenCalledWith('kit_writing', 'block-9')
   })
 })

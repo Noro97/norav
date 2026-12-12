@@ -18,13 +18,7 @@
   /* Every section: a smaller title and less air above and below it. */
   .pf-kit .section-title { margin-bottom: 32px; }
   .pf-kit .section-eyebrow { margin-bottom: 20px; }
-  .pf-kit .tools,
-  .pf-kit .compare,
   .pf-kit .writing { padding-top: 64px; padding-bottom: 56px; }
-
-  /* Buttons: a pill that was a thumb-and-a-half tall. */
-  .pf-kit .btn { padding: 11px 18px; gap: 8px; }
-  .pf-kit .btn-lg { padding: 13px 20px; }
 
   /* FAQ: the question was 26px in the display face with a 60px number
      column and 28px of padding — one question per screen. */
@@ -35,24 +29,10 @@
   /* Pricing: a 56px price and a 40px name in a card a phone wide. */
   .pf-kit .pricing { padding: 64px 0 56px; }
 
-  /* CTA banner: 140px above and below, a 112px headline, and a 360px
-     watermark the copy floats over. */
-  .pf-kit .cta-banner { padding: 72px var(--kit-gutter) 88px; }
-  .pf-kit .cta-headline { margin-bottom: 16px; }
-  .pf-kit .cta-sub { margin-bottom: 24px; }
-  .pf-kit .cta-row { gap: 10px; }
-  .pf-kit .cta-bg-text { bottom: -14px; }
-
   /* Timeline: the year column was a third of the screen. */
 
   /* Awards: the count was a 56px numeral beside a 24px name, in a column
      100px wide — on a phone the count is a badge, not a headline. */
-
-  /* Compare table: three columns still, but each cell earns its width. */
-  .pf-kit .compare-table { padding: 0 var(--kit-gutter); }
-  .pf-kit .cmp-head, .pf-kit .cmp-row { grid-template-columns: 1.3fr 1fr 1fr; }
-  .pf-kit .cmp-cell, .pf-kit .cmp-head .cmp-cell { padding: 14px 10px; gap: 8px; }
-  .pf-kit .cmp-tag { left: 10px; padding: 3px 7px; }
 
   /* Showreel: a taller frame so the play button has a band of its own between
      the eyebrow and the title, and the corner labels stay out of the copy. */

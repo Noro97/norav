@@ -28,7 +28,7 @@ export type NamespaceReader = (locale: Locale, name: string) => Record<string, s
  * "entries.0.achievements.1" → nested objects and arrays.
  *
  * A node becomes an array only when *every* key under it is numeric. The extra
- * namespace mixes the two — `cap.label` sits next to `cap.0.title` — and
+ * namespace mixes the two — `impact.label` sits next to `impact.0.label` — and
  * turning that node into an array would silently drop the named siblings.
  */
 function unflatten(flat: Record<string, string>): Record<string, unknown> {
@@ -77,8 +77,6 @@ const STAT_SHAPES = [
   { value: 6, prefix: '', suffix: '' },
   { value: 50, prefix: '', suffix: 'K+' },
 ]
-
-const CAPABILITY_ICONS = ['Layers', 'Bot', 'Component', 'Gauge'] as const
 
 /** Chip rows that lived inline in each case-study component. */
 const CASE_STUDY_TECH: Record<string, string[]> = {
@@ -141,7 +139,6 @@ export function buildBlocks(read: NamespaceReader, locale: Locale): Record<strin
     bio: Record<string, string>
   }
   const extraTree = unflatten(extra) as {
-    cap: Record<string, { title: string; body: string }> & { label: string; title: string; description: string }
     impact: Record<string, { label: string }> & { label: string }
     contact: Record<string, string>
   }
@@ -185,17 +182,6 @@ export function buildBlocks(read: NamespaceReader, locale: Locale): Record<strin
       stats: STAT_SHAPES.map((shape, index) => ({
         ...shape,
         label: extraTree.impact[String(index)]!.label,
-      })),
-    },
-
-    capabilities: {
-      sectionLabel: extraTree.cap.label,
-      title: extraTree.cap.title,
-      description: extraTree.cap.description,
-      cards: CAPABILITY_ICONS.map((icon, index) => ({
-        icon,
-        title: extraTree.cap[String(index)]!.title,
-        body: extraTree.cap[String(index)]!.body,
       })),
     },
 
@@ -299,7 +285,6 @@ export const BLOCK_ORDER: readonly BlockPlacement[] = [
   { type: 'hero', anchor: 'hero' },
   { type: 'about', anchor: 'about' },
   { type: 'impact_strip', anchor: null },
-  { type: 'capabilities', anchor: null },
   { type: 'experience', anchor: 'experience' },
   { type: 'logistics', anchor: 'logistics' },
   { type: 'merch', anchor: 'merch' },

@@ -101,6 +101,3 @@ export const EcommerceDetail = () => (
 export const OmniGridDetail = () => (
   <CaseStudyDetail type="omnigrid_detail" />
 )
-export const ProofDetail = () => (
-  <CaseStudyDetail type="proof_detail" />
-)

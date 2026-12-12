@@ -4,7 +4,6 @@ import { serializeBlockDefinition } from '../define-block'
 import { heroBlock } from './hero'
 import { aboutBlock } from './about'
 import { impactStripBlock } from './impact-strip'
-import { capabilitiesBlock } from './capabilities'
 import { experienceBlock } from './experience'
 import { contactCtaBlock } from './contact-cta'
 import { terminalFooterBlock } from './terminal-footer'
@@ -23,21 +22,12 @@ import {
   logisticsDetailBlock,
   merchDetailBlock,
   omnigridDetailBlock,
-  proofDetailBlock,
 } from './case-study-detail'
 import { caseStudyBlock } from './case-study-story'
 import { testimonialsBlock } from './testimonials'
 import { labTeaserBlock } from './lab-teaser'
-import {
-  kitProcessBlock,
-  kitFaqBlock,
-  kitCtaBannerBlock,
-} from './kit/extra'
-import {
-  kitCompareTableBlock,
-  kitToolStackBlock,
-  kitWritingBlock,
-} from './kit/more'
+import { kitFaqBlock } from './kit/extra'
+import { kitWritingBlock } from './kit/more'
 
 /**
  * Every block the CMS can create. The database stores `blocks.type` as free
@@ -48,7 +38,6 @@ export const BLOCK_REGISTRY = {
   hero: heroBlock,
   about: aboutBlock,
   impact_strip: impactStripBlock,
-  capabilities: capabilitiesBlock,
   experience: experienceBlock,
   stack: stackBlock,
   work_index: workIndexBlock,
@@ -61,7 +50,6 @@ export const BLOCK_REGISTRY = {
   omnigrid: omniGridBlock,
   omnigrid_detail: omnigridDetailBlock,
   proof: proofBlock,
-  proof_detail: proofDetailBlock,
   case_study: caseStudyBlock,
   contact_cta: contactCtaBlock,
   terminal_footer: terminalFooterBlock,
@@ -71,13 +59,9 @@ export const BLOCK_REGISTRY = {
   // Not a singleton: usable on any page, more than once.
   testimonials: testimonialsBlock,
 
-  // The six sections kept from the imported kit, each with its copy in a schema
+  // The two sections kept from the imported kit, each with its copy in a schema
   // an editor can reach.
-  kit_process: kitProcessBlock,
   kit_faq: kitFaqBlock,
-  kit_cta_banner: kitCtaBannerBlock,
-  kit_compare_table: kitCompareTableBlock,
-  kit_tool_stack: kitToolStackBlock,
   kit_writing: kitWritingBlock,
 } satisfies Record<string, BlockDefinition<z.ZodType, z.ZodType>>
 
@@ -135,7 +119,6 @@ export {
   logisticsDetailBlock,
   merchDetailBlock,
   omnigridDetailBlock,
-  proofDetailBlock,
   logisticsBlock,
   merchBlock,
   omniGridBlock,
@@ -144,27 +127,17 @@ export {
   heroBlock,
   aboutBlock,
   impactStripBlock,
-  capabilitiesBlock,
   experienceBlock,
   contactCtaBlock,
   workIndexBlock,
   stackBlock,
   labTeaserBlock,
 }
-export {
-  kitProcessBlock,
-  kitFaqBlock,
-  kitCtaBannerBlock,
-} from './kit/extra'
-export {
-  kitCompareTableBlock,
-  kitToolStackBlock,
-  kitWritingBlock,
-} from './kit/more'
+export { kitFaqBlock } from './kit/extra'
+export { kitWritingBlock } from './kit/more'
 export type { HeroContent, HeroSettings } from './hero'
 export type { AboutContent, AboutSettings } from './about'
 export type { ImpactStripContent, ImpactStripSettings } from './impact-strip'
-export type { CapabilitiesContent, CapabilitiesSettings } from './capabilities'
 export type { ExperienceBlockContent, ExperienceSettings } from './experience'
 export type { ContactCtaContent, ContactCtaSettings } from './contact-cta'
 export type { SiteFooterContent, SiteFooterSettings } from './site-footer'
@@ -177,13 +150,5 @@ export type { TerminalFooterContent, TerminalFooterSettings } from './terminal-f
 export type { TestimonialsContent, TestimonialsSettings } from './testimonials'
 export type { LabTeaserContent, LabTeaserSettings } from './lab-teaser'
 export { KIT_GROUP } from './kit/shared'
-export type {
-  KitProcessContent,
-  KitFaqContent,
-  KitCtaBannerContent,
-} from './kit/extra'
-export type {
-  KitCompareTableContent,
-  KitToolStackContent,
-  KitWritingContent,
-} from './kit/more'
+export type { KitFaqContent } from './kit/extra'
+export type { KitWritingContent } from './kit/more'

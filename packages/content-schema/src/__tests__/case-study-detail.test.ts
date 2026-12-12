@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { getBlockDefinition, isBlockType, validateBlockContent } from '../blocks'
 
 /**
- * One type per case study rather than one type placed five times.
+ * One type per demo rather than one type placed four times.
  *
  * `findBlock` searches the whole snapshot and returns the first block of a
  * type, because every type on this site names exactly one block wherever it
- * lives. Five copies of one type would render the first one's content five
- * times, so the five studies get five types from a single factory — the same
+ * lives. Four copies of one type would render the first one's content four
+ * times, so the four demos get four types from a single factory — the same
  * shape `defineCaseStudy` already gives their headers.
  */
 const TYPES = [
@@ -15,7 +15,6 @@ const TYPES = [
   'merch_detail',
   'ecommerce_detail',
   'omnigrid_detail',
-  'proof_detail',
 ] as const
 
 describe('case study detail blocks', () => {
@@ -70,8 +69,8 @@ describe('case study detail blocks', () => {
     const many = (count: number) =>
       Array.from({ length: count }, (_, i) => ({ title: `t${i}`, body: `b${i}` }))
 
-    expect(validateBlockContent('proof_detail', { decisions: many(6) }).ok).toBe(true)
-    expect(validateBlockContent('proof_detail', { decisions: many(7) }).ok).toBe(false)
+    expect(validateBlockContent('omnigrid_detail', { decisions: many(6) }).ok).toBe(true)
+    expect(validateBlockContent('omnigrid_detail', { decisions: many(7) }).ok).toBe(false)
   })
 
   it('refuses a decision with a title and no substance', () => {
@@ -81,5 +80,13 @@ describe('case study detail blocks', () => {
       decisions: [{ title: 'State lives in one place', body: '' }],
     })
     expect(result.ok).toBe(false)
+  })
+})
+
+describe('removed in S23', () => {
+  it('registers no block type that nothing places', () => {
+    for (const type of ['capabilities', 'proof_detail', 'kit_process', 'kit_cta_banner', 'kit_compare_table', 'kit_tool_stack']) {
+      expect(isBlockType(type)).toBe(false)
+    }
   })
 })

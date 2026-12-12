@@ -1,5 +1,5 @@
 /*
- * The stylesheet of the six sections kept from the portfolio kit, cut down to the
+ * The stylesheet of the two sections kept from the portfolio kit, FAQ and Writing, cut down to the
  * rules they use. Edit it by hand, then re-run scripts/scale-portfolio-kit-for-laptop.mjs.
  *
  * Every rule is scoped to `.pf-kit`, the wrapper KitFrame renders, and every keyframe
@@ -75,38 +75,6 @@
 /* ---------- HERO ---------- */
 
 /* ---------- ORBITAL ---------- */
-@keyframes pfk-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-.pf-kit .btn {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 14px 22px;
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 500;
-  transition: transform 200ms, box-shadow 200ms, background 200ms;
-  border: 1px solid transparent;
-}
-.pf-kit .btn-primary {
-  color: #1a1a1a;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 50%, transparent), 0 12px 30px -10px var(--accent);
-}
-.pf-kit .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--accent), 0 20px 40px -10px var(--accent);
-}
-.pf-kit .btn-secondary {
-  color: var(--fg);
-  border-color: var(--line);
-  background: transparent;
-}
-.pf-kit .btn-secondary:hover { border-color: var(--fg); transform: translateY(-2px); }
-.pf-kit .btn-lg { padding: 18px 28px; font-size: var(--text-body-small); }
-.pf-kit .btn:disabled { opacity: 0.6; cursor: wait; }
 
 /* ---------- SOCIAL PROOF ---------- */
 
@@ -167,57 +135,6 @@
 /* ---------- SERVICES ---------- */
 
 /* ---------- PROCESS ---------- */
-.pf-kit .process {
-  padding: 120px 0 100px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.pf-kit .process-track {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  padding: 0 var(--kit-gutter);
-  border-top: 1px solid var(--line-soft);
-}
-.pf-kit .step {
-  padding: 40px 32px 8px 0;
-  border-right: 1px solid var(--line-soft);
-}
-.pf-kit .step:last-child { border-right: none; }
-.pf-kit .step-head {
-  display: flex; align-items: center; gap: 16px;
-  margin-bottom: 24px;
-}
-.pf-kit .step-num {
-  font-family: var(--mono);
-  font-size: var(--text-body-small);
-  letter-spacing: 0.1em;
-  font-weight: 600;
-}
-.pf-kit .step-line { flex: 1; height: 1px; background: var(--fg-dim); opacity: 0.4; }
-.pf-kit .step h3 {
-  font-family: var(--serif);
-  font-size: var(--text-heading-small);
-  margin: 0 0 12px 0;
-  font-weight: 900;
-  line-height: var(--text-heading-small--line-height);
-  letter-spacing: var(--text-heading-small--letter-spacing);
-}
-.pf-kit .step p {
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: var(--text-body-small);
-  text-wrap: pretty;
-}
-@media (max-width: 900px) {
-  .pf-kit .process-track { grid-template-columns: 1fr 1fr; }
-  .pf-kit .step:nth-child(2) { border-right: none; }
-  .pf-kit .step:nth-child(1), .pf-kit .step:nth-child(2) { border-bottom: 1px solid var(--line-soft); }
-}
-@media (max-width: 560px) {
-  .pf-kit .process-track { grid-template-columns: 1fr; }
-  .pf-kit .step { border-right: none !important; border-bottom: 1px solid var(--line-soft); padding-right: 0; }
-  .pf-kit .step:last-child { border-bottom: none; }
-}
 
 /* ---------- PRICING ---------- */
 .pf-kit .pricing {
@@ -230,74 +147,6 @@
 /* ---------- FAQ ---------- */
 
 /* ---------- CTA BANNER ---------- */
-.pf-kit .cta-banner {
-  position: relative;
-  padding: 140px var(--kit-gutter) 140px;
-  border-bottom: 1px solid var(--line-soft);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 80% 50%, color-mix(in oklab, var(--accent) 14%, transparent) 0%, transparent 50%),
-    var(--bg);
-}
-.pf-kit .cta-bg-text {
-  position: absolute;
-  bottom: -30px;
-  left: -2%;
-  right: -2%;
-  font-family: var(--serif);
-  font-size: clamp(120px, 22vw, 360px);
-  font-style: italic;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  opacity: 0.08;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-.pf-kit .cta-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 800px;
-}
-.pf-kit .cta-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--bg) 70%, transparent);
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.1em;
-  color: var(--fg-muted);
-  margin-bottom: 28px;
-}
-.pf-kit .cta-eyebrow .dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  animation: pfk-pulse 1.6s ease-in-out infinite;
-}
-.pf-kit .cta-headline {
-  font-family: var(--serif);
-  font-size: var(--text-heading-xlarge);
-  margin: 0 0 24px 0;
-  font-weight: 900;
-  line-height: var(--text-heading-xlarge--line-height);
-  letter-spacing: var(--text-heading-xlarge--letter-spacing);
-}
-.pf-kit .cta-headline em { font-style: italic; }
-.pf-kit .cta-sub {
-  font-size: var(--text-body-large);
-  color: var(--fg-muted);
-  max-width: 560px;
-  margin: 0 0 36px 0;
-  text-wrap: pretty;
-}
-.pf-kit .cta-row {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-}
 
 /* ---------- STAT PILLS ---------- */
 
@@ -318,28 +167,8 @@
 /* TIMELINE */
 
 /* TOOLS */
-.pf-kit .tools { padding: 100px 0 80px; border-bottom: 1px solid var(--line-soft); }
-.pf-kit .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--kit-gutter); background: var(--line-soft); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
-.pf-kit .tool-cell { background: var(--bg); padding: 24px; display: flex; gap: 16px; align-items: center; transition: background 300ms; }
-.pf-kit .tool-cell:hover { background: var(--bg-2); }
-.pf-kit .tool-glyph { width: 48px; height: 48px; border: 1px solid; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; font-size: var(--text-body-regular); flex-shrink: 0; }
-.pf-kit .tool-name { font-family: var(--serif); font-size: var(--text-heading-small); font-weight: 900; line-height: var(--text-heading-small--line-height); letter-spacing: var(--text-heading-small--letter-spacing); }
-.pf-kit .tool-note { font-family: var(--mono); font-size: var(--text-label); color: var(--fg-muted); letter-spacing: 0.04em; }
-@media (max-width: 800px) { .pf-kit .tools-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* COMPARE */
-.pf-kit .compare { padding: 100px 0; border-bottom: 1px solid var(--line-soft); }
-.pf-kit .compare-table { padding: 0 var(--kit-gutter); }
-.pf-kit .cmp-head, .pf-kit .cmp-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0; }
-.pf-kit .cmp-head .cmp-cell { padding: 20px 24px; }
-.pf-kit .cmp-cell { padding: 20px 24px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; gap: 12px; position: relative; }
-.pf-kit .cmp-self { border-left: 1px solid; border-right: 1px solid; background: color-mix(in oklab, var(--accent) 4%, transparent); }
-.pf-kit .cmp-tag { font-family: var(--mono); font-size: var(--text-label); letter-spacing: 0.12em; padding: 4px 8px; border-radius: 999px; color: #1a1a1a; position: absolute; top: -10px; left: 24px; }
-.pf-kit .cmp-tag-muted { background: var(--line); color: var(--fg-muted); }
-.pf-kit .cmp-head h4 { font-family: var(--serif); font-size: var(--text-heading-small); margin: 0; font-weight: 900; line-height: var(--text-heading-small--line-height); letter-spacing: var(--text-heading-small--letter-spacing); }
-.pf-kit .cmp-feat { font-family: var(--sans); font-size: var(--text-body-small); color: var(--fg-muted); }
-.pf-kit .yes, .pf-kit .no { font-size: var(--text-body-large); font-weight: 600; }
-.pf-kit .no { color: var(--fg-dim); }
 
 /* AWARDS */
 

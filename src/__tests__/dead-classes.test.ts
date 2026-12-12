@@ -13,7 +13,7 @@ import { hasRuleFor, loadStylesheet, root } from './stylesheet'
  * defined just does nothing. This reads the classes from the AST
  * (`class-sources.ts`), compiles them with the site's stylesheet, and checks
  * the stylesheets components import as well. A class the code selects
- * (`useReveal(ref, '.cap-card')`) is a hook and needs no rule; finding it in
+ * (`useReveal(sectionRef, '.quote-card')`) is a hook and needs no rule; finding it in
  * the selector rather than in a list here means a hook whose caller goes
  * becomes dead too.
  */
