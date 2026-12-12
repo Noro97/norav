@@ -25,6 +25,10 @@ describe('the terminal powering on', () => {
     expect(POWER_ON[POWER_ON.length - 1]).toMatchObject({ transform: 'none', opacity: 1 })
   })
 
+  it('opens as it is where the browser has no Web Animations', () => {
+    expect(() => powerOn({} as HTMLElement, 'full')).not.toThrow()
+  })
+
   it('never starts under reduced motion', () => {
     const { element, animate } = screen()
     powerOn(element, 'gentle')

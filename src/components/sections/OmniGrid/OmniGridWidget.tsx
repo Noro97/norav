@@ -119,7 +119,7 @@ function OmniGridContent({ onArrive }: DemoProps) {
               {t('projects:omnigrid.cache.status')}
             </h4>
             <div className="flex items-center gap-3 mb-4">
-              <span className={`case-study-pill text-caption font-mono transition-all duration-base ${CACHE_COLORS[cacheStatus]}`}>
+              <span className={`case-study-pill text-caption font-mono transition-colors duration-quick ${CACHE_COLORS[cacheStatus]}`}>
                 {t(`projects:omnigrid.cache.${cacheStatus.toLowerCase()}`)}
               </span>
               {showLightning && (

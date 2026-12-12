@@ -146,7 +146,7 @@ export function LogisticsWidget({ onArrive }: DemoProps) {
           <button
             onClick={handleStressTest}
             disabled={isStressTesting}
-            className={`${LOGISTICS_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-all hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${LOGISTICS_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-colors duration-quick hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             <span className={`w-2.5 h-2.5 rounded-full ${isStressTesting ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
             {isStressTesting ? t('logistics.stressTest.rendering', { count: markerCount }) : t('logistics.stressTest.run')}

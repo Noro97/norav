@@ -1,4 +1,5 @@
 import type { Transition } from 'framer-motion'
+import { motion } from '@norav/design-tokens'
 
 /**
  * The site's motion vocabulary, in the two knobs Apple designs springs with.
@@ -21,6 +22,9 @@ export const SPRING = {
   /** After a flick: a little rebound, because the thing was thrown. */
   momentum: { type: 'spring', bounce: 0.2, visualDuration: 0.4 } satisfies Transition,
 } as const
+
+/** The `arrive` curve as framer-motion takes it, read from the token so the two can't drift. */
+export const ARRIVE = motion.easing.arrive.match(/[\d.]+/g)!.map(Number) as [number, number, number, number]
 
 /** `useSpring` takes the same options without the `type` discriminator. */
 export const SPRING_VALUE = {

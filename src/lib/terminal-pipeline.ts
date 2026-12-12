@@ -1,10 +1,11 @@
 import type { DiagramLabels, DiagramSpec } from '@/diagrams/kit/types'
 
 /**
- * The most characters a line holds in the terminal at 320 px: its output box
- * is 240 px wide there, in a 14 px mono whose letters are 8.4 px.
+ * The most characters a line holds in the terminal at 320 px: its output is
+ * 232 px wide there, inside its padding and scrollbar, in a 14 px mono whose
+ * letters are 8.4 px.
  */
-export const PIPELINE_WIDTH = 28
+export const PIPELINE_WIDTH = 27
 
 const INDENT = '  '
 /** What a boxed line adds around its text: the indent, `│ ` and ` │`. */

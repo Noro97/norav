@@ -157,7 +157,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                   key={type}
                   onClick={() => selectProduct(type)}
                   aria-pressed={config.productType === type}
-                  className={`${CHIP} transition-all ${
+                  className={`${CHIP} transition-colors duration-quick ${
                     config.productType === type ? CHOSEN : UNCHOSEN
                   }`}
                 >
@@ -179,7 +179,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                   onClick={() => updateConfig('color', colorName)}
                   title={t(`projects:${COLOR_KEYS[i]}`)}
                   aria-pressed={config.color === colorName}
-                  className={`w-8 h-8 rounded-full border-2 transition-all ${
+                  className={`w-8 h-8 rounded-full border-2 transition-[border-color,scale] duration-quick ease-arrive ${
                     config.color === colorName
                       ? 'border-secondary-500 scale-110'
                       : 'border-tertiary-ink/10 hover:border-tertiary-ink/30'
@@ -204,7 +204,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                   key={s}
                   onClick={() => updateConfig('size', s)}
                   aria-pressed={config.size === s}
-                  className={`${MERCH_SIZE} transition-all ${
+                  className={`${MERCH_SIZE} transition-colors duration-quick ${
                     config.size === s ? CHOSEN : UNCHOSEN
                   }`}
                 >
@@ -276,8 +276,8 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 rounded-full bg-tertiary-ink transition-all duration-200 ${
-                    config.premium ? 'left-7' : 'left-1'
+                  className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-tertiary-ink transition-transform duration-quick ease-arrive ${
+                    config.premium ? 'translate-x-6' : 'translate-x-0'
                   }`}
                 />
               </button>

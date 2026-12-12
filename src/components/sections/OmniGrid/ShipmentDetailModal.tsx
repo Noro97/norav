@@ -110,7 +110,7 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
                   <div className="flex w-full items-center">
                     <TrackLine done={i < progress} hidden={i === 0} className="mr-1" />
                     <div
-                      className={`w-7 h-7 md:w-8 md:h-8 shrink-0 rounded-full flex items-center justify-center border transition-all ${
+                      className={`w-7 h-7 md:w-8 md:h-8 shrink-0 rounded-full flex items-center justify-center border transition-[background-color,border-color,box-shadow] duration-quick ${
                         isCurrent
                           ? 'border-secondary-500/50 bg-secondary-500/20 shadow-[0_0_12px_color-mix(in_srgb,_var(--color-secondary-500)_30%,_transparent)]'
                           : isActive

@@ -41,7 +41,7 @@ function LabCard({ row }: { row: LabRow }) {
             loop
             playsInline
             preload="auto"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${clip.showing ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-quick ${clip.showing ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
       </div>

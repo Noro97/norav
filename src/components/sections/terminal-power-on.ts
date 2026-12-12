@@ -12,8 +12,11 @@ export const POWER_ON: Keyframe[] = [
   { transform: 'none', opacity: 1 },
 ]
 
-/** Plays once as the terminal opens, a rare thing worth a moment; never in the gentle form. */
+/**
+ * Plays once as the terminal opens, a rare thing worth a moment; never in the
+ * gentle form. A browser without Web Animations opens it as it is.
+ */
 export function powerOn(screen: HTMLElement, mode: MotionMode): void {
-  if (mode === 'gentle') return
+  if (mode === 'gentle' || typeof screen.animate !== 'function') return
   screen.animate(POWER_ON, { duration: motion.duration.instant * 2 })
 }

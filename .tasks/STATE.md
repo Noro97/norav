@@ -164,6 +164,7 @@ S22, PR #191. Lighthouse 13 through `@lhci/cli` 0.16, mobile preset, median of 3
 
 - NexusRoute's map now sits in the mobile first screen, so a tile is the LCP and reads the whole chain of code before it; the tiles arrive sooner than before. See RETRO, 2026-12-12, "Moving a picture into the first screen makes it the LCP".
 - **CI's figures for `/work/proof`**, five attempts of three runs on PR #191's head (run 49017911873, attempts 1 to 5): 803, 817, 756, 758, 807 ms, median 803 ms, limit 900 ms (the median plus 10%, rounded up to 50 ms, as in S13), under the prompt's 1.5 s. The other routes read within their limits in every attempt.
+- **After the merge**, 6e0783d deployed, Lighthouse 13 mobile preset, median of 3, on norav.dev: `/work/proof` 100 with LCP 0.97 s (97 and 2.48 s before), `/demos/omnigrid` 100 with 0.98 s and CLS 0 (92, 1.32 s and 0.176 before), `/demos/merchforge` 100 with 0.98 s (99 and 1.96 s), `/demos/filtergraph` 100 with 0.97 s (unchanged), `/demos/nexusroute` 86 with 4.17 s (97 and 2.56 s), its LCP now a map tile. CLS 0 on every page live; the 0.018–0.020 seen at 412 px locally didn't show. `measure:live`: `/` 0.99 s and `/ru/` 0.99 s, first byte 93 and 92 ms. From the comment on PR #191.
 
 ## Baseline, 2026-12-08, home LCP
 
