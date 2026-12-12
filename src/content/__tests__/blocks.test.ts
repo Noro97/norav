@@ -28,9 +28,15 @@ describe('preloadSections', () => {
     expect((await section.preload()).default).toBeTypeOf('function')
   })
 
-  it("settles at once for what loads no chunk of its own: the hero, a browser-only demo, a type it doesn't know", async () => {
-    await expect(preloadSections(['hero', 'proof', 'no_such_block'])).resolves.toBeDefined()
-    expect('preload' in BLOCK_COMPONENTS.proof!).toBe(false)
+  it("settles at once for what loads no chunk of its own: the hero, a type it doesn't know", async () => {
+    await expect(preloadSections(['hero', 'no_such_block'])).resolves.toBeDefined()
+  })
+
+  it("fetches a demo's words and blueprint, so a page reached through the router is drawn at once", async () => {
+    await import('@/i18n')
+    const demo = BLOCK_COMPONENTS.proof as unknown as { preload: () => Promise<{ default: unknown }> }
+    await preloadSections(['proof'])
+    expect((await demo.preload()).default).toBeTypeOf('function')
   })
 })
 

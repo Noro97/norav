@@ -7,7 +7,8 @@
         "http://localhost:4173/",
         "http://localhost:4173/ru/",
         "http://localhost:4173/work/norav",
-        "http://localhost:4173/about"
+        "http://localhost:4173/about",
+        "http://localhost:4173/work/proof"
       ],
       "numberOfRuns": 3,
       "settings": {
@@ -48,6 +49,12 @@
           "matchingUrlPattern": "^http://localhost:4173/about$",
           "assertions": {
             "largest-contentful-paint": ["error", { "maxNumericValue": 3150, "aggregationMethod": "median-run" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://localhost:4173/work/proof$",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 1500, "aggregationMethod": "median-run" }]
           }
         }
       ]

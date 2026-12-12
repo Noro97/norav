@@ -1,16 +1,35 @@
 import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { AnimatePresence } from 'framer-motion'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
-import type { BlockComponentProps } from '@/content/blocks'
-import { withoutNumber } from '@/content/case-studies'
 import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
 import type { FilterState, Product } from '@/types'
 import { ProductDetailModal } from './ProductDetailModal'
 import { originOf } from '@/lib/motion'
 import type { ModalOrigin } from '@/components/ui/ModalShell'
+import type { DemoProps } from './demo/DemoFrame'
+import { Arrive } from './demo/Arrive'
+import {
+  CATEGORIES,
+  FILTER_GRAPH_VIEWBOX,
+  ITEMS_PER_PAGE,
+  PRODUCT_NAMES,
+  SHOP_CARD,
+  SHOP_CATEGORY,
+  SHOP_GRID,
+  SHOP_PAGE,
+  SHOP_SIDEBAR,
+  SHOP_SORT,
+  SHOP_TILE,
+  SHOP_TILES,
+  SORT_OPTION_KEYS,
+  SUBCATEGORIES,
+  categoryCount,
+  pagePath,
+} from './blueprints/layout'
 
 // A tint per category, from the three roles — the difference between two
 // tiles is the hue of the accent, not a fourth colour.
@@ -19,31 +38,6 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Clothing: 'from-primary-900/40 to-primary-800/10',
   Home: 'from-tertiary-ink/[0.08] to-tertiary-ink/[0.02]',
   Sports: 'from-secondary-700/40 to-secondary-900/10',
-}
-
-const ITEMS_PER_PAGE = 12
-
-const CATEGORIES = ['Electronics', 'Clothing', 'Home', 'Sports']
-const SUBCATEGORIES: Record<string, string[]> = {
-  Electronics: ['Phones', 'Laptops', 'Audio'],
-  Clothing: ['Shirts', 'Pants', 'Shoes'],
-  Home: ['Kitchen', 'Furniture', 'Decor'],
-  Sports: ['Fitness', 'Outdoor', 'Team'],
-}
-
-const PRODUCT_NAMES: Record<string, string[]> = {
-  Phones: ['Pixel Pro 9', 'Galaxy S25', 'iPhone 16', 'OnePlus 13', 'Xperia V'],
-  Laptops: ['MacBook Air M4', 'ThinkPad X1', 'Surface Pro', 'XPS 15', 'Gram 17'],
-  Audio: ['AirPods Max', 'WH-1000XM6', 'Momentum 5', 'Buds Pro 3', 'QuietComfort'],
-  Shirts: ['Oxford Classic', 'Linen Breeze', 'Tech Polo', 'Merino Crew'],
-  Pants: ['Chino Slim', 'Cargo Tech', 'Jogger Pro', 'Denim Raw'],
-  Shoes: ['Runner GT', 'Trail X3', 'Loafer Suede', 'Boot Chelsea'],
-  Kitchen: ['Brew Station', 'Chef Knife Set', 'Cast Iron Pro', 'Blender Turbo', 'Rice Cooker'],
-  Furniture: ['Desk Stand Up', 'Chair Ergo Pro', 'Shelf Modular', 'Lamp Arc', 'Sofa Compact'],
-  Decor: ['Planter Geo', 'Mirror Round', 'Clock Minimal', 'Rug Woven', 'Vase Ceramic'],
-  Fitness: ['Dumbbell Set', 'Yoga Mat Pro', 'Resistance Kit', 'Jump Rope'],
-  Outdoor: ['Tent Ultra', 'Pack 40L', 'Hammock Lite', 'Headlamp 600'],
-  Team: ['Jersey Custom', 'Ball Match', 'Goal Net', 'Whistle Pro'],
 }
 
 const MOCK_PRODUCTS: Product[] = (() => {
@@ -68,12 +62,6 @@ const MOCK_PRODUCTS: Product[] = (() => {
   })
   return products
 })()
-
-const SORT_OPTION_KEYS: { value: string; labelKey: string }[] = [
-  { value: 'price-asc', labelKey: 'ecommerce.sort.priceLowHigh' },
-  { value: 'price-desc', labelKey: 'ecommerce.sort.priceHighLow' },
-  { value: 'name-asc', labelKey: 'ecommerce.sort.nameAZ' },
-]
 
 function parseFiltersFromURL(): FilterState {
   const params = new URLSearchParams(window.location.search)
@@ -103,7 +91,7 @@ function FilterGraph({ filters }: { filters: FilterState }) {
   const hasSort = filters.sortBy !== 'price-asc'
 
   return (
-    <svg viewBox="0 0 300 120" className="w-full">
+    <svg viewBox={FILTER_GRAPH_VIEWBOX} className="w-full">
       <line x1="68" y1="30" x2="132" y2="30" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasCat ? 0.6 : 0.08} strokeDasharray={hasCat ? 'none' : '4 2'} />
       <line x1="168" y1="30" x2="228" y2="30" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasSort ? 0.5 : 0.08} strokeDasharray={hasSort ? 'none' : '4 2'} />
       <line x1="55" y1="48" x2="88" y2="80" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasPrice ? 0.4 : 0.06} />
@@ -133,12 +121,11 @@ function FilterGraph({ filters }: { filters: FilterState }) {
   )
 }
 
-export function EcommerceWidget({ first }: BlockComponentProps) {
-  // The demo's name is the page's H1 when the demo opens the page.
-  const Title = first ? 'h1' : 'h2'
+/** The demo's body. Its words are the frame's (demo/DemoFrame.tsx), and its blueprint is blueprints/ecommerce.tsx. */
+export function EcommerceWidget({ onArrive }: DemoProps) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>('ecommerce')
-  const sectionLabel = withoutNumber(block?.content.sectionLabel ?? '')
   const { t } = useTranslation(['projects', 'common'])
+  const { pathname } = useLocation()
   const sectionRef = useRef<HTMLDivElement>(null)
   const [filters, setFilters] = useState<FilterState>(parseFiltersFromURL)
   const [page, setPage] = useState(0)
@@ -203,262 +190,240 @@ export function EcommerceWidget({ first }: BlockComponentProps) {
   const screenshots = content.screenshots.map((s) => s.image).filter(Boolean)
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative px-gutter-x py-24"
-    >
-      <div className="relative z-10 w-full max-w-content mx-auto">
-        <div className="mb-10">
-          <span className="label-mono">{sectionLabel}</span>
-          <Title className="font-display text-heading-large font-black text-tertiary-ink mt-3">
-            {content.title}
-          </Title>
-          <p className="text-body-large text-tertiary-ink/50 max-w-2xl mt-4">
-            {content.description}
-          </p>
-          <div className="flex flex-wrap gap-2 mt-4">
-            {content.techStack.map((tag) => (
-              <span key={tag.name} className="case-study-pill text-caption font-mono text-tertiary-ink/55">
-                {tag.name}
-              </span>
-            ))}
+    <Arrive onArrive={onArrive}>
+      <div ref={sectionRef} className={SHOP_GRID}>
+        {/* Sidebar */}
+        <div className={`${SHOP_SIDEBAR} ecom-sidebar`}>
+          {/* Dependency Graph */}
+          <div className={SHOP_CARD}>
+            <h4 className="type-label text-tertiary-ink/55 mb-3">
+              {t('projects:ecommerce.filterDependencyGraph')}
+            </h4>
+            <FilterGraph filters={filters} />
+          </div>
+
+          {/* Category filter */}
+          <div className={SHOP_CARD}>
+            <h4 className="type-label text-tertiary-ink/55 mb-3">
+              {t('projects:ecommerce.categories')}
+            </h4>
+            <div className="space-y-1.5">
+              {CATEGORIES.map((cat) => {
+                const isActive = filters.categories.includes(cat)
+                const count = categoryCount(cat)
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => toggleCategory(cat)}
+                    className={`${SHOP_CATEGORY} group text-left`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded border shrink-0 transition-all flex items-center justify-center ${
+                        isActive
+                          ? 'border-secondary-500 bg-secondary-500'
+                          : 'border-tertiary-ink/20 group-hover:border-tertiary-ink/40'
+                      }`}
+                    >
+                      {isActive && (
+                        <svg viewBox="0 0 12 12" className="w-2.5 h-2.5 text-tertiary-ink" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M2 6l3 3 5-5" />
+                        </svg>
+                      )}
+                    </div>
+                    <span className={`text-body-small font-mono ${isActive ? 'text-tertiary-ink/80' : 'text-tertiary-ink/50'}`}>
+                      {cat}
+                    </span>
+                    <span className="ml-auto text-caption font-mono text-tertiary-ink/55">{count}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {filters.categories.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-tertiary-ink/5">
+                <div className="flex flex-wrap gap-1">
+                  {availableSubcategories.map((sub) => (
+                    <span key={sub} className="case-study-pill py-0.5 text-caption font-mono text-primary-400 bg-primary-500/5">
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Price range */}
+          <div className={SHOP_CARD}>
+            <h4 className="type-label text-tertiary-ink/55 mb-3">
+              {t('projects:ecommerce.priceRange')}
+            </h4>
+            <div className="space-y-3">
+              <input
+                type="range"
+                min="0"
+                max="1000"
+                step="10"
+                value={filters.priceRange[1]}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    priceRange: [prev.priceRange[0], Number(e.target.value)],
+                  }))
+                }
+                className="w-full accent-primary-500"
+              />
+              <div className="flex justify-between font-mono text-caption text-tertiary-ink/55">
+                <span>${filters.priceRange[0]}</span>
+                <span>${filters.priceRange[1]}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div className={SHOP_CARD}>
+            <h4 className="type-label text-tertiary-ink/55 mb-3">
+              {t('projects:ecommerce.sortBy')}
+            </h4>
+            <div className="space-y-1">
+              {SORT_OPTION_KEYS.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, sortBy: opt.value })) }}
+                  className={`${SHOP_SORT} transition-all ${
+                    filters.sortBy === opt.value
+                      ? 'text-secondary-400 bg-secondary-500/10'
+                      : 'text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/3'
+                  }`}
+                >
+                  {t(`projects:${opt.labelKey}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* URL params display */}
+          <div className={`${SHOP_CARD} flex-1`}>
+            <h4 className="type-label text-tertiary-ink/55 mb-2">
+              {t('projects:ecommerce.urlState')}
+            </h4>
+            <code className="text-caption font-mono text-primary-400 break-all block leading-relaxed">
+              {pagePath(pathname)}{filtersToParams(filters)}
+            </code>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-stretch">
-          {/* Sidebar */}
-          <div className="ecom-sidebar flex flex-col gap-5">
-            {/* Dependency Graph */}
-            <div className="case-study-card p-4">
-              <h4 className="type-label text-tertiary-ink/55 mb-3">
-                {t('projects:ecommerce.filterDependencyGraph')}
-              </h4>
-              <FilterGraph filters={filters} />
-            </div>
-
-            {/* Category filter */}
-            <div className="case-study-card p-4">
-              <h4 className="type-label text-tertiary-ink/55 mb-3">
-                {t('projects:ecommerce.categories')}
-              </h4>
-              <div className="space-y-1.5">
-                {CATEGORIES.map((cat) => {
-                  const isActive = filters.categories.includes(cat)
-                  const count = MOCK_PRODUCTS.filter((p) => p.category === cat).length
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => toggleCategory(cat)}
-                      className="flex items-center gap-2.5 w-full py-1.5 group text-left"
-                    >
-                      <div
-                        className={`w-4 h-4 rounded border shrink-0 transition-all flex items-center justify-center ${
-                          isActive
-                            ? 'border-secondary-500 bg-secondary-500'
-                            : 'border-tertiary-ink/20 group-hover:border-tertiary-ink/40'
-                        }`}
-                      >
-                        {isActive && (
-                          <svg viewBox="0 0 12 12" className="w-2.5 h-2.5 text-tertiary-ink" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M2 6l3 3 5-5" />
-                          </svg>
-                        )}
-                      </div>
-                      <span className={`text-body-small font-mono ${isActive ? 'text-tertiary-ink/80' : 'text-tertiary-ink/50'}`}>
-                        {cat}
-                      </span>
-                      <span className="ml-auto text-caption font-mono text-tertiary-ink/55">{count}</span>
-                    </button>
-                  )
-                })}
-              </div>
-              {filters.categories.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-tertiary-ink/5">
-                  <div className="flex flex-wrap gap-1">
-                    {availableSubcategories.map((sub) => (
-                      <span key={sub} className="case-study-pill py-0.5 text-caption font-mono text-primary-400 bg-primary-500/5">
-                        {sub}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Price range */}
-            <div className="case-study-card p-4">
-              <h4 className="type-label text-tertiary-ink/55 mb-3">
-                {t('projects:ecommerce.priceRange')}
-              </h4>
-              <div className="space-y-3">
-                <input
-                  type="range"
-                  min="0"
-                  max="1000"
-                  step="10"
-                  value={filters.priceRange[1]}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      priceRange: [prev.priceRange[0], Number(e.target.value)],
-                    }))
-                  }
-                  className="w-full accent-primary-500"
-                />
-                <div className="flex justify-between font-mono text-caption text-tertiary-ink/55">
-                  <span>${filters.priceRange[0]}</span>
-                  <span>${filters.priceRange[1]}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Sort */}
-            <div className="case-study-card p-4">
-              <h4 className="type-label text-tertiary-ink/55 mb-3">
-                {t('projects:ecommerce.sortBy')}
-              </h4>
-              <div className="space-y-1">
-                {SORT_OPTION_KEYS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, sortBy: opt.value })) }}
-                    className={`w-full text-left px-2 py-1.5 rounded text-caption font-mono transition-all ${
-                      filters.sortBy === opt.value
-                        ? 'text-secondary-400 bg-secondary-500/10'
-                        : 'text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/3'
-                    }`}
-                  >
-                    {t(`projects:${opt.labelKey}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* URL params display */}
-            <div className="case-study-card p-4 flex-1">
-              <h4 className="type-label text-tertiary-ink/55 mb-2">
-                {t('projects:ecommerce.urlState')}
-              </h4>
-              <code className="text-caption font-mono text-primary-400 break-all block leading-relaxed">
-                {window.location.pathname}{filtersToParams(filters) || ''}
-              </code>
-            </div>
+        {/* Product Grid */}
+        <div className="ecom-grid">
+          {/* Header row */}
+          <div className="flex items-center justify-between mb-4">
+            <span className="font-mono text-caption text-tertiary-ink/55">
+              {t('projects:ecommerce.productsCount', { filtered: filteredProducts.length, total: MOCK_PRODUCTS.length })}
+            </span>
+            {filters.categories.length > 0 && (
+              <button
+                onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, categories: [] })) }}
+                className="font-mono text-caption text-primary-400 hover:text-primary-400 transition-colors"
+              >
+                {t('common:buttons.clearFilters')}
+              </button>
+            )}
           </div>
 
-          {/* Product Grid */}
-          <div className="ecom-grid">
-            {/* Header row */}
-            <div className="flex items-center justify-between mb-4">
-              <span className="font-mono text-caption text-tertiary-ink/55">
-                {t('projects:ecommerce.productsCount', { filtered: filteredProducts.length, total: MOCK_PRODUCTS.length })}
-              </span>
-              {filters.categories.length > 0 && (
-                <button
-                  onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, categories: [] })) }}
-                  className="font-mono text-caption text-primary-400 hover:text-primary-400 transition-colors"
+          <div>
+            <div className={SHOP_TILES}>
+              {paginatedProducts.map((product) => (
+                <div
+                  key={product.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    setModalOrigin(originOf(e))
+                    setSelectedProduct(product)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }}
+                  className={`press ${SHOP_TILE} group cursor-pointer hover:-translate-y-0.5 transition-transform`}
                 >
-                  {t('common:buttons.clearFilters')}
-                </button>
-              )}
-            </div>
-
-            <div>
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-                {paginatedProducts.map((product) => (
                   <div
-                    key={product.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      setModalOrigin(originOf(e))
-                      setSelectedProduct(product)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Enter' && e.key !== ' ') return
-                      e.preventDefault()
-                      e.currentTarget.click()
-                    }}
-                    className="press case-study-card p-3 group cursor-pointer hover:-translate-y-0.5 transition-transform"
+                    className={`aspect-square rounded-lg mb-3 flex flex-col items-center justify-center gap-1 bg-gradient-to-br ${CATEGORY_COLORS[product.category] ?? 'from-tertiary-ink/5 to-transparent'} border border-tertiary-ink/[0.04]`}
                   >
-                    <div
-                      className={`aspect-square rounded-lg mb-3 flex flex-col items-center justify-center gap-1 bg-gradient-to-br ${CATEGORY_COLORS[product.category] ?? 'from-tertiary-ink/5 to-transparent'} border border-tertiary-ink/[0.04]`}
-                    >
-                      <span className="type-label text-tertiary-ink/55">
-                        {product.category}
-                      </span>
-                      <span className="font-mono text-caption text-tertiary-ink/55 group-hover:text-tertiary-ink/70 transition-colors">
-                        {product.subcategory}
-                      </span>
-                    </div>
-                    <h5 className="font-mono text-caption text-tertiary-ink/70 truncate" title={product.name}>
-                      {product.name}
-                    </h5>
-                    <div className="flex items-center justify-between mt-1.5">
-                      <span className="font-mono text-body-small font-medium text-secondary-300">
-                        ${product.price.toFixed(2)}
-                      </span>
-                      <span className="font-mono text-caption text-tertiary-ink/55 uppercase">
-                        #{String(product.id).padStart(3, '0')}
-                      </span>
-                    </div>
+                    <span className="type-label text-tertiary-ink/55">
+                      {product.category}
+                    </span>
+                    <span className="font-mono text-caption text-tertiary-ink/55 group-hover:text-tertiary-ink/70 transition-colors">
+                      {product.subcategory}
+                    </span>
                   </div>
-                ))}
-              </div>
-
-              {filteredProducts.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <span className="font-mono text-body-small text-tertiary-ink/55">{t('projects:ecommerce.noProducts')}</span>
-                  <button
-                    onClick={() => setFilters({ categories: [], priceRange: [0, 1000], sortBy: 'price-asc' })}
-                    className="font-mono text-caption text-primary-400 hover:text-primary-400 mt-2 transition-colors"
-                  >
-                    {t('common:buttons.resetAll')}
-                  </button>
+                  <h5 className="font-mono text-caption text-tertiary-ink/70 truncate" title={product.name}>
+                    {product.name}
+                  </h5>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="font-mono text-body-small font-medium text-secondary-300">
+                      ${product.price.toFixed(2)}
+                    </span>
+                    <span className="font-mono text-caption text-tertiary-ink/55 uppercase">
+                      #{String(product.id).padStart(3, '0')}
+                    </span>
+                  </div>
                 </div>
-              )}
+              ))}
             </div>
 
-            {/* Pagination — always visible below scroll area */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-4">
+            {filteredProducts.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <span className="font-mono text-body-small text-tertiary-ink/55">{t('projects:ecommerce.noProducts')}</span>
                 <button
-                  onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  disabled={page === 0}
-                  className="w-8 h-8 rounded border border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none"
+                  onClick={() => setFilters({ categories: [], priceRange: [0, 1000], sortBy: 'price-asc' })}
+                  className="font-mono text-caption text-primary-400 hover:text-primary-400 mt-2 transition-colors"
                 >
-                  &lt;
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setPage(i)}
-                    className={`w-8 h-8 rounded border flex items-center justify-center font-mono text-caption transition-all ${
-                      page === i
-                        ? 'border-secondary-500/40 bg-secondary-500/10 text-secondary-400'
-                        : 'border-tertiary-ink/10 text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20'
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                  disabled={page === totalPages - 1}
-                  className="w-8 h-8 rounded border border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none"
-                >
-                  &gt;
+                  {t('common:buttons.resetAll')}
                 </button>
               </div>
             )}
           </div>
-        </div>
 
-        {screenshots.length > 0 && (
-          <div className="mt-10">
-            <GalleryVariant images={screenshots} variant={settings.galleryStyle} alt={content.title} />
-          </div>
-        )}
+          {/* Pagination — always visible below scroll area */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-4">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none`}
+              >
+                &lt;
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setPage(i)}
+                  className={`${SHOP_PAGE} flex items-center justify-center font-mono text-caption transition-all ${
+                    page === i
+                      ? 'border-secondary-500/40 bg-secondary-500/10 text-secondary-400'
+                      : 'border-tertiary-ink/10 text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20'
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page === totalPages - 1}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none`}
+              >
+                &gt;
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {screenshots.length > 0 && (
+        <div className="mt-10">
+          <GalleryVariant images={screenshots} variant={settings.galleryStyle} alt={content.title} />
+        </div>
+      )}
       <AnimatePresence>
         {selectedProduct && (
           <ProductDetailModal
@@ -468,6 +433,6 @@ export function EcommerceWidget({ first }: BlockComponentProps) {
           />
         )}
       </AnimatePresence>
-    </section>
+    </Arrive>
   )
 }

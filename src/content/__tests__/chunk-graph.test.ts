@@ -110,6 +110,8 @@ describe('lazyModulesInEntry', () => {
     ['src/gl/Field.ts', 'WebGL'],
     ['src/motion/lazy/scrub.ts', 'the lazy half of the motion system'],
     ['src/components/sections/hero/SystemsStack.tsx', "the hero's drawing"],
+    ['src/components/sections/blueprints/proof.tsx', "a demo's frame or blueprint"],
+    ['src/components/sections/demo/DemoFrame.tsx', "a demo's frame or blueprint"],
     ['src/i18n/locales/en/projects.json', 'the projects or terminal strings'],
     ['src/i18n/locales/ru/terminal.json', 'the projects or terminal strings'],
     ['node_modules/framer-motion/dist/es/index.mjs', 'framer-motion'],

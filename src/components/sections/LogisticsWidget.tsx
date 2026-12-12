@@ -2,20 +2,13 @@ import { useRef, useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
-import type { BlockComponentProps } from '@/content/blocks'
-import { withoutNumber } from '@/content/case-studies'
 import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
+import type { DemoProps } from './demo/DemoFrame'
+import { Arrive } from './demo/Arrive'
+import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './blueprints/layout'
 
 const MapView = lazy(() => import('./MapView'))
-
-// Hub cities — Armenia + neighbouring region
-const HUBS: [number, number, string][] = [
-  [44.51, 40.18, 'Yerevan'], [44.50, 40.79, 'Vanadzor'], [43.87, 40.30, 'Gyumri'],
-  [44.72, 41.72, 'Tbilisi'], [41.64, 41.63, 'Batumi'], [43.59, 41.99, 'Kutaisi'],
-  [28.98, 41.01, 'Istanbul'], [32.86, 39.93, 'Ankara'], [35.32, 37.00, 'Adana'],
-  [51.39, 35.69, 'Tehran'], [51.66, 32.65, 'Isfahan'], [46.30, 38.08, 'Tabriz'],
-]
 
 function generateMarkers(count: number): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = []
@@ -59,11 +52,9 @@ function generateConnections(count: number): GeoJSON.FeatureCollection {
   return { type: 'FeatureCollection', features }
 }
 
-export function LogisticsWidget({ first }: BlockComponentProps) {
-  // The demo's name is the page's H1 when the demo opens the page.
-  const Title = first ? 'h1' : 'h2'
+/** The demo's body: the map and what drives it. Its words are the frame's (demo/DemoFrame.tsx), and its blueprint is blueprints/logistics.tsx. */
+export function LogisticsWidget({ onArrive }: DemoProps) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>('logistics')
-  const sectionLabel = withoutNumber(block?.content.sectionLabel ?? '')
   const { t } = useTranslation('projects')
   const sectionRef = useRef<HTMLDivElement>(null)
   const [markerCount, setMarkerCount] = useState(0)
@@ -112,66 +103,9 @@ export function LogisticsWidget({ first }: BlockComponentProps) {
   const screenshots = content.screenshots.map((s) => s.image).filter(Boolean)
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-screen flex items-center px-gutter-x py-24"
-    >
-      <div className="relative z-10 w-full max-w-content mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        {/* Left — Content */}
-        <div className="logistics-content space-y-6">
-          <span className="label-mono">{sectionLabel}</span>
-          <Title className="font-display text-heading-large font-black text-tertiary-ink">
-            {content.title}
-          </Title>
-          <p className="text-tertiary-ink/70 text-body-large leading-relaxed max-w-lg">
-            {content.description}
-          </p>
-
-          {/* Tech stack tags */}
-          <div className="flex flex-wrap gap-2">
-            {content.techStack.map((tag) => (
-              <span key={tag.name} className="case-study-pill text-caption font-mono text-tertiary-ink/50">
-                {tag.name}
-              </span>
-            ))}
-          </div>
-
-          {/* Counted from what the map is drawing */}
-          <div className="grid grid-cols-3 gap-4 py-4">
-            <div className="case-study-card p-4 text-center">
-              <div className="text-heading-small font-black text-secondary-300 font-mono">{markerCount}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.nodes')}</div>
-            </div>
-            <div className="case-study-card p-4 text-center">
-              <div className="text-heading-small font-black text-primary-400 font-mono">{routeCount}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.routes')}</div>
-            </div>
-            <div className="case-study-card p-4 text-center">
-              <div className="text-heading-small font-black text-primary-400 font-mono">{HUBS.length}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.hubs')}</div>
-            </div>
-          </div>
-
-          {/* Stress Test Button */}
-          <button
-            onClick={handleStressTest}
-            disabled={isStressTesting}
-            className="group relative inline-flex items-center gap-3 px-7 py-3.5 bg-primary-500/10 border border-primary-500/30 text-primary-400 font-mono text-body-regular tracking-wider uppercase rounded transition-all hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <span className={`w-2.5 h-2.5 rounded-full ${isStressTesting ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
-            {isStressTesting ? t('logistics.stressTest.rendering', { count: markerCount }) : t('logistics.stressTest.run')}
-          </button>
-
-          {/* Live log */}
-          {mapLoaded && (
-            <div className="font-mono text-caption text-tertiary-ink/55 space-y-1 max-h-20 overflow-hidden">
-              <div>{t('logistics.log.sourceUpdate', { markers: markerCount, connections: routeCount })}</div>
-            </div>
-          )}
-        </div>
-
-        {/* Right — Map */}
-        <div className="logistics-map case-study-card relative aspect-[4/3] overflow-hidden bg-tertiary-card">
+    <Arrive onArrive={onArrive} ready={mapLoaded}>
+      <div ref={sectionRef}>
+        <div className={`${MAP_BOX} logistics-map`}>
           <Suspense
             fallback={
               <div className="absolute inset-0 flex items-center justify-center">
@@ -186,17 +120,50 @@ export function LogisticsWidget({ first }: BlockComponentProps) {
             />
           </Suspense>
           {/* Overlay label */}
-          <div className="case-study-pill absolute top-3 left-3 font-mono text-caption text-tertiary-ink/55 bg-tertiary-shade/50">
+          <div className={`${MAP_LABEL} text-tertiary-ink/55 bg-tertiary-shade/50`}>
             {t('logistics.liveLabel', { count: HUBS.length })}
           </div>
         </div>
 
-        {screenshots.length > 0 && (
-          <div className="lg:col-span-2 mt-6">
-            <GalleryVariant images={screenshots} variant={settings.galleryStyle} alt={content.title} />
+        <div className={`${LOGISTICS_CONTROLS} logistics-content`}>
+          {/* Counted from what the map is drawing */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className={LOGISTICS_METRIC}>
+              <div className="text-heading-small font-black text-secondary-300 font-mono">{markerCount}</div>
+              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.nodes')}</div>
+            </div>
+            <div className={LOGISTICS_METRIC}>
+              <div className="text-heading-small font-black text-primary-400 font-mono">{routeCount}</div>
+              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.routes')}</div>
+            </div>
+            <div className={LOGISTICS_METRIC}>
+              <div className="text-heading-small font-black text-primary-400 font-mono">{HUBS.length}</div>
+              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.hubs')}</div>
+            </div>
           </div>
-        )}
+
+          {/* Stress Test Button */}
+          <button
+            onClick={handleStressTest}
+            disabled={isStressTesting}
+            className={`${LOGISTICS_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-all hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <span className={`w-2.5 h-2.5 rounded-full ${isStressTesting ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
+            {isStressTesting ? t('logistics.stressTest.rendering', { count: markerCount }) : t('logistics.stressTest.run')}
+          </button>
+
+          {/* Live log, holding its line until the map has loaded so nothing moves when it does */}
+          <div className={`${LOGISTICS_LOG} text-tertiary-ink/55`}>
+            <div>{t('logistics.log.sourceUpdate', { markers: markerCount, connections: routeCount })}</div>
+          </div>
+        </div>
       </div>
-    </section>
+
+      {screenshots.length > 0 && (
+        <div className="mt-6">
+          <GalleryVariant images={screenshots} variant={settings.galleryStyle} alt={content.title} />
+        </div>
+      )}
+    </Arrive>
   )
 }

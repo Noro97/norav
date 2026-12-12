@@ -1,0 +1,141 @@
+import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { useBlock } from '@/content/ContentProvider'
+import { withoutNumber } from '@/content/case-studies'
+import { whenInView } from '@/motion/schedule'
+import type { BlockComponentProps } from '@/content/blocks'
+import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
+
+/** What a demo is given: the call that tells its frame it has faded in over the blueprint. */
+export interface DemoProps {
+  onArrive?: (arrived: boolean) => void
+}
+
+/** A demo further down mounts once it's within a screen of the viewport, above or below. */
+const NEAR = '100% 0px'
+/** The blueprint and the demo share one cell of the stage, the demo on top. */
+const CELL = { gridArea: '1 / 1' }
+
+const neverChanges = () => () => {}
+
+/**
+ * A demo whose code fails to load, or that throws, leaves its blueprint and the page around
+ * it standing. React has already reported the error by the time this renders.
+ */
+class KeepBlueprint extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch() {
+    this.props.onFail()
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+/** Where the demo goes: its blueprint until the demo has arrived, and the demo once it's near. */
+function Stage({ type, first, Section, Blueprint }: { type: string; first?: boolean; Section: ComponentType<DemoProps>; Blueprint: ComponentType }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // A demo needs the DOM, a clock and random numbers, so it has no HTML that would match on
+  // hydration. The prerendered page and the first render in the browser show the blueprint.
+  const inBrowser = useSyncExternalStore(neverChanges, () => true, () => false)
+  const [near, setNear] = useState(false)
+  const [arrived, setArrived] = useState(false)
+
+  useEffect(() => {
+    if (first) return
+    const controller = new AbortController()
+    void whenInView(ref.current!, NEAR, controller.signal).then(() => setNear(true))
+    return () => controller.abort()
+  }, [first])
+
+  return (
+    // `data-demo` is how scripts/motion-check.mjs finds the stage, to hold it to one size.
+    <div ref={ref} className="grid" data-demo={type}>
+      {!arrived && (
+        <div aria-hidden="true" inert style={CELL}>
+          <Blueprint />
+        </div>
+      )}
+      {inBrowser && (first || near) && (
+        <KeepBlueprint onFail={() => setArrived(false)}>
+          <Suspense fallback={null}>
+            <Section onArrive={setArrived} />
+          </Suspense>
+        </KeepBlueprint>
+      )}
+    </div>
+  )
+}
+
+/**
+ * A live demo's section: its own words, which are the page's prerendered text and stay
+ * put, and under them the stage. NexusRoute's words sit beside its stage from 1024 px.
+ */
+function DemoFrame({ type, first, split, children }: { type: string; first?: boolean; split?: boolean; children: ReactNode }) {
+  const block = useBlock<CaseStudyContent, CaseStudySettings>(type)
+  if (!block) return null
+  const { content } = block
+  const Title = first ? 'h1' : 'h2'
+
+  return (
+    <section className="relative min-h-screen px-gutter-x py-24">
+      <div className={`relative z-10 w-full max-w-content mx-auto${split ? ' grid grid-cols-1 lg:grid-cols-2 gap-12 items-center' : ''}`}>
+        <div className={split ? undefined : 'mb-10'}>
+          <span className="label-mono">{withoutNumber(content.sectionLabel)}</span>
+          <Title className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</Title>
+          <p className="text-body-large text-tertiary-ink/50 max-w-2xl mt-4">{content.description}</p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {content.techStack.map((tag) => (
+              <span key={tag.name} className="case-study-pill text-caption font-mono text-tertiary-ink/55">
+                {tag.name}
+              </span>
+            ))}
+          </div>
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/**
+ * The block for a demo that only exists in a browser. Its chunk holds the frame and the
+ * blueprint, so the prerendered page shows both before any script runs and React keeps that
+ * markup until the chunk comes. The demo mounts after hydration if it opens the page, or
+ * once it comes near, and fades in over the blueprint.
+ */
+export function demoBlock(type: string, Section: ComponentType<DemoProps>, Blueprint: ComponentType, split?: boolean) {
+  return function DemoBlock({ first }: BlockComponentProps) {
+    return (
+      <DemoFrame type={type} first={first} split={split}>
+        <Stage type={type} first={first} Section={Section} Blueprint={Blueprint} />
+      </DemoFrame>
+    )
+  }
+}
+
+/**
+ * A demo's own code, fetched when it is to mount. One built on framer-motion brings the
+ * library with it, and the switch that makes it answer to reduced motion: under `user`,
+ * Framer keeps the opacity and drops the transforms.
+ */
+export function demoCode<T extends string>(load: () => Promise<Record<T, ComponentType<DemoProps>>>, name: T, framer = false) {
+  return lazy(async () => {
+    if (!framer) return { default: (await load())[name] }
+    const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), load()])
+    // TypeScript can't resolve a generic index's props in JSX, though it is one.
+    const Demo = module[name] as ComponentType<DemoProps>
+    return {
+      default: (props: DemoProps) => (
+        <MotionConfig reducedMotion="user">
+          <Demo {...props} />
+        </MotionConfig>
+      ),
+    }
+  })
+}
