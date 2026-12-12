@@ -304,8 +304,10 @@ does.
   browser: at once in the first screen, and further down when it comes within a
   screen of the viewport (`whenInView`, margin `100%`). Its root is `Arrive`,
   which fades it in over the blueprint in `motion.duration.base`, then takes the
-  blueprint away. The gentle form swaps them without the fade. If the widget's
-  code fails, or the widget throws, the blueprint comes back and the page stays.
+  blueprint away. The gentle form swaps them without the fade. A demo with a
+  piece of its own still to load, as NexusRoute's map, passes `ready={false}`
+  and waits unseen over the blueprint until it has it. If the widget's code
+  fails, or the widget throws, the blueprint comes back and the page stays.
 - The blueprint is the widget at rest, drawn in HTML on the same class
   constants (`blueprints/layout.ts`), so it is the widget's size at every width.
   Words are drawn as unseen text on a faint bar (`Words`), so they wrap where
@@ -609,6 +611,11 @@ depends on what the paint depended on, not on bytes alone.
 - Before changing anything for LCP, read which requests finished before the
   observed paint (`lcp-breakdown-insight`, the trace), and test a guess by
   blocking a request in five runs.
+- Compare the LCP element before and after a change, not only the number. A
+  layout change that brings a picture into the first screen (412 × 823 on the
+  mobile preset) makes it the LCP, and the picture then reads every request
+  before it: a map tile reads the whole page's code. Its way down is a picture
+  that needs no code, not a preload or a preconnect.
 - Compare two builds on one server, interleaved. The estimate moves in steps of
   one round trip, and identical files read 2853 and 3004 ms on two servers.
 
