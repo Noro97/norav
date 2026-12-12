@@ -4,7 +4,7 @@ import { useContent } from '@/content/ContentProvider'
 import { PageHead, SITE } from '@/content/PageHead'
 import { useProfile } from '@/content/useProfile'
 import { DEFAULT_LOCALE, hrefFor } from '@/content/routing'
-import { postDate, postSeo, WRITING_SLUG, type Post } from '@/content/posts'
+import { postCoverOf, postDate, postSeo, WRITING_SLUG, type Post } from '@/content/posts'
 
 /**
  * One post, at /writing/<slug>.
@@ -19,6 +19,7 @@ export function PostPage({ post }: { post: Post }) {
   const { locale } = useContent()
   const { name } = useProfile()
   const slug = `${WRITING_SLUG}/${post.slug}`
+  const cover = postCoverOf(post)
 
   return (
     // The same column as every section: the gutter outside, the content width
@@ -53,7 +54,19 @@ export function PostPage({ post }: { post: Post }) {
           )}
         </header>
 
-        {post.cover && <img className="post-cover" src={post.cover} alt="" />}
+        <img
+          // A new file is a new element, so one that failed to load doesn't hide the next.
+          key={cover.src}
+          className="post-cover"
+          src={cover.src}
+          alt=""
+          width={cover.width}
+          height={cover.height}
+          // A post edited since the build has no drawn cover yet (src/content/posts.ts): no box, rather than an empty one.
+          onError={(event) => {
+            event.currentTarget.hidden = true
+          }}
+        />
 
         <div className="post-body" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
 

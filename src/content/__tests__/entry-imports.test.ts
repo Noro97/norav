@@ -55,6 +55,11 @@ describe('the first page', () => {
     expect(entryGraph().files.filter((file) => /snapshot\.\w+\.json$/.test(file))).toEqual([])
   })
 
+  it('reaches no cover drawing', () => {
+    // The build draws each post's cover into a file (src/content/post-cover.ts); the page gets its path.
+    expect(entryGraph().files).not.toContain('src/content/post-cover.ts')
+  })
+
   it.each(['projects', 'terminal'])('reaches no %s strings', (namespace) => {
     // Only the demos, the case studies and the terminal read them, and each loads them
     // with its own chunk (src/i18n/lazy-namespaces.ts).

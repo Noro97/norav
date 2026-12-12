@@ -1,7 +1,7 @@
 import type { KitWritingContent } from '@norav/content-schema'
 import { useContent } from '@/content/ContentProvider'
 import { hrefFor } from '@/content/routing'
-import { postDate, postsOf, WRITING_SLUG } from '@/content/posts'
+import { postCoverOf, postDate, postsOf, WRITING_SLUG, type PostCover } from '@/content/posts'
 
 /** How many posts the Writing section shows. */
 const SHOWN = 3
@@ -22,7 +22,7 @@ const EMPTY = {
  */
 export function useWritingPosts(
   content: KitWritingContent,
-): KitWritingContent & { emptyText?: string } {
+): Omit<KitWritingContent, 'posts'> & { emptyText?: string; posts: (KitWritingContent['posts'][number] & { cover?: PostCover })[] } {
   const { snapshot, locale } = useContent()
   const posts = postsOf(snapshot)
   if (!content) return content
@@ -36,6 +36,7 @@ export function useWritingPosts(
       title: post.title,
       excerpt: post.excerpt,
       href: hrefFor(`${WRITING_SLUG}/${post.slug}`, locale),
+      cover: postCoverOf(post),
     })),
   }
 }

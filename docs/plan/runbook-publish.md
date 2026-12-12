@@ -17,7 +17,7 @@ How production content changes. **Sessions run this themselves (D21).** The owne
    If that checkout isn't on `main`, or has changes other than the untracked `norav-logo.svg`, stop and report it. A session isolated in a worktree is refused any git command there: ask the owner for the pull, and run the rest as written once it's done.
 2. **Note `publishedVersion` and take a backup,** as below. That's the rollback point.
 3. **Rehearse.** Restore the backup into a private Postgres, as below, and apply the migrations there. Point `DATABASE_URL` at it and run `npm run release:production -- --dry-run` from your worktree's `cms/`.
-4. **Read the dry run.** Validation checks shape, not truth, so this list is the only check on what goes live. Every change must be one you expected, and new copy must be what the owner approved. If not, stop and report it (G2).
+4. **Read the dry run.** Validation checks shape, not truth, so this list is the only check on what goes live. Every change must be one you expected, and new copy must be what the owner approved. If not, stop and report it (G2). A dry run that opens with "Russian may be behind English" lists each place where English changed since the live version and Russian, worded on its own, didn't (since S21): Russian would go on showing the old line there. It never stops the release. Change the Russian rows in the same migration, or say in the PR why the old Russian still holds.
 5. **Apply the migrations** to production, as below.
 6. **Dry-run production:**
    ```bash

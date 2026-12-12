@@ -142,6 +142,39 @@ describe('the home page', () => {
   )
 })
 
+describe('a post', () => {
+  const TITLE = 'Why this site bakes its content into the build'
+  const DRAWN = /^\/covers\/writing\/baked-content\.[0-9a-f]{8}\.svg$/
+
+  it.each(['/writing/baked-content', '/ru/writing/baked-content'])(
+    '%s hydrates with the cover the build drew, its box reserved',
+    async (path) => {
+      await openPage(path, TITLE)
+      const cover = document.querySelector('img.post-cover')
+      expect(cover?.getAttribute('src')).toMatch(DRAWN)
+      expect(cover).toHaveAttribute('alt', '')
+      expect(cover).toHaveAttribute('width', '1200')
+      expect(cover).toHaveAttribute('height', '300')
+      expect(hydrationProblems().join('\n\n')).toBe('')
+    },
+    PAGE_TIMEOUT,
+  )
+
+  it(
+    'has its cover on its card in /writing, loaded lazily',
+    async () => {
+      const { fromServer } = await openPage('/writing', TITLE)
+      const card = fromServer.closest('a')!
+      const cover = card.querySelector('img')
+      expect(cover?.getAttribute('src')).toMatch(DRAWN)
+      expect(cover).toHaveAttribute('alt', '')
+      expect(cover).toHaveAttribute('loading', 'lazy')
+      expect(hydrationProblems().join('\n\n')).toBe('')
+    },
+    PAGE_TIMEOUT,
+  )
+})
+
 describe('the terminal', () => {
   it(
     'fetches its strings as it opens and answers in them',

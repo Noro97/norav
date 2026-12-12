@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Snapshot } from '@norav/content-schema'
-import { postAt, postSeo, postsOf, type Post } from '../posts'
+import { COVER_HEIGHT, COVER_WIDTH, postAt, postCoverOf, postSeo, postsOf, type Post } from '../posts'
 
 const snapshot = {
   version: 1,
@@ -75,5 +75,22 @@ describe('postSeo', () => {
     const seo = postSeo({ ...post, seo: { title: 'Own title', description: 'Own description' } }, 'N', 'https://norav.dev')
     expect(seo.title).toBe('Own title')
     expect(seo.description).toBe('Own description')
+  })
+})
+
+describe('postCoverOf', () => {
+  it('draws a cover for a post with none, at a path that changes with its body', () => {
+    const cover = postCoverOf(post)
+    expect(cover).toEqual({ src: expect.stringMatching(/^\/covers\/writing\/baked-content\.[0-9a-f]{8}\.svg$/), width: COVER_WIDTH, height: COVER_HEIGHT })
+    expect(postCoverOf({ ...post, title: 'Another title' }).src).toBe(cover.src)
+    expect(postCoverOf({ ...post, bodyHtml: '<p>Other text.</p>' }).src).not.toBe(cover.src)
+  })
+
+  it('keeps a Russian post’s cover apart, and an English one shown under /ru on the English file', () => {
+    expect(postCoverOf({ ...post, lang: 'ru' }).src).toMatch(/^\/covers\/ru\/writing\/baked-content\./)
+  })
+
+  it('shows a cover uploaded in the CMS as it is', () => {
+    expect(postCoverOf({ ...post, cover: 'https://cdn.example/cover.webp' })).toEqual({ src: 'https://cdn.example/cover.webp' })
   })
 })

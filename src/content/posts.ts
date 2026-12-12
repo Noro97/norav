@@ -1,5 +1,6 @@
 import type { Locale, Snapshot } from '@norav/content-schema'
 import { shareCardPath, type ResolvedSeo } from './PageHead'
+import { DEFAULT_LOCALE } from './routing'
 
 /**
  * Posts, as the publish step writes them: the `posts` collection, newest first.
@@ -24,6 +25,37 @@ export interface Post {
 
 /** Where posts live: /writing/<slug>, under the Writing page. */
 export const WRITING_SLUG = 'writing'
+
+/** The size of a drawn cover (src/content/post-cover.ts), so the page reserves its box. */
+export const COVER_WIDTH = 1200
+export const COVER_HEIGHT = 300
+
+/** FNV-1a: a short, stable hash of a string. */
+export function hashOf(text: string): number {
+  let hash = 0x811c9dc5
+  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)
+  return hash >>> 0
+}
+
+export interface PostCover {
+  src: string
+  width?: number
+  height?: number
+}
+
+/**
+ * The picture at the top of a post and on its card in /writing: the one uploaded in
+ * the CMS, or else the one the build draws from the body. The drawn file's name
+ * carries a hash of the body, so a post edited since the build, which the page can
+ * show after its idle refresh, asks for a file that isn't there rather than a
+ * picture of the old text. In the post's own language, as its share card is.
+ */
+export function postCoverOf(post: Post): PostCover {
+  if (post.cover) return { src: post.cover }
+  const prefix = post.lang === DEFAULT_LOCALE ? '' : `${post.lang}/`
+  const hash = hashOf(post.bodyHtml).toString(16).padStart(8, '0')
+  return { src: `/covers/${prefix}${WRITING_SLUG}/${post.slug}.${hash}.svg`, width: COVER_WIDTH, height: COVER_HEIGHT }
+}
 
 /**
  * What a post says about itself in the head, with the site's name when it says nothing.
