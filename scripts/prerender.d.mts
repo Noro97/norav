@@ -25,7 +25,7 @@ export type CardRoute = Omit<FilledRoute, 'body'>
 
 export declare function fillShell(shell: string, route: FilledRoute): string
 export declare function fileFor(dist: string, path: string): string
-export declare function kitStylesheets(dist: string): string[]
+export declare function chunkStylesheets(dist: string, chunk: string): string[]
 export declare function hasKitSection(body: string): boolean
 export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined
 export declare function drawCards<R extends CardRoute>(

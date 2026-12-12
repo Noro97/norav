@@ -57,22 +57,33 @@
   background: color-mix(in srgb, var(--color-primary-500) 60%, transparent);
 }
 
-/* ===== VIEW TRANSITIONS (cross-document opt-in) ===== */
+/* ===== VIEW TRANSITIONS =====
+   A move between pages crossfades over `quick`: a full load (the other
+   language) by the opt-in below, a link the router follows by
+   src/lib/page-transition.ts. A row's title that becomes the next page's H1
+   travels over `base`; it is named only for that transition, and never under
+   reduced motion, where the crossfade alone is the gentle form. */
 @view-transition {
   navigation: auto;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--motion-duration-base);
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-duration-quick);
   animation-timing-function: var(--motion-easing-arrive);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
+/* fit-content, so the box is the words' and the move scales them, not a column's blank. */
+[data-page-title] {
+  view-transition-name: page-title;
+  width: fit-content;
+}
+
+::view-transition-group(page-title),
+::view-transition-old(page-title),
+::view-transition-new(page-title) {
+  animation-duration: var(--motion-duration-base);
 }
 
 /* ===== MOTION FOUNDATIONS =====

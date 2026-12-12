@@ -56,7 +56,9 @@ function cmsOrigin(): string | undefined {
  * Read once, from the address the visitor arrived on. A preview is a way of
  * looking at a draft, not a mode the site remembers — reload without the key
  * and you are back on what is published, which is what you want when the point
- * is to check what everyone else sees.
+ * is to check what everyone else sees. A link the app follows carries the
+ * fragment to the next page (`useRouterLinks`), so a reload there still shows
+ * the draft.
  */
 export function previewToken(): string | null {
  if (typeof window === 'undefined') return null

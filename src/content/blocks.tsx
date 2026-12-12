@@ -1,10 +1,11 @@
-import { lazy, Suspense, useSyncExternalStore, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react'
+import { Suspense, useSyncExternalStore, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react'
 import { HeroSection } from '@/components/sections/HeroSection'
 import { useWritingPosts } from '@/components/sections/kit/useWritingPosts'
 import { defineKitSection } from '@/components/sections/kit/defineKitSection'
 import { WidgetPlaceholder } from '@/components/sections/WidgetPlaceholder'
 import { TerminalSlot } from '@/components/sections/TerminalSlot'
 import { loadNamespaces, type LazyNamespace } from '@/i18n/lazy-namespaces'
+import { preloadable, type Preloadable } from './preloadable'
 import type {
   KitProcessContent,
   KitCtaBannerContent,
@@ -36,7 +37,10 @@ export interface BlockComponentProps {
   first?: boolean
 }
 
-type BlockComponent = ComponentType<BlockComponentProps> | LazyExoticComponent<ComponentType<BlockComponentProps>>
+type BlockComponent =
+  | ComponentType<BlockComponentProps>
+  | LazyExoticComponent<ComponentType<BlockComponentProps>>
+  | Preloadable<BlockComponentProps>
 
 type SectionLoader<T extends string> = () => Promise<Record<T, ComponentType<BlockComponentProps>>>
 
@@ -46,7 +50,7 @@ type SectionLoader<T extends string> = () => Promise<Record<T, ComponentType<Blo
  * the prerendered page shows.
  */
 const named = <T extends string>(loader: SectionLoader<T>, name: T, strings: readonly LazyNamespace[] = []) =>
-  lazy(async () => {
+  preloadable(async () => {
     const [module] = await Promise.all([loader(), loadNamespaces(strings)])
     return { default: module[name] }
   })
@@ -57,7 +61,7 @@ const named = <T extends string>(loader: SectionLoader<T>, name: T, strings: rea
  * under `user`, Framer keeps the opacity and drops the transforms.
  */
 const animated = <T extends string>(loader: SectionLoader<T>, name: T, strings: readonly LazyNamespace[] = []) =>
-  lazy(async () => {
+  preloadable(async () => {
     const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), loader(), loadNamespaces(strings)])
     const Section = module[name] as ComponentType<BlockComponentProps>
     return {
@@ -146,4 +150,19 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   kit_tool_stack: defineKitSection<KitToolStackContent>('kit_tool_stack', () => import('@/components/portfolio-kit/sections/more-sections/tool-stack'), 'ToolStack'),
   // Its cards come from published posts once there are any.
   kit_writing: defineKitSection<KitWritingContent>('kit_writing', () => import('@/components/portfolio-kit/sections/more-sections/writing'), 'Writing', useWritingPosts),
+}
+
+/**
+ * Fetches the chunks a page's sections render from, so the page can be drawn the
+ * moment it's asked for. A browser-only demo is left out: it shows its own words
+ * until it mounts. So is a type the site doesn't know, and the hero, which is
+ * already here.
+ */
+export function preloadSections(types: readonly string[]): Promise<unknown> {
+  return Promise.all(
+    types.map((type) => {
+      const section = BLOCK_COMPONENTS[type]
+      return section && 'preload' in section ? section.preload() : undefined
+    }),
+  )
 }

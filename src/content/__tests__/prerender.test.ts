@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
-import { fileFor, fillShell, hasKitSection, kitStylesheets, languageAssets } from '../../../scripts/prerender.mjs'
+import { chunkStylesheets, fileFor, fillShell, hasKitSection, languageAssets } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
 <html lang="en" class="dark">
@@ -162,12 +162,15 @@ describe('a page with a kit section', () => {
     expect(hasKitSection('<main><section class="story-part">')).toBe(false)
   })
 
-  it('finds the stylesheet Vite named after KitFrame, and nothing else', () => {
+  it('finds the stylesheet Vite named after a chunk, and nothing else', () => {
     const dist = mkdtempSync(join(tmpdir(), 'prerender-'))
     try {
       mkdirSync(join(dist, 'assets'))
-      for (const file of ['KitFrame-wf_VEp1y.css', 'KitFrame-CqktonyR.js', 'index-BNB.css']) writeFileSync(join(dist, 'assets', file), '')
-      expect(kitStylesheets(dist)).toEqual(['/assets/KitFrame-wf_VEp1y.css'])
+      for (const file of ['KitFrame-wf_VEp1y.css', 'KitFrame-CqktonyR.js', 'NotFound-D_x1.css', 'index-BNB.css']) {
+        writeFileSync(join(dist, 'assets', file), '')
+      }
+      expect(chunkStylesheets(dist, 'KitFrame')).toEqual(['/assets/KitFrame-wf_VEp1y.css'])
+      expect(chunkStylesheets(dist, 'NotFound')).toEqual(['/assets/NotFound-D_x1.css'])
     } finally {
       rmSync(dist, { recursive: true, force: true })
     }

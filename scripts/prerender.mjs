@@ -162,16 +162,16 @@ function withoutCard(route) {
 }
 
 /**
- * The stylesheet the kit sections bring with their lazy chunk. index.html doesn't
- * link it, so a page that renders a kit section links it in its own head: otherwise
- * the first paint is unstyled and shifts when the chunk arrives. Vite names it after
- * KitFrame.tsx, which imports it.
+ * The stylesheet a lazy chunk brings: the kit sections' (KitFrame.tsx) and the
+ * not-found page's map (NotFound.tsx). index.html doesn't link it, so a page that
+ * renders one links it in its own head: otherwise the first paint is unstyled and
+ * shifts when the chunk arrives. Vite names it after the module that imports it.
  */
-export function kitStylesheets(dist) {
+export function chunkStylesheets(dist, chunk) {
   const assets = join(dist, 'assets')
   if (!existsSync(assets)) return []
   return readdirSync(assets)
-    .filter((file) => /^KitFrame-[\w-]+\.css$/.test(file))
+    .filter((file) => file.startsWith(`${chunk}-`) && file.endsWith('.css'))
     .map((file) => `/assets/${file}`)
 }
 
@@ -213,7 +213,7 @@ async function main() {
     /* @vite-ignore */ pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')).href
   )
   const theme = themeTokens()
-  const kit = kitStylesheets(dist)
+  const kit = chunkStylesheets(dist, 'KitFrame')
   const russian = languageAssets(dist, 'ru')
   const pages = await drawCards(dist, routes(), { name: profileName(), tokens: theme })
 
@@ -232,7 +232,8 @@ async function main() {
   }
 
   const body = await renderRoute(NOT_FOUND_PATH)
-  writeFileSync(join(dist, '404.html'), fillShell(shell, { path: NOT_FOUND_PATH, body, theme, noindex: true }))
+  const styles = chunkStylesheets(dist, 'NotFound')
+  writeFileSync(join(dist, '404.html'), fillShell(shell, { path: NOT_FOUND_PATH, body, theme, noindex: true, styles }))
   const cards = pages.filter((route) => route.card).length
   console.log(`[prerender] ${pages.length - failed.length} of ${pages.length} routes, ${cards} share cards, and 404.html`)
 }

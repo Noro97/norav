@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BLOCK_REGISTRY } from '@norav/content-schema'
-import { BLOCK_COMPONENTS } from '../blocks'
+import { BLOCK_COMPONENTS, preloadSections } from '../blocks'
 import type { Snapshot } from '@norav/content-schema'
 import { bakedSnapshots, findBlock, findBlockById, HOME_SLUG } from '../index'
 import en from '../snapshot.en.json'
@@ -17,6 +17,20 @@ describe('the site can render what the CMS can publish', () => {
   it('does not map components the registry has never heard of', () => {
     const unknown = Object.keys(BLOCK_COMPONENTS).filter((type) => !(type in BLOCK_REGISTRY))
     expect(unknown).toEqual([])
+  })
+})
+
+describe('preloadSections', () => {
+  it("loads the chunk a page's section renders from, once, before the page is shown", async () => {
+    const section = BLOCK_COMPONENTS.contact_cta as unknown as { preload: () => Promise<{ default: unknown }> }
+    await preloadSections(['contact_cta'])
+    expect(section.preload()).toBe(section.preload())
+    expect((await section.preload()).default).toBeTypeOf('function')
+  })
+
+  it("settles at once for what loads no chunk of its own: the hero, a browser-only demo, a type it doesn't know", async () => {
+    await expect(preloadSections(['hero', 'proof', 'no_such_block'])).resolves.toBeDefined()
+    expect('preload' in BLOCK_COMPONENTS.proof!).toBe(false)
   })
 })
 

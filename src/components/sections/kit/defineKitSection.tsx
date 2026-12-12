@@ -1,6 +1,7 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import type { ComponentType } from 'react'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
+import { preloadable, type Preloadable } from '@/content/preloadable'
 
 interface KitSectionProps<TContent> {
   accent: string
@@ -36,8 +37,8 @@ export function defineKitSection<TContent>(
    * every render, so it must be a hook in the React sense.
    */
   useContentFor: (content: TContent) => TContent = (content) => content,
-): LazyExoticComponent<ComponentType<BlockComponentProps>> {
-  return lazy(async () => {
+): Preloadable<BlockComponentProps> {
+  return preloadable(async () => {
     const [{ KitFrame, useKitAccent }, module] = await Promise.all([import('./KitFrame'), loader()])
     const Section = module[name] as ComponentType<KitSectionProps<TContent>>
 

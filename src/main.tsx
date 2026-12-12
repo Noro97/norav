@@ -13,7 +13,8 @@ import { loadLanguage } from './i18n'
 import App from './App'
 import { ContentProvider } from '@/content/ContentProvider'
 import { bakedSnapshots, loadBakedSnapshot } from '@/content'
-import { readPath } from '@/content/routing'
+import { NOT_FOUND_PATH, readPath } from '@/content/routing'
+import { NotFoundPage } from '@/components/NotFoundPage'
 import { setCurrentSnapshots } from '@/content/current'
 import { applyTheme, applyRememberedTheme } from '@/content/theme'
 import { reportWebVitals } from '@/lib/webVitals'
@@ -21,9 +22,15 @@ import './index.css'
 
 // The prerendered page is already painted. Hydrating it needs the copy it was rendered
 // from and the strings in its language, which are chunks of their own, preloaded
-// beside this one.
+// beside this one. 404.html is drawn again from scratch, so it waits for the
+// not-found page's chunk too, or the build's map would blink out while it loads.
 const { locale } = readPath(window.location.pathname)
-void Promise.all([loadBakedSnapshot(locale), loadLanguage(locale)]).then(([snapshot]) => {
+const notFound = document.getElementById('root')?.dataset.prerendered === NOT_FOUND_PATH
+void Promise.all([
+  loadBakedSnapshot(locale),
+  loadLanguage(locale),
+  notFound && NotFoundPage.preload().catch(() => undefined),
+]).then(([snapshot]) => {
   const baked = bakedSnapshots({ [locale]: snapshot })
   setCurrentSnapshots(baked)
   // Both before the first render. The bundle's palette is as new as the last

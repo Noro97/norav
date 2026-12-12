@@ -12,6 +12,15 @@ const content = z.object({
    * fields added in S5 changes nothing a publish writes for a block without them.
    */
   cvLabel: z.string().max(40).optional(),
+  /**
+   * The line under the body with the time where the owner is, from the profile's
+   * time zone (S20). No label, no line. `{gap}` in the three comparisons becomes
+   * the difference, as "3 hours". Optional with no default, as `cvLabel` is.
+   */
+  timeLabel: z.string().max(60).optional(),
+  timeAhead: z.string().max(80).optional(),
+  timeBehind: z.string().max(80).optional(),
+  timeSame: z.string().max(80).optional(),
   socials: z
     .array(
       z.object({
@@ -58,6 +67,15 @@ export const contactCtaBlock = defineBlock({
     { field: 'body', control: 'textarea', label: 'Body' },
     { field: 'emailLabel', control: 'text', label: 'Button label' },
     { field: 'cvLabel', control: 'text', label: 'CV link text', help: 'Leave empty for no CV link.' },
+    {
+      field: 'timeLabel',
+      control: 'text',
+      label: 'Time line label',
+      help: "Shown before your time, from the profile's time zone. Leave empty for no time line.",
+    },
+    { field: 'timeAhead', control: 'text', label: 'When you are ahead', help: '{gap} becomes the difference, as "3 hours".' },
+    { field: 'timeBehind', control: 'text', label: 'When you are behind', help: '{gap} becomes the difference.' },
+    { field: 'timeSame', control: 'text', label: 'When the clocks match' },
     {
       field: 'socials',
       control: 'repeater',
