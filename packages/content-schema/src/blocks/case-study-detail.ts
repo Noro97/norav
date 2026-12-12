@@ -140,9 +140,3 @@ export const omnigridDetailBlock = defineCaseStudyDetail(
   'OmniGrid — decisions',
   'What OmniGrid is built the way it is, under its grid.',
 )
-
-export const proofDetailBlock = defineCaseStudyDetail(
-  'proof_detail',
-  'Proof — decisions',
-  'What Proof is built the way it is, under its verification demo.',
-)

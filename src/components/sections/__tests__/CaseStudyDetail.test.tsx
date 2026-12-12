@@ -19,13 +19,13 @@ describe('CaseStudyDetail', () => {
     // Not a heading over three dashes: the demo above already stands alone, and
     // an empty section under it reads as a broken page rather than a short one.
     withContent({})
-    const { container } = render(<CaseStudyDetail type="proof_detail" />)
+    const { container } = render(<CaseStudyDetail type="omnigrid_detail" />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('renders nothing when the block is not on the page', () => {
     useBlock.mockReturnValue(undefined)
-    const { container } = render(<CaseStudyDetail type="proof_detail" />)
+    const { container } = render(<CaseStudyDetail type="omnigrid_detail" />)
     expect(container).toBeEmptyDOMElement()
   })
 
@@ -72,7 +72,7 @@ describe('CaseStudyDetail', () => {
       settings: {},
       anchorId: 'proof-detail',
     })
-    const { container } = render(<CaseStudyDetail type="proof_detail" />)
+    const { container } = render(<CaseStudyDetail type="omnigrid_detail" />)
     expect(container.querySelector('section')?.id).toBe('')
   })
 })

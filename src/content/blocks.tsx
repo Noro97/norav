@@ -6,10 +6,6 @@ import { TerminalSlot } from '@/components/sections/TerminalSlot'
 import { loadNamespaces, type LazyNamespace } from '@/i18n/lazy-namespaces'
 import { preloadable, type Preloadable } from './preloadable'
 import type {
-  KitProcessContent,
-  KitCtaBannerContent,
-  KitCompareTableContent,
-  KitToolStackContent,
   KitWritingContent,
 } from '@norav/content-schema'
 
@@ -65,7 +61,6 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   impact_strip: named(() => import('@/components/sections/ImpactStrip'), 'ImpactStrip'),
   work_index: named(() => import('@/components/sections/WorkIndex'), 'WorkIndex'),
   stack: named(() => import('@/components/sections/Stack'), 'Stack'),
- capabilities: named(() => import('@/components/sections/Capabilities'), 'Capabilities'),
  experience: named(() => import('@/components/sections/ExperienceTimeline'), 'ExperienceTimeline'),
  logistics: named(() => import('@/components/sections/blueprints/logistics'), 'LogisticsDemo', PROJECTS),
  merch: named(() => import('@/components/sections/blueprints/merch'), 'MerchDemo', PROJECTS),
@@ -79,7 +74,6 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   merch_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'MerchDetail'),
   ecommerce_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'EcommerceDetail'),
   omnigrid_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'OmniGridDetail'),
-  proof_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'ProofDetail'),
 
  // A full case study, with or without a demo above it. Repeatable: the one type
  // is placed once per study, so it reads its own row.
@@ -94,14 +88,10 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
  // Usable on any page, as many times as it needs them.
  testimonials: named(() => import('@/components/sections/Testimonials'), 'Testimonials'),
 
- // The six kit sections that stayed, reading their copy from the CMS. `defineKitSection` supplies the wrapper, the stylesheet and the accent
+ // The two kit sections that stayed, reading their copy from the CMS. `defineKitSection` supplies the wrapper, the stylesheet and the accent
  // every one of them needs, so a section is one line here.
-  kit_process: defineKitSection<KitProcessContent>('kit_process', () => import('@/components/portfolio-kit/sections/extra-sections/process'), 'Process'),
   // The kit's fields, drawn by the site: every answer open, no accordion.
   kit_faq: named(() => import('@/components/sections/Faq'), 'Faq'),
-  kit_cta_banner: defineKitSection<KitCtaBannerContent>('kit_cta_banner', () => import('@/components/portfolio-kit/sections/extra-sections/cta-banner'), 'CTABanner'),
-  kit_compare_table: defineKitSection<KitCompareTableContent>('kit_compare_table', () => import('@/components/portfolio-kit/sections/more-sections/compare-table'), 'CompareTable'),
-  kit_tool_stack: defineKitSection<KitToolStackContent>('kit_tool_stack', () => import('@/components/portfolio-kit/sections/more-sections/tool-stack'), 'ToolStack'),
   // Its cards come from published posts once there are any.
   kit_writing: defineKitSection<KitWritingContent>('kit_writing', () => import('@/components/portfolio-kit/sections/more-sections/writing'), 'Writing', useWritingPosts),
 }
