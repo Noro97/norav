@@ -1,8 +1,7 @@
-import { Suspense, useSyncExternalStore, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react'
+import type { ComponentType, LazyExoticComponent } from 'react'
 import { HeroSection } from '@/components/sections/HeroSection'
 import { useWritingPosts } from '@/components/sections/kit/useWritingPosts'
 import { defineKitSection } from '@/components/sections/kit/defineKitSection'
-import { WidgetPlaceholder } from '@/components/sections/WidgetPlaceholder'
 import { TerminalSlot } from '@/components/sections/TerminalSlot'
 import { loadNamespaces, type LazyNamespace } from '@/i18n/lazy-namespaces'
 import { preloadable, type Preloadable } from './preloadable'
@@ -55,51 +54,6 @@ const named = <T extends string>(loader: SectionLoader<T>, name: T, strings: rea
     return { default: module[name] }
   })
 
-/**
- * A section built on framer-motion. The library arrives with the section rather
- * than with the site, and so does the switch that makes it answer to reduced motion:
- * under `user`, Framer keeps the opacity and drops the transforms.
- */
-const animated = <T extends string>(loader: SectionLoader<T>, name: T, strings: readonly LazyNamespace[] = []) =>
-  preloadable(async () => {
-    const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), loader(), loadNamespaces(strings)])
-    const Section = module[name] as ComponentType<BlockComponentProps>
-    return {
-      default: (props: BlockComponentProps) => (
-        <MotionConfig reducedMotion="user">
-          <Section {...props} />
-        </MotionConfig>
-      ),
-    }
-  })
-
-const neverChanges = () => () => {}
-
-/**
- * A section that only exists in a browser: a live demo needs the DOM, a clock and
- * random numbers, so it has no HTML that would match on hydration. The prerendered
- * page and the first render in the browser both show the placeholder, and the
- * section mounts straight after.
- */
-const inBrowserOnly = (Section: BlockComponent, placeholder: (props: BlockComponentProps) => ReactNode): BlockComponent =>
-  function InBrowserOnly(props: BlockComponentProps) {
-    const inBrowser = useSyncExternalStore(
-      neverChanges,
-      () => true,
-      () => false,
-    )
-    return inBrowser ? (
-      <Suspense fallback={placeholder(props)}>
-        <Section {...props} />
-      </Suspense>
-    ) : (
-      placeholder(props)
-    )
-  }
-
-/** A demo's own words until it mounts, with the page's H1 if the demo opens the page. */
-const widgetPlaceholder = (type: string) => (props: BlockComponentProps) => <WidgetPlaceholder type={type} first={props.first} />
-
 /** The demos and the case studies read their labels from the `projects` strings. */
 const PROJECTS = ['projects'] as const
 
@@ -113,11 +67,11 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   stack: named(() => import('@/components/sections/Stack'), 'Stack'),
  capabilities: named(() => import('@/components/sections/Capabilities'), 'Capabilities'),
  experience: named(() => import('@/components/sections/ExperienceTimeline'), 'ExperienceTimeline'),
- logistics: inBrowserOnly(named(() => import('@/components/sections/LogisticsWidget'), 'LogisticsWidget', PROJECTS), widgetPlaceholder('logistics')),
- merch: inBrowserOnly(named(() => import('@/components/sections/AIMerchWidget'), 'AIMerchWidget', PROJECTS), widgetPlaceholder('merch')),
- ecommerce: inBrowserOnly(animated(() => import('@/components/sections/EcommerceWidget'), 'EcommerceWidget', PROJECTS), widgetPlaceholder('ecommerce')),
- omnigrid: inBrowserOnly(animated(() => import('@/components/sections/OmniGrid/OmniGridWidget'), 'OmniGridWidget', PROJECTS), widgetPlaceholder('omnigrid')),
- proof: inBrowserOnly(named(() => import('@/components/sections/ProofWidget'), 'ProofWidget', PROJECTS), widgetPlaceholder('proof')),
+ logistics: named(() => import('@/components/sections/blueprints/logistics'), 'LogisticsDemo', PROJECTS),
+ merch: named(() => import('@/components/sections/blueprints/merch'), 'MerchDemo', PROJECTS),
+ ecommerce: named(() => import('@/components/sections/blueprints/ecommerce'), 'EcommerceDemo', PROJECTS),
+ omnigrid: named(() => import('@/components/sections/blueprints/omnigrid'), 'OmniGridDemo', PROJECTS),
+ proof: named(() => import('@/components/sections/blueprints/proof'), 'ProofDemo', PROJECTS),
 
  // The reasoning under each demo. One component, five types — a type names
  // exactly one block, so each study needs its own.
@@ -154,9 +108,9 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
 
 /**
  * Fetches the chunks a page's sections render from, so the page can be drawn the
- * moment it's asked for. A browser-only demo is left out: it shows its own words
- * until it mounts. So is a type the site doesn't know, and the hero, which is
- * already here.
+ * moment it's asked for. A demo's chunk holds its words and its blueprint; its own
+ * code waits until it mounts. A type the site doesn't know is left out, and so is the
+ * hero, which is already here.
  */
 export function preloadSections(types: readonly string[]): Promise<unknown> {
   return Promise.all(

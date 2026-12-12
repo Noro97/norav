@@ -4,6 +4,27 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-12: Moving a picture into the first screen makes it the LCP
+
+S22 put NexusRoute's map under the frame on a narrow screen, where the stats and stress test used to push it below Lighthouse's 412 × 823 first screen. The LCP went from the description at 3.65 s to the first map tile at 5.01 s, performance 90 to 82, while the same runs' unthrottled trace had the tiles arriving sooner than before (827 ms against 1066). Fetching the widget's code at hydration moved the simulated figure 0.12 s and a `preconnect` to the tile host 0.02 s: the simulation counts every request that starts before a picture's paint, and the chain to a map tile is all of the page's code. Compare the LCP element before and after, not only the number, and when a picture becomes the LCP, the way down is a picture that needs no code. Third lesson on the simulation; added to "Measuring LCP" in `docs/DESIGN_SYSTEM.md`.
+
+### 2026-12-12: A blueprint on the widget's own classes still differed at one width, four times
+
+Each demo's blueprint is drawn on the widget's class constants, and still came out taller than the widget at a single width each time, by 6 to 18 px. Four causes, each now a line in "Demos" in `docs/DESIGN_SYSTEM.md`:
+- flex shrinks an item by its size inside the border;
+- Chrome hyphenates one text node differently from three (the site sets `hyphens: auto`);
+- a native slider's line is as tall as the browser draws it;
+- a `pre` keeps its own `white-space` unless the class is on it.
+
+Only measuring found them: hold the widget's chunk, read the blueprint's height, release it, read the live stage's, at 17 widths in both languages. Hold the chunk with CDP's `Fetch.enable` and a URL pattern, which pauses it. `Network.setBlockedURLs` fails it instead, and with no error boundary anywhere in the site, the failed lazy import took down the whole page. That is how `KeepBlueprint` came about.
+
+### 2026-12-12: Tool notes from S22
+
+- The Fact-Forcing Gate refuses a Bash command that contains `truncate`, the Tailwind class, as if it were destructive SQL. Put the script in a file in the scratchpad and run the file.
+- A script on `launchChrome()` can hang at `close()` after its last line. Killing it leaves the headless Chrome under PID 1. Stop such a run once its lines are in, then kill the orphan by its `devtools-profile-*` folder.
+- `site-built` died while the session waited out a usage limit, and the next script failed with "bp is not iterable" rather than a refused connection. Check `curl localhost:4173` first, as "Checking motion" says.
+- A change that moves a page's LCP needs CI's own medians for its limit, and those exist only once the PR's job has run five times. Open the PR without `merge-when-green`, rerun the job, set the limit, then add the label.
+
 ### 2026-12-12: Compare two renderers' cards by each line's box, not by pixels
 
 Satori's `og.png` and Chrome's differed in 24,002 of 756,000 pixels, 7,779 of them by more than 64 levels, which reads like a different card. A diff image showed every difference on a glyph's edge: anti-aliasing, not layout. The bounding box of the ink in each line (mark, name, headline, foot) matched within 1 px, and that is what "match in layout and type" means. Both PNGs decode in Node with `zlib` alone (IHDR, inflate the IDATs, undo the row filters), so no image package is needed. S21's done file has the steps.

@@ -37,7 +37,7 @@ You're finishing Milestone 3: a last touch to the terminal, removing the block t
 1. **Terminal**, tests first: a 200 ms power-on when it opens, none under reduced motion; a `pipeline` command that prints S15's steps in ASCII, in English or Russian, from the diagram's own labels. `terminal-strings.test.ts` covers it.
 2. **Removal, step one.** Migration, the next free number: soft-delete every row of the six types, in every locale, with its test block. Publish through the runbook. The dry run shows only those rows.
 3. **Removal, step two.** Once that version is live, remove the six types from the registry, their components, their entries in `blocks.tsx`, and any style only they used. Publish validates every block against the registry, so this only merges after step one is live.
-4. **Sweep.** `review-animations` on every Milestone 3 visual and every older animation still on the site, at 1440, 375 and 320 px, reduced motion on and off, English and Russian. Fix what it finds, or record why not.
+4. **Sweep.** `review-animations` on every Milestone 3 visual and every older animation still on the site, at 1440, 375 and 320 px, reduced motion on and off, English and Russian. Fix what it finds, or record why not. Include each demo arriving over its blueprint (S22): `motion:check` with `--hold-ms 3000 --hold Widget-` shows the blueprint for three seconds.
 5. **Closing numbers.** Lighthouse on every route in `lighthouserc.json`, live LCP, entry and lazy chunk sizes, beside S13's baseline in `STATE.md`.
 6. **Harness.** `/ecc:harness-audit`, and check every auto-memory entry against the code, with a dated correction for anything stale (`CLAUDE.md`).
 7. Open the PRs in the order the removal needs, and merge them.

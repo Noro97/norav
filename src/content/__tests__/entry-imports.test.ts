@@ -60,6 +60,12 @@ describe('the first page', () => {
     expect(entryGraph().files).not.toContain('src/content/post-cover.ts')
   })
 
+  it('reaches no demo frame or blueprint', () => {
+    // Each demo's frame, words and blueprint are its own lazy chunk (src/content/blocks.tsx),
+    // prerendered, so the HTML shows them and React keeps that markup until the chunk comes.
+    expect(entryGraph().files.filter((file) => /^src\/components\/sections\/(blueprints|demo)\//.test(file))).toEqual([])
+  })
+
   it.each(['projects', 'terminal'])('reaches no %s strings', (namespace) => {
     // Only the demos, the case studies and the terminal read them, and each loads them
     // with its own chunk (src/i18n/lazy-namespaces.ts).

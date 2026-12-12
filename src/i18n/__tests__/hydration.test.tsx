@@ -127,6 +127,38 @@ describe('a prerendered page whose sections read the projects strings', () => {
   )
 })
 
+describe('a demo', () => {
+  it.each(['/work/proof', '/demos/merchforge', '/ru/demos/merchforge', '/demos/nexusroute', '/demos/filtergraph', '/ru/demos/omnigrid'])(
+    '%s is prerendered with its blueprint, hidden from screen readers, and none of its controls',
+    async (path) => {
+      vi.resetModules()
+      const { renderRoute } = await import('@/entry-server')
+      document.body.innerHTML = await renderRoute(path)
+      await resetServerContexts()
+      const stage = document.querySelector('[data-demo]')!
+      expect(stage.querySelector(':scope > [aria-hidden="true"][inert]')).not.toBeNull()
+      expect(stage.querySelector('button, input:not([disabled])')).toBeNull()
+    },
+    PAGE_TIMEOUT,
+  )
+
+  it.each([
+    ['/work/proof', 'Proof App', 'Start Verification'],
+    ['/ru/demos/merchforge', 'MerchForge', 'Футболка'],
+  ])(
+    '%s keeps the heading it was prerendered with while its demo comes in',
+    async (path, title, control) => {
+      // The heading is the page's largest text: it must be the server's, never redrawn once the demo's code arrives.
+      const { fromServer } = await openPage(path, title)
+      expect(await screen.findByRole('button', { name: control })).toBeInTheDocument()
+      expect(fromServer.isConnected).toBe(true)
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBe(fromServer)
+      expect(hydrationProblems().join('\n\n')).toBe('')
+    },
+    PAGE_TIMEOUT,
+  )
+})
+
 describe('the home page', () => {
   it(
     "keeps the hero's prerendered drawing, and hydrates it once its chunk has come",

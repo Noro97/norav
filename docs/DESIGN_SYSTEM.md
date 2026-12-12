@@ -290,6 +290,43 @@ finding in review.
   layout is `display: contents` below it, so the narrow layout is exactly what
   it was without it, its shifts included.
 
+### Demos
+
+A demo's page shows the demo before its code arrives, and nothing moves when it
+does.
+
+- Each demo block is a lazy section (`src/content/blocks.tsx`) whose chunk holds
+  `DemoFrame` (label, heading, description and pills) and the demo's blueprint,
+  in `src/components/sections/blueprints/`. Both are prerendered, so the HTML
+  shows them and React keeps that markup until the chunk comes. Neither may
+  reach the entry: `chunks:check` and `entry-imports.test.ts` say so.
+- The widget is a second lazy component (`demoCode`), mounted only in the
+  browser: at once in the first screen, and further down when it comes within a
+  screen of the viewport (`whenInView`, margin `100%`). Its root is `Arrive`,
+  which fades it in over the blueprint in `motion.duration.base`, then takes the
+  blueprint away. The gentle form swaps them without the fade. A demo with a
+  piece of its own still to load, as NexusRoute's map, passes `ready={false}`
+  and waits unseen over the blueprint until it has it. If the widget's code
+  fails, or the widget throws, the blueprint comes back and the page stays.
+- The blueprint is the widget at rest, drawn in HTML on the same class
+  constants (`blueprints/layout.ts`), so it is the widget's size at every width.
+  Words are drawn as unseen text on a faint bar (`Words`), so they wrap where
+  the widget's do. Controls are dashed outlines (`OUTLINE`, `ACTION`) with the
+  widget's display type: an inline-block beside an inline-block, a flex item
+  that shrinks where the widget's shrinks. It is `aria-hidden` and `inert`; a
+  screen reader gets the frame's heading.
+- Four things made a blueprint taller than its widget, each at one width:
+  - Flex shrinks an item by its size inside the border, so a ring is drawn on
+    a child (`Dot`).
+  - Chrome hyphenates one text node differently from several. Write the text
+    as the widget does: `{count} {label}`, not a template string.
+  - A native control's line is as tall as the browser draws it. Draw a faint,
+    disabled one, not a box.
+  - A `pre` keeps the browser's `white-space` unless the class is on the `pre`.
+- To check one, hold the widget's chunk (`--hold Widget-` below) and compare
+  the blueprint's height with the live stage's at each width, in both
+  languages.
+
 ### `Enhance`
 
 ```tsx
@@ -574,6 +611,11 @@ depends on what the paint depended on, not on bytes alone.
 - Before changing anything for LCP, read which requests finished before the
   observed paint (`lcp-breakdown-insight`, the trace), and test a guess by
   blocking a request in five runs.
+- Compare the LCP element before and after a change, not only the number. A
+  layout change that brings a picture into the first screen (412 × 823 on the
+  mobile preset) makes it the LCP, and the picture then reads every request
+  before it: a map tile reads the whole page's code. Its way down is a picture
+  that needs no code, not a preload or a preconnect.
 - Compare two builds on one server, interleaved. The estimate moves in steps of
   one round trip, and identical files read 2853 and 3004 ms on two servers.
 
@@ -595,12 +637,17 @@ depends on what the paint depended on, not on bytes alone.
    each line is yours to read:
    - `lcp` is the thesis, or on a phone-width `/ru/` the subtitle.
    - `shifts` are what `main`'s build gives under the same command.
-   - `chunks` lists the motion, diagram and WebGL chunks fetched, and names
-     none at a width where the visual is hidden, or where it's further down
-     than `Enhance` looks.
+   - `chunks` lists the motion, diagram and WebGL chunks fetched, and any
+     chunk `--hold` names, and names none at a width where the visual is
+     hidden, or where it's further down than `Enhance` looks.
    - `held at the first read: 1` shows the chunk was really held.
    - `drawing` names each drawing shown and its layout, and counts the
      animations still running at the last read.
+   - A live demo counts as one box, its stage (`[data-demo]`): the blueprint
+     and the widget draw different elements, so only the stage has to hold
+     still. `--hold Widget-` reads the blueprint while the widget's code waits;
+     the demo's own chunk, such as `--hold /assets/proof-`, reads the
+     prerendered page with no script for that section.
 4. Look at the screenshots it writes, in both forms, and at a frame in the
    middle of the motion if it matters.
 5. Run Lighthouse, `npx -y @lhci/cli@0.16.0 collect`, on the same pages: the

@@ -77,6 +77,8 @@ export const LAZY_ONLY = [
   { what: 'the lazy half of the motion system', module: /^src\/motion\/lazy\// },
   // The prerendered page already shows it, and React keeps that markup until its code comes.
   { what: "the hero's drawing", module: /^src\/components\/sections\/hero\// },
+  // Each demo's frame and blueprint come in the demo's own chunk, which the prerendered page already shows.
+  { what: "a demo's frame or blueprint", module: /^src\/components\/sections\/(blueprints|demo)\// },
   { what: 'the projects or terminal strings', module: /^src\/i18n\/locales\/[^/]+\/(projects|terminal)\.json$/ },
   { what: 'framer-motion', module: /^node_modules\/(framer-motion|motion-dom|motion-utils)\// },
   { what: 'Leaflet', module: /^node_modules\/leaflet\// },

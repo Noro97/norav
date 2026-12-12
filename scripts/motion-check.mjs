@@ -40,6 +40,8 @@ const PHONE_WIDTH = 768
 const LOAD_TIMEOUT_MS = 30_000
 /** The lazy chunks `npm run chunks:check` budgets by name: what a visual and its motion load. */
 const VISUAL_CHUNK = /\/(motion|diagrams|gl)-[^/]*\.js/
+/** The visual chunks, and whatever `--hold` holds back, so `held at the first read` counts a demo's chunk too. */
+const isWatched = (url) => VISUAL_CHUNK.test(url) || (holdMs > 0 && new URL(url).pathname.includes(hold))
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -80,10 +82,15 @@ const OBSERVE = `
     window.__lcp = entry && name(entry.element) + ' at ' + Math.round(entry.startTime) + ' ms'
   }).observe({ type: 'largest-contentful-paint', buffered: true })
 `
-/** Where every heading, text, link, control, drawing and image on the first screen is, and the rest of the record. */
+/**
+ * Where every heading, text, link, control, drawing and image on the first screen is, and the
+ * rest of the record. A live demo counts as one box, its stage: the demo replaces its blueprint
+ * there, so what's inside changes by design, and the stage keeping its size is what matters.
+ */
 const READ = `JSON.stringify({
-  boxes: [...document.querySelectorAll('h1,h2,h3,p,a,button,svg[data-drawing],figure,img')]
-    .map((element) => [element.tagName.toLowerCase(), element.getBoundingClientRect()])
+  boxes: [...document.querySelectorAll('h1,h2,h3,p,a,button,svg[data-drawing],figure,img,[data-demo]')]
+    .filter((element) => !element.parentElement?.closest('[data-demo]'))
+    .map((element) => [element.dataset.demo ? 'demo ' + element.dataset.demo : element.tagName.toLowerCase(), element.getBoundingClientRect()])
     .filter(([, box]) => box.width && box.top < innerHeight)
     .map(([tag, box]) => tag + ' ' + [box.top, box.left, box.width, box.height].map(Math.round).join(',')),
   shifts: window.__shifts,
@@ -139,7 +146,7 @@ async function check(path, width, reduced) {
       errors.push(params.args.map((arg) => arg.value ?? arg.description).join(' '))
     }
     if (method === 'Log.entryAdded' && ['error', 'warning'].includes(params.entry.level)) errors.push(`${params.entry.text} ${params.entry.url ?? ''}`)
-    if (method === 'Network.requestWillBeSent' && VISUAL_CHUNK.test(params.request.url)) {
+    if (method === 'Network.requestWillBeSent' && isWatched(params.request.url)) {
       chunks.set(params.requestId, { name: params.request.url.split('/').pop(), arrived: false })
     }
     if (method === 'Network.loadingFinished' && chunks.has(params.requestId)) chunks.get(params.requestId).arrived = true
