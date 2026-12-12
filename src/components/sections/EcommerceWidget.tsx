@@ -390,7 +390,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-colors duration-quick disabled:opacity-20 disabled:pointer-events-none`}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &lt;
               </button>
@@ -410,7 +410,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={page === totalPages - 1}
-                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-colors duration-quick disabled:opacity-20 disabled:pointer-events-none`}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &gt;
               </button>

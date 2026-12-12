@@ -21,11 +21,13 @@ export function TerminalFooter({ blockId }: BlockComponentProps) {
   const { lines, input, setInput, handleKeyDown } = useTerminal()
 
   // Before its first paint, or the screen would flash open and then collapse
-  // to the line it powers on from. It only ever renders in the browser.
+  // to the line it powers on from. It only ever renders in the browser, and
+  // waits for its block when the content arrives after it.
+  const hasBlock = block !== null
   useLayoutEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (screenRef.current) powerOn(screenRef.current, still ? 'gentle' : 'full')
-  }, [])
+    if (hasBlock && screenRef.current) powerOn(screenRef.current, still ? 'gentle' : 'full')
+  }, [hasBlock])
 
   // After the frame it first paints in, so there is a box to scroll to.
   useEffect(() => {

@@ -456,7 +456,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                   <button
                     onClick={handlePay}
                     disabled={!isFormValid || isProcessing}
-                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-colors duration-quick disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
+                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
                   >
                     {isProcessing ? (
                       <>

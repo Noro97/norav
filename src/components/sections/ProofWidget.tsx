@@ -264,7 +264,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
             <button
               onClick={handleStart}
               disabled={pipelineStatus === 'running'}
-              className={`${PROOF_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-colors duration-quick hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`${PROOF_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-[color,background-color,border-color,opacity] duration-quick hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               <span className={`w-2.5 h-2.5 rounded-full ${pipelineStatus === 'running' ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
               {pipelineStatus === 'running'

@@ -1,0 +1,28 @@
+/*
+ * What the headings paint in until Inter Tight 900 arrives. `system-ui` at 900 is
+ * wider, so a heading rewrapped when the face came: /writing's title went from
+ * three lines to two and everything under it moved 38 px (CLS 0.13 on a phone),
+ * and the Russian H1 on /ru/work/ moved its list 45 px. Arial Bold, scaled to the
+ * width of Inter Tight 900 on the site's own headings (99.5% in Latin, 100.5% in
+ * Cyrillic, measured in Chrome), wraps where Inter Tight does. Liberation Sans is
+ * Arial's width, for Linux; a device with neither keeps the old fallback.
+ */
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  font-weight: 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 99.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  font-weight: 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 100.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
