@@ -190,7 +190,11 @@
                 "label": "Telegram"
               }
             ],
+            "timeSame": "the same as yours",
+            "timeAhead": "{gap} ahead of you",
+            "timeLabel": "Time in Yerevan",
             "emailLabel": "Email me",
+            "timeBehind": "{gap} behind you",
             "availability": "Open to senior fullstack roles"
           },
           "anchorId": null,
@@ -661,7 +665,11 @@
                 "label": "Telegram"
               }
             ],
+            "timeSame": "the same as yours",
+            "timeAhead": "{gap} ahead of you",
+            "timeLabel": "Time in Yerevan",
             "emailLabel": "Email me",
+            "timeBehind": "{gap} behind you",
             "availability": "Open to senior fullstack roles"
           },
           "anchorId": null,
@@ -1184,8 +1192,8 @@
     }
   ],
   "locale": "en",
-  "version": 39,
-  "checksum": "2df4c0c42cc814a6ce993886543e1cd9d667db34218ce97ce3bc5bc674de2bc1",
+  "version": 40,
+  "checksum": "ba8389b47c54ce1b9f04706ac8900fc7afbb3c5ce569e53037726658d82227b4",
   "settings": {
     "site": {},
     "theme": {
@@ -1922,5 +1930,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-11T09:11:36.345Z"
+  "publishedAt": "2026-12-12T11:07:21.877Z"
 }
