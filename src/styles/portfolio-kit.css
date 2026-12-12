@@ -349,7 +349,7 @@
 .pf-kit .writing { padding: 120px 0; border-bottom: 1px solid var(--line-soft); }
 .pf-kit .writing-grid { display: grid; margin: 0 var(--kit-gutter); grid-template-columns: repeat(var(--writing-cols, 3), minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 /* minmax(0, 1fr) and overflow-wrap: one unbroken word must not widen every card in the row. */
-.pf-kit .post { background: var(--bg); padding: 32px max(28px, 3vw); display: flex; flex-direction: column; gap: 14px; transition: background 300ms; min-height: 280px; overflow-wrap: anywhere; }
+.pf-kit .post { background: var(--bg); padding: 32px max(28px, 3vw); display: flex; flex-direction: column; gap: 14px; transition: background var(--motion-duration-quick); min-height: 280px; overflow-wrap: anywhere; }
 .pf-kit .post:hover { background: var(--bg-2); }
 /* The cover the build drew from the post, a picture of its sections, as wide as the card's text runs.
    A cover uploaded in the CMS has no size the page knows, so the box is the drawn one's 4:1 either way. */
@@ -359,7 +359,9 @@
 .pf-kit .post p { color: var(--fg-muted); margin: 0; font-size: var(--text-body-small); flex: 1; text-wrap: pretty; }
 /* The accent's 400 step: small text in the accent itself misses 4.5:1 on the background. */
 .pf-kit .post-link { font-family: var(--mono); font-size: var(--text-caption); letter-spacing: 0.08em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; color: var(--color-primary-400); }
-.pf-kit .post:hover .post-link span { transform: translateX(4px); transition: transform 300ms; }
+/* The arrow leans toward the post under a mouse, and comes back the same way. */
+.pf-kit .post .post-link span { transition: transform var(--motion-duration-quick) var(--motion-easing-arrive); }
+@media (hover: hover) and (pointer: fine) { .pf-kit .post:hover .post-link span { transform: translateX(4px); } }
 @media (max-width: 900px) { .pf-kit .writing-grid { grid-template-columns: minmax(0, 1fr); } }
 /* Said in place of the cards while no post is published. */
 .pf-kit .writing-empty { margin: 0 var(--kit-gutter); padding: 48px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); color: var(--fg-muted); font-size: var(--text-body-regular); }
