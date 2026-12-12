@@ -18,6 +18,7 @@ import { buildPublication } from '../src/lib/publish'
 import { diffPublications } from '../src/lib/publish-diff'
 import { livePublication, publishDrafts } from '../src/lib/publish-run'
 import { planRestore, restorePublication } from '../src/lib/publish-restore'
+import { driftReport } from '../src/lib/translation-drift'
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
@@ -85,10 +86,16 @@ async function release() {
     console.error('Publish would be refused:')
     for (const p of built.problems) console.error(`  ${p.page}/${p.block}/${p.locale}/${p.path}: ${p.message}`)
     process.exitCode = 1
-  } else if (dryRun) {
-    const latest = await queryOne<{ version: string; payload: unknown }>(
-      `select version::text, payload from publications order by publications.version desc limit 1`,
-    )
+    return
+  }
+
+  const latest = await queryOne<{ version: string; payload: unknown }>(
+    `select version::text, payload from publications order by publications.version desc limit 1`,
+  )
+  // A warning, in the dry run and before a real publish alike, and never a reason to stop.
+  if (latest) for (const line of driftReport(latest.payload, built.payload, latest.version)) console.log(line)
+
+  if (dryRun) {
     const changes = diffPublications(latest?.payload ?? {}, built.payload)
     const live = await livePublication()
     if (live?.restoredFrom != null) {

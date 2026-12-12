@@ -60,6 +60,10 @@ for (const route of routes()) {
     const size = pngSize(join(dist, ...route.card.split('/').filter(Boolean)))
     if (size !== '1200×630') problems.push(`${route.path}: share card is ${size ?? 'missing'}`)
   }
+  // A drawn cover the page asks for and the build didn't write would leave an empty box until hydration hides it.
+  for (const [, src] of html.matchAll(/<img[^>]*src="(\/covers\/[^"]+)"/g)) {
+    if (!existsSync(join(dist, ...src.split('/').filter(Boolean)))) problems.push(`${route.path}: no cover at ${src}`)
+  }
   // A kit section's stylesheet comes with a lazy chunk; without it in the head, the first paint is unstyled.
   if (hasKitSection(html) && !/<link rel="stylesheet" crossorigin href="\/assets\/KitFrame-[\w-]+\.css">/.test(html)) {
     problems.push(`${route.path}: a kit section without its stylesheet in the head`)

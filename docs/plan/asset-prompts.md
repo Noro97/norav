@@ -161,7 +161,7 @@ The session reviews each variant at full size and rejects any that:
 
 Every published page except `/` gets its own 1200×630 PNG, drawn at build time from the title and description the page already publishes for search. No new copy, and nothing to generate.
 
-- **Layout:** the shell card's (`public/og.png`, `scripts/generate-share-card.mjs`): navy background, the mark top left, the page's title in Inter Tight 900, its description in Inter, and the green rule with `norav.dev` along the bottom.
+- **Layout:** the shell card's (`public/og.png`, drawn by the same `scripts/share-cards.mjs` since S21): navy background, the mark top left, the page's title in Inter Tight 900, its description in Inter, and the green rule with `norav.dev` along the bottom. A post with no cover image shows the cover the build draws from its body where the mark and description would be (S21).
 - **Fit:** the title takes at most three lines and the description two, cut at a word with an ellipsis where they run over.
 - **Order:** a share image chosen in the page's CMS settings (S10) wins; otherwise the page's own card; otherwise `og.png`. `/` keeps `og.png`, the card with the name on it.
 - **Freshness:** the cards are drawn from the content each build bakes, so a publish that renames a page redraws its card on the rebuild it triggers. A page that fails to draw keeps `og.png`, and the build goes on: content must never cost a deploy.

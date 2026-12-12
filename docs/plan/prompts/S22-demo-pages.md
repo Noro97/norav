@@ -14,6 +14,7 @@ You're giving the demo pages a drawing of each widget while it loads, mounting w
 - A widget renders only in the browser. Until it does, `WidgetPlaceholder` holds its place.
 - `/work/proof`'s LCP was 2.14 s at the S8 baseline: the widget replaces its placeholder, and that counts as the LCP.
 - Lighthouse CI checks four routes since S13, not `/work/proof`.
+- The entry chunk has 698 bytes of gzip left after S21. A blueprint's drawing code must stay out of it: either in the widget's lazy section chunk, or drawn by the build as S21's post covers are (`src/content/post-cover.ts` runs only in `entry-server.tsx`, `prerender.mjs` writes the SVG, and the page carries only its path). A drawn `<img>` of the final size in the first screen becomes the LCP element and arrives in one small request. On the post at 1440 px, LCP was the cover at 0.54 s on Lighthouse's desktop preset.
 
 ## 3. Goal and principles
 

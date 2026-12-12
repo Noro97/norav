@@ -12,7 +12,7 @@
 // committed snapshot and runs check-prerender.mjs, which fails on that shell.
 // =============================================================================
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { leadsWithPicture, linkStylesheet } from './inline-stylesheet.mjs'
 
@@ -144,7 +144,13 @@ export async function drawCards(dist, routes, { name, tokens }) {
       continue
     }
     try {
-      const png = await cards.drawCard({ title: route.cardTitle ?? route.title ?? name, description: route.description, name, palette })
+      const png = await cards.drawCard({
+        title: route.cardTitle ?? route.title ?? name,
+        description: route.description,
+        name,
+        palette,
+        cover: route.cover?.svg,
+      })
       const file = join(dist, ...route.card.split('/').filter(Boolean))
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, png)
@@ -155,6 +161,28 @@ export async function drawCards(dist, routes, { name, tokens }) {
     }
   }
   return drawn
+}
+
+/**
+ * Writes the cover the build drew for each post with none uploaded, where the page
+ * asks for it (src/content/posts.ts). An English post under /ru shares the English
+ * file. One that can't be written is left out, and the page hides the picture.
+ */
+export function writeCovers(dist, routes) {
+  const written = new Set()
+  for (const { path, cover } of routes) {
+    if (!cover || written.has(cover.src)) continue
+    try {
+      // The path holds a post's slug, which the CMS keeps to [a-z0-9-]; this keeps the write in dist regardless.
+      const file = resolve(dist, ...cover.src.split('/').filter(Boolean))
+      if (!file.startsWith(resolve(dist) + sep)) throw new Error(`${cover.src} is outside the build`)
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, cover.svg)
+      written.add(cover.src)
+    } catch (error) {
+      console.error(`[prerender] ${path} has no cover: ${error.message}`)
+    }
+  }
 }
 
 function withoutCard(route) {
@@ -215,6 +243,7 @@ async function main() {
   const theme = themeTokens()
   const kit = chunkStylesheets(dist, 'KitFrame')
   const russian = languageAssets(dist, 'ru')
+  writeCovers(dist, routes())
   const pages = await drawCards(dist, routes(), { name: profileName(), tokens: theme })
 
   const failed = []

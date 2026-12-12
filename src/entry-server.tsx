@@ -11,7 +11,8 @@ import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
 import { ContentProvider } from '@/content/ContentProvider'
 import { resolveSeo, SITE, type ResolvedSeo } from '@/content/PageHead'
-import { postSeo, postsOf, WRITING_SLUG } from '@/content/posts'
+import { postCoverOf, postSeo, postsOf, WRITING_SLUG, type Post } from '@/content/posts'
+import { postCover } from '@/content/post-cover'
 import { DEFAULT_LOCALE, hrefFor, PUBLISHED_LOCALES, readPath, SITE_SLUG } from '@/content/routing'
 import { profileOf } from '@/lib/profile'
 import type { Locale, Snapshot } from '@norav/content-schema'
@@ -26,6 +27,8 @@ export interface PrerenderRoute extends ResolvedSeo {
   locale: Locale
   /** The same page in every language it's written in, for hreflang. Empty for a page with no translation. */
   alternates: { hreflang: string; href: string }[]
+  /** A post's drawn cover, which prerender.mjs writes at `src` and puts on its share card. */
+  cover?: { src: string; svg: string }
 }
 
 // Node reads the snapshots as the build is made; only the browser loads them as chunks.
@@ -55,6 +58,15 @@ function postLanguages(slug: string): Locale[] {
   return PUBLISHED_LOCALES.filter((locale) => postsOf(baked[locale]).find((post) => post.slug === slug)?.lang === locale)
 }
 
+/** The cover the build draws for a post with no image of its own, in the published palette. */
+function drawnCover(post: Post): Pick<PrerenderRoute, 'cover'> {
+  const { src, width } = postCoverOf(post)
+  if (!width) return {}
+  const tokens = themeTokens()
+  const palette = { ink: tokens['--color-ink'] ?? '#ffffff', accent: tokens['--color-crimson-500'] ?? '#338316' }
+  return { cover: { src, svg: postCover({ bodyHtml: post.bodyHtml, slug: post.slug, palette }) } }
+}
+
 /** Every page and post that has an address of its own, in every language served, with what it says in the head. */
 export function routes(): PrerenderRoute[] {
   return PUBLISHED_LOCALES.flatMap((locale) => {
@@ -81,6 +93,7 @@ export function routes(): PrerenderRoute[] {
         locale,
         alternates: translated ? alternatesOf(slug, postLanguages(post.slug)) : [],
         ...postSeo(post, profileOf(copy.settings).name, SITE),
+        ...drawnCover(post),
       }
     })
     return [...pages, ...posts]

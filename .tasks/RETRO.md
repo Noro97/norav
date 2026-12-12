@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-12: Compare two renderers' cards by each line's box, not by pixels
+
+Satori's `og.png` and Chrome's differed in 24,002 of 756,000 pixels, 7,779 of them by more than 64 levels, which reads like a different card. A diff image showed every difference on a glyph's edge: anti-aliasing, not layout. The bounding box of the ink in each line (mark, name, headline, foot) matched within 1 px, and that is what "match in layout and type" means. Both PNGs decode in Node with `zlib` alone (IHDR, inflate the IDATs, undo the row filters), so no image package is needed. S21's done file has the steps.
+
+### 2026-12-12: A picture the build draws reaches the page as a path with the content's hash
+
+The cover generator is about 2 KB of code, and the entry had 917 bytes of gzip left. The build draws each cover into `dist` and the page carries only `/covers/writing/<slug>.<hash>.svg`, about 220 bytes in all. The hash is of the post's body, which the browser has: after the idle snapshot refresh, a post edited since the build asks for a file that isn't there and hides its picture, instead of showing the shape of the old text. A file the build writes and a page asks for gets a line in `prerender:check`, or a renderer that stops writing it goes unseen.
+
 ### 2026-12-11: `claude -p` doesn't load a plugin synced from claude.ai
 
 The Vercel plugin comes from the owner's claude.ai account, not from any `settings.json`. The desktop app downloads it under `~/Library/Application Support/Claude/local-agent-mode-sessions/*/*/rpm/plugin_<id>/` and passes it to each session as a plugin folder. A plain headless run doesn't have it, so a measurement there reads 0 characters whatever the setting, and any cut looks like it worked. Pass `--plugin-dir <that folder>`, and run the same command without the change first to see the plugin's text arrive. Find a plugin's folder from its hook file: `find ~/Library/Application\ Support/Claude -name <hook>.mjs`.
@@ -576,6 +584,9 @@ In earlier projects, `STATE.md` claimed things were real that were stubs, and mi
 - A CMS script can run against a throwaway embedded database. `.pglite` and `db/migrations` resolve from the working directory. Run `<repo>/cms/node_modules/.bin/tsx <repo>/cms/scripts/<x>.mts` with `DATABASE_URL=` from a scratch `X/cms`, with `X/db` linked to the repo's `db/`. That leaves `cms/.pglite` and `cms/.env` alone. Python's `pty` module types into an interactive prompt like a person and records the screen.
 - If another worktree's CMS answers on port 3300, `assertExclusiveLocalDb` refuses a scratch run even though that server holds its own `.pglite`. `lsof -a -p <pid> -d cwd` says whose server it is. A scratch preload passed with `NODE_OPTIONS=--import <file>`, which rejects `fetch` to `localhost:3300`, lets the run go on.
 - A script that imports through `@/`, such as `release.mts`, needs `tsx --tsconfig <repo>/cms/tsconfig.json` when run from a scratch folder. `release --dry-run` there validates every block of every page in both languages, as publish does, so it checks what an import wrote.
+- A scratch database starts empty: run `seed`, then `import`, then `release` for a version 1 (`import` refuses with "Run `npm run seed` first"). A `jsonb_set` on one row of `block_translations` then gives the next dry run something to compare. The session's permissions refuse deleting a scratch folder, even in the scratchpad: use a new folder name.
+- The colour-class test reads SVG attribute names inside a TypeScript string as classes, such as `fill-opacity` in the drawn cover. They go in its `NOT_CLASSES`.
+- A test that checks nothing was written outside a temp folder needs a parent folder of its own. Its red run writes the file into the shared system temp folder, and the green run then fails on that leftover.
 - GateGuard refuses the first touch of every file, scratchpad files and new files included. The rule for it is in "ECC" in `CLAUDE.md`: in a batch, only the first edit of each file is refused, so resending the whole batch would apply the rest twice.
 - The browser pane's `form_input` sets a `<select>` without firing React's `onChange`, and typing into a closed select does nothing. Set it with `HTMLSelectElement.prototype`'s `value` setter and dispatch a bubbling `change`. The CMS's section picker then still needs its Add button.
 - An old worktree's `cms/.pglite` lags `main`: opening it applies the missing migrations, and its content can predate newer block types (no `case_study` there on 2026-12-03). To check the admin, make a test account with `npm --prefix cms run user:add -- --email qa@example.test --password "$(cat <scratch file>)"`, add a section for the check, and remove it afterwards.

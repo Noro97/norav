@@ -10,6 +10,15 @@ export interface Card {
   description?: string
   name: string
   palette: CardPalette
+  /** A post's drawn cover, as SVG: shown where the mark and description would be. */
+  cover?: string
+}
+
+/** What og.png says. */
+export interface ShellCard {
+  name: string
+  headline: string
+  thesis: string
 }
 
 export declare const WIDTH: number
@@ -17,3 +26,6 @@ export declare const HEIGHT: number
 export declare function paletteOf(tokens?: Record<string, string>): CardPalette
 export declare function cardTree(card: Card): unknown
 export declare function drawCard(card: Card): Promise<Buffer>
+export declare const SHELL_CARD: ShellCard
+export declare function shellCardTree(options: { palette: CardPalette; card?: ShellCard }): unknown
+export declare function drawShellCard(options: { palette: CardPalette }): Promise<Buffer>

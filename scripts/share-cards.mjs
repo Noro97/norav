@@ -1,20 +1,24 @@
+#!/usr/bin/env node
 // =============================================================================
-// Draws a page's share card at build time: 1200×630, the page's title and
-// description in the site's own Inter Tight and Inter, on the published palette.
+// Draws every share card: 1200×630, in the site's own Inter Tight and Inter, on
+// the published palette. A raster, because LinkedIn, Telegram, Slack and X drop
+// an SVG og:image. satori turns the text into outlines from the font files, and
+// resvg paints it, so it runs anywhere Node does, Vercel included.
 //
-// A raster, because LinkedIn, Telegram, Slack and X drop an SVG og:image. The
-// shell's card, public/og.png, is drawn by Chrome in generate-share-card.mjs and
-// committed; that can't run on Vercel, which has no Chrome, so these are laid out
-// by satori, which turns the text into outlines from the font files, and painted
-// by resvg. Same layout family as og.png, so the two read as one set.
-//
-// prerender.mjs calls this for every page that has no share image of its own.
+// prerender.mjs calls drawCard for every page that has no share image of its own.
 // The words come from what the page publishes for search, so there is no copy
-// here to keep right.
+// here to keep right. A post with no cover image shows the cover the build drew
+// from its body (src/content/post-cover.ts) where other cards have a description.
+//
+// The shell's card, public/og.png, is the one link to the home page unfurls with,
+// and every page's fallback, so it's committed rather than drawn per build. Run
+// this file to redraw it when its copy or the palette changes:
+//
+//   node scripts/share-cards.mjs
 // =============================================================================
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
 import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
@@ -25,10 +29,17 @@ const require = createRequire(join(root, 'package.json'))
 export const WIDTH = 1200
 export const HEIGHT = 630
 
+/** What og.png says: the profile's name and headline, and the H1's thesis (facts.md, D2). */
+export const SHELL_CARD = {
+  name: 'Norayr Avetisyan',
+  headline: 'Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+  thesis: 'Interfaces at scale, and the systems under them.',
+}
+
 const font = (spec) => readFileSync(require.resolve(spec))
 let fonts
 function loadFonts() {
-  // Latin and Cyrillic, so a Russian page's card has its letters when S12 brings Russian back.
+  // Latin and Cyrillic, so a Russian page's card has its letters.
   // Each subset under its own name: satori keeps one file per name and weight.
   fonts ??= ['latin', 'cyrillic'].flatMap((subset) => [
     { name: `Inter Tight ${subset}`, weight: 900, style: 'normal', data: font(`@fontsource/inter-tight/files/inter-tight-${subset}-900-normal.woff`) },
@@ -38,16 +49,20 @@ function loadFonts() {
   return fonts
 }
 
+const svgUri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+
 let mark
 function markUri() {
   // The card draws its own background; the favicon's backing plate would show as a box.
-  mark ??= `data:image/svg+xml;base64,${Buffer.from(
-    readFileSync(join(root, 'public/norav-logo.svg'), 'utf8').replace(/<rect[^>]*\/>/, ''),
-  ).toString('base64')}`
+  mark ??= svgUri(readFileSync(join(root, 'public/norav-logo.svg'), 'utf8').replace(/<rect[^>]*\/>/, ''))
   return mark
 }
 
 const h = (type, style, children) => ({ type, props: { style, children } })
+const INTER = 'Inter latin, Inter cyrillic'
+const INTER_TIGHT = 'Inter Tight latin, Inter Tight cyrillic'
+// The logo's viewBox is 887×359.
+const markImage = () => ({ type: 'img', props: { src: markUri(), width: 109, height: 44 } })
 
 /** The colours a card needs, from the published theme's tokens, with D5's as the fallback. */
 export function paletteOf(tokens = {}) {
@@ -65,67 +80,111 @@ function titleSize(title) {
   return 58
 }
 
-/** The card as satori's element tree. Exported for tests. */
-export function cardTree({ title, description, name, palette }) {
-  const { background, ink, accent } = palette
+/** The card's frame: 1200×630 with its padding inside, which satori would otherwise add. */
+const frame = ({ background, ink }, extra = {}) => ({
+  width: WIDTH,
+  height: HEIGHT,
+  display: 'flex',
+  flexDirection: 'column',
+  boxSizing: 'border-box',
+  padding: '72px 80px',
+  backgroundColor: background,
+  color: ink,
+  fontFamily: INTER,
+  ...extra,
+})
+
+// A drawn cover is 1200×300 with a 48 px margin round its bands. Scaled so the bands
+// run between the card's own margins, and set at the top, where the mark would be.
+const COVER = { width: 1200, height: 300, margin: 48 }
+const coverScale = (WIDTH - 160) / (COVER.width - COVER.margin * 2)
+const coverImage = (svg) => ({
+  type: 'img',
+  props: {
+    src: svgUri(svg),
+    width: COVER.width * coverScale,
+    height: COVER.height * coverScale,
+    style: { position: 'absolute', left: 80 - COVER.margin * coverScale, top: 34 },
+  },
+})
+
+/** A page's card as satori's element tree. Exported for tests. */
+export function cardTree({ title, description, name, palette, cover }) {
+  const { accent } = palette
   // A fixed width, or satori lays the text out on one unbroken line.
   const clamp = (lines) => ({ display: 'block', width: WIDTH - 160, lineClamp: lines, overflow: 'hidden', wordBreak: 'break-word' })
+  const text = [
+    h(
+      'div',
+      {
+        ...clamp(cover ? 2 : 3),
+        fontFamily: INTER_TIGHT,
+        fontWeight: 900,
+        fontSize: titleSize(title),
+        // Room under the last line for descenders, which the clamp's overflow would clip.
+        lineHeight: 1.1,
+        letterSpacing: '-0.025em',
+      },
+      title,
+    ),
+    description && !cover ? h('div', { ...clamp(2), marginTop: 26, fontSize: 28, lineHeight: 1.4, opacity: 0.72 }, description) : null,
+    h('div', { display: 'flex', alignItems: 'center', marginTop: 44, fontSize: 24, fontWeight: 500 }, [
+      h('div', { width: 56, height: 6, borderRadius: 3, backgroundColor: accent }, []),
+      h('div', { marginLeft: 18, opacity: 0.62 }, name),
+      h('div', { marginLeft: 'auto', opacity: 0.62 }, 'norav.dev'),
+    ]),
+  ].filter(Boolean)
 
-  return h(
-    'div',
-    {
-      width: WIDTH,
-      height: HEIGHT,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      // satori sizes content boxes; the card's 1200×630 includes its padding.
-      boxSizing: 'border-box',
-      padding: '72px 80px',
-      backgroundColor: background,
-      color: ink,
-      fontFamily: 'Inter latin, Inter cyrillic',
-    },
-    [
-      // The logo's viewBox is 887×359.
-      { type: 'img', props: { src: markUri(), width: 109, height: 44 } },
-      h(
-        'div',
-        { display: 'flex', flexDirection: 'column' },
-        [
-          h(
-            'div',
-            {
-              ...clamp(3),
-              fontFamily: 'Inter Tight latin, Inter Tight cyrillic',
-              fontWeight: 900,
-              fontSize: titleSize(title),
-              // Room under the last line for descenders, which the clamp's overflow would clip.
-              lineHeight: 1.1,
-              letterSpacing: '-0.025em',
-            },
-            title,
-          ),
-          description
-            ? h('div', { ...clamp(2), marginTop: 26, fontSize: 28, lineHeight: 1.4, opacity: 0.72 }, description)
-            : null,
-          h('div', { display: 'flex', alignItems: 'center', marginTop: 44, fontSize: 24, fontWeight: 500 }, [
-            h('div', { width: 56, height: 6, borderRadius: 3, backgroundColor: accent }, []),
-            h('div', { marginLeft: 18, opacity: 0.62 }, name),
-            h('div', { marginLeft: 'auto', opacity: 0.62 }, 'norav.dev'),
-          ]),
-        ].filter(Boolean),
-      ),
-    ],
-  )
+  if (cover) {
+    return h('div', frame(palette, { position: 'relative', justifyContent: 'flex-end' }), [
+      coverImage(cover),
+      h('div', { display: 'flex', flexDirection: 'column' }, text),
+    ])
+  }
+  return h('div', frame(palette, { justifyContent: 'space-between' }), [markImage(), h('div', { display: 'flex', flexDirection: 'column' }, text)])
 }
 
-/** One card, as PNG bytes. */
-export async function drawCard({ title, description = '', name, palette }) {
-  const svg = await satori(cardTree({ title, description, name, palette }), {
-    width: WIDTH,
-    height: HEIGHT,
-    fonts: loadFonts(),
-  })
+/** The shell's card, og.png, as satori's element tree: the name, large, over the headline. */
+export function shellCardTree({ palette, card = SHELL_CARD }) {
+  return h('div', frame(palette), [
+    markImage(),
+    h(
+      'div',
+      { marginTop: 'auto', fontFamily: INTER_TIGHT, fontWeight: 900, fontSize: 104, lineHeight: 0.98, letterSpacing: '-0.03em' },
+      card.name,
+    ),
+    h('div', { marginTop: 28, fontWeight: 500, fontSize: 34, lineHeight: 1.3, opacity: 0.86 }, card.headline),
+    h('div', { display: 'flex', alignItems: 'center', marginTop: 44, fontSize: 24, lineHeight: 1.2 }, [
+      h('div', { width: 56, height: 6, borderRadius: 3, backgroundColor: palette.accent }, []),
+      h('div', { marginLeft: 18, opacity: 0.62 }, card.thesis),
+      h('div', { marginLeft: 'auto', opacity: 0.62 }, 'norav.dev'),
+    ]),
+  ])
+}
+
+async function render(tree) {
+  const svg = await satori(tree, { width: WIDTH, height: HEIGHT, fonts: loadFonts() })
   return new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng()
+}
+
+/** One page's card, as PNG bytes. */
+export async function drawCard({ title, description = '', name, palette, cover }) {
+  return render(cardTree({ title, description, name, palette, cover }))
+}
+
+/** The shell's card, as PNG bytes. */
+export async function drawShellCard({ palette }) {
+  return render(shellCardTree({ palette }))
+}
+
+/** The palette the site bakes, so og.png matches the cards the build draws. */
+function bakedPalette() {
+  const snapshot = JSON.parse(readFileSync(join(root, 'src/content/snapshot.en.json'), 'utf8'))
+  return paletteOf(snapshot.settings?.theme?.tokens)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const out = join(root, 'public/og.png')
+  writeFileSync(out, await drawShellCard({ palette: bakedPalette() }))
+  process.stdout.write(`[share-card] wrote ${out}\n`)
 }

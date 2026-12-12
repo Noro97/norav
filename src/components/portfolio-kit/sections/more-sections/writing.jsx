@@ -49,6 +49,19 @@ export function Writing({ accent, content, first }) {
               <span>{p.date}</span><span className="dot-sep">·</span><span>{p.reads}</span>
             </div>
             <CardHeading>{p.title}</CardHeading>
+            {p.cover && (
+              <img
+                key={p.cover.src}
+                className="post-cover"
+                src={p.cover.src}
+                alt=""
+                width={p.cover.width}
+                height={p.cover.height}
+                loading="lazy"
+                decoding="async"
+                onError={(e) => { e.currentTarget.hidden = true; }}
+              />
+            )}
             <p>{p.excerpt}</p>
             <div className="post-link">
               {c.readLabel} <span>→</span>
