@@ -3,6 +3,9 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import en from '../locales/en/terminal.json'
 import ru from '../locales/ru/terminal.json'
+import { PUBLISH_PIPELINE } from '@/diagrams/publish-pipeline/spec'
+import { PUBLISH_PIPELINE_LABELS } from '@/diagrams/publish-pipeline/labels'
+import { PIPELINE_WIDTH, drawPipeline } from '@/lib/terminal-pipeline'
 
 /**
  * `neofetch` describes the site's own code, so it has to change when the code
@@ -48,5 +51,53 @@ describe.each([
 
   it('names nothing the site has removed', () => {
     expect(JSON.stringify(strings)).not.toMatch(/gsap/i)
+  })
+})
+
+/**
+ * `pipeline` prints S15's publish pipeline from the diagram's own spec and
+ * words, so the terminal can't tell it differently from `/work/norav`.
+ */
+describe.each(['en', 'ru'] as const)('pipeline in %s', (locale) => {
+  const labels = PUBLISH_PIPELINE_LABELS[locale]
+  const lines = drawPipeline(PUBLISH_PIPELINE, labels)
+  const text = lines.join('\n')
+
+  it('names every step, in the order they happen', () => {
+    const at = PUBLISH_PIPELINE.nodes.map((node) => text.indexOf(labels.nodes[node]!))
+    expect(at.every((index) => index >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  it('draws each system as a box headed by its name, around its own steps', () => {
+    for (const zone of PUBLISH_PIPELINE.zones) {
+      const top = lines.findIndex((line) => line.includes('┌') && line.includes(` ${labels.zones[zone.id]} `))
+      const bottom = lines.findIndex((line, index) => index > top && line.includes('└'))
+      expect(top).toBeGreaterThanOrEqual(0)
+      const inside = lines.slice(top + 1, bottom).join('\n')
+      for (const node of zone.nodes) expect(inside).toContain(labels.nodes[node])
+    }
+  })
+
+  it("shows the idle checksum's request to the CMS", () => {
+    const checksum = lines.findIndex((line) => line.includes(labels.nodes.checksum!))
+    const request = lines.slice(checksum, checksum + 2).find((line) => line.includes('↔'))
+    expect(request).toContain(labels.zones.cms)
+  })
+
+  it('fits the terminal at 320 px, every border lined up', () => {
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(PIPELINE_WIDTH)
+    const boxed = lines.filter((line) => /^ {2}[┌│└]/.test(line))
+    expect(new Set(boxed.map((line) => line.length)).size).toBe(1)
+  })
+})
+
+describe.each([
+  ['en', en as Record<string, string>, 'How a publish reaches the page'],
+  ['ru', ru as Record<string, string>, 'Как публикация попадает на страницу'],
+])('the %s help', (_, strings, caption) => {
+  it("lists pipeline in the diagram's published caption", () => {
+    expect(strings['help.pipeline']).toMatch(/^ {2}pipeline {2,}/)
+    expect(strings['help.pipeline']).toContain(caption)
   })
 })

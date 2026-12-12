@@ -2,7 +2,10 @@ import type { TerminalLine } from '@/types'
 import i18n from '@/i18n'
 import { currentBlockContent, currentSettings } from '@/content/current'
 import { bareUrl, profileOf, wrapWords } from '@/lib/profile'
-import type { TerminalFooterContent } from '@norav/content-schema'
+import type { Locale, TerminalFooterContent } from '@norav/content-schema'
+import { PUBLISH_PIPELINE } from '@/diagrams/publish-pipeline/spec'
+import { PUBLISH_PIPELINE_LABELS } from '@/diagrams/publish-pipeline/labels'
+import { drawPipeline } from '@/lib/terminal-pipeline'
 
 type CommandHandler = (args: string[]) => string[]
 
@@ -42,6 +45,7 @@ const COMMANDS: Record<string, CommandHandler> = {
     t('help.date'),
     t('help.echo'),
     t('help.neofetch'),
+    t('help.pipeline'),
     t('help.sudo'),
     ...(ASK_ENABLED ? [t('help.ask')] : []),
     t('help.clear'),
@@ -195,6 +199,10 @@ const COMMANDS: Record<string, CommandHandler> = {
     '    ██ ██ ██ ██ ██',
     '',
   ],
+
+  // The publish pipeline `/work/norav` draws, in its own words.
+  pipeline: () =>
+    drawPipeline(PUBLISH_PIPELINE, PUBLISH_PIPELINE_LABELS[i18n.language as Locale] ?? PUBLISH_PIPELINE_LABELS.en),
 
   pwd: () => ['/home/visitor/portfolio'],
 

@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A new migration reaches every older test in `db/tests`
+
+`db/tests` applies every migration before its first check. 0049 soft-deletes six block types, so it had already removed the `kit_cta_banner` and `kit_process` rows that 0023's and 0025's checks read, and their replays then put fresh rows beside the deleted ones. Two older checks failed, and the same test passed 290 of 290 without 0049, which named the cause. Scoping those two queries to live rows fixed it, and 0049's own check leaves the removed types out of "every other live block is untouched". This is the third time, after "A content migration has to leave an empty database alone" and "A replayed migration test has to recreate what the first pass removed", so it's now a rule in `CLAUDE.md`.
+
 ### 2026-12-12: Moving a picture into the first screen makes it the LCP
 
 S22 put NexusRoute's map under the frame on a narrow screen, where the stats and stress test used to push it below Lighthouse's 412 × 823 first screen. The LCP went from the description at 3.65 s to the first map tile at 5.01 s, performance 90 to 82, while the same runs' unthrottled trace had the tiles arriving sooner than before (827 ms against 1066). Fetching the widget's code at hydration moved the simulated figure 0.12 s and a `preconnect` to the tile host 0.02 s: the simulation counts every request that starts before a picture's paint, and the chain to a map tile is all of the page's code. Compare the LCP element before and after, not only the number, and when a picture becomes the LCP, the way down is a picture that needs no code. Third lesson on the simulation; added to "Measuring LCP" in `docs/DESIGN_SYSTEM.md`.

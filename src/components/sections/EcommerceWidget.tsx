@@ -218,7 +218,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                     className={`${SHOP_CATEGORY} group text-left`}
                   >
                     <div
-                      className={`w-4 h-4 rounded border shrink-0 transition-all flex items-center justify-center ${
+                      className={`w-4 h-4 rounded border shrink-0 transition-colors duration-quick flex items-center justify-center ${
                         isActive
                           ? 'border-secondary-500 bg-secondary-500'
                           : 'border-tertiary-ink/20 group-hover:border-tertiary-ink/40'
@@ -288,7 +288,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 <button
                   key={opt.value}
                   onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, sortBy: opt.value })) }}
-                  className={`${SHOP_SORT} transition-all ${
+                  className={`${SHOP_SORT} transition-colors duration-quick ${
                     filters.sortBy === opt.value
                       ? 'text-secondary-400 bg-secondary-500/10'
                       : 'text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/3'
@@ -390,7 +390,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none`}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &lt;
               </button>
@@ -398,7 +398,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 <button
                   key={i}
                   onClick={() => setPage(i)}
-                  className={`${SHOP_PAGE} flex items-center justify-center font-mono text-caption transition-all ${
+                  className={`${SHOP_PAGE} flex items-center justify-center font-mono text-caption transition-colors duration-quick ${
                     page === i
                       ? 'border-secondary-500/40 bg-secondary-500/10 text-secondary-400'
                       : 'border-tertiary-ink/10 text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20'
@@ -410,7 +410,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={page === totalPages - 1}
-                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-all disabled:opacity-20 disabled:pointer-events-none`}
+                className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &gt;
               </button>

@@ -51,7 +51,7 @@
   --font-*: initial;
   --font-weight-*: initial;
 
-  --font-display: 'Inter Tight', Inter, system-ui, sans-serif;
+  --font-display: 'Inter Tight', 'Inter Tight Fallback', Inter, system-ui, sans-serif;
   --font-sans: Inter, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-family-display: var(--font-display);

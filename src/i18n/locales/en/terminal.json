@@ -7,6 +7,7 @@
   "help.date": "  date              Current date",
   "help.echo": "  echo <text>       Print text",
   "help.neofetch": "  neofetch          System info",
+  "help.pipeline": "  pipeline          How a publish reaches the page",
   "help.sudo": "  sudo hire         Contact me",
   "help.ask": "  ask <question>    Ask AI about this portfolio",
   "help.clear": "  clear             Clear terminal",

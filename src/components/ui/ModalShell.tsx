@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useMotionValue } from 'framer-motion'
+import { motion as motionTokens } from '@norav/design-tokens'
 import { useModalChrome } from '@/hooks/useModalChrome'
 import { SPRING } from '@/lib/motion'
 
@@ -75,7 +76,7 @@ export function ModalShell({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: motionTokens.duration.quick / 1000 }}
     >
       <div className={`absolute inset-0 ${backdropClassName}`} onClick={onClose} />
 

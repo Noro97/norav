@@ -575,8 +575,10 @@ await expectError(
       where p.slug = 'contact' and b.deleted_at is null order by b.position`,
   )
   check('a call to action sits above it, once', contact.map((row) => row.type).join(',') === 'kit_cta_banner,terminal_footer')
+  // Live rows only: 0049, in the migration set, deleted the banner the set's own 0023 placed.
   const { rows: cta } = await db.query(
-    `select t.locale, t.content from block_translations t join blocks b on b.id = t.block_id where b.type = 'kit_cta_banner' and b.anchor_id = 'contact'`,
+    `select t.locale, t.content from block_translations t join blocks b on b.id = t.block_id
+      where b.type = 'kit_cta_banner' and b.anchor_id = 'contact' and b.deleted_at is null`,
   )
   check('with no About block to copy a CV from, the second button is dropped', cta.length === 2 && cta.every((row) => row.content.secondaryLabel === ''))
   const { rows: chrome } = await db.query(
@@ -770,8 +772,9 @@ await expectError(
   check('the logo marquee is hidden, not deleted', marquee[0].is_visible === false && marquee[0].deleted_at === null)
   const { rows: copy } = await db.query(
     `select b.type, t.locale, t.status, t.content from block_translations t join blocks b on b.id = t.block_id
-      where b.type in ('kit_big_marquee','kit_services','kit_process','kit_tool_stack','kit_faq')`,
+      where b.type in ('kit_big_marquee','kit_services','kit_process','kit_tool_stack','kit_faq') and b.deleted_at is null`,
   )
+  // Live rows only, for the same reason as 0023's banner above.
   check('every section is written in both languages', copy.length === 10)
   check('the questions are drafts — two answers are placeholders', copy.filter((row) => row.type === 'kit_faq').every((row) => row.status === 'draft'))
   check('everything else is ready', copy.filter((row) => row.type !== 'kit_faq').every((row) => row.status === 'ready'))
@@ -2111,6 +2114,87 @@ await expectError(
       typed.timeSame === COPY.en.timeSame,
     JSON.stringify(typed),
   )
+}
+
+// ---------------------------------------------------------------------------
+// 0049: six block types nothing places
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0049_six_block_types_nothing_places.sql'), 'utf8')
+  const removed = ['capabilities', 'proof_detail', 'kit_process', 'kit_cta_banner', 'kit_compare_table', 'kit_tool_stack']
+  const kept = ['kit_faq', 'kit_writing', 'testimonials', 'case_study', 'logistics_detail', 'contact_cta']
+
+  // Every live block of another type, so the run can be shown to touch nothing else.
+  const live = async () =>
+    (
+      await db.query(`select id from blocks where deleted_at is null and type <> all($1::text[]) order by id`, [removed])
+    ).rows.map((row) => row.id)
+  const othersBefore = await live()
+
+  const planted = { gone: [], stay: [] }
+  for (const status of ['published', 'draft']) {
+    const {
+      rows: [page],
+    } = await db.query(`insert into pages (slug, status) values ($1, $2) returning id`, [`s23-${status}`, status])
+    for (const [index, type] of [...removed, ...kept].entries()) {
+      const {
+        rows: [block],
+      } = await db.query(
+        `insert into blocks (page_id, type, position, is_visible) values ($1, $2, $3, $4) returning id`,
+        [page.id, type, index, index % 2 === 0],
+      )
+      for (const locale of ['en', 'ru']) {
+        await db.query(`insert into block_translations (block_id, locale, content) values ($1, $2, '{"title": "x"}')`, [
+          block.id,
+          locale,
+        ])
+      }
+      planted[removed.includes(type) ? 'gone' : 'stay'].push(block.id)
+    }
+  }
+  const {
+    rows: [page],
+  } = await db.query(`select id from pages where slug = 's23-draft'`)
+  const {
+    rows: [earlier],
+  } = await db.query(
+    `insert into blocks (page_id, type, position, deleted_at) values ($1, 'kit_process', 99, '2026-01-01T00:00:00Z') returning id`,
+    [page.id],
+  )
+
+  await db.exec(file)
+
+  const count = async (where, params) => (await db.query(`select count(*)::int as n from blocks where ${where}`, params)).rows[0].n
+  check(
+    'no live row of the six types is left, on a published page or a draft, hidden or not',
+    (await count(`deleted_at is null and type = any($1::text[])`, [removed])) === 0,
+  )
+  check(
+    'each was soft-deleted, its rows in both languages kept',
+    (await count(`id = any($1::uuid[]) and deleted_at is not null`, [planted.gone])) === planted.gone.length &&
+      (await db.query(`select count(*)::int as n from block_translations where block_id = any($1::uuid[])`, [planted.gone]))
+        .rows[0].n ===
+        planted.gone.length * 2,
+  )
+  check(
+    'FAQ, writing, testimonials and the live types stay',
+    (await count(`id = any($1::uuid[]) and deleted_at is null`, [planted.stay])) === planted.stay.length,
+  )
+  const othersAfter = await live()
+  check(
+    'every other live block is untouched',
+    othersBefore.every((id) => othersAfter.includes(id)),
+    `${othersBefore.filter((id) => !othersAfter.includes(id)).length} gone`,
+  )
+
+  const dates = async () =>
+    (
+      await db.query(`select id, deleted_at from blocks where id = any($1::uuid[]) order by id`, [[...planted.gone, earlier.id]])
+    ).rows.map((row) => `${row.id} ${new Date(row.deleted_at).toISOString()}`)
+  const first = await dates()
+  await db.exec(file)
+  check('a second run keeps every deleted date', first.join() === (await dates()).join())
+  check('a row deleted earlier keeps its own date', first.includes(`${earlier.id} 2026-01-01T00:00:00.000Z`))
 }
 
 // ---------------------------------------------------------------------------

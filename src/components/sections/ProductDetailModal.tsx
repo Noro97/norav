@@ -8,7 +8,7 @@ import { readToken } from '@/content/theme'
 import { CATEGORY_COLORS } from './EcommerceWidget'
 import { ModalShell, type ModalOrigin } from '@/components/ui/ModalShell'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { SPRING } from '@/lib/motion'
+import { ARRIVE, SPRING } from '@/lib/motion'
 
 type Step = 'detail' | 'checkout' | 'confirmation'
 
@@ -99,7 +99,7 @@ function StepIndicator({ current }: { current: Step }) {
         <div key={s} className="flex items-center gap-1">
           <div className="flex flex-col items-center gap-1">
             <div
-              className={`w-2.5 h-2.5 rounded-full border transition-all duration-base ${
+              className={`w-2.5 h-2.5 rounded-full border transition-colors duration-quick ${
                 i <= stepIndex
                   ? 'bg-primary-500 border-primary-500'
                   : 'bg-tertiary-ink/5 border-tertiary-ink/10'
@@ -113,7 +113,7 @@ function StepIndicator({ current }: { current: Step }) {
           </div>
           {i < STEP_LIST.length - 1 && (
             <div
-              className={`w-12 h-px mb-3.5 transition-all duration-base ${
+              className={`w-12 h-px mb-3.5 transition-colors duration-quick ${
                 i < stepIndex ? 'bg-primary-500/40' : 'bg-tertiary-ink/8'
               }`}
             />
@@ -254,7 +254,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:border-tertiary-ink/15 transition-all duration-200"
+            className="w-8 h-8 rounded-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:border-tertiary-ink/15 transition-colors duration-quick"
             aria-label="Close"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -330,7 +330,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                   <div className="flex items-center gap-0">
                     <button
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-8 h-8 rounded-l-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/[0.06] transition-all font-mono text-body-small"
+                      className="w-8 h-8 rounded-l-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/[0.06] transition-colors duration-quick font-mono text-body-small"
                     >
                       -
                     </button>
@@ -339,7 +339,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                     </div>
                     <button
                       onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
-                      className="w-8 h-8 rounded-r-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/[0.06] transition-all font-mono text-body-small"
+                      className="w-8 h-8 rounded-r-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] flex items-center justify-center text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/[0.06] transition-colors duration-quick font-mono text-body-small"
                     >
                       +
                     </button>
@@ -350,13 +350,13 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={handleAddToCart}
-                    className="flex-1 h-10 rounded-lg border border-tertiary-ink/[0.1] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/60 hover:text-tertiary-ink/80 hover:border-tertiary-ink/20 transition-all"
+                    className="flex-1 h-10 rounded-lg border border-tertiary-ink/[0.1] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/60 hover:text-tertiary-ink/80 hover:border-tertiary-ink/20 transition-colors duration-quick"
                   >
                     {t('projects:ecommerce.modal.addToCart')}
                   </button>
                   <button
                     onClick={() => goTo('checkout')}
-                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-all"
+                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-colors duration-quick"
                   >
                     {t('projects:ecommerce.modal.buyNow')}
                   </button>
@@ -446,7 +446,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={() => goTo('detail')}
-                    className="h-10 px-4 rounded-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/50 hover:text-tertiary-ink/70 hover:border-tertiary-ink/15 transition-all flex items-center gap-1.5"
+                    className="h-10 px-4 rounded-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/50 hover:text-tertiary-ink/70 hover:border-tertiary-ink/15 transition-colors duration-quick flex items-center gap-1.5"
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="m15 18-6-6 6-6" />
@@ -456,7 +456,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                   <button
                     onClick={handlePay}
                     disabled={!isFormValid || isProcessing}
-                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
+                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
                   >
                     {isProcessing ? (
                       <>
@@ -541,7 +541,7 @@ function ConfirmationStep({
             d="M5 13l4 4L19 7"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: motionTokens.duration.slow / 1000, delay: 0.2, ease: 'easeOut' }}
+            transition={{ duration: motionTokens.duration.slow / 1000, delay: motionTokens.duration.quick / 1000, ease: ARRIVE }}
           />
         </motion.svg>
       </div>
@@ -572,7 +572,7 @@ function ConfirmationStep({
 
       <button
         onClick={onClose}
-        className="mt-5 w-full h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-all"
+        className="mt-5 w-full h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-colors duration-quick"
       >
         {t('projects:ecommerce.modal.close')}
       </button>
