@@ -6,7 +6,7 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ### 2026-12-13: A condensed face needs a fallback for machines without a condensed local font
 
-The display fallback named Arial Narrow and Liberation Sans Narrow. The Mac has the first, so every local check passed. GitHub's Ubuntu runner has neither, nor do most Android phones or Windows without Office. Lighthouse in CI read CLS 0.096 on `/ru/`, and its filmstrip showed the hero's heading in a full-width system face, broken mid-word. A second fallback scales a bold every platform has to the condensed face's line lengths (66 %). To catch this locally, lay the page out with only the second fallback. And when CI's Lighthouse moves, read the filmstrip in the report before guessing: `screenshot-thumbnails` in each `lhr-*.json` is a base64 JPEG per frame.
+The display fallback named Arial Narrow and Liberation Sans Narrow. The Mac has the first, so every local check passed. GitHub's Ubuntu runner has neither, nor do most Android phones or Windows without Office. Lighthouse in CI read CLS 0.096 on `/ru/`, and its filmstrip showed the hero's heading in a full-width system face, broken mid-word. A second fallback scales a bold every platform has to the condensed face's line lengths (66 %). To catch this locally, lay the page out with only the second fallback. And when CI's Lighthouse moves, read the filmstrip in the report before guessing: `screenshot-thumbnails` in each `lhr-*.json` is a base64 JPEG per frame. The 2026-12-11 lesson was the same gap on a phone, so this is now a rule under "Commands" in `CLAUDE.md`.
 
 ### 2026-12-13: One word in another script fetches that script's whole face
 
