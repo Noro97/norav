@@ -139,7 +139,10 @@ All three are SIL OFL 1.1 and self-hosted. The two Sofias are variable fonts
 from `@fontsource-variable`, one file per script holding every weight: about
 40 KB of Latin each, and 25 KB of Cyrillic that a page fetches only where it
 draws Cyrillic. `src/styles/fonts.css` declares them by hand, and its header
-says why. JetBrains Mono keeps its static 400, 500 and 600. The share cards
+says why. An English page draws one Russian word, the footer's link to Russian,
+and that word alone fetched the 25 KB Cyrillic face and cost `/about` about
+150 ms of LCP in Lighthouse, so on a page that isn't Russian that link is set
+in the local face. JetBrains Mono keeps its static 400, 500 and 600. The share cards
 (`scripts/share-cards.mjs`) still draw in Inter and Inter Tight, because satori
 reads neither woff2 nor a variable font; they keep `@fontsource/inter*` until
 a static Sofia replaces them.
