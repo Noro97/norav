@@ -48,9 +48,9 @@ describe('the content import', () => {
   })
 
   it('refuses a type the registry no longer has, before anything is written', () => {
-    const { blocks, problems } = prepareImport(read, [{ type: 'tech_marquee', anchor: null }])
+    const { blocks, problems } = prepareImport(read, [{ type: 'kit_services', anchor: null }])
 
     expect(blocks).toEqual([])
-    expect(problems).toEqual(['tech_marquee: no registry entry'])
+    expect(problems).toEqual(['kit_services: no registry entry'])
   })
 })
