@@ -103,6 +103,11 @@
    useScrollToTopOnNavigate) because there is nothing to have travelled from. */
 html { scroll-behavior: smooth; }
 
+/* A section an address names (`/work#demos`, S30) lands this far down, clear of the fixed menu
+   with room above its heading. BlockRenderer's wrapper has no box, so its first child is the
+   section that scrolls. */
+[data-section] > * { scroll-margin-top: 6rem; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 

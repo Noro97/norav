@@ -2537,6 +2537,123 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0054: /work draws cards and tiles
+// ---------------------------------------------------------------------------
+{
+  // 0053 above left the home page's case studies with a line to `/work` in English, and words of
+  // the editor's own for it; the Russian row has no link of its own.
+  const file = readFileSync(join(root, 'migrations', '0054_work_draws_cards_and_tiles.sql'), 'utf8')
+  const blocks = async () =>
+    (
+      await db.query(
+        `select p.slug, b.id, b.type, b.anchor_id, b.position, b.settings, b.version, b.deleted_at is not null as deleted
+           from blocks b join pages p on p.id = b.page_id
+          order by p.slug, b.position, b.id`,
+      )
+    ).rows
+  const copy = async () =>
+    (await db.query(`select block_id, locale, content, status from block_translations order by block_id, locale`)).rows
+  const canon = (value) =>
+    JSON.stringify(value, (_key, inner) =>
+      inner && typeof inner === 'object' && !Array.isArray(inner)
+        ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : inner,
+    )
+  const list = (rows, slug, anchor) =>
+    rows.find((row) => row.slug === slug && row.type === 'work_index' && row.anchor_id === anchor && !row.deleted)
+  const byId = (rows, id) => rows.find((row) => row.id === id)
+
+  const before = await blocks()
+  const words = await copy()
+  const studies = list(before, 'work', 'case-studies')
+  const demos = list(before, 'work', 'demos')
+  const line = list(before, 'home', 'case-studies')
+  const row = (rows, locale) => rows.find((item) => item.block_id === line?.id && item.locale === locale)
+
+  check(
+    "/work has its two lists, and the home page's case studies link to `/work`",
+    Boolean(studies && demos && line) && row(words, 'en')?.content.linkHref === '/work',
+    JSON.stringify(row(words, 'en')?.content),
+  )
+
+  await db.exec(file)
+  const after = await blocks()
+  const wordsAfter = await copy()
+
+  check(
+    "/work's case studies draw cards, keeping their other settings, a version up",
+    canon(byId(after, studies?.id)?.settings) === canon({ ...studies?.settings, layout: 'cards' }) &&
+      byId(after, studies?.id)?.version === studies?.version + 1,
+    JSON.stringify(byId(after, studies?.id)?.settings),
+  )
+  check(
+    "/work's demos draw tiles, keeping their other settings, a version up",
+    canon(byId(after, demos?.id)?.settings) === canon({ ...demos?.settings, layout: 'tiles' }) &&
+      byId(after, demos?.id)?.version === demos?.version + 1,
+    JSON.stringify(byId(after, demos?.id)?.settings),
+  )
+  check(
+    "the home page's line links to `/work#demos`, its words unchanged, a version up",
+    canon(row(wordsAfter, 'en')?.content) === canon({ ...row(words, 'en')?.content, linkHref: '/work#demos' }) &&
+      row(wordsAfter, 'en')?.status === row(words, 'en')?.status &&
+      byId(after, line?.id)?.version === line?.version + 1 &&
+      JSON.stringify(byId(after, line?.id)?.settings) === JSON.stringify(line?.settings),
+    JSON.stringify(row(wordsAfter, 'en')?.content),
+  )
+  check(
+    'the Russian row, which takes the link from English, is left as it was',
+    JSON.stringify(row(wordsAfter, 'ru')) === JSON.stringify(row(words, 'ru')),
+  )
+  const touched = new Set([studies?.id, demos?.id, line?.id])
+  check(
+    'every other block, and every other word in any language, is left as it was',
+    JSON.stringify(after.filter((item) => !touched.has(item.id))) === JSON.stringify(before.filter((item) => !touched.has(item.id))) &&
+      JSON.stringify(wordsAfter.filter((item) => item.block_id !== line?.id)) ===
+        JSON.stringify(words.filter((item) => item.block_id !== line?.id)),
+  )
+
+  await db.exec(file)
+  check(
+    'a second run changes nothing, the versions included',
+    JSON.stringify(await blocks()) === JSON.stringify(after) && JSON.stringify(await copy()) === JSON.stringify(wordsAfter),
+  )
+
+  await db.query(
+    `update block_translations set content = content || '{"linkHref": "/work"}'::jsonb where block_id = $1 and locale = 'en'`,
+    [line?.id],
+  )
+  await db.query(
+    `update block_translations set content = content || '{"linkHref": "/writing"}'::jsonb where block_id = $1 and locale = 'ru'`,
+    [line?.id],
+  )
+  await db.exec(file)
+  const relinked = await copy()
+  check(
+    'a line in any language that still says `/work` follows, and one pointed elsewhere is kept',
+    row(relinked, 'en')?.content.linkHref === '/work#demos' && row(relinked, 'ru')?.content.linkHref === '/writing',
+    JSON.stringify([row(relinked, 'en')?.content.linkHref, row(relinked, 'ru')?.content.linkHref]),
+  )
+  await db.query(`update block_translations set content = content - 'linkHref' where block_id = $1 and locale = 'ru'`, [line?.id])
+
+  await db.exec(`update pages set slug = 'work-away' where slug = 'work'`)
+  await db.exec(`update pages set slug = 'home-away' where slug = 'home'`)
+  const away = await blocks()
+  let failed = null
+  try {
+    await db.exec(file)
+  } catch (error) {
+    failed = error
+  }
+  check(
+    'a database with no /work and no home page is left as it was, without an error',
+    failed === null && JSON.stringify(await blocks()) === JSON.stringify(away),
+    failed?.message,
+  )
+  await db.exec(`update pages set slug = 'work' where slug = 'work-away'`)
+  await db.exec(`update pages set slug = 'home' where slug = 'home-away'`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

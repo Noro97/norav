@@ -50,10 +50,11 @@ export function BlockRenderer({ slug }: { slug: string }) {
  return null
         }
 
- // `data-section` names the section for code on this page that needs to
- // reach it. It is not an id and never goes in the address: pages are
- // reached by route. The wrapper is `display: contents`, so it adds no box
- // and changes no layout.
+ // `data-section` names the section. An address can name it after the
+ // page's route (`/work#demos`), and useScrollToTopOnNavigate lands the
+ // reader on it. It is not an id: the wrapper is `display: contents`, so it
+ // adds no box and changes no layout, and has nothing a browser could
+ // scroll to.
  //
  // The section that opens a page carries its H1, whatever type it is: a
  // contact block is the heading of /contact and a section further down

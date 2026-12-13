@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { followed } from '@/test/followed'
 import { loadedPageTransition, loadPageTransition } from '@/lib/load-page-transition'
@@ -18,6 +18,13 @@ vi.mock('@/content/ContentProvider', () => ({
         { slug: 'about', blocks: section('about') },
         { slug: 'contact', blocks: section('contact_cta') },
         { slug: 'work/proof', blocks: section('case_study') },
+        {
+          slug: 'work',
+          blocks: [
+            { id: 'studies', type: 'work_index', anchorId: 'case-studies', content: {}, settings: {} },
+            { id: 'demos', type: 'work_index', anchorId: 'demos', content: {}, settings: {} },
+          ],
+        },
       ],
       collections: {},
     },
@@ -64,6 +71,7 @@ function Page() {
       <a href="/about">This page</a>
       <a href="/about#stack">The stack, here</a>
       <a href="/contact#email">The address</a>
+      <a href="/work#demos">The demos</a>
       <Where />
     </main>
   )
@@ -158,6 +166,30 @@ describe('useRouterLinks', () => {
     fireEvent.click(screen.getByText('The address'))
     expect(screen.getByTestId('where').textContent).toBe('/contact')
     expect(screen.getByTestId('how')).toHaveTextContent('PUSH')
+  })
+
+  it('keeps a fragment that names a section of the next page, so the reader lands on it (S30)', () => {
+    at('/about')
+    expect(followed(screen.getByText('The demos'))).toBe(false)
+    expect(screen.getByTestId('where').textContent).toBe('/work#demos')
+    expect(screen.getByTestId('how')).toHaveTextContent('PUSH')
+  })
+
+  it('carries a preview key beside the section', () => {
+    at('/about#preview=abc')
+    fireEvent.click(screen.getByText('The demos'))
+    expect(screen.getByTestId('where').textContent).toBe('/work#demos&preview=abc')
+  })
+
+  it("waits for the page's sections before landing on one, when there is no transition", async () => {
+    at('/about')
+    vi.mocked(loadedPageTransition).mockReturnValueOnce(undefined)
+    let drawn = () => {}
+    vi.mocked(preloadSections).mockReturnValueOnce(new Promise<void>((resolve) => (drawn = resolve)))
+    fireEvent.click(screen.getByText('The demos'))
+    expect(screen.getByTestId('where').textContent).toBe('/about')
+    drawn()
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/work#demos'))
   })
 
   it('carries a preview key from page to page, so a reload still shows the draft', () => {
