@@ -50,6 +50,14 @@ export function Gallery({ blockId, first }: BlockComponentProps) {
   if (!block) return null
   const { content, settings } = block
   const strip = settings.layout === 'strip'
+  // The first picture fills a two-by-two square only when four others fill the square beside it.
+  // With fewer, it spans the row when the count is odd, so the rest pair up.
+  const lead = content.images.length >= 5
+  const leadClass = lead
+    ? 'col-span-2 aspect-[16/10] lg:row-span-2 lg:aspect-auto'
+    : content.images.length % 2 === 1
+      ? 'col-span-2 aspect-[16/10]'
+      : 'aspect-[16/10]'
 
   return (
     <section className={sectionSpace(first)}>
@@ -60,7 +68,7 @@ export function Gallery({ blockId, first }: BlockComponentProps) {
         <div className="page-grid">
           <ul
             tabIndex={0}
-            aria-label={content.title || undefined}
+            aria-label={content.title || content.images[0]?.alt}
             className="scrollbar-hidden -mx-gutter-x flex snap-x snap-mandatory scroll-px-gutter-x gap-4 overflow-x-auto px-gutter-x pb-8"
           >
             {content.images.map((picture, index) => (
@@ -70,13 +78,9 @@ export function Gallery({ blockId, first }: BlockComponentProps) {
         </div>
       ) : (
         <PageGrid>
-          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <ul className={`grid grid-cols-2 gap-4 ${lead ? 'lg:grid-cols-4' : ''}`}>
             {content.images.map((picture, index) => (
-              <Shot
-                key={index}
-                picture={picture}
-                className={index === 0 ? 'col-span-2 aspect-[16/10] lg:row-span-2 lg:aspect-auto' : 'aspect-[16/10]'}
-              />
+              <Shot key={index} picture={picture} className={index === 0 ? leadClass : 'aspect-[16/10]'} />
             ))}
           </ul>
         </PageGrid>

@@ -568,8 +568,8 @@ html { position: relative; }
 
 /* ===== THE SECTIONS S33 BROUGHT BACK =====
    The tools' ribbon (TechMarquee): a run of names and its copy side by side, moved one run's
-   width and back to the start, so the loop has no seam. Only `transform` moves. Pointing holds
-   it; under reduced motion it stands still, wraps, and drops the copy. */
+   width and back to the start, so the loop has no seam. Only `transform` moves. Pointing or focus
+   holds it; under reduced motion it stands still, wraps, and drops the copy. */
 .marquee {
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
@@ -580,17 +580,19 @@ html { position: relative; }
   animation: marquee 70s linear infinite;
 }
 .marquee--reverse .marquee-track { animation-direction: reverse; animation-duration: 90s; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-band:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
+/* A run at least as wide as the screen, so a short list still loops without a gap. */
+.marquee-run { min-width: 100vw; justify-content: space-around; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .marquee { mask-image: none; padding-inline: var(--spacing-gutter-x); }
   .marquee-track { animation: none; width: auto; }
-  .marquee-run { flex-wrap: wrap; }
+  .marquee-run { min-width: 0; flex-shrink: 1; flex-wrap: wrap; justify-content: flex-start; }
   .marquee-copy { display: none; }
 }
 
-/* The steps' track (Process): a rule down the left edge through the numbers on a phone, across
-   through them from 1024 px, where the steps take a column each. */
+/* The steps' track (Process): a rule down the left edge through the numbers, across through them
+   from 1024 px when there are five steps or fewer, each taking a column. */
 .process { position: relative; }
 .process::before {
   content: '';
@@ -600,8 +602,8 @@ html { position: relative; }
   background: color-mix(in srgb, var(--color-tertiary-ink) 22%, transparent);
 }
 @media (min-width: 1024px) {
-  .process { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
-  .process::before { inset: 1.75rem 0 auto 0; width: auto; height: 1px; }
+  .process--row { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .process--row::before { inset: 1.75rem 0 auto 0; width: auto; height: 1px; }
 }
 
 /* The call to action's word behind the panel: larger than any heading, so it reads as texture. */

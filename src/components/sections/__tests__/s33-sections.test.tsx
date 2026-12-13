@@ -145,6 +145,14 @@ describe('Process', () => {
     const steps = within(list).getAllByRole('listitem')
     expect(steps[0]).toHaveTextContent('1Backup')
     expect(steps[1]).toHaveTextContent('2Release')
+    expect(list).toHaveClass('process--row')
+  })
+
+  it('keeps more than five steps in a column, with its steps headed in place of a missing title', () => {
+    const steps = Array.from({ length: 6 }, (_, index) => ({ title: `Step ${index}`, body: '' }))
+    show(<Process blockId="b" />, { title: '', intro: '', steps })
+    expect(screen.getByRole('list')).not.toHaveClass('process--row')
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(6)
   })
 })
 
@@ -189,10 +197,23 @@ describe('Gallery', () => {
     expect(screen.getByRole('img', { name: 'The budget screen' }).closest('figure')).not.toBeNull()
   })
 
-  it('lays a mosaic out with the first picture large', () => {
-    show(<Gallery blockId="b" />, { title: '', intro: '', images }, { layout: 'mosaic' })
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ image: `/${index}.png`, alt: `Screen ${index}`, caption: '', href: '' }))
+  const firstClass = () => screen.getAllByRole('listitem')[0]?.className ?? ''
+
+  it('makes the first picture of a mosaic a large square only when four others fill beside it', () => {
+    show(<Gallery blockId="b" />, { title: '', intro: '', images: many(5) }, { layout: 'mosaic' })
     expect(screen.queryByRole('heading')).toBeNull()
-    expect(screen.getAllByRole('listitem')[0]?.className).toContain('col-span-2')
+    expect(firstClass()).toContain('lg:row-span-2')
+  })
+
+  it('pairs a short mosaic up, the first picture across the row when the count is odd', () => {
+    const { unmount } = show(<Gallery blockId="b" />, { title: '', intro: '', images: many(3) }, { layout: 'mosaic' })
+    expect(firstClass()).toContain('col-span-2')
+    expect(firstClass()).not.toContain('row-span-2')
+    unmount()
+    show(<Gallery blockId="b" />, { title: '', intro: '', images: many(2) }, { layout: 'mosaic' })
+    expect(firstClass()).not.toContain('col-span-2')
   })
 })
 

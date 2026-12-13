@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SectionHead } from '@/components/layout/SectionHead'
-import { RAISED, sectionSpace } from '@/components/layout/section'
+import { itemHeading, RAISED, sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -79,7 +79,7 @@ export function BentoGrid({ blockId, first }: BlockComponentProps) {
   useReveal(listRef, '[data-tile]')
   if (!block) return null
   const { content } = block
-  const heading = first ? 'h2' : 'h3'
+  const heading = itemHeading(first, content.title)
 
   return (
     <section className={sectionSpace(first)}>
@@ -93,7 +93,7 @@ export function BentoGrid({ blockId, first }: BlockComponentProps) {
               className={`group relative isolate flex flex-col overflow-hidden p-card-padding ${RAISED} ${SPAN[tile.size] ?? ''} ${
                 tile.image ? 'min-h-52' : ''
               } ${
-                tile.href ? 'transition-transform duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1' : ''
+                tile.href ? 'transition-[opacity,transform,translate] duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1' : ''
               }`}
             >
               <TileBody tile={tile} heading={heading} />

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Bot, Database, Gauge, Layers, Server, Shield, Users, Workflow, type LucideIcon } from 'lucide-react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SectionHead } from '@/components/layout/SectionHead'
-import { RAISED, sectionSpace } from '@/components/layout/section'
+import { itemHeading, RAISED, sectionSpace } from '@/components/layout/section'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useReveal } from '@/hooks/useReveal'
@@ -32,7 +32,7 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
   useReveal(listRef, '[data-card]')
   if (!block) return null
   const { content } = block
-  const CardHeading = first ? 'h2' : 'h3'
+  const CardHeading = itemHeading(first, content.title)
 
   return (
     <section className={sectionSpace(first)}>
@@ -45,7 +45,7 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
               <li
                 key={index}
                 data-card
-                className={`group relative isolate flex min-h-[20rem] flex-col overflow-hidden p-card-padding transition-transform duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1 ${RAISED}`}
+                className={`group relative isolate flex min-h-[20rem] flex-col overflow-hidden p-card-padding transition-[opacity,transform,translate] duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1 ${RAISED}`}
               >
                 <span
                   aria-hidden="true"

@@ -46,4 +46,7 @@ export function sectionSpace(first = false): string {
 }
 
 /** A raised surface standing off the ground: comp B's raised colour and a long soft shadow (S33). */
+/** The level of the headings inside a section: under its title, or standing in for it when it has none. */
+export const itemHeading = (first: boolean | undefined, title: string): 'h2' | 'h3' => (title && !first ? 'h3' : 'h2')
+
 export const RAISED = 'rounded-xl bg-tertiary-raised shadow-[0_28px_70px_-28px_rgb(0_0_0/0.75)]'

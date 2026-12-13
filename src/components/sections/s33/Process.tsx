@@ -1,11 +1,13 @@
 import { useRef, type CSSProperties } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SectionHead } from '@/components/layout/SectionHead'
-import { sectionSpace } from '@/components/layout/section'
+import { itemHeading, sectionSpace } from '@/components/layout/section'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useReveal } from '@/hooks/useReveal'
 import type { ProcessContent, ProcessSettings } from '@norav/content-schema'
+
+const MAX_ACROSS = 5
 
 /**
  * Steps on one track (S33): a numbered node per step on a rule, across the page from 1024 px
@@ -18,7 +20,9 @@ export function Process({ blockId, first }: BlockComponentProps) {
   useReveal(listRef, '[data-step]')
   if (!block) return null
   const { content } = block
-  const StepHeading = first ? 'h2' : 'h3'
+  const StepHeading = itemHeading(first, content.title)
+  // Up to five steps run across from 1024 px; more would leave each too narrow for its title.
+  const row = content.steps.length <= MAX_ACROSS
 
   return (
     <section className={sectionSpace(first)}>
@@ -26,11 +30,11 @@ export function Process({ blockId, first }: BlockComponentProps) {
         <SectionHead title={content.title} intro={content.intro} first={first} />
         <ol
           ref={listRef}
-          className="process grid gap-10 lg:gap-6"
+          className={`process grid gap-10 ${row ? 'process--row lg:gap-6' : ''}`}
           style={{ '--steps': content.steps.length } as CSSProperties}
         >
           {content.steps.map((step, index) => (
-            <li key={index} data-step className="relative pl-20 lg:pl-0 lg:pt-24">
+            <li key={index} data-step className={`relative pl-20 ${row ? 'lg:pl-0 lg:pt-24' : ''}`}>
               <span
                 aria-hidden="true"
                 className="absolute top-0 left-0 flex h-14 w-14 items-center justify-center rounded-full border border-tertiary-ink/30 bg-tertiary-bg font-display text-heading-small text-tertiary-ink"
