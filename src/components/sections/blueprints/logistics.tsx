@@ -3,21 +3,16 @@ import { demoBlock, demoCode } from '../demo/DemoFrame'
 import { ACTION, Dot, OUTLINE, Words } from './kit'
 import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './layout'
 
-/** A few lines of latitude and longitude, where the map will be. */
-function Graticule() {
-  return (
-    <svg viewBox="0 0 400 300" preserveAspectRatio="none" className="absolute inset-0 w-full h-full text-tertiary-ink/10">
-      {[75, 150, 225].map((y) => (
-        <line key={`y${y}`} x1="0" y1={y} x2="400" y2={y} stroke="currentColor" strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />
-      ))}
-      {[100, 200, 300].map((x) => (
-        <line key={`x${x}`} x1={x} y1="0" x2={x} y2="300" stroke="currentColor" strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />
-      ))}
-    </svg>
-  )
-}
+/**
+ * The map at rest, as `scripts/map-picture.mjs` draws it from the built site: Yerevan, its
+ * tiles and their attribution. On a phone it opens the first screen, and a picture that
+ * needs no code paints long before the map's chain of code and tiles. It's drawn at 412 px.
+ * At other widths it scales, while the live map keeps zoom 12 and shows more or less of the
+ * city: the crossfade covers the difference.
+ */
+const MAP_PICTURE = '/assets/demos/nexusroute-map-v1.webp'
 
-/** NexusRoute before its map loads: the map's frame, the empty counts and the stress test. */
+/** NexusRoute before its map loads: a picture of the map, the empty counts and the stress test. */
 export function LogisticsBlueprint() {
   const { t } = useTranslation(['projects', 'common'])
   const metrics = [
@@ -29,7 +24,7 @@ export function LogisticsBlueprint() {
   return (
     <div>
       <div className={MAP_BOX}>
-        <Graticule />
+        <img src={MAP_PICTURE} alt="" width={724} height={542} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
         <span className={`${MAP_LABEL} ${OUTLINE}`}>
           <Words>{t('projects:logistics.liveLabel', { count: HUBS.length })}</Words>
         </span>
