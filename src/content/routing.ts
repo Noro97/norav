@@ -26,11 +26,13 @@ export const PUBLISHED_LOCALES = published as Locale[]
 export const HOME_SLUG = 'home'
 
 /**
- * The page that is not a page: its blocks render below every other one.
+ * The page that is not a page: its blocks render below every other one, as the
+ * page's footer.
  *
  * A footer belongs to the site, not to a page, and the block model has only
- * pages — so this is the page that means "everywhere". It is reachable at /site
- * like any other, which is how it stays editable and previewable.
+ * pages, so this is the page that means "everywhere". It has no address of its
+ * own: vercel.json sends /site home, the prerender skips it, `resolveSlug` draws
+ * NotFound for it, and the CMS previews it on the home page, under which it sits.
  */
 export const SITE_SLUG = 'site'
 

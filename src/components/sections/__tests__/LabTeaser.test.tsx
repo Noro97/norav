@@ -196,4 +196,43 @@ describe('LabTeaser', () => {
       complete.mockRestore()
     })
   })
+
+  describe('in the footer', () => {
+    it('is one plain link into the Lab, in the teaser\'s own words, over a still poster', () => {
+      useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])
+      const { container } = render(<LabTeaser blockId="lab" chrome />)
+
+      const link = screen.getByRole('link', { name: 'Open the Lab' })
+      expect(link).toHaveAttribute('href', '/lab/')
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+      expect(screen.getByText('Experiments.')).toBeInTheDocument()
+      expect(screen.getByText('In their own app.')).toBeInTheDocument()
+      // The poster is decoration, the exhibits stay in the Lab, and nothing loads a canvas.
+      expect(container.querySelector('[data-specimen-poster]')).toHaveAttribute('aria-hidden', 'true')
+      expect(screen.queryAllByRole('heading')).toHaveLength(0)
+      expect(container.querySelector('img, video, canvas, .lab-specimen')).toBeNull()
+    })
+
+    it('needs no exhibit with a poster, since it shows none', () => {
+      useCollection.mockReturnValue([])
+      render(<LabTeaser blockId="lab" chrome />)
+      expect(screen.getByRole('link', { name: 'Open the Lab' })).toBeInTheDocument()
+    })
+
+    it('takes the last four of the twelve columns on a wide screen, beside the footer\'s own', () => {
+      useCollection.mockReturnValue([])
+      const { container } = render(<LabTeaser blockId="lab" chrome />)
+      expect(container.firstElementChild).toHaveClass('col-span-full', 'xl:col-span-4', 'xl:col-start-9', 'xl:row-start-1')
+    })
+
+    it('lays the poster and the words on the footer\'s own columns below that', () => {
+      useCollection.mockReturnValue([])
+      const { container } = render(<LabTeaser blockId="lab" chrome />)
+      const card = container.firstElementChild as HTMLElement
+      expect(card).toHaveClass('grid-cols-subgrid')
+      const [poster, words] = Array.from(card.children)
+      expect(poster).toHaveClass('sm:col-span-6', 'lg:col-span-4', 'xl:col-span-full')
+      expect(words).toHaveClass('sm:col-span-6', 'lg:col-span-8', 'xl:col-span-full')
+    })
+  })
 })

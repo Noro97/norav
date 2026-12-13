@@ -1,6 +1,6 @@
 import type { Locale, Snapshot } from '@norav/content-schema'
 import { postAt, type Post } from './posts'
-import { readPath } from './routing'
+import { readPath, SITE_SLUG } from './routing'
 
 /** What this app draws at a slug: a page, a post, or neither, which is its NotFound. */
 export interface Resolved {
@@ -20,8 +20,13 @@ export interface Resolved {
  *
  * A post is not a page in the CMS: /writing/<slug> is answered from the
  * `posts` collection, under the Writing page it belongs to.
+ *
+ * And `site` is never a page, even in preview: it is the footer every page ends
+ * with. vercel.json sends /site home and the prerender gives it no file, so the
+ * router draws NotFound there too, and the CMS previews it on the home page.
  */
 export function resolveSlug(snapshot: Snapshot, slug: string, isPreview: boolean): Resolved {
+  if (slug === SITE_SLUG) return { exists: false, post: undefined }
   const page = snapshot.pages.find((candidate) => candidate.slug === slug)
   const exists = page !== undefined && (page.blocks.length > 0 || isPreview)
   const post = page ? undefined : postAt(snapshot, slug)

@@ -67,24 +67,31 @@
   --text-heading-display: clamp(4.25rem, 10.5vw, 10rem);
   --text-heading-display--line-height: 0.84;
   --text-heading-display--letter-spacing: -0.005em;
+  --text-heading-display--font-weight: 800;
   --text-heading-xlarge: clamp(3rem, 6.4vw, 6rem);
   --text-heading-xlarge--line-height: 0.9;
   --text-heading-xlarge--letter-spacing: 0;
+  --text-heading-xlarge--font-weight: 700;
   --text-heading-large: clamp(2.5rem, 5vw, 4.5rem);
   --text-heading-large--line-height: 0.95;
   --text-heading-large--letter-spacing: 0;
+  --text-heading-large--font-weight: 700;
   --text-heading-medium: clamp(2.25rem, 3.4vw, 3rem);
   --text-heading-medium--line-height: 0.95;
   --text-heading-medium--letter-spacing: 0;
+  --text-heading-medium--font-weight: 700;
   --text-heading-small: 1.75rem;
   --text-heading-small--line-height: 1;
   --text-heading-small--letter-spacing: 0;
+  --text-heading-small--font-weight: 700;
   --text-heading-thesis: clamp(2.25rem, 3.6vw, 3.5rem);
   --text-heading-thesis--line-height: 1;
   --text-heading-thesis--letter-spacing: 0;
+  --text-heading-thesis--font-weight: 600;
   --text-heading-company: clamp(2.5rem, 4.2vw, 3.75rem);
   --text-heading-company--line-height: 0.9;
   --text-heading-company--letter-spacing: 0;
+  --text-heading-company--font-weight: 800;
   --text-body-large: 1.25rem;
   --text-body-large--line-height: 1.5;
   --text-body-large--letter-spacing: 0.005em;
@@ -111,6 +118,7 @@
   --spacing-section-y: clamp(80px, 10vw, 160px);
   --spacing-card-padding: clamp(22px, 2.6vw, 36px);
   --spacing-stack: clamp(28px, 3.6vw, 48px);
+  --spacing-grid-gap: clamp(16px, 2vw, 24px);
 
   --radius-xs: 2px;
   --radius-sm: 4px;
@@ -120,6 +128,10 @@
   --radius-2xl: 28px;
   --radius-3xl: 36px;
   --radius-full: 9999px;
+
+  /* The page grid: the page's widest, gutters included, and the content inside them. */
+  --container-page: 1440px;
+  --container-content: calc(var(--container-page) - 2 * var(--spacing-gutter-x));
 }
 
 /* ---------- Semantic roles — the only colours a component may name in a class. `inline` so a utility carries the physical variable itself, which the theme repaints. ---------- */
@@ -245,6 +257,12 @@
   --spacing-stack-mobile: 28px;
   --spacing-stack-tablet: 28px;
   --spacing-stack-desktop: 46.1px;
+  --spacing-grid-gap-mobile: 16px;
+  --spacing-grid-gap-tablet: 16px;
+  --spacing-grid-gap-desktop: 24px;
+
+  /* The page grid's columns. */
+  --grid-columns: 12;
 }
 
 /* A label: an eyebrow, a table header, a badge. No colour of its own — pair it with a tone. */

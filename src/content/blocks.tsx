@@ -30,6 +30,11 @@ export interface BlockComponentProps {
    * so a section that can come first renders its title as h1 then, and h2 after.
    */
   first?: boolean
+  /**
+   * Whether it sits in the chrome, `site`, which every page ends with: a grid item
+   * of the footer's twelve columns rather than a section of its own.
+   */
+  chrome?: boolean
 }
 
 type BlockComponent =

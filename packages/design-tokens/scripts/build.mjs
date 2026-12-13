@@ -53,6 +53,9 @@ function cssVar(path) {
     if (rest[0] === 'font-family') return `--font-${rest[1]}`
     if (rest[0] === 'font-weight') return `--font-weight-${rest[1]}`
   }
+  // Tailwind's own namespace, so `max-w-page` is the page's width.
+  if (category === 'layout' && rest[0] === 'page') return '--container-page'
+  if (category === 'layout' && rest[0] === 'columns') return '--grid-columns'
   return `--${[category, ...parts].join('-')}`
 }
 
@@ -180,6 +183,9 @@ function generateCss(tokens) {
     line(`  --text-${name}: ${token.$value.fontSize};`)
     line(`  --text-${name}--line-height: ${token.$value.lineHeight};`)
     line(`  --text-${name}--letter-spacing: ${token.$value.letterSpacing};`)
+    // A heading size carries its weight, so `text-heading-large` alone is 700, which has no
+    // class (the lint names four weights). Text sizes don't: a run inside bold text stays bold.
+    if (path[1] === 'heading') line(`  --text-${name}--font-weight: ${resolve(tokens, token.$value.fontWeight)};`)
   }
   line()
   for (const [name, t] of Object.entries(tokens.breakpoint)) {
@@ -199,6 +205,10 @@ function generateCss(tokens) {
   for (const { path, token } of walk(tokens.radius, ['radius'])) {
     line(`  ${cssVar(path)}: ${token.$value};`)
   }
+  line()
+  line('  /* The page grid: the page\'s widest, gutters included, and the content inside them. */')
+  line(`  ${cssVar(['layout', 'page'])}: ${tokens.layout.page.$value};`)
+  line(`  --container-content: calc(var(${cssVar(['layout', 'page'])}) - 2 * var(${cssVar(['spacing', 'gutter-x'])}));`)
   line('}')
   line()
 
@@ -248,6 +258,9 @@ function generateCss(tokens) {
     if (!isFluid(token.$value)) continue
     for (const [tier, width] of Object.entries(tiers)) line(`  ${cssVar(path)}-${tier}: ${px(sizeAt(token.$value, width))};`)
   }
+  line()
+  line('  /* The page grid\'s columns. */')
+  line(`  ${cssVar(['layout', 'columns'])}: ${tokens.layout.columns.$value};`)
   line('}')
   line()
 
@@ -339,6 +352,8 @@ function generateTs(tokens) {
       return `{ fontFamily: 'var(${cssVar(aliasPath(v.fontFamily))})', fontSize: 'var(--text-${name})', fontWeight: ${resolve(tokens, v.fontWeight)}, lineHeight: ${v.lineHeight}, letterSpacing: ${str(v.letterSpacing)}${v.textTransform ? `, textTransform: ${str(v.textTransform)}` : ''}, fontSizeAt: { ${at} } }`
     }
     if (category === 'breakpoint') return String(parseInt(token.$value, 10))
+    if (category === 'layout' && token.$type === 'number') return String(token.$value)
+    if (category === 'layout') return `{ css: 'var(${cssVar(p)})', px: ${parseInt(token.$value, 10)} }`
     if (category === 'spacing' && isFluid(token.$value)) {
       const at = Object.entries(tiers)
         .map(([tier, w]) => `${tier}: ${str(px(sizeAt(token.$value, w)))}`)

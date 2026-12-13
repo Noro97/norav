@@ -168,7 +168,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
               // The term comes first, as a description list needs; the value shows first.
               <div key={index} className="flex min-w-0 flex-col-reverse justify-end rounded-2xl border border-tertiary-ink/[0.08] px-5 py-6">
                 <dt className="mt-2 text-caption leading-snug text-tertiary-ink/70">{metric.label}</dt>
-                <dd className="break-words font-mono text-heading-medium tabular-nums text-primary-400">{metric.value}</dd>
+                <dd className="break-words font-mono text-heading-medium font-normal tabular-nums text-primary-400">{metric.value}</dd>
               </div>
             ))}
           </dl>

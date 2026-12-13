@@ -22,4 +22,31 @@ describe('the routes the build prerenders', () => {
     const { routes } = await import('@/entry-server')
     expect(routes().filter((route) => route.cover && !route.path.includes('/writing/'))).toEqual([])
   })
+
+  it('give `site` no address in any language: it is every page\'s footer, not a page', async () => {
+    const { routes } = await import('@/entry-server')
+    const paths = routes().map((route) => route.path)
+    expect(paths).toContain('/work')
+    expect(paths.filter((path) => /(^|\/)site$/.test(path))).toEqual([])
+  })
+})
+
+describe('the app at /site', () => {
+  it('draws the not-found page in either language, its footer hidden and empty', async () => {
+    const { renderRoute } = await import('@/entry-server')
+    for (const path of ['/site', '/ru/site']) {
+      const html = await renderRoute(path)
+      expect(html, path).toMatch(/<span class="label-mono">404<\/span>/)
+      // Kept in the document, so the footer's link handling is attached when the reader moves on to a page.
+      expect(html, path).toMatch(/<footer hidden=""[^>]*><\/footer>/)
+    }
+  })
+
+  it('ends a real page with the one footer landmark, holding the chrome', async () => {
+    const { renderRoute } = await import('@/entry-server')
+    const html = await renderRoute('/work')
+    expect(html.match(/<footer\b/g)).toHaveLength(1)
+    expect(html).not.toMatch(/<footer hidden/)
+    expect(html).toMatch(/<footer[^>]*>[\s\S]*Open the Lab|<footer[^>]*>[\s\S]*aria-controls="terminal"/)
+  })
 })

@@ -55,7 +55,7 @@ export function CaseStudyDetail({ type }: Props) {
                 key={index}
                 className="detail-item rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent backdrop-blur-xl px-5 py-6"
               >
-                <div className="font-mono text-heading-medium text-primary-400 tabular-nums">
+                <div className="font-mono text-heading-medium font-normal text-primary-400 tabular-nums">
                   {metric.value}
                 </div>
                 <div className="text-tertiary-ink/55 text-caption mt-2 leading-snug">{metric.label}</div>

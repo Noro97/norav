@@ -127,6 +127,41 @@ describe('design tokens', () => {
     it('writes no per-property typography variables, which nothing read', () => {
       expect(css()).not.toMatch(/--typography-/)
     })
+
+    // 700 has no class: the lint names four weights. A heading size carries its own instead,
+    // so `text-heading-large` alone is comp B's 700, and `font-black` beside it still wins.
+    it('gives each heading size its own weight, which Tailwind sets with the size', () => {
+      expect(css()).toMatch(/--text-heading-display--letter-spacing: -0\.005em;\s+--text-heading-display--font-weight: 800;/)
+      expect(css()).toMatch(/--text-heading-large--letter-spacing: 0;\s+--text-heading-large--font-weight: 700;/)
+      expect(css()).toMatch(/--text-heading-medium--font-weight: 700;/)
+      expect(css()).toMatch(/--text-heading-small--font-weight: 700;/)
+      expect(css()).toMatch(/--text-heading-thesis--font-weight: 600;/)
+      expect(css()).toMatch(/--text-heading-company--font-weight: 800;/)
+    })
+
+    it('leaves text sizes without a weight, so a run inside bold text stays bold', () => {
+      expect(css()).not.toMatch(/--text-(body-[a-z]+|caption|label)--font-weight/)
+    })
+  })
+
+  describe('the page grid (D5, comp B)', () => {
+    const css = () => readFileSync(join(ROOT, 'src', 'tokens.css'), 'utf8')
+
+    it('makes the page comp B\'s 1440 px with its gutters, as Tailwind\'s `max-w-page`', () => {
+      expect(css()).toMatch(/@theme \{[^}]*--container-page: 1440px;/)
+      expect(tokens.layout.page).toEqual({ css: 'var(--container-page)', px: 1440 })
+    })
+
+    it('runs the content to the page less its two gutters, as Tailwind\'s `max-w-content`', () => {
+      expect(css()).toMatch(/@theme \{[^}]*--container-content: calc\(var\(--container-page\) - 2 \* var\(--spacing-gutter-x\)\);/)
+    })
+
+    it('splits the content into twelve columns with a gap that grows with the viewport', () => {
+      expect(css()).toMatch(/:root \{[^}]*--grid-columns: 12;/)
+      expect(css()).toMatch(/--spacing-grid-gap: clamp\(16px, 2vw, 24px\);/)
+      expect(tokens.layout.columns).toBe(12)
+      expect(tokens.spacing.gridGap).toEqual({ css: 'var(--spacing-grid-gap)', mobile: '16px', tablet: '16px', desktop: '24px' })
+    })
   })
 
   describe('spacing and radius (D5, comp B)', () => {

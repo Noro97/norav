@@ -13,6 +13,9 @@ You're building the home page's first screen as a business card: name, role, the
 
 - The H1 is the LCP of `/` today: 0.98 s live, `/ru/` 1.00 s. D11 needs both under 1.0 s.
 - On `/about` the photo is the LCP at 2.85 s locally. Lighthouse counts every request that starts before a picture paints.
+- S26 left you the shell ("Page grid" in `docs/DESIGN_SYSTEM.md`). Build the hero on `PageGrid` (`src/components/layout`), comp B's 1440 px page with the gutter inside, so its left edge is the nav's. The nav is fixed over the page, so the photo can run under it, as comp B's does.
+- A heading size now carries its own weight: `text-heading-display` alone is 800 and `text-heading-thesis` 600, and a weight class on the element still wins. Comp B's buttons are 700, which no class gives (the lint refuses `font-bold`): give the button text a type role, built in `packages/design-tokens/scripts/build.mjs` like `type-label`, rather than asking for a lint change.
+- The Lab is in the footer now (migration 0051), so the home page ends with the contact block.
 
 ## 3. Goal and principles
 
