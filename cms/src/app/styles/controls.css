@@ -1,0 +1,417 @@
+/* The controls: type, buttons, fields and the marks that say what state
+   something is in. Inside Tailwind's components layer, so a utility class can
+   still adjust one. */
+@layer components {
+  /* ===== Type ===== */
+
+  /* The one loud thing on a screen: its subject, named in the display face. */
+  .screen-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-black);
+    font-size: clamp(2.75rem, 4.6vw, 4.75rem);
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .screen-lede {
+    margin: 14px 0 0;
+    max-width: 38em;
+    color: var(--color-tertiary-muted);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .panel-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--text-heading-small);
+    line-height: 1;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .muted {
+    color: var(--color-tertiary-muted);
+  }
+  .faint {
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+  }
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: var(--font-weight-medium);
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+  }
+
+  /* ===== Buttons =====
+     One shape everywhere. Coral is an action you can take; the outline is a
+     secondary one; ghost is a tool. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-tertiary-fg);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-duration-quick) ease,
+      border-color var(--motion-duration-quick) ease,
+      color var(--motion-duration-quick) ease,
+      transform var(--motion-duration-instant) var(--motion-easing-arrive);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn svg {
+    flex: none;
+  }
+  .btn-primary {
+    background: var(--color-primary-500);
+    color: var(--color-primary-fg);
+  }
+  /* Coral means "you can do this now"; a primary that can't be pressed drops it. */
+  .btn-primary:disabled {
+    opacity: 1;
+    background: transparent;
+    border-color: var(--color-tertiary-line);
+    color: color-mix(in srgb, var(--color-tertiary-ink) 40%, transparent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-400);
+  }
+  .btn-outline {
+    border-color: color-mix(in srgb, var(--color-tertiary-ink) 34%, transparent);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-tertiary-ink);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 5%, transparent);
+  }
+  .btn-ghost {
+    color: var(--color-tertiary-muted);
+    font-weight: var(--font-weight-semibold);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-tertiary-fg);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 6%, transparent);
+  }
+  .btn-danger {
+    color: color-mix(in srgb, var(--color-status-danger) 70%, var(--color-tertiary-ink));
+    border-color: color-mix(in srgb, var(--color-status-danger) 40%, transparent);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-status-danger) 12%, transparent);
+    border-color: var(--color-status-danger);
+  }
+  .btn-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+  .btn-block {
+    width: 100%;
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-tertiary-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-quick) ease,
+      color var(--motion-duration-quick) ease;
+  }
+  .icon-btn:hover:not(:disabled) {
+    color: var(--color-tertiary-fg);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 7%, transparent);
+  }
+  .icon-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ===== Fields ===== */
+  .field {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+  .field-label {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-tertiary-fg);
+  }
+  .field-help {
+    margin: 0;
+    font-size: var(--text-caption);
+    line-height: 1.45;
+    color: var(--color-tertiary-muted);
+  }
+  .field-error {
+    margin: 0;
+    font-size: var(--text-caption);
+    color: color-mix(in srgb, var(--color-status-danger) 72%, var(--color-tertiary-ink));
+  }
+  .input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-bg);
+    color: var(--color-tertiary-fg);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    transition:
+      border-color var(--motion-duration-quick) ease,
+      box-shadow var(--motion-duration-quick) ease;
+  }
+  .input::placeholder {
+    color: color-mix(in srgb, var(--color-tertiary-ink) 38%, transparent);
+  }
+  .input:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-tertiary-ink) 22%, transparent);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-primary-500);
+    box-shadow: var(--ring);
+  }
+  .input:disabled {
+    color: var(--color-tertiary-muted);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 3%, transparent);
+    cursor: not-allowed;
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--color-status-danger);
+  }
+  textarea.input {
+    resize: vertical;
+    min-height: 92px;
+  }
+  .input-mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 36px;
+    cursor: pointer;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) 52%,
+      calc(100% - 13px) 52%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  select.input option {
+    background: var(--color-tertiary-raised);
+    color: var(--color-tertiary-fg);
+  }
+
+  /* A boolean as a switch: the state reads from across the room. */
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+  }
+  .switch input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 18%, transparent);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-quick) ease;
+  }
+  .switch input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-tertiary-ink);
+    transition: transform var(--motion-duration-quick) var(--motion-easing-arrive);
+  }
+  .switch input:checked {
+    background: var(--color-secondary-500);
+  }
+  .switch input:checked::after {
+    transform: translateX(16px);
+    background: var(--color-tertiary-bg);
+  }
+  .switch input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* The chosen option is drawn in the ink, as on the site. On a phone a long
+     set scrolls in place rather than widening the screen. */
+  .segmented {
+    display: inline-flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+  }
+  .segmented button {
+    flex: none;
+  }
+  .segmented button {
+    position: relative;
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-tertiary-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-quick) ease,
+      color var(--motion-duration-quick) ease;
+  }
+  .segmented button:hover:not([aria-selected='true']) {
+    color: var(--color-tertiary-fg);
+  }
+  .segmented button[aria-selected='true'] {
+    background: var(--color-tertiary-ink);
+    color: var(--color-tertiary-bg);
+  }
+  .segmented-count {
+    margin-left: 6px;
+    font-size: 0.6875rem;
+    opacity: 0.7;
+  }
+  .segmented .stale-mark {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-status-warning);
+  }
+
+  /* ===== State marks ===== */
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-secondary-500);
+  }
+  .dot-off {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-tertiary-ink) 38%, transparent);
+  }
+  .dot-warn {
+    background: var(--color-status-warning);
+  }
+  .dot-danger {
+    background: var(--color-status-danger);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    color: var(--color-tertiary-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .badge-live {
+    color: var(--color-secondary-400);
+    border-color: color-mix(in srgb, var(--color-secondary-500) 40%, transparent);
+  }
+  .badge-warn {
+    color: var(--color-status-warning);
+    border-color: color-mix(in srgb, var(--color-status-warning) 40%, transparent);
+  }
+  .badge-danger {
+    color: color-mix(in srgb, var(--color-status-danger) 72%, var(--color-tertiary-ink));
+    border-color: color-mix(in srgb, var(--color-status-danger) 40%, transparent);
+  }
+
+  /* What just happened. A message replaces the reminder, never both. */
+  .notice {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-card);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .notice > .dot {
+    margin-top: 6px;
+  }
+  .notice ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--color-tertiary-muted);
+  }
+  .notice-ok {
+    border-color: color-mix(in srgb, var(--color-secondary-500) 32%, transparent);
+  }
+  .notice-warn {
+    border-color: color-mix(in srgb, var(--color-status-warning) 36%, transparent);
+  }
+  .notice-err {
+    border-color: color-mix(in srgb, var(--color-status-danger) 45%, transparent);
+    background: color-mix(in srgb, var(--color-status-danger) 6%, var(--color-tertiary-card));
+  }
+}

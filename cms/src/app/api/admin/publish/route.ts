@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { clientIp, requireUser } from '@/lib/auth'
 import { fail, ok } from '@/lib/http'
 import { publishDrafts } from '@/lib/publish-run'
+import { planPublish } from '@/lib/publish-plan'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -11,6 +12,13 @@ const bodySchema = z.object({
   /** Asked and answered: the drafts go live in place of the restore the site shows. */
   replaceRestore: z.boolean().optional(),
 })
+
+/** What a publish would change now, for the dialog that asks before it runs. */
+export async function GET(request: Request) {
+  const auth = await requireUser(request)
+  if ('response' in auth) return auth.response
+  return ok(await planPublish())
+}
 
 export async function POST(request: Request) {
   const auth = await requireUser(request)

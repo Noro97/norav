@@ -1,602 +1,118 @@
-:root {
-  --bg: #0a0a12;
-  --panel: #12121c;
-  --panel-2: #171724;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #e6e3e3;
-  --muted: rgba(230, 227, 227, 0.45);
-  --crimson: #b51a2b;
-  --crimson-light: #d63040;
-  --ok: #22c55e;
-  --warn: #eab308;
-  --radius: 10px;
-  /* Behind every thumbnail. Transparent files — most SVGs — show whatever is
-     under them, and no single colour suits them all: a navy drawing vanished
-     on the old black. Two far-apart tones mean any fill contrasts with half. */
-  --checker: repeating-conic-gradient(#3a3a46 0% 25%, #d8d8de 0% 50%) 50% / 12px 12px;
-  --font: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+@import "tailwindcss";
+/* The site's design system, read from the same file the site reads: the roles,
+   the faces, the type scale, radii and motion. docs/DESIGN_SYSTEM.md has the
+   account; nothing below names a colour the tokens don't. */
+@import "@norav/design-tokens/tokens.css";
+/* The controls, then the frame they sit in: the column, the bars and the
+   screens' layouts. */
+@import "./styles/controls.css";
+@import "./styles/surfaces.css";
+@import "./styles/frame.css";
+
+/* TinyMCE's copy is a runtime asset, not source. */
+@source not "../../public";
+
+/* The faces, self-hosted from fontsource as the site does. Latin carries no
+   unicode-range so it covers everything; Cyrillic loads only where Russian is
+   drawn, which in the admin is the RU tab. */
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('../../node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');
 }
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('../../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2') format('woff2');
 }
-
-a { color: var(--crimson-light); }
-
-/* The sidebar holds a site map now, not one button. Thirteen page names at
-   280px wrapped mid-row into a ragged block. One fixed width rather than a
-   fluid one: it is a list of names, and a column that resizes with the window
-   makes those names change places for no reason. */
-.shell {
-  display: grid;
-  /* minmax(0, …), not 1fr: a plain fraction grows to fit a wide table, and the
-     table is meant to scroll inside its own box instead. */
-  grid-template-columns: 340px minmax(0, 1fr);
-  min-height: 100vh;
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('../../node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-
-/* Stays put while the form scrolls. A block form runs well past a screen, and
-   a sidebar that leaves with it means scrolling back up to change page. */
-.sidebar {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  height: 100vh;
-  overflow-y: auto;
-  border-right: 1px solid var(--border);
-  padding: 24px 18px;
-  background: var(--panel);
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('../../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-
-/* Wider, but still bounded: a single-line input stretched across a large
-   monitor is harder to read, not easier. */
-.main { padding: 28px 36px 80px; max-width: 1000px; }
-
-.brand { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--text); }
-.brand-mark { height: 22px; width: auto; display: block; }
-.brand-word {
-  font-family: var(--mono); font-size: 13px; font-weight: 600;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson);
-}
-.brand-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 0 0 28px; }
-
-.block-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.block-item {
-  width: 100%; text-align: left; cursor: pointer;
-  background: transparent; color: var(--text);
-  border: 1px solid transparent; border-radius: 8px;
-  padding: 9px 11px; font: inherit; font-size: 13px;
-  display: flex; align-items: center; gap: 8px;
-}
-.block-item:hover { background: var(--panel-2); }
-.block-item[aria-current='true'] { background: var(--panel-2); border-color: rgba(181, 26, 43, 0.35); }
-/* One line, always. The name gives way to an ellipsis rather than wrapping,
-   because a list whose rows change height as you read it is hard to scan. */
-.block-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.block-unsaved { flex: 0 0 auto; color: var(--warn); font-style: normal; }
-.block-item .type {
-  flex: 0 0 auto;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--muted);
-  opacity: 0.65;
-  max-width: 40%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
-.dot.hidden { background: var(--muted); }
-
-h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 4px; }
-.subtle { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
-
-.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 22px; flex-wrap: wrap; }
-.spacer { flex: 1; }
-
-.tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.tabs button {
-  background: transparent; border: 0; color: var(--muted);
-  padding: 7px 14px; font: inherit; font-size: 12px; cursor: pointer;
-}
-.tabs button[aria-selected='true'] { background: var(--panel-2); color: var(--text); }
-
-button.primary, button.ghost {
-  font: inherit; font-size: 13px; padding: 8px 16px;
-  border-radius: 8px; cursor: pointer; border: 1px solid var(--border);
-}
-button.primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-button.primary:hover:not(:disabled) { background: var(--crimson-light); }
-button.ghost { background: transparent; color: var(--text); }
-button.ghost:hover:not(:disabled) { background: var(--panel-2); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-.field { margin-bottom: 18px; }
-.field > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-.field input:not([type='checkbox']), .field textarea, .field select {
-  width: 100%; background: var(--panel); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 9px 11px; font: inherit; font-size: 13px;
-}
-
-/* Every select, not only the ones inside a field: the section picker and the
-   move control sit in the sidebar and were left with the browser's own
-   rendering — a white system dropdown in the middle of a dark panel.
-   `appearance: none` takes the native arrow with it, so one is drawn back in. */
-select {
-  appearance: none;
-  background-color: var(--panel);
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: right 13px center, right 8px center;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 26px 8px 10px;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-select:hover:not(:disabled) { border-color: var(--border-strong, rgba(255,255,255,0.18)); }
-select:focus { outline: none; border-color: rgba(181, 26, 43, 0.5); }
-select:disabled { opacity: 0.45; cursor: default; }
-
-/* The list itself is drawn by the operating system, which does not read our
-   variables — naming the colours is the most that can be done for it. */
-select option { background: var(--panel); color: var(--text); }
-.field input:focus, .field textarea:focus, .field select:focus {
-  outline: none; border-color: rgba(181, 26, 43, 0.5);
-}
-.help { font-size: 11px; color: var(--muted); margin-top: 5px; }
-.error { font-size: 11px; color: var(--crimson-light); margin-top: 5px; }
-.field.checkbox { display: flex; align-items: center; gap: 9px; }
-.field.checkbox label { margin: 0; color: var(--text); font-size: 13px; }
-
-fieldset {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 16px 16px 2px; margin: 0 0 18px;
-}
-legend { font-size: 12px; color: var(--muted); padding: 0 6px; }
-fieldset > .help { margin-bottom: 14px; }
-
-.row {
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 14px 14px 0; margin-bottom: 10px; background: var(--panel);
-}
-.row-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.row-head .index { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.row-head button { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 6px; }
-.row-head button:hover:not(:disabled) { color: var(--text); }
-
-.status { font-size: 12px; padding: 9px 12px; border-radius: 8px; margin-bottom: 16px; }
-.status.ok { background: rgba(34, 197, 94, 0.1); color: #86efac; }
-.status.err { background: rgba(181, 26, 43, 0.12); color: #fca5a5; }
-.status.warn { background: rgba(234, 179, 8, 0.1); color: #fde68a; }
-.status ul { margin: 6px 0 0; padding-left: 18px; }
-
-.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.login form { width: 320px; }
-
-.block-row { position: relative; }
-.block-row .block-item { width: 100%; min-width: 0; }
-
-/* The actions sit over the row rather than beside it. Beside it they took
-   layout width the moment a pointer arrived, so the name reflowed and "Impact
-   strip" broke onto a second line under the cursor — the list moved while it
-   was being used. */
-.block-actions {
-  position: absolute;
-  inset-block: 3px;
-  inset-inline-end: 4px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding-inline-start: 18px;
-  opacity: 0;
-  transition: opacity 0.15s;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--panel-2) 18px,
-    var(--panel-2)
-  );
-  border-radius: 6px;
-}
-.block-row:hover .block-actions,
-.block-row:focus-within .block-actions { opacity: 1; }
-
-/* One size for all four, so the row reads as a strip of controls rather than
-   three buttons and a form field. */
-.block-actions button,
-.block-actions select {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  text-align: center;
-  cursor: pointer;
-}
-.block-actions button:hover:not(:disabled),
-.block-actions select:hover:not(:disabled) { color: var(--text); background: var(--panel); }
-.block-actions button:disabled { opacity: 0.25; cursor: not-allowed; }
-/* No CSS arrow on this one: at 24px the glyph in the option is the whole label. */
-.block-actions select { background-image: none; appearance: none; text-indent: 1px; }
-
-.palette { display: flex; gap: 6px; margin-top: 14px; }
-.palette select {
-  flex: 1; min-width: 0; background: var(--panel); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 9px; font: inherit; font-size: 12px;
-}
-.palette button { padding: 7px 12px; font-size: 12px; }
-
-/* A site map, not a row of chips. Four items wrapped fine; thirteen pages plus
-   the library wrapped into a pile with no hierarchy and no way to tell a page
-   from a tool. Two groups, one item per line, children under their parent. */
-.views { margin: 0 0 18px; }
-.views nav + nav {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-.views-heading {
-  margin: 0 0 6px;
-  padding-inline-start: 10px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.7;
-}
-.view-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 7px 10px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  text-align: start;
-  cursor: pointer;
-}
-.view-icon { display: flex; flex: 0 0 auto; opacity: 0.55; }
-.view-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The counts sit in a column of their own so the eye can read down them. */
-.view-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.5;
-}
-.view-item:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
-.view-item:hover:not(:disabled) .view-icon { opacity: 0.85; }
-.view-item[aria-current='true'] {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--crimson) 40%, transparent);
-  background: color-mix(in srgb, var(--crimson) 8%, transparent);
-}
-.view-item[aria-current='true'] .view-icon { opacity: 1; color: var(--crimson-light); }
-.view-item:disabled { opacity: 0.45; cursor: default; }
-.view-add { color: var(--muted); opacity: 0.75; }
-.view-add:hover:not(:disabled) { opacity: 1; }
-
-.view-item:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.main code {
-  font-family: var(--mono); font-size: 11px;
-  background: var(--panel-2); padding: 1px 5px; border-radius: 4px;
-}
-
-.slug-line { display: flex; align-items: center; gap: 6px; }
-.slug-input {
-  background: var(--panel-2); color: var(--muted);
-  border: 1px solid transparent; border-radius: 4px;
-  font-family: var(--mono); font-size: 11px; padding: 2px 6px; min-width: 12ch;
-}
-.slug-input:hover:not(:disabled) { border-color: var(--border); }
-.slug-input:focus { outline: none; border-color: rgba(181, 26, 43, 0.5); color: var(--text); }
-
-.overlay {
-  position: fixed; inset: 0; z-index: 50;
-  background: rgba(4, 4, 10, 0.72); backdrop-filter: blur(3px);
-  display: grid; place-items: center; padding: 32px;
-}
-.overlay-panel {
-  width: min(880px, 100%); max-height: 80vh; overflow: auto;
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 14px; padding: 20px;
-}
-.overlay-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-.overlay-head strong { font-size: 14px; }
-
-.media-grid {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;
-}
-.media-grid li { position: relative; }
-.media-card {
-  width: 100%; padding: 0; cursor: pointer;
-  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
-  overflow: hidden; display: block; text-align: left;
-}
-.media-card:hover { border-color: rgba(181, 26, 43, 0.4); }
-.media-card img, .media-card video { width: 100%; height: 100px; object-fit: cover; display: block; background: var(--checker); }
-.media-meta {
-  display: block; padding: 6px 8px;
-  font-family: var(--mono); font-size: 10px; color: var(--muted);
-}
-.media-remove {
-  position: absolute; top: 5px; right: 5px;
-  width: 22px; height: 22px; border-radius: 6px;
-  background: rgba(10, 10, 18, 0.85); border: 1px solid var(--border);
-  color: var(--muted); cursor: pointer; font-size: 11px; line-height: 1;
-}
-.media-remove:hover { color: var(--text); border-color: var(--crimson); }
-
-.media-field { display: flex; align-items: center; gap: 10px; }
-.media-field img, .media-field video {
-  width: 56px; height: 40px; object-fit: cover;
-  border-radius: 6px; border: 1px solid var(--border); background: var(--checker);
-}
-.media-field .path {
-  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--mono); font-size: 11px; color: var(--muted);
-}
-
-.colour-field { display: flex; align-items: center; gap: 10px; }
-.colour-field input[type='color'] {
-  width: 46px; height: 34px; padding: 0; cursor: pointer;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-}
-.colour-field input[type='text'] { flex: 1; font-family: var(--mono); text-transform: uppercase; }
-
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.swatch {
-  display: flex; align-items: center; gap: 7px;
-  border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px 5px 6px;
-}
-.chip { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border); }
-.swatch-name { font-size: 11px; color: var(--muted); }
-.swatch-value { font-family: var(--mono); font-size: 10px; color: var(--text); }
-
-/* Says which database the edits in front of you will land in. Shown only when
-   that is not the one this deployment is supposed to write to. */
-.env-warning {
-  margin: 24px 0 0;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--warn) 10%, transparent);
-  color: var(--warn);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.env-warning strong {
-  display: block;
-  font-weight: 600;
-}
-
-/* ===== MEDIA LIBRARY ===== */
-/* A list rather than a grid: what matters about a file here is what uses it,
-   and that is a sentence, not a thumbnail. */
-.media-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
-
-.media-row {
-  display: grid;
-  grid-template-columns: 56px 1fr auto;
-  gap: 16px;
-  align-items: center;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-
-.media-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--panel-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.media-thumb img, .media-thumb video { width: 100%; height: 100%; object-fit: cover; background: var(--checker); }
-.media-doc { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-
-.media-facts { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.media-facts strong { font-size: 13px; font-weight: 500; }
-.media-facts .subtle { font-family: var(--mono); font-size: 11px; }
-
-.media-used,
-.media-unused { font-family: var(--mono); font-size: 11px; }
-.media-used { color: var(--ok); }
-.media-unused { color: var(--muted); }
-
-.media-actions { display: flex; gap: 6px; }
-.media-actions .ghost { font-size: 12px; padding: 5px 10px; }
-
-@media (max-width: 700px) {
-  .media-row { grid-template-columns: 44px 1fr; }
-  .media-actions { grid-column: 1 / -1; }
-}
-
-/* ===== TABLES AND COLLAPSED ROWS ===== */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-
-/* Positioned, so a visually hidden header inside stays inside: an absolute
-   element escapes a scroll box that isn't, and widens the whole page. */
-.table-scroll { overflow-x: auto; margin-top: 20px; position: relative; }
-
-/* Rows are compared across, not read down: the columns carry the facts a list
-   could only show one of — visible, translated, saved. */
-table.rows { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
-table.rows th {
-  text-align: left;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
   font-weight: 400;
-  padding: 0 12px 8px 0;
-  border-bottom: 1px solid var(--border);
+  src: url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
-table.rows td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
-table.rows td.num,
-table.rows th.num { width: 2.5rem; font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-table.rows td.mono { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-
-.row-open {
-  background: none; border: 0; padding: 0; cursor: pointer;
-  color: var(--text); font: inherit; text-align: left;
-}
-.row-open:hover:not(:disabled) { color: var(--crimson-light); }
-.row-dirty { color: var(--warn); font-style: normal; margin-left: 6px; }
-.row-actions { text-align: right; white-space: nowrap; }
-.row-actions button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 5px; }
-.row-actions button:hover:not(:disabled) { color: var(--text); }
-.row-actions button:disabled { opacity: 0.3; cursor: default; }
-
-.pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 3px; }
-.pill-on { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
-.pill-off { background: rgba(255, 255, 255, 0.05); color: var(--muted); }
-.pill-warn { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
-
-.history-pill { margin-left: 8px; }
-.history-note { max-width: 36ch; color: var(--muted); }
-
-/* What a restore changes: one line per page or setting, a few fields under each,
-   old value struck through so the direction reads without the arrow. */
-.restore-areas { margin: 8px 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
-.restore-areas ul { margin: 4px 0 8px; padding-left: 14px; list-style: none; }
-.restore-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
-.restore-before { color: var(--muted); text-decoration: line-through; }
-
-.revision-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-.revision-list > li { padding: 10px 0; border-bottom: 1px solid var(--border); }
-.revision-list ul { margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.6; }
-.revision-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-
-/* A repeater row shows what identifies it and what it looks like; the rest is
-   behind a dialog, so the list keeps its place while one row is edited. */
-.repeat-rows { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-.repeat-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; }
-.repeat-row .index { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.repeat-thumb { width: 34px; height: 34px; border-radius: 5px; object-fit: cover; background: var(--panel-2); flex-shrink: 0; }
-img.repeat-thumb { background: var(--checker); }
-/* A drawing cropped to fill the box loses its edges — often the whole point. */
-.media-card img[src$=".svg"],
-.media-field img[src$=".svg"],
-.media-thumb img[src$=".svg"],
-img.repeat-thumb[src$=".svg"] { object-fit: contain; }
-.repeat-thumb-empty { display: block; }
-.repeat-open {
-  flex: 1; background: none; border: 0; padding: 0; cursor: pointer;
-  color: var(--text); font: inherit; font-size: 13px; text-align: left;
-}
-.repeat-open:hover:not(:disabled) { color: var(--crimson-light); }
-.repeat-row > button:not(.repeat-open) { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 5px; }
-.repeat-row > button:not(.repeat-open):hover:not(:disabled) { color: var(--text); }
-.repeat-row > button:disabled { opacity: 0.3; cursor: default; }
-
-.overlay-body { overflow-y: auto; max-height: min(70vh, 640px); padding-right: 4px; }
-.overlay-wide { max-width: 760px; width: min(92vw, 100%); }
-
-/* Shown only once the list is long enough to need it. */
-.block-filter {
-  width: 100%;
-  margin: 12px 0 4px;
-  padding: 6px 9px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--text);
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-.block-filter::placeholder { color: var(--muted); }
-.block-filter:focus { outline: none; border-color: color-mix(in srgb, var(--crimson) 45%, transparent); }
-
-/* The page list is a site map: a child sits under its parent, and a page that
-   needs explaining says so rather than looking like the others. */
-.view-add {
-  opacity: 0.7;
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2') format('woff2');
 }
 
-.block-empty {
-  padding: 0.9rem 0.75rem;
-  line-height: 1.5;
-  font-size: 0.78rem;
-}
-
-
-
-/* Saved, but not on the site yet. Deliberately a mark rather than a word: it
-   appears on most pages most of the time, and a row of "unpublished" labels
-   would drown the names they belong to. */
-.view-dot {
-  width: 5px;
-  height: 5px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--warn);
-}
-
-/* A fixed 340px column is right on a desktop and wrong on anything narrow:
-   below this the sidebar stops being a column, stops sticking, and sits above
-   the form instead of squeezing it. */
-@media (max-width: 900px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .sidebar {
-    position: static;
-    height: auto;
-    overflow: visible;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+/* ===== The page ===== */
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* The mobile bar's height, so sticky screen bars sit under it. Zero where
+       the navigation is a column. */
+    --app-bar-h: 0px;
+    --ring: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 28%, transparent);
+    --hairline: color-mix(in srgb, var(--color-tertiary-ink) 12%, transparent);
+    /* Behind every thumbnail. Transparent files show what is under them, and no
+       single tone suits them all, so two far-apart ones: any fill contrasts
+       with half of the squares. */
+    --checker: repeating-conic-gradient(
+        var(--color-tertiary-raised) 0% 25%,
+        color-mix(in srgb, var(--color-tertiary-ink) 7%, var(--color-tertiary-raised)) 0% 50%
+      )
+      50% / 14px 14px;
   }
-  .main { padding: 20px 18px 64px; }
-}
-
-/* Posts: the text on the left, what is known about it on the right. */
-.post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
-.post-main { min-width: 0; }
-.post-aside { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
-.post-aside fieldset { display: flex; flex-direction: column; gap: 6px; }
-.post-list { margin-top: 20px; }
-.post-list .view-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tox.tox-tinymce { border-radius: var(--radius); border-color: var(--border); }
-@media (max-width: 1000px) {
-  .post-layout { grid-template-columns: 1fr; }
-  .post-aside { position: static; }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-tertiary-bg);
+    color: var(--color-tertiary-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-primary-500);
+    color: var(--color-primary-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-400);
+    outline-offset: 2px;
+  }
+  a {
+    color: var(--color-primary-400);
+    text-underline-offset: 3px;
+  }
+  code,
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-tertiary-ink) 18%, transparent) transparent;
+  }
+  [hidden] {
+    display: none !important;
+  }
 }

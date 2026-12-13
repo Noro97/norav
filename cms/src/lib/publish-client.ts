@@ -1,49 +1,49 @@
-import type { Feedback } from '@/components/Workspace'
+import type { PublishPlan } from './publish-plan'
+import type { Rebuild } from './publish-run'
 
 /**
- * The Publish button, in whichever editor it sits.
- *
- * Five editors had their own copy of this. A restore adds a question that has
- * to be asked in all of them: the site shows an older version, the drafts
- * weren't restored, and publishing puts the drafts back. The server refuses
- * until it's been asked, so a copy that forgot couldn't publish over a restore
- * by accident.
+ * The browser's side of publishing. The dialog reads the plan, shows it, and
+ * calls `publishNow` with what the reader answered. The server still refuses
+ * to publish over a restore until `replaceRestore` says it was asked.
  */
-export async function publishFromAdmin(): Promise<{ ok: boolean; feedback: Feedback }> {
-  let replaceRestore = false
 
-  for (;;) {
-    const response = await fetch('/api/admin/publish', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(replaceRestore ? { replaceRestore } : {}),
-    })
-    const body = await response.json().catch(() => null)
+export type PublishResult =
+  | { ok: true; unchanged: boolean; version: number; rebuild?: Rebuild }
+  | { ok: false; code: 'restore_live' | 'blocked' | 'failed'; message: string; details?: string[] }
 
-    if (response.status === 409 && body?.error?.code === 'restore_live' && !replaceRestore) {
-      if (!window.confirm(`${body.error.message}\n\nPublish the drafts anyway?`)) {
-        return { ok: false, feedback: { kind: 'warn', message: 'Not published. The site still shows the restore.' } }
-      }
-      replaceRestore = true
-      continue
-    }
+export const REBUILD_NOTE: Record<Rebuild, string> = {
+  triggered: 'The site is rebuilding, so its first paint catches up in a few minutes.',
+  not_configured: 'The site picks it up on its next page load.',
+  failed: "The site's rebuild didn't start. It picks the content up on its next page load.",
+}
 
-    if (!response.ok) {
-      return {
-        ok: false,
-        feedback: {
-          kind: 'err',
-          message: body?.error?.message ?? 'Publish failed.',
-          details: body?.error?.fields?.map((f: { path: string; message: string }) => `${f.path} — ${f.message}`),
-        },
-      }
-    }
+export async function fetchPublishPlan(): Promise<PublishPlan | null> {
+  const response = await fetch('/api/admin/publish').catch(() => null)
+  if (!response?.ok) return null
+  const body = await response.json().catch(() => null)
+  return (body?.data as PublishPlan | undefined) ?? null
+}
 
+export async function publishNow(options: { note?: string; replaceRestore?: boolean }): Promise<PublishResult> {
+  const response = await fetch('/api/admin/publish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...(options.note?.trim() ? { note: options.note.trim() } : {}),
+      ...(options.replaceRestore ? { replaceRestore: true } : {}),
+    }),
+  }).catch(() => null)
+  if (!response) return { ok: false, code: 'failed', message: 'Could not reach the server. Nothing was published.' }
+
+  const body = await response.json().catch(() => null)
+  if (!response.ok) {
+    const code = body?.error?.code
     return {
-      ok: true,
-      feedback: body.data.unchanged
-        ? { kind: 'warn', message: `Nothing changed since version ${body.data.version}.` }
-        : { kind: 'ok', message: `Published version ${body.data.version}.` },
+      ok: false,
+      code: code === 'restore_live' ? 'restore_live' : code === 'publish_blocked' ? 'blocked' : 'failed',
+      message: body?.error?.message ?? 'Publish failed. Nothing was published.',
+      details: body?.error?.fields?.map((f: { path: string; message: string }) => `${f.path} — ${f.message}`),
     }
   }
+  return { ok: true, unchanged: Boolean(body.data.unchanged), version: body.data.version, rebuild: body.data.rebuild }
 }
