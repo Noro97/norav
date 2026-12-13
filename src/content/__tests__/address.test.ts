@@ -10,6 +10,7 @@ const snapshot = {
     { slug: 'about', blocks: [block] },
     { slug: 'writing', blocks: [block] },
     { slug: 'drafts', blocks: [] },
+    { slug: 'site', blocks: [{ ...block, id: 'f', type: 'site_footer' }] },
   ],
   collections: { posts: [{ id: 'p', slug: 'baked-content', data: { title: 'Baked', publishedAt: '2026-11-28T09:00:00Z' } }] },
 } as unknown as Snapshot
@@ -23,6 +24,12 @@ describe('resolveSlug', () => {
   it('treats a page with no sections as missing, except in preview', () => {
     expect(resolveSlug(snapshot, 'drafts', false).exists).toBe(false)
     expect(resolveSlug(snapshot, 'drafts', true).exists).toBe(true)
+  })
+
+  // vercel.json sends /site home and the prerender skips it: the router agrees.
+  it('never takes `site`, the footer every page ends with, for a page, not even in preview', () => {
+    expect(resolveSlug(snapshot, 'site', false)).toEqual({ exists: false, post: undefined })
+    expect(resolveSlug(snapshot, 'site', true)).toEqual({ exists: false, post: undefined })
   })
 })
 
@@ -52,6 +59,12 @@ describe('rendersHere', () => {
   it("leaves the other language, whose copy this page hasn't loaded", () => {
     expect(here('/ru/about')).toBe(false)
     expect(here('/about', 'ru')).toBe(false)
+  })
+
+  it('leaves /site to the server, in either language and in preview', () => {
+    expect(here('/site')).toBe(false)
+    expect(here('/site', 'en', true)).toBe(false)
+    expect(here('/ru/site', 'ru')).toBe(false)
   })
 
   it('leaves a page with no sections to the server, which answers 404, except in preview', () => {

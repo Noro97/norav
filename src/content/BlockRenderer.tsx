@@ -21,6 +21,9 @@ export function BlockRenderer({ slug }: { slug: string }) {
  // reads as a bug rather than as an address that does not exist.
  if (!page) return null
 
+ // The chrome sits in every page's footer, which App draws only when it has blocks.
+ const chrome = slug === SITE_SLUG
+
  if (page.blocks.length === 0) {
  // Only reachable in preview: a reader gets a 404 instead. The person
  // looking at this just made the page and needs to know it is theirs and
@@ -57,8 +60,9 @@ export function BlockRenderer({ slug }: { slug: string }) {
  // the home page. The chrome page opens nothing.
  return (
           <div key={block.id} className="contents" data-section={block.anchorId ?? undefined}>
-            <Suspense fallback={<SectionLoader />}>
-              <Component blockId={block.id} first={index === 0 && slug !== SITE_SLUG} />
+            {/* A loader in the footer's grid would be a half-screen box at the bottom of the page. */}
+            <Suspense fallback={chrome ? null : <SectionLoader />}>
+              <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />
             </Suspense>
           </div>
         )

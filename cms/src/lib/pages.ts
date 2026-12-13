@@ -21,3 +21,14 @@ export const ROOT_SLUG = 'home'
  * page nobody understands the purpose of.
  */
 export const SITE_SLUG = 'site'
+
+/**
+ * The address on the site that shows a page's draft: the page being edited, so
+ * the reader isn't sent to the home page to find it. `site` has no address of
+ * its own (the site sends /site home): it's the footer under every page, so it
+ * opens on the home page. Anything that isn't a slug opens the home page too.
+ */
+export function previewPath(asked: unknown): string {
+  const page = typeof asked === 'string' && SLUG.test(asked) ? asked : ROOT_SLUG
+  return page === ROOT_SLUG || page === SITE_SLUG ? '' : `/${page}`
+}

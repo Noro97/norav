@@ -2236,6 +2236,92 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0051: the Lab moves to the footer
+// ---------------------------------------------------------------------------
+{
+  // 0036's block above put a teaser on the home page; 0012's put the footer and the terminal on `site`.
+  const file = readFileSync(join(root, 'migrations', '0051_the_lab_moves_to_the_footer.sql'), 'utf8')
+  const live = async (slug) =>
+    (
+      await db.query(
+        `select b.id, b.type, b.anchor_id, b.settings, b.version, b.position::float as position
+           from blocks b join pages p on p.id = b.page_id
+          where p.slug = $1 and b.deleted_at is null
+          order by b.position`,
+        [slug],
+      )
+    ).rows
+  const footerBlock = (await live('site')).find((row) => row.type === 'site_footer')
+  if (!footerBlock) {
+    await db.query(
+      `insert into blocks (page_id, type, position) select id, 'site_footer', 500 from pages where slug = 'site'`,
+    )
+  }
+  const teaser = (await live('home')).find((row) => row.type === 'lab_teaser')
+  const copy = async (id) =>
+    (await db.query(`select locale, content, status from block_translations where block_id = $1 order by locale`, [id])).rows
+  const words = await copy(teaser.id)
+
+  await db.exec(file)
+  const site = await live('site')
+  const moved = site.find((row) => row.type === 'lab_teaser')
+
+  check('there was a teaser on the home page to move', Boolean(teaser))
+  check('the home page has no teaser now', !(await live('home')).some((row) => row.type === 'lab_teaser'))
+  check('the same block sits on `site`, with its settings and anchor', moved?.id === teaser.id && JSON.stringify(moved.settings) === JSON.stringify(teaser.settings) && moved.anchor_id === teaser.anchor_id)
+  check(
+    'it sits after the footer and before the terminal',
+    site.map((row) => row.type).join() === 'site_footer,lab_teaser,terminal_footer',
+    site.map((row) => `${row.type}@${row.position}`).join(),
+  )
+  check('its words are untouched in every language', JSON.stringify(await copy(teaser.id)) === JSON.stringify(words))
+  check('its version went up by one, so a stale editor gets a conflict', moved?.version === teaser.version + 1)
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await live('site')) === JSON.stringify(site))
+
+  // A teaser placed on the home page again isn't stacked beside the one in the footer.
+  const {
+    rows: [again],
+  } = await db.query(
+    `insert into blocks (page_id, type, position, settings) select id, 'lab_teaser', 99000, '{"count":3,"linkHref":"/lab/"}'::jsonb from pages where slug = 'home' returning id`,
+  )
+  await db.exec(file)
+  check(
+    'a second teaser stays where it was, and the footer keeps one',
+    Boolean(again) &&
+      (await live('home')).some((row) => row.id === again.id) &&
+      (await live('site')).filter((row) => row.type === 'lab_teaser').length === 1,
+  )
+
+  await db.exec(`update pages set slug = 'site-away' where slug = 'site'`)
+  await db.exec(`update blocks set deleted_at = now() where id = '${moved.id}'`)
+  await db.exec(file)
+  check('a database with no `site` page keeps its teaser where it is', (await live('home')).some((row) => row.id === again.id))
+  await db.exec(`update pages set slug = 'site' where slug = 'site-away'`)
+
+  // The anchor is unique on a page: a block on `site` holding it already keeps the teaser at home, without an error.
+  await db.exec(`update blocks set anchor_id = 'lab' where id = '${again.id}'`)
+  const {
+    rows: [holder],
+  } = await db.query(
+    `insert into blocks (page_id, type, position, anchor_id) select id, 'site_footer', 99000, 'lab' from pages where slug = 'site' returning id`,
+  )
+  let clash = null
+  try {
+    await db.exec(file)
+  } catch (error) {
+    clash = error
+  }
+  check(
+    'a block on `site` that holds the anchor already keeps the teaser at home, without an error',
+    clash === null && (await live('home')).some((row) => row.id === again.id),
+    clash?.message,
+  )
+  await db.exec(`update blocks set deleted_at = now() where id in ('${holder.id}', '${again.id}')`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

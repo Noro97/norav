@@ -3,7 +3,7 @@ import { audit } from '@/lib/audit'
 import { canonicalOrigin, ok } from '@/lib/http'
 import { createPreviewToken } from '@/lib/preview'
 import { describeEnvironment } from '@/lib/environment'
-import { ROOT_SLUG, SLUG } from '@/lib/pages'
+import { previewPath } from '@/lib/pages'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,9 +32,7 @@ export async function POST(request: Request) {
   // they were already editing — or, if it is not linked from anywhere yet,
   // guess its address.
   const body = (await request.json().catch(() => null)) as { page?: unknown } | null
-  const asked = typeof body?.page === 'string' ? body.page : ROOT_SLUG
-  const page = SLUG.test(asked) ? asked : ROOT_SLUG
-  const path = page === ROOT_SLUG ? '' : `/${page}`
+  const path = previewPath(body?.page)
 
   const production = describeEnvironment().target === 'production'
   // SITE_ORIGIN is an allowlist, so take the canonical entry: the raw value can

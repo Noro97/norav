@@ -65,7 +65,7 @@ export function LabSpecimen({ plate }: { plate: PlateImage | null }) {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null)
   const shown = plate && plate.src !== brokenSrc ? plate : null
   return (
-    <Enhance load={loadSpecimen} when={canRunHeavy} className="lab-specimen">
+    <Enhance load={loadSpecimen} when={canRunHeavy} className="lab-specimen text-secondary-500">
       <SpecimenPoster covered={shown !== null} />
       {shown && <Plate {...shown} onFail={setBrokenSrc} />}
     </Enhance>

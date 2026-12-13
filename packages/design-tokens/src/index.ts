@@ -142,6 +142,11 @@ export const tokens = {
     sectionY: { css: 'var(--spacing-section-y)', mobile: '80px', tablet: '80px', desktop: '128px' },
     cardPadding: { css: 'var(--spacing-card-padding)', mobile: '22px', tablet: '22px', desktop: '33.3px' },
     stack: { css: 'var(--spacing-stack)', mobile: '28px', tablet: '28px', desktop: '46.1px' },
+    gridGap: { css: 'var(--spacing-grid-gap)', mobile: '16px', tablet: '16px', desktop: '24px' },
+  },
+  layout: {
+    page: { css: 'var(--container-page)', px: 1440 },
+    columns: 12,
   },
   breakpoint: {
     sm: 640,
@@ -312,6 +317,11 @@ export const tokenNames = {
     sectionY: '--spacing-section-y',
     cardPadding: '--spacing-card-padding',
     stack: '--spacing-stack',
+    gridGap: '--spacing-grid-gap',
+  },
+  layout: {
+    page: '--container-page',
+    columns: '--grid-columns',
   },
   breakpoint: {
     sm: 640,
@@ -482,6 +492,9 @@ export const defaults: Record<string, string> = {
   '--spacing-stack-mobile': '28px',
   '--spacing-stack-tablet': '28px',
   '--spacing-stack-desktop': '46.1px',
+  '--spacing-grid-gap-mobile': '16px',
+  '--spacing-grid-gap-tablet': '16px',
+  '--spacing-grid-gap-desktop': '24px',
   '--radius-xs': '2px',
   '--radius-sm': '4px',
   '--radius-md': '6px',

@@ -6,15 +6,17 @@ import { activeNavItem, useNavigation, type NavItem } from '@/content/navigation
 import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
 import type { Locale } from '@norav/content-schema'
 import { Logo } from '@/components/brand/Logo'
+import { PageGrid } from '@/components/layout/PageGrid'
 
+// Comp B: secondary ink at rest, coral under the pointer (an action), ink for the page you're on.
 const ITEM =
-  'relative whitespace-nowrap rounded-full px-1.5 py-2 sm:px-3 text-body-small transition-colors duration-quick aria-[current=page]:text-tertiary-ink text-tertiary-ink/70 hover:text-tertiary-ink'
+  'relative whitespace-nowrap px-1.5 py-2.5 sm:px-2.5 text-body-small font-medium text-tertiary-muted transition-colors duration-quick hover:text-primary-500 aria-[current=page]:text-tertiary-ink'
 
 /** A menu link: a route through the router, or a plain link past it, which opens a new tab only to leave the site. */
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   const marker = active && (
-    // The one place the accent marks state in the chrome: under the page you're on.
-    <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary-500" />
+    // Under the page you're on, in ink: coral is for actions only (D5).
+    <span aria-hidden="true" className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-primary-500 sm:inset-x-2.5" />
   )
   return item.external ? (
     <a
@@ -83,7 +85,8 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
       data-surface="chrome"
       className="fixed top-0 left-0 right-0 z-50 border-b border-tertiary-ink/[0.06] bg-tertiary-bg/80 backdrop-blur-md"
     >
-      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-gutter-x py-3">
+      {/* On the page grid, so the logo starts on the same edge as every section below it. */}
+      <PageGrid className="flex items-center justify-between gap-4 py-2">
         <Link
           to={hrefFor(HOME_SLUG, locale)}
           aria-label="norav.dev"
@@ -95,7 +98,7 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
 
         <nav aria-label={t('nav.label')} className="min-w-0">
           {/* Scrolls rather than spilling if the CMS ever lists more than fits. */}
-          <ul className="flex items-center gap-0.5 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-1">
+          <ul className="flex items-center gap-0.5 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-1 lg:gap-3">
             {items.map((item) => (
               <li key={item.id}>
                 <NavLink item={item} active={item === active} />
@@ -109,7 +112,7 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
             )}
           </ul>
         </nav>
-      </div>
+      </PageGrid>
     </header>
   )
 }

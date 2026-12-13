@@ -25,10 +25,9 @@ const DEFAULT_LOCALE = 'en'
 export const LOCALES = ['en', 'ru']
 
 /**
- * The chrome, not a page: its blocks render below every other page. It answers
- * at /site so it stays previewable, but as an address of its own it is a footer
- * with nothing above it — not something to invite a reader into from a search
- * result.
+ * The chrome, not a page: its blocks are the footer under every other page. It
+ * has no address of its own: vercel.json sends /site home, and the app draws
+ * NotFound there.
  */
 const CHROME_SLUG = 'site'
 const HOME_SLUG = 'home'

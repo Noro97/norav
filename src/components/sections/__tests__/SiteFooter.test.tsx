@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/useAppStore'
@@ -58,19 +58,15 @@ describe('SiteFooter', () => {
     useBlock.mockReturnValue(footer)
   })
 
-  it('opens and closes the terminal, and says which it is', () => {
+  it('is part of the page\'s footer, not a landmark of its own, and spans the columns the Lab leaves', () => {
     useContent.mockReturnValue(site(true))
-    renderFooter()
-    const toggle = screen.getByRole('button', { name: '$ open terminal' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls', 'terminal')
-    fireEvent.click(toggle)
-    expect(useAppStore.getState().terminalOpen).toBe(true)
-    expect(screen.getByRole('button', { name: '$ close terminal' })).toHaveAttribute('aria-expanded', 'true')
+    const { container } = renderFooter()
+    expect(screen.queryByRole('contentinfo')).toBeNull()
+    expect(container.firstElementChild).toHaveClass('col-span-full', 'xl:col-span-8', 'grid-cols-subgrid')
   })
 
-  it('offers no button when no terminal is published', () => {
-    useContent.mockReturnValue(site(false))
+  it('leaves the terminal\'s button to the terminal, which draws it above itself', () => {
+    useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.queryByRole('button')).toBeNull()
   })

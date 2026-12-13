@@ -32,7 +32,7 @@ export function Testimonials({ blockId }: { blockId?: string }) {
               key={index}
               className="quote-card group relative overflow-hidden rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent backdrop-blur-xl p-6 flex flex-col gap-5 transition-colors duration-quick hover:border-primary-500/20"
             >
-              <span aria-hidden="true" className="font-display text-heading-medium text-primary-500/40">
+              <span aria-hidden="true" className="font-display text-heading-medium font-normal text-primary-500/40">
                 &ldquo;
               </span>
               <blockquote className="text-tertiary-ink/70 text-body-small leading-relaxed flex-1">

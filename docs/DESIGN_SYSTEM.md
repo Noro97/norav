@@ -205,14 +205,22 @@ Five. `--font-weight-*: initial` removes the rest.
 | `font-normal` | 400 | body |
 | `font-medium` | 500 | nav, labels, emphasis inside body text |
 | `font-semibold` | 600 | UI and the role line; the H1 thesis |
-| `--font-weight-bold` | 700 | comp B's H2, H3 and buttons. A token, not yet a class: the lint refuses `font-bold` |
+| `--font-weight-bold` | 700 | comp B's H2, H3 and card titles, through the heading size (below). Not a class: the lint refuses `font-bold` |
 | `font-black` | 800 | the name, company names, the headings that set it today, and the big mono numbers |
 
 `font-black` is 800, not CSS's 900: it is the heaviest weight the site sets,
-and the name keeps `eslint.config.js` true. Nothing is set at 900. The lint
-still names four weights and refuses `font-bold`; how 700 reaches a heading
-(a weight class the owner adds to the lint, or the heading size carrying its
-own weight) is S26's to decide.
+and the name keeps `eslint.config.js` true. Nothing is set at 900.
+
+**A heading size carries its own weight** (S26's call). Each `text-heading-*`
+sets `--text-heading-*--font-weight` in the tokens, so `text-heading-large`
+alone is comp B's 700, the weight in the scale's table below. A weight class
+on the same element still wins, because Tailwind reads the size's weight
+through `var(--tw-font-weight, …)`: `font-black` on a section heading is 800.
+Body, caption and label sizes carry none, so a run inside bold text stays
+bold. A heading size used for something that isn't a heading, such as a big
+mono number or a quote mark, names its weight, usually `font-normal`. Comp B's
+buttons are 700 too; they get a type role like `type-label` when S27 builds
+them, rather than a weight class the lint refuses.
 
 ### Scale
 
@@ -223,12 +231,12 @@ its caps leave room.
 | Utility | Size | Leading | Tracking | Family, weight | Use |
 | --- | --- | --- | --- | --- | --- |
 | `text-heading-display` | 68 → 160 px | 0.84 | −0.005em | display, 800, uppercase | the name |
-| `text-heading-xlarge` | 48 → 96 px | 0.9 | 0 | display | a page title |
+| `text-heading-xlarge` | 48 → 96 px | 0.9 | 0 | display, 700 | a page title |
 | `text-heading-large` | 40 → 72 px | 0.95 | 0 | display, 700 | **the section heading** |
 | `text-heading-company` | 40 → 60 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
 | `text-heading-thesis` | 36 → 56 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
 | `text-heading-medium` | 36 → 48 px | 0.95 | 0 | display, 700 | a case study's H3 |
-| `text-heading-small` | 28 px | 1 | 0 | display | a card title, a metric |
+| `text-heading-small` | 28 px | 1 | 0 | display, 700 | a card title, a metric |
 | `text-body-large` | 20 px | 1.5 | 0.005em | sans | the role line, a lede |
 | `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a lede runs at most 46ch |
 | `text-body-small` | 15 px | 1.55 | 0.005em | sans | dense UI, table cells |
@@ -312,8 +320,8 @@ Four spacings grow with the viewport, each a clamp from comp B:
 | `spacing-stack` | `clamp(28px, 3.6vw, 48px)` | 28 | 46 | the gap under a heading |
 
 The `-mobile/-tablet/-desktop` tokens are the same clamps evaluated at 375, 768
-and 1280 px, for code that needs a number. Comp B's content width, 1440 px,
-replaces `--container-content` (1280) when S26 builds the shell.
+and 1280 px, for code that needs a number. `spacing-grid-gap`,
+`clamp(16px, 2vw, 24px)`, is the gap between the page grid's columns.
 
 Breakpoints are Tailwind's (`sm` 640, `md` 768, `lg` 1024, `xl` 1280), and
 the tiers are mobile (below `md`), tablet (`md` to `lg`), desktop (`lg` up).
@@ -322,6 +330,52 @@ Radius: `rounded-full` for pills and dots, `rounded-md` (6 px) for a button,
 `rounded-lg` (10 px) for a panel, a screenshot, an input or a small tile,
 `rounded-xl` (20 px) for icon wells, `rounded-2xl` (28 px) for the cards
 S26–S29 have not rebuilt yet. Comp B's buttons are 50 px tall.
+
+## Page grid
+
+Every page sits on one grid, comp B's `.wrap`: the page at most 1440 px wide,
+the gutter (`spacing-gutter-x`) inside it, and the content in the column left
+between. The content is the full width less two gutters up to 1,600 px, where
+the gutter stops growing at 80 px, and 1,280 px from there on: 1296 px at 1440,
+922 at 1024, 335 at 375, 280 at 320. Comp B's own CSS says so (`max-width:
+1440px` on a border-box with the gutter as padding); the earlier note here that
+its content runs to 1440 px read the page's width as the content's.
+
+| Token | Value | In CSS |
+| --- | --- | --- |
+| `layout.page` | 1440 px | `--container-page`, `max-w-page` |
+| (derived) | the page less two gutters | `--container-content`, `max-w-content` |
+| `layout.columns` | 12 | `--grid-columns` |
+| `spacing.grid-gap` | `clamp(16px, 2vw, 24px)` | `--spacing-grid-gap` |
+
+`PageGrid` (`src/components/layout`) draws it: the `.page-grid` box, and with
+`columns` the twelve columns, for children that place themselves with
+`col-span-*`. `as` makes it the element itself, so a header or a footer needs no
+wrapper. The nav and the footer use it. A section not rebuilt yet gets the same
+box from `px-gutter-x` outside and `max-w-content` inside, so its left edge is
+the nav's; S27–S31 move each onto `PageGrid` as they rebuild it. Measures
+inside the column stay in em (Typography).
+
+**The nav** is `PageGrid as` a row: the logo, then the links in the text face
+at 500, secondary ink at rest, coral under the pointer, and for the page
+you're on ink over a 2 px coral rule.
+
+**The footer** is the `site` page's blocks in one `<footer>`, the page's one
+footer landmark, on twelve columns; `BlockRenderer` hands each block `chrome`,
+and each says what it spans. In reading order:
+
+- `site_footer`: a subgrid across all twelve, the first eight from 1280 px.
+  Who and how the site is built, the pages, how to reach me: four columns
+  each from 1024 px (3, 2 and 3 of the eight from 1280), the pages and the
+  contacts side by side from 640 px.
+- `lab_teaser`: a card, the drawn specimen still and small, the line, one link.
+  The last four columns of the first row from 1280 px; below that the full
+  width, its poster and words on the links' columns.
+- `terminal_footer`: the button that opens the terminal, and the terminal under
+  it, across all twelve. The button's words are the `site_footer` block's.
+
+The footer isn't drawn on a 404, and stays mounted there, hidden, so its link
+handling is attached when the reader moves on.
 
 ## Motion
 

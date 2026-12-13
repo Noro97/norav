@@ -141,12 +141,22 @@ html { scroll-behavior: smooth; }
   [data-surface="panel"] { background: var(--color-card) !important; }
 }
 
-/* ===== THEME ===== */
-@theme {
-  /* The one content width. Every section's content sits in a column this
-     wide, centred, inside the page gutter — so every left edge on the site is
-     the same edge. Gives the `max-w-content` class; the kit reads the variable. */
-  --container-content: 1280px;
+/* ===== PAGE GRID — see src/components/layout/PageGrid.tsx =====
+   Comp B's .wrap: the page at most --container-page (1440) wide, the gutter
+   inside it, so every section's content sits in one column and every left edge
+   on the site is the same edge. A section that hasn't moved onto PageGrid gets
+   the same box from `px-gutter-x` outside and `max-w-content` (the page less two
+   gutters) inside. The columns are the page's twelve, a gap apart. */
+.page-grid {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter-x);
+}
+.page-grid--columns {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--spacing-grid-gap);
 }
 
 /* ===== TYPE ROLES =====

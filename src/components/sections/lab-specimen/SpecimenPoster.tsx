@@ -27,12 +27,13 @@ const FRONTS = VESSELS.map(front)
 
 /**
  * The specimen as a still: what a reader sees before the canvas arrives, and
- * all they see under reduced motion, Save-Data, a slow device or no WebGL.
+ * all they see under reduced motion, Save-Data, a slow device or no WebGL. In
+ * the footer it is all there is, small, beside the link into the Lab.
  * Decorative, so it says nothing to a screen reader. It fits its box the way
  * the canvas maps the shader, so the two line up when the canvas fades in.
  * A plate covers it without taking its box, which the canvas measures.
  */
-export function SpecimenPoster({ covered = false }: { covered?: boolean }) {
+export function SpecimenPoster({ covered = false, className }: { covered?: boolean; className?: string }) {
   return (
     <svg
       viewBox={`0 0 ${ART.width} ${ART.height}`}
@@ -41,7 +42,7 @@ export function SpecimenPoster({ covered = false }: { covered?: boolean }) {
       aria-hidden="true"
       focusable="false"
       data-specimen-poster=""
-      className={covered ? 'invisible' : undefined}
+      className={[covered && 'invisible', className].filter(Boolean).join(' ') || undefined}
       fill="none"
       strokeLinecap="round"
     >
@@ -51,7 +52,8 @@ export function SpecimenPoster({ covered = false }: { covered?: boolean }) {
           return <ellipse key={x} cx={round(cx)} cy={round(cy)} rx={radius} ry={RIM} />
         })}
       </g>
-      <path d={WIRE_PATH} stroke="var(--color-secondary-500)" strokeOpacity=".85" strokeWidth="2.4" strokeLinejoin="round" />
+      {/* The wire takes the text colour, so where the poster sits decides it. */}
+      <path d={WIRE_PATH} stroke="currentColor" strokeOpacity=".85" strokeWidth="2.4" strokeLinejoin="round" />
       <g stroke="var(--color-tertiary-ink)">
         {FRONTS.map(({ body, foot, shine }) => (
           <g key={body}>
