@@ -381,7 +381,7 @@ handling is attached when the reader moves on.
 
 D5 asks for one animated or interactive idea per section, one that explains
 the work, and nothing else moving. This section is how. The principles behind
-it are in `docs/plan/milestone-3.md`, under "Principles".
+it are in `docs/archive/plan/milestone-3.md`, under "Principles".
 
 ### Tokens
 
