@@ -119,6 +119,8 @@ defined under a name Tailwind does not read — so 240 uses rendered in the
 system monospace while `.label-mono` and the SVG text rendered in JetBrains
 Mono. `font-display` compiled to nothing at all.
 
+**Fallback face (S23).** `--font-display` names `Inter Tight Fallback` second: a local Arial Bold (or Liberation Sans Bold) in `src/styles/fallback-fonts.css`, sized to Inter Tight 900 so a heading keeps its lines while the web font loads. The numbers were measured, not guessed. In Chrome, set the site's own headings in each face and compare their widths: Arial Bold needs `size-adjust: 99.5%` for Latin and `100.5%` for Cyrillic. The ascent and descent overrides are Inter Tight's own, 97% and 24%. To check a change, hold the face with `motion:check --hold inter-tight --hold-ms 3000` and compare the shifts with and without it. Localhost serves the font before the first paint, so a plain run shows nothing. Inter, the body face, has no fallback yet.
+
 ### Weights
 
 Four. `--font-weight-*: initial` removes the rest.
