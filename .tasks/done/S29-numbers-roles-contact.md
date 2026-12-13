@@ -1,6 +1,6 @@
 # S29: Numbers, roles and contact
 
-**Status:** in progress, 2026-12-13
+**Status:** done, 2026-12-13. PR #209 merged as 5048229; migration 0053 and version 45 are on production
 **Origin:** `docs/plan/prompts/S29-numbers-roles-contact.md`, Milestone 4 (`docs/plan/milestone-4.md`), D4, D5 (comp B, and comp A's four numbers as one sentence), D11, D22, D23
 **Branch:** `claude/sharp-mendel-1ea1f9`, from `main` at c30cf1c (#207 merged, version 44, 52 migrations)
 
@@ -34,3 +34,7 @@
 - **Numbers, before (main at 45a5de6) and after (this branch), on the Mac.** Entry JS 103.7 KB gzip either way, 933 then 872 bytes left: the registry's new fields and help. CSS 16.6 KB gzip, 578 then 435 bytes left. Content unchanged at 6,067 bytes left. 55 lazy chunks within limits, 26 routes prerendered with no problems. Chunks, raw and gzip: `ExperienceTimeline` 3,989/1,612 to 5,030/1,905 (the columns are new), `ImpactStrip` 1,850/882 to 1,500/765, `ContactCTA` 4,410/1,935 to 4,059/1,909, and a new 0.4 KB gzip chunk for `ArrowLink`.
 - **Lighthouse, mobile, median of 3**, main's build and the migrated copy, `cms.norav.dev` blocked. `/`: perf 100 both, LCP 753 then 778 ms, CLS 0, TBT 0. `/ru/`: 100, 790 then 787 ms, CLS 0.006 both. `/contact`: 100, 773 then 771 ms, CLS 0. Accessibility 100 everywhere. The LCP is still the hero's portrait or paragraph, above everything S29 touched.
 - **motion:check** on the migrated copy, `/`, `/ru/`, `/contact`, `/ru/contact`, at 1440, 1024, 375 and 320 px, reduced motion off and on: 32 of 32 pass plain and 32 of 32 with `--hold-ms 3000`. The shifts are main's (0.0000 to 0.0006, the hero's text as its face arrives).
+- **Copy review.** The owner said yes to the line as written, in both languages, on 2026-12-13 (G3, D23): «Four demos you can run in the browser» and «Четыре демо, которые работают прямо в браузере», the demos list's published title without its full stop.
+- **Production.** A backup, `norav-content-2026-12-13-s29.dump` (a new name, so the owner's `norav-content-2026-12-13.dump` from S28 stays), restored into a local Postgres for the rehearsal. 0053 applied there, and the dry run read 130 changes, all on the home page in both languages: the blocks' new order (case studies, claims, roles, contact), the line's words in each language, `linkHref: /work`, `limit: 3`, and the demos list gone. `/work` untouched, and no "Russian may be behind". 0053 on production, then production's dry run: the same 130 lines and the same checksum, `1bd57bdfd109`. Released as version 45 at 18:58 UTC; `health` read 53 migrations and version 45.
+- **After.** The snapshot PR from `claude/s29-snapshot` bakes version 45.
+
