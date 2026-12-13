@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
+import { SECTION_HEADER_FIELDS, linkTarget, sectionHeader } from './shared'
 
 /**
  * The rows live in the `experience` collection — the block only owns the
@@ -11,11 +11,23 @@ const content = sectionHeader.extend({
   linkLabel: z.string().max(60).optional(),
 })
 
+/**
+ * How many roles, from the newest: the home page shows three (S29). Optional with no default,
+ * so a block saved before it shows every role. The admin saves a cleared number field as 0,
+ * which means every role too.
+ */
+const limit = z.preprocess(
+  (value) => (value === 0 ? undefined : value),
+  z.number().int().min(1).max(20).optional(),
+)
+
 const settings = z.object({
   showImages: z.boolean(),
-  /** One line per role, for the home page. The full timeline is the default. */
+  /** Roles side by side with no timeline, for the home page. The full timeline is the default. */
   compact: z.boolean().optional(),
-  linkHref: z.string().max(300).optional(),
+  /** Publish passes settings to the page unchecked, so the admin's save is the one gate on this link. */
+  linkHref: linkTarget.optional(),
+  limit,
 })
 
 export const experienceBlock = defineBlock({
@@ -23,7 +35,7 @@ export const experienceBlock = defineBlock({
   label: 'Experience',
   tier: 1,
   singleton: true,
-  description: 'Career timeline, in full or one line per role. The roles themselves are edited as a collection.',
+  description: 'Career timeline, in full or the newest roles side by side. The roles themselves are edited as a collection.',
   content,
   settings,
   defaults: {
@@ -33,7 +45,14 @@ export const experienceBlock = defineBlock({
   form: [
     ...SECTION_HEADER_FIELDS,
     { field: 'showImages', control: 'boolean', label: 'Show role images', source: 'settings' },
-    { field: 'compact', control: 'boolean', label: 'One line per role', source: 'settings' },
+    { field: 'compact', control: 'boolean', label: 'Roles side by side, no timeline', source: 'settings' },
+    {
+      field: 'limit',
+      control: 'number',
+      label: 'Roles shown',
+      source: 'settings',
+      help: 'Counted from the newest. Empty or 0 shows every role.',
+    },
     { field: 'linkLabel', control: 'text', label: 'Link text', help: 'Shown under the compact list.' },
     { field: 'linkHref', control: 'text', label: 'Link', source: 'settings' },
     {

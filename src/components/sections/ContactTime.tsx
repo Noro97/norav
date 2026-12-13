@@ -17,8 +17,11 @@ interface ContactTimeProps {
  * of the reader's, so whether the working days overlap needs no arithmetic.
  *
  * The prerendered line is the label and the zone, both from the copy. The clock
- * fills in once hydration is done, inside a box already the size of the whole
- * line: two lines below 640 px, where the comparison takes a line of its own.
+ * fills in once hydration is done, inside a box already two lines tall: the label
+ * and the clock in mono, as comp B sets them, and the comparison on a line of its
+ * own in the text face. Measured with a reader 7½ hours behind, the Russian
+ * comparison outgrows one line in mono below 375 px, and the whole line outgrows
+ * a half-width column at 1024–1280 px.
  * No live region, since a clock that speaks every minute is noise.
  */
 export function ContactTime({ label, phrases, zone, locale }: ContactTimeProps) {
@@ -27,13 +30,12 @@ export function ContactTime({ label, phrases, zone, locale }: ContactTimeProps) 
   const clock = minute === undefined || offset === undefined ? undefined : { now: new Date(minute * 60_000), offset }
 
   return (
-    <p className={`mt-3 text-body-small tabular-nums text-tertiary-ink/70 ${phrases ? 'min-h-[2lh] sm:min-h-[1lh]' : ''}`}>
+    <p className={`font-mono text-body-small tabular-nums ${phrases ? 'min-h-[2lh]' : ''}`}>
       {label} <Separator /> {clock ? <Clock {...clock} locale={locale} /> : zone}
       {clock && phrases && (
         <>
           {' '}
-          <Separator className="hidden sm:inline" />{' '}
-          <span className="block sm:inline">
+          <span className="block font-sans">
             {describeGap(gapMinutes(clock.offset, -clock.now.getTimezoneOffset()), locale, phrases)}
           </span>
         </>
@@ -43,29 +45,23 @@ export function ContactTime({ label, phrases, zone, locale }: ContactTimeProps) 
 }
 
 /** A dot between the parts. The spaces around it are outside, so a screen reader still hears them. */
-function Separator({ className = '' }: { className?: string }) {
+function Separator() {
   return (
-    <span aria-hidden="true" className={`px-1 text-tertiary-ink/40 ${className}`}>
+    <span aria-hidden="true" className="px-1">
       ·
     </span>
   )
 }
 
-/** The owner's clock in the page's language, its minute in rust. */
+/** The owner's clock in the page's language, set bolder than the words round it, as comp B does. */
 function Clock({ now, offset, locale }: { now: Date; offset: number; locale: Locale }) {
   const there = new Date(now.getTime() + offset * 60_000)
   const dateTime = `${pad(there.getUTCHours())}:${pad(there.getUTCMinutes())}`
   return (
-    <time dateTime={dateTime} className="text-tertiary-ink">
-      {clockParts(now, offset, locale).map((part, index) =>
-        part.type === 'minute' ? (
-          <span key={index} data-minute="" className="text-secondary-400">
-            {part.value}
-          </span>
-        ) : (
-          part.value
-        ),
-      )}
+    <time dateTime={dateTime} className="font-semibold">
+      {clockParts(now, offset, locale)
+        .map((part) => part.value)
+        .join('')}
     </time>
   )
 }

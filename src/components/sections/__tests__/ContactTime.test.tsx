@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,10 +72,10 @@ describe('ContactTime', () => {
     expect(heard.textContent?.replace(/\s+/g, ' ').trim()).toBe('Time in Yerevan 2:07 PM 3 hours ahead of you')
   })
 
-  it('draws the minute apart, so it can be rust', () => {
+  it('marks the clock up as a time, in 24-hour form whatever the language shows', () => {
     render(<ContactTime {...ENGLISH} />)
-    expect(screen.getByText('07')).toHaveAttribute('data-minute')
     expect(line().querySelector('time')).toHaveAttribute('datetime', '14:07')
+    expect(line().querySelector('time')).toHaveTextContent('2:07 PM')
   })
 
   it("says how far behind the reader's clock it is, or that it's the same", () => {

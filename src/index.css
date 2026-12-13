@@ -477,6 +477,16 @@ html { position: relative; }
 /* Only a band lifts the panel: a card with nothing to show would slide over what is above it. */
 .work-card-band + .work-card-panel { margin: clamp(-7.5rem, -9vw, -3rem) 0 0 clamp(1rem, 3vw, 3rem); }
 
+/* The home page's numbers (S29), comp A's claims: a number's source beside its sentence at the
+   cap height, and under it on a phone, where the sentence takes every line. */
+.claim-source { display: inline-block; vertical-align: text-top; }
+@media (max-width: 639px) { .claim-source { display: block; margin-top: 0.5rem; } }
+
+/* The contact block's coral field, comp B (S29). A coral ring vanishes on coral, so focus takes the
+   words' colour. The address is comp B's size, which keeps it on one line at 320 px. */
+.contact-field :focus-visible { outline-color: var(--color-primary-fg); }
+.contact-email { font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 700; line-height: 1; }
+
 /* The case study's measure: the column keeps the site's left edge, the lines stay readable. 68ch of
    Sofia Sans, in em so the column keeps its width while the fallback face stands in. */
 .post-body {

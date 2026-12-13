@@ -8,6 +8,21 @@ import type { FormField } from '../define-block'
  */
 export const SITE_PATH = /^\/(?!\/)[^\\\s]*$/
 
+const HTTPS_ADDRESS = /^https:\/\/[^\\\s]+$/i
+const SECTION_ANCHOR = /^#[\w-]+$/
+
+/**
+ * A link an editor types: a path on this site, a section's `#anchor`, which the site turns into
+ * the page that holds it, or an https address. Nothing that runs a script (`javascript:`,
+ * `data:`) or names another host by a path. Empty means no link.
+ */
+export const linkTarget = z
+  .string()
+  .max(300)
+  .refine((value) => value === '' || SITE_PATH.test(value) || SECTION_ANCHOR.test(value) || HTTPS_ADDRESS.test(value), {
+    message: 'A path on this site such as /work, an anchor such as #faq, or an address starting with https://',
+  })
+
 /**
  * How an inline run of text is painted. Two tones, and only two: the tone the
  * paragraph is set in, and the accent. A third — a brighter white — used to sit

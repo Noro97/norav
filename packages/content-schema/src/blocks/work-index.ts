@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SITE_PATH } from './shared'
+import { SITE_PATH, linkTarget } from './shared'
 
 /**
  * A list of pages: the case studies, or the live demos.
@@ -52,6 +52,14 @@ const content = z.object({
   /** The link on each card. */
   ctaLabel: z.string().min(1).max(40),
   items: z.array(item).min(1).max(12),
+  /**
+   * A line under the list that links elsewhere: the home page's case studies point to the
+   * demos on `/work` this way (D4, S29). Optional with no default, so a list saved before the
+   * fields publishes as it did; no words or no link draws no line. The link is content, not a
+   * setting, so the site gives a path the page's language, as it does every content link.
+   */
+  linkLabel: z.string().max(80).optional(),
+  linkHref: linkTarget.optional(),
 })
 
 /**
@@ -104,6 +112,19 @@ export const workIndexBlock = defineBlock({
           help: 'Shown when the list draws cards. Empty shows the first screenshot of the page\'s case study, or its diagram.',
         },
       ],
+    },
+    {
+      field: 'linkLabel',
+      control: 'text',
+      label: 'Line under the list',
+      help: 'A link after the last page, such as the demos on /work. Leave empty for none.',
+    },
+    {
+      field: 'linkHref',
+      control: 'text',
+      label: 'Its link',
+      localized: false,
+      help: 'A page of this site, such as /work. Clear it to take the line away in both languages.',
     },
     {
       field: 'layout',
