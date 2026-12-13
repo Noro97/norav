@@ -67,9 +67,9 @@ const markImage = () => ({ type: 'img', props: { src: markUri(), width: 109, hei
 /** The colours a card needs, from the published theme's tokens, with D5's as the fallback. */
 export function paletteOf(tokens = {}) {
   return {
-    background: tokens['--color-background'] ?? '#010123',
-    ink: tokens['--color-ink'] ?? '#ffffff',
-    accent: tokens['--color-crimson-500'] ?? '#338316',
+    background: tokens['--color-background'] ?? '#0F131E',
+    ink: tokens['--color-ink'] ?? '#F1EEE8',
+    accent: tokens['--color-crimson-500'] ?? '#FF6A4D',
   }
 }
 

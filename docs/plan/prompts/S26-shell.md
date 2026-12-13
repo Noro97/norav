@@ -14,6 +14,10 @@ You're rebuilding what every page shares: the page grid, the nav, the footer and
 - The footer's content is the published page `site`. A direct load of `/site` already redirects home (`vercel.json`), but the router still resolves `site` as a page.
 - On the desktop home page the Lab teaser leaves about 600 px of empty space.
 - The terminal footer powers on and prints `pipeline` since S23. It stays, restyled (D17).
+- S25 left the page width alone: `--container-content` is still 1280px in `src/index.css`, and comp B's content runs to 1440.
+- 700 has no class. `eslint.config.js` names four weights and refuses `font-bold`, the config-protection hook keeps sessions out of that file, and `font-black` is 800. Comp B sets H2 and H3 at 700: either a heading size carries its own weight (a `--text-heading-large--font-weight` token, the weight class dropped from the component), or the owner adds `font-bold` to the lint. Decide it here, before S27 needs it for buttons.
+- Measures are in em, never ch, because a ch box narrows while the fallback face stands in and rewraps when the face arrives ("Typography" in `docs/DESIGN_SYSTEM.md` has the ratios). After any change to first-screen copy or layout, compare the first screens in both faces at 320, 375 and 412 px and hold the faces with `motion:check --hold sofia --hold-ms 3000`.
+- `site-built` on port 4173 may be another session's. A copy of its entry in `.claude/launch.json` on a free port, left uncommitted, serves this worktree's `dist`.
 
 ## 3. Goal and principles
 

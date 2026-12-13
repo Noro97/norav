@@ -38,7 +38,7 @@ describe('the kit on the scale', () => {
   it('takes the heading weight with a heading size', () => {
     const rules = css.split('}')
     for (const rule of rules) {
-      if (/font-size:\s*var\(--text-heading-/.test(rule)) expect(rule, rule.slice(0, 80)).toMatch(/font-weight:\s*900/)
+      if (/font-size:\s*var\(--text-heading-/.test(rule)) expect(rule, rule.slice(0, 80)).toMatch(/font-weight:\s*800/)
     }
   })
 

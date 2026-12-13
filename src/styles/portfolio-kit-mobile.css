@@ -2,8 +2,8 @@
  * The kit on a phone.
  *
  * The imported sections were laid out for a desktop and a lighter serif;
- * here their headings are set in Inter Tight, which ships at 900 only, and
- * a 24px line of that in a 200px column is a wall. This file is the
+ * here their headings are set in the site's heavy display face, and a 24px
+ * line of that in a 200px column is a wall. This file is the
  * hand-written counterpart to the generated portfolio-kit.css — that one is
  * never edited, so anything this site adds on top of the kit lives here and
  * is imported after it. Every rule is scoped to `.pf-kit` and to the kit's

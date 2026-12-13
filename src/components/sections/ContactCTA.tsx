@@ -36,7 +36,7 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
             {content.title}
           </Heading>
           {content.body && (
-            <p className="mt-5 text-body-large text-tertiary-ink/70 max-w-[58ch] leading-relaxed">{content.body}</p>
+            <p className="mt-5 text-body-large text-tertiary-ink/70 max-w-[33.64em] leading-relaxed">{content.body}</p>
           )}
           {content.timeLabel && location.timezone && (
             <ContactTime label={content.timeLabel} phrases={phrases} zone={location.timezone} locale={locale} />

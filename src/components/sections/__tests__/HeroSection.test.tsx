@@ -53,7 +53,7 @@ describe('HeroSection', () => {
   it('keeps the thesis as it was: one H1, its classes untouched by the drawing beside it', () => {
     renderHero()
     expect(screen.getByRole('heading', { level: 1 }).className).toBe(
-      'hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[16ch] text-balance leading-[0.98] tracking-[-0.02em]',
+      'hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[6.656em] text-balance leading-[0.98] tracking-[-0.02em]',
     )
   })
 

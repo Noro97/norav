@@ -42,7 +42,7 @@ export interface CoverPalette {
   accent: string
 }
 
-const DEFAULT_PALETTE: CoverPalette = { ink: '#ffffff', accent: '#338316' }
+const DEFAULT_PALETTE: CoverPalette = { ink: '#F1EEE8', accent: '#FF6A4D' }
 
 const MARGIN_X = 48
 const MARGIN_Y = 40

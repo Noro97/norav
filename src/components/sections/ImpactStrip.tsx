@@ -53,7 +53,7 @@ function StatBody({ stat, linked }: { stat: Stat; linked: boolean }) {
       </p>
       <div className="relative flex flex-col gap-2">
         {linked && <span aria-hidden="true" data-proof-line className={LINE} />}
-        <p className={`text-body-small text-tertiary-ink/80 leading-snug max-w-[28ch] ${stat.source ? '' : cue}`}>{stat.label}</p>
+        <p className={`text-body-small text-tertiary-ink/80 leading-snug max-w-[16.24em] ${stat.source ? '' : cue}`}>{stat.label}</p>
         {stat.source && <p className={`text-caption text-tertiary-ink/55 ${cue}`}>{stat.source}</p>}
       </div>
     </>

@@ -402,9 +402,10 @@ html { position: relative; }
   font-size: min(var(--text-heading-display), max(2.6rem, 13vw));
 }
 
-/* The case study's measure: the column keeps the site's left edge, the lines stay readable. */
+/* The case study's measure: the column keeps the site's left edge, the lines stay readable. 68ch of
+   Sofia Sans, in em so the column keeps its width while the fallback face stands in. */
 .post-body {
-  max-width: 68ch;
+  max-width: 39.44em;
   overflow-wrap: break-word;
   font-size: var(--text-body-large);
   line-height: 1.75;

@@ -253,9 +253,10 @@ get it and its reduced-motion switch through `animated` in
 `src/content/blocks.tsx`, and Leaflet inside NexusRoute. A test keeps both out of
 what the first page loads.
 
-**Fonts.** Inter, Inter Tight and JetBrains Mono are self-hosted from `@fontsource`,
-Latin subset only, in the weights the site uses. Russian needs the Cyrillic subsets
-added when it comes back in S12.
+**Fonts.** Sofia Sans Extra Condensed, Sofia Sans and JetBrains Mono, self-hosted from
+`@fontsource-variable` and `@fontsource`, Latin and Cyrillic, with metric-matched local
+fallback faces. "Typography" in `docs/DESIGN_SYSTEM.md` has the files, the fallbacks and
+how they were measured.
 
 **The terminal.** `help`, `ls`, `cat`, `whoami`, `date`, `echo`, `neofetch`,
 `pwd`, `cd`, `sudo` and `clear` are local. `ask` is switched off on the live site

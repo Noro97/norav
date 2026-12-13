@@ -47,7 +47,7 @@ export function HeroSection() {
       <div className="w-full max-w-content mx-auto">
         <p className="text-body-regular text-tertiary-ink/70 max-w-3xl">{content.eyebrow}</p>
 
-        <h1 className="hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[16ch] text-balance leading-[0.98] tracking-[-0.02em]">
+        <h1 className="hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[6.656em] text-balance leading-[0.98] tracking-[-0.02em]">
           {content.headline.map((run, index) =>
             toneOf(run.accent) === 'highlight' ? (
               // Set apart on its own line, in the quieter tone, rather than in
@@ -75,7 +75,7 @@ export function HeroSection() {
         <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16">
           <div className="contents lg:block">
             {content.sub && (
-              <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[60ch] leading-relaxed">{content.sub}</p>
+              <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[34.8em] leading-relaxed">{content.sub}</p>
             )}
 
             {(content.primaryLabel || content.secondaryLabel) && (

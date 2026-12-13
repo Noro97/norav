@@ -34,5 +34,5 @@
   "neofetch.gpu": "  GPU: CSS + SVG + canvas",
   "neofetch.memory": "  Memory: Zustand (lightweight)",
   "neofetch.uptime": "  Uptime: since 2018",
-  "neofetch.packages": "  Packages: 20 (npm)"
+  "neofetch.packages": "  Packages: 22 (npm)"
 }

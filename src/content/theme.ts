@@ -56,13 +56,25 @@ export function applyTheme(settings: Record<string, unknown> | undefined, versio
 }
 
 /**
+ * The published palette, on the server. The prerender has no document to read, and a hook that
+ * fell back to a hard-coded colour there would render a colour the browser, reading the tokens on
+ * <html>, does not: hydration keeps the server's attribute.
+ */
+let serverTokens: Record<string, string> = {}
+
+/** Called by the prerender with the snapshot's tokens before it renders a page. */
+export function setServerTokens(tokens: Record<string, string>): void {
+  serverTokens = tokens
+}
+
+/**
  * A token's current value, for the parts that cannot use CSS.
  *
  * Cached until the next theme change: canvas code reads these inside draw
  * loops, and `getComputedStyle` forces a style resolve every call.
  */
 export function readToken(name: string, fallback: string): string {
-  if (typeof document === 'undefined') return fallback
+  if (typeof document === 'undefined') return serverTokens[name] ?? fallback
   const hit = cached[name]
   if (hit) return hit
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -99,7 +111,7 @@ export function useAccentColor(): string {
 }
 
 /** The shipped accent, for the moment before a published theme lands. */
-const ACCENT_FALLBACK = '#338316'
+const ACCENT_FALLBACK = '#FF6A4D'
 
 const REMEMBERED = 'norav:theme'
 

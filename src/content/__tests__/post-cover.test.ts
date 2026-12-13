@@ -119,7 +119,7 @@ describe('postCover', () => {
     expect(svg).toContain('#b51a2b')
     const odd = postCover({ bodyHtml: BODY, slug: 'x', palette: { ink: '"><script>', accent: 'red' } })
     expect(odd).not.toContain('script')
-    expect(odd).toContain('#ffffff')
+    expect(odd).toContain('#F1EEE8')
   })
 
   it('draws one short dash for a body with no words, never an empty box', () => {

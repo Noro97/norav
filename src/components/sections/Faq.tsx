@@ -31,7 +31,7 @@ export function Faq({ blockId }: BlockComponentProps) {
           {content.items.map((item, index) => (
             <div key={index} className="grid gap-3 border-b border-tertiary-ink/15 py-7 md:grid-cols-12 md:gap-8">
               <dt className="md:col-span-4 text-body-regular font-semibold text-tertiary-ink">{item.q}</dt>
-              <dd className="md:col-span-8 text-body-regular text-tertiary-ink/70 leading-relaxed max-w-[62ch]">{item.a}</dd>
+              <dd className="md:col-span-8 text-body-regular text-tertiary-ink/70 leading-relaxed max-w-[35.96em]">{item.a}</dd>
             </div>
           ))}
         </dl>
