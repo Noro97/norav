@@ -14,6 +14,8 @@ You're showing the three case studies on the home page as large, full-width card
 - The case studies are rows with thumbnails about 200 px wide, dark on dark.
 - Screenshots exist for norav.dev and Nova Prism. Proof App has none, only its drawn judging-queue diagram.
 - No local setup has a Blob store, so library images are tested with fixtures.
+- After S27, the entry has about 780 bytes of gzip left on CI and the stylesheet about 770. `src/content/image-sizes.json` costs about 200 bytes of gzip wherever it is imported, so read it from the cards' lazy chunk, never from the entry. A card whose link may leave the app (a document, another language) goes through `SiteLink` in `src/components/navigation/`.
+- S27's `photo` on `hero` is the pattern for a path field: `SITE_PATH` in `packages/content-schema/src/blocks/hero.ts` refuses another origin, including a path with a tab or line break, which a browser drops before it reads the URL.
 
 ## 3. Goal and principles
 

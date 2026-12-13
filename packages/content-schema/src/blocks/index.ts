@@ -136,6 +136,7 @@ export {
 export { kitFaqBlock } from './kit/extra'
 export { kitWritingBlock } from './kit/more'
 export type { HeroContent, HeroSettings } from './hero'
+export { HERO_PHOTO_DEFAULT } from './hero'
 export type { AboutContent, AboutSettings } from './about'
 export type { ImpactStripContent, ImpactStripSettings } from './impact-strip'
 export type { ExperienceBlockContent, ExperienceSettings } from './experience'

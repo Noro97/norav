@@ -127,6 +127,7 @@ export const tokens = {
     },
     caption: { fontFamily: 'var(--font-sans)', fontSize: 'var(--text-caption)', fontWeight: 400, lineHeight: 1.5, letterSpacing: '0', fontSizeAt: { mobile: '13px', tablet: '13px', desktop: '13px' } },
     label: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-label)', fontWeight: 500, lineHeight: 1.4, letterSpacing: '0.2em', textTransform: 'uppercase', fontSizeAt: { mobile: '11.2px', tablet: '11.2px', desktop: '11.2px' } },
+    button: { fontFamily: 'var(--font-sans)', fontSize: 'var(--text-button)', fontWeight: 700, lineHeight: 1, letterSpacing: '0.01em', fontSizeAt: { mobile: '16px', tablet: '16px', desktop: '16px' } },
   },
   spacing: {
     "2xs": 'var(--spacing-2xs)',
@@ -302,6 +303,7 @@ export const tokenNames = {
     },
     caption: '--text-caption',
     label: '--text-label',
+    button: '--text-button',
   },
   spacing: {
     "2xs": '--spacing-2xs',

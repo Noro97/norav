@@ -1,119 +1,111 @@
-import { Fragment, lazy, Suspense } from 'react'
-import { Link } from 'react-router'
+import { Fragment } from 'react'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { SiteLink } from '@/components/navigation/SiteLink'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
+import { heroPhoto, splitEyebrow } from '@/content/hero'
+import { useProfile } from '@/content/useProfile'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
 
-// The drawing's code, and the scheduling of its motion with it, comes in a chunk
-// of its own. The prerendered page already shows the drawing, and React keeps
-// that markup until the chunk has come, so the entry carries none of it.
-const SystemsStack = lazy(async () => ({ default: (await import('./hero/SystemsStack')).SystemsStack }))
+/** Every line of words beside the photo: the full width on a phone, then seven columns, clear of the face. */
+const TEXT = 'col-span-12 sm:col-span-7'
 
-/** Where the drawing sits, from 1024 px. */
-const DRAWING_BOX = 'hidden lg:block lg:self-center w-[clamp(15rem,22vw,20rem)]'
+/** What the photo is drawn at, for `srcset`: a third of a phone, then the box it bleeds into. */
+const PHOTO_SIZES = '(min-width: 1024px) min(50vw, 760px), (min-width: 640px) 56vw, 34vw'
+
+/** Comp B's 50 px button: a 1 px border, 16 px of padding and a 16 px line. */
+const BUTTON = 'press inline-flex items-center rounded-md border px-6 py-4 type-button transition-colors duration-quick'
 
 /** Segments are space-joined, except one that opens with punctuation. */
 function needsLeadingSpace(text: string): boolean {
   return !/^[.,;:!?)\]]/.test(text)
 }
 
-/** A route stays in the app; anything else is an ordinary link. */
-function Action({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
-  return href.startsWith('/') ? (
-    <Link to={href} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  )
-}
-
 /**
- * The first screen, and the LCP element, so nothing in it moves or waits.
+ * The first screen as comp B draws it (D5): the name like a title card beside the portrait,
+ * the role and whether I'm open to work, the thesis as the one H1, a line of proof, two ways
+ * forward. Nothing in it moves or waits: on a phone its words are the LCP.
  *
- * A screener should get who, at what level, what proof and how to reach me
- * without scrolling: the name and role, the thesis as the one H1, a line of
- * proof with its sources, two ways forward, and whether I'm available.
+ * From 640 px the portrait bleeds off the right edge and runs under the fixed nav, fading into
+ * the ground at its left and bottom edges (`.hero` and `.hero-photo` in src/index.css); below that it stands
+ * in the grid beside the role. It asks at low priority, so it never comes ahead of the words.
  */
 export function HeroSection() {
   const hero = useBlock<HeroContent, HeroSettings>('hero')
+  const profile = useProfile()
   if (!hero) return null
   const { content } = hero
+  const { name, role } = splitEyebrow(content.eyebrow)
+  const photo = heroPhoto(content.photo)
 
   return (
-    <section className="relative px-gutter-x pt-36 pb-20 md:pt-44 md:pb-28">
-      <div className="w-full max-w-content mx-auto">
-        <p className="text-body-regular text-tertiary-ink/70 max-w-3xl">{content.eyebrow}</p>
-
-        <h1 className="hero-title font-display text-heading-display font-black text-tertiary-ink mt-6 max-w-[6.656em] text-balance leading-[0.98] tracking-[-0.02em]">
-          {content.headline.map((run, index) =>
-            toneOf(run.accent) === 'highlight' ? (
-              // Set apart on its own line, in the quieter tone, rather than in
-              // the accent: the thesis is one sentence, and the colour is spent
-              // on the button below.
+    <section className="hero">
+      <PageGrid columns>
+        {name.length > 0 && (
+          <p className="hero-name col-span-12 font-display text-heading-display uppercase text-tertiary-ink">
+            {name.map((word, index) => (
               <Fragment key={index}>
-                {/* The space keeps the words apart for a screen reader; the line break is visual. */}
+                {/* The space keeps the words apart for a screen reader; each line is a block. */}
                 {index > 0 ? ' ' : ''}
-                <span className="block text-tertiary-ink/55">{run.text}</span>
+                <span className="block">{word}</span>
               </Fragment>
-            ) : (
-              <Fragment key={index}>
-                {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
-                {run.text}
-              </Fragment>
-            ),
+            ))}
+          </p>
+        )}
+
+        <div className="col-span-8 mt-5 grid gap-2.5 self-center sm:col-span-7 lg:mt-8">
+          {role && <p className="text-body-regular leading-snug font-semibold text-tertiary-ink">{role}</p>}
+          {content.availability && (
+            <p className="flex max-w-[26.68em] gap-2.5 text-body-small text-tertiary-muted">
+              <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-secondary-500" />
+              {content.availability}
+            </p>
           )}
+        </div>
+
+        <h1 className={`${TEXT} mt-stack max-w-[6.97em] font-display text-heading-thesis text-balance text-tertiary-ink`}>
+          {content.headline.map((run, index) => (
+            <Fragment key={index}>
+              {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
+              {/* The quieter ink, not the accent: coral is for actions (D5). */}
+              {toneOf(run.accent) === 'highlight' ? <span className="text-tertiary-muted">{run.text}</span> : run.text}
+            </Fragment>
+          ))}
         </h1>
 
-        {/* From 1024 px the drawing sits beside everything under the thesis, so
-            the H1 keeps its width and its wrapping. Below that both wrappers are
-            display:contents, so the text lays out, and shifts as the fonts swap,
-            exactly as it would without them, and the drawing is display:none,
-            so its motion is never fetched. */}
-        <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16">
-          <div className="contents lg:block">
-            {content.sub && (
-              <p className="mt-8 text-body-large text-tertiary-ink/70 max-w-[34.8em] leading-relaxed">{content.sub}</p>
-            )}
+        {content.sub && (
+          <p className={`${TEXT} mt-5 max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted`}>{content.sub}</p>
+        )}
 
-            {(content.primaryLabel || content.secondaryLabel) && (
-              <div className="mt-10 flex flex-wrap items-center gap-3">
-                {content.primaryLabel && (
-                  <Action
-                    href={content.primaryHref}
-                    className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
-                  >
-                    {content.primaryLabel}
-                  </Action>
-                )}
-                {content.secondaryLabel && content.secondaryHref && (
-                  <Action
-                    href={content.secondaryHref}
-                    className="press inline-flex items-center rounded-full border border-tertiary-ink/20 px-6 py-3 text-body-small font-semibold text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink/50"
-                  >
-                    {content.secondaryLabel}
-                  </Action>
-                )}
-              </div>
+        {(content.primaryLabel || content.secondaryLabel) && (
+          <div className={`${TEXT} mt-8 flex flex-wrap gap-3`}>
+            {content.primaryLabel && content.primaryHref && (
+              <SiteLink href={content.primaryHref} className={`${BUTTON} border-transparent bg-primary-500 text-primary-fg hover:bg-primary-400`}>
+                {content.primaryLabel}
+              </SiteLink>
             )}
-
-            {content.availability && (
-              <p className="mt-8 flex items-start gap-2.5 text-body-small text-tertiary-ink/70">
-                <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-status-success" />
-                {content.availability}
-              </p>
+            {content.secondaryLabel && content.secondaryHref && (
+              <SiteLink
+                href={content.secondaryHref}
+                className={`${BUTTON} border-tertiary-ink/40 text-tertiary-ink hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06]`}
+              >
+                {content.secondaryLabel}
+              </SiteLink>
             )}
           </div>
+        )}
 
-          {/* A visit from another page renders before the chunk has come, so it
-              holds the drawing's box: 240 by 260, the drawing's viewBox. */}
-          <Suspense fallback={<div className={`${DRAWING_BOX} aspect-[12/13]`} />}>
-            <SystemsStack className={DRAWING_BOX} />
-          </Suspense>
+        <div className="hero-photo">
+          <img
+            src={photo.src}
+            srcSet={photo.srcSet}
+            sizes={photo.srcSet ? PHOTO_SIZES : undefined}
+            alt={name.length > 0 ? name.join(' ') : profile.name}
+            decoding="async"
+            fetchPriority="low"
+          />
         </div>
-      </div>
+      </PageGrid>
     </section>
   )
 }

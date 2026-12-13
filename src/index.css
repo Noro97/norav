@@ -6,6 +6,10 @@
    docs/DESIGN_SYSTEM.md; the tokens' README says how to read them from code. */
 @import "@norav/design-tokens/tokens.css";
 
+/* Notes and plans name classes in prose; only code should make CSS. */
+@source not "../.tasks";
+@source not "../docs";
+
 /* ===== THE PAGE =====
    The body paints the published background and foreground — `--color-background`
    and `--color-foreground` are physical tokens the theme writes onto :root, not
@@ -399,17 +403,62 @@ html { position: relative; }
   border-radius: 12px;
   border: 1px solid var(--color-tertiary-line);
 }
-/* Russian words run longer than English ones. On a phone, Russian text may hyphenate, and
-   the hero shrinks below the display size until its longest word fits the column:
-   "Масштабные" is 360px wide at 56px. 13vw keeps it inside a 375px screen's 327px. */
+/* Russian words run longer than English ones. On a phone, Russian text may hyphenate. */
 @media (max-width: 639px) {
   :lang(ru) {
     hyphens: auto;
     overflow-wrap: break-word;
   }
 }
-:lang(ru) .hero-title {
-  font-size: min(var(--text-heading-display), max(2.6rem, 13vw));
+/* The hero, comp B (S27). Its layout is here rather than in utilities: three rules cost the
+   stylesheet, which is at its budget, less than the dozen responsive classes they replace.
+   The top clears the 49 px nav, then comp B's clamp. On a phone the name is larger than the
+   display size's floor, a word to a line, and the portrait stands in the grid beside the role.
+   From 640 px it bleeds off the right edge, under the nav, and fades into the ground at its
+   left and bottom, so the words over its edge stay on the page's own colour. Where its box is
+   narrower than the picture, the crop keeps the face right of the words' seven columns. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc(3rem + clamp(2.5rem, 7vw, 6rem)) clamp(3rem, 6vw, 5.5rem);
+}
+.hero-photo {
+  grid-area: 2 / 9 / auto / span 4;
+  margin-top: 1.25rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 18%;
+}
+@media (max-width: 639px) {
+  .hero-name { font-size: clamp(3.5rem, 19.5vw, 5.5rem); }
+}
+@media (min-width: 640px) {
+  .hero-photo {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    z-index: -1;
+    width: 56vw;
+    margin: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+    mask-image: linear-gradient(to right, transparent, #000 30%), linear-gradient(to top, transparent, #000 22%);
+    mask-composite: intersect;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    min-height: min(100svh, 940px);
+  }
+  .hero-photo { width: min(50vw, 760px); }
 }
 
 /* The case study's measure: the column keeps the site's left edge, the lines stay readable. 68ch of
