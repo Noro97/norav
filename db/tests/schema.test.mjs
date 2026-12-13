@@ -2322,6 +2322,69 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0052: the home page's case studies as cards
+// ---------------------------------------------------------------------------
+{
+  // 0034's block above put a case-study list and a demo list on the home page and on `/work`.
+  const file = readFileSync(join(root, 'migrations', '0052_the_case_studies_as_cards.sql'), 'utf8')
+  const lists = async () =>
+    (
+      await db.query(
+        `select p.slug, b.id, b.anchor_id, b.settings, b.version
+           from blocks b join pages p on p.id = b.page_id
+          where b.type = 'work_index' and b.deleted_at is null
+          order by p.slug, b.position`,
+      )
+    ).rows
+  const copy = async () =>
+    (
+      await db.query(
+        `select t.block_id, t.locale, t.content, t.status from block_translations t
+           join blocks b on b.id = t.block_id where b.type = 'work_index' order by t.block_id, t.locale`,
+      )
+    ).rows
+  const before = await lists()
+  const words = await copy()
+  const studies = before.find((row) => row.slug === 'home' && row.anchor_id === 'case-studies')
+
+  await db.exec(file)
+  const after = await lists()
+  const cards = after.find((row) => row.id === studies?.id)
+
+  check('there was a case-study list on the home page', Boolean(studies))
+  check(
+    "the home page's case studies draw cards, keeping their other settings",
+    JSON.stringify(cards?.settings) === JSON.stringify({ ...studies?.settings, layout: 'cards' }),
+    JSON.stringify(cards?.settings),
+  )
+  check('its version went up by one, so a stale editor gets a conflict', cards?.version === studies?.version + 1)
+  check(
+    "every other list, `/work`'s case studies among them, is left as it was",
+    JSON.stringify(after.filter((row) => row.id !== studies?.id)) ===
+      JSON.stringify(before.filter((row) => row.id !== studies?.id)),
+  )
+  check('no words change in any language', JSON.stringify(await copy()) === JSON.stringify(words))
+
+  await db.exec(file)
+  check('a second run changes nothing, the version included', JSON.stringify(await lists()) === JSON.stringify(after))
+
+  await db.exec(`update blocks set anchor_id = 'away' where id = '${studies.id}'`)
+  const away = await lists()
+  let failed = null
+  try {
+    await db.exec(file)
+  } catch (error) {
+    failed = error
+  }
+  check(
+    'a database whose home page has no case-study list is left as it was, without an error',
+    failed === null && JSON.stringify(await lists()) === JSON.stringify(away),
+    failed?.message,
+  )
+  await db.exec(`update blocks set anchor_id = 'case-studies' where id = '${studies.id}'`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

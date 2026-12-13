@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
+import { SITE_PATH } from './shared'
 
 /**
  * A list of pages: the case studies, or the live demos.
@@ -10,6 +11,38 @@ import { defineBlock } from '../define-block'
  * itself can't disagree. A page that isn't published drops out of the list,
  * the way a menu item does, and a list with nothing left in it hides.
  */
+const MEDIA_REF = /^media:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** What publish turns a library reference into: Blob's address, or the local setup's. */
+const WEB_ADDRESS = /^https?:\/\/[^\\\s]+$/i
+
+const isPicture = (value: string) => MEDIA_REF.test(value) || WEB_ADDRESS.test(value) || SITE_PATH.test(value)
+
+/**
+ * A card's picture, in place of its page's first figure. Optional with no default, so an item
+ * saved before the field parses, and publishes, as it did. The form's empty choice arrives as
+ * '', and means none.
+ */
+const image = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z
+    .string()
+    .max(300)
+    .refine(isPicture, "A card's picture is a library image or a file in the site's own folder, a path that starts with /.")
+    .optional(),
+)
+
+/**
+ * A page, and optionally the picture its card shows. The size is the library's, which publish
+ * copies beside a library image so the card holds its frame before the file arrives; nobody
+ * types it, so the form has no input for it.
+ */
+const item = z.object({
+  page: z.string().min(1).max(120),
+  image,
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+})
+
 const content = z.object({
   sectionLabel: z.string().max(60),
   title: z.string().min(1).max(120),
@@ -18,10 +51,16 @@ const content = z.object({
   cardLabel: z.string().max(40),
   /** The link on each card. */
   ctaLabel: z.string().min(1).max(40),
-  items: z.array(z.object({ page: z.string().min(1).max(120) })).min(1).max(12),
+  items: z.array(item).min(1).max(12),
 })
 
-const settings = z.object({})
+/**
+ * Rows, ruled like a table of contents, or cards: each page as a wide band of its picture
+ * with what it is on a panel over the band's lower edge (comp B, S28). A migration can write
+ * any value here, since publish passes settings through, so the site draws rows for anything
+ * but `cards`.
+ */
+const settings = z.object({ layout: z.enum(['rows', 'cards']).default('rows') })
 
 export const workIndexBlock = defineBlock({
   type: 'work_index',
@@ -39,7 +78,7 @@ export const workIndexBlock = defineBlock({
       ctaLabel: 'Open the demo',
       items: [{ page: 'demos/nexusroute' }],
     },
-    settings: {},
+    settings: { layout: 'rows' },
   },
   form: [
     { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
@@ -55,7 +94,28 @@ export const workIndexBlock = defineBlock({
       min: 1,
       max: 12,
       help: 'Each card shows the title, description and stack of its page\'s first section. A page that isn\'t published is left out.',
-      fields: [{ field: 'page', control: 'page', label: 'Page', localized: false }],
+      fields: [
+        { field: 'page', control: 'page', label: 'Page', localized: false },
+        {
+          field: 'image',
+          control: 'media',
+          label: 'Picture',
+          localized: false,
+          help: 'Shown when the list draws cards. Empty shows the first screenshot of the page\'s case study, or its diagram.',
+        },
+      ],
+    },
+    {
+      field: 'layout',
+      control: 'select',
+      label: 'Layout',
+      source: 'settings',
+      localized: false,
+      help: 'Rows list each page under a rule. Cards show each page\'s picture large, with the eyebrow and the label on each card left out.',
+      options: [
+        { value: 'rows', label: 'Rows' },
+        { value: 'cards', label: 'Cards' },
+      ],
     },
   ],
 })

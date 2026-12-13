@@ -69,3 +69,29 @@ describe('figure sizes at publish', () => {
     expect(content).toEqual(before)
   })
 })
+
+describe('a work list card\'s picture at publish (S28)', () => {
+  const list = (...items: Record<string, unknown>[]) => ({ title: 'Products I built', items })
+
+  it('gives a library image the size the library measured, beside its page', () => {
+    const content = withFigureSizes('work_index', list({ page: 'work/norav', image: `media:${ID}` }), sizes)
+    expect(content.items).toEqual([{ page: 'work/norav', image: `media:${ID}`, width: 1600, height: 1000 }])
+  })
+
+  it('leaves an item with no picture, or a file in the site\'s own folder, with no size', () => {
+    const content = list({ page: 'work/proof' }, { page: 'work/norav', image: '/assets/case-studies/norav/validation-v1.webp' })
+    expect(withFigureSizes('work_index', content, sizes)).toEqual(content)
+  })
+
+  it('drops a stored size the library no longer backs', () => {
+    const stale = { page: 'work/norav', image: `media:${OTHER}`, width: 1920, height: 1080 }
+    expect(withFigureSizes('work_index', list(stale), sizes).items).toEqual([{ page: 'work/norav', image: `media:${OTHER}` }])
+  })
+
+  it('returns a copy and leaves what it was given as it was', () => {
+    const content = list({ page: 'work/norav', image: `media:${ID}` })
+    const before = structuredClone(content)
+    withFigureSizes('work_index', content, sizes)
+    expect(content).toEqual(before)
+  })
+})

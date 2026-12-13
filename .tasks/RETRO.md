@@ -4,6 +4,22 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: An overlap belongs on the pair, not on the thing that moves
+
+Comp B's card lifts its panel over the picture's lower edge with a negative top margin, and S28 first put that margin on `.work-card-panel` alone. Both reviewers found the case the screenshots couldn't show: a published page with no picture and no diagram draws no band, so its panel would rise 48 to 120 px over the heading or the card above, and its stretched link would take clicks there. The margin now sits on `.work-card-band + .work-card-panel`. A rule that places one box against another is written on the pair, so it goes away with the other box; and a test that a box is absent doesn't prove what moves into its place.
+
+### 2026-12-13: Two copies of a drawing for two widths are both in the DOM
+
+The Proof card draws its diagram twice, a labelled drawing from 768 px and a wordless one below, one of them `display: none`. S18's hover motion finds every `svg[data-schematic]`, so it ran the packet through the hidden one too. `run` now skips an SVG whose `checkVisibility()` is false, which jsdom lacks, so the tests stub it. Anything that queries the page by a data attribute has to expect a hidden twin wherever a component swaps markup at a breakpoint.
+
+### 2026-12-13: A component that adds `max-w-full` overrides the caller's limit
+
+The Proof card's diagram came out 1,290 × 854 at 1440 px though the call said `max-w-[44rem]`: `Drawing` appends `h-auto max-w-full` to the class it's given, and Tailwind emits `max-w-full` after the arbitrary value, so it won. A wrapper with the limit and `w-full` on the drawing gave 1,290 × 573. When a kit component sets a utility of its own, the caller sizes it from outside, not with a competing utility on the same element.
+
+### 2026-12-13: `vite preview --outDir` takes a path inside the repo
+
+A scratch build served with `vite preview --outDir /private/tmp/...` failed with ENOENT on `.../private/tmp/.../404.html`: the project's preview plugin joins `outDir` to the repo root, so an absolute path is read as relative. A symlink under `node_modules/.cache/` pointing at the scratch `dist`, passed as a relative path, works. The before-and-after Lighthouse runs in S28 used that.
+
 ### 2026-12-13: Tailwind read the notes, and the notes cost the stylesheet 637 bytes
 
 The stylesheet lost 20 bytes of room between two builds of S27 that changed no CSS. A lesson just written in this file had quoted three responsive classes in backticks, and Tailwind 4's automatic source detection scans every file git tracks, Markdown included, so it made a rule for each. Every past session's notes and plans did the same: excluding `.tasks/` and `docs/` with `@source not` took the stylesheet from 151 bytes of gzip left to 788, 51 rules that no code used, and made none appear. The `@source` lines have to follow the `@import`s: placed between two of them, they stopped the tokens' import loading and the build quietly dropped every theme utility (16.8 KB of CSS became 11.6). When a budget moves without a CSS change, diff the selectors of the two builds' stylesheets before looking at the change.

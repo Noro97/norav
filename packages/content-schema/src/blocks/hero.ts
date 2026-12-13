@@ -1,14 +1,9 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
 import { HERO_PHOTO_DEFAULT } from '../hero-photo'
-import { ACCENT_OPTIONS, segments } from './shared'
+import { ACCENT_OPTIONS, SITE_PATH, segments } from './shared'
 
 export { HERO_PHOTO_DEFAULT }
-
-// One leading slash, not two: `//host/x` and `/\host/x` name a host of their own, since a browser
-// reads a backslash as a slash. And no whitespace or backslash anywhere: a browser drops tabs and
-// line breaks before it reads a URL, so `/<tab>/host/x` is `//host/x`.
-const SITE_PATH = /^\/(?!\/)[^\\\s]*$/
 
 /**
  * The first screen's picture is a file in the site's own folder (Milestone 4 rules), so it

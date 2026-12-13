@@ -1,0 +1,153 @@
+import { Link } from 'react-router'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { useContent } from '@/content/ContentProvider'
+import { cardFrame } from '@/content/figure-frame'
+import { hrefFor } from '@/content/routing'
+import type { WorkCard, WorkPicture } from '@/content/work'
+import { Drawing } from '@/diagrams/kit/Drawing'
+import { diagramFor } from '@/diagrams/registry'
+import { Schematic } from '@/diagrams/schematic/Schematic'
+import { Enhance } from '@/motion/Enhance'
+import { mayMoveOnHover } from '@/motion/hoverMotion'
+import { clipFor } from './workClips'
+import type { Locale, WorkIndexContent } from '@norav/content-schema'
+
+/** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
+const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
+
+/** A demo's still is a frame of its clip, recorded at this size (`workClips.ts`). */
+const CLIP_POSTER = { width: 640, height: 400 }
+
+/** The band under a card's panel: a hairline round it and comp B's 10 px corners. */
+const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
+
+interface WorkCardsProps {
+  content: WorkIndexContent
+  cards: WorkCard[]
+  first?: boolean
+}
+
+/** What a card shows large: its picture; else, for a demo, the first frame of its clip. */
+function pictureFor(card: WorkCard): WorkPicture | undefined {
+  if (card.picture) return card.picture
+  const clip = clipFor(card.page)
+  return clip ? { src: clip.poster, ...CLIP_POSTER } : undefined
+}
+
+/**
+ * The work as comp B draws it (D5, S28): each page a wide band of real work at the content's
+ * width, a screenshot at its own ratio or, for a case study with none, its diagram, and a
+ * raised panel over the band's lower edge with what it is. The heading is the section's
+ * only words above the cards: no eyebrow, and no label on each card, which the heading says.
+ * The whole card is the link, and its title names it.
+ */
+export function WorkCards({ content, cards, first }: WorkCardsProps) {
+  const { locale } = useContent()
+  const Heading = first ? 'h1' : 'h2'
+  const CardHeading = first ? 'h2' : 'h3'
+  const drawsDiagrams = cards.some((card) => !pictureFor(card) && diagramFor(card.diagram))
+  const list = (
+    <ul data-layout="cards" className="grid gap-section-y">
+      {cards.map((card, index) => (
+        <li key={card.page} className="work-card group">
+          <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
+          <div className="work-card-panel grid gap-3 rounded-lg bg-tertiary-raised p-card-padding">
+            <CardHeading className="font-display text-heading-medium text-tertiary-ink break-words">
+              {/* The card's one link: its box covers the card, so the whole card answers a click. */}
+              <Link
+                to={hrefFor(card.page, locale)}
+                className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+              >
+                {card.title}
+              </Link>
+            </CardHeading>
+            {card.description && <p className="text-body-regular text-pretty text-tertiary-muted break-words">{card.description}</p>}
+            {card.stack.length > 0 && <p className="font-mono text-caption text-tertiary-muted">{card.stack.join(' · ')}</p>}
+            <p aria-hidden="true" className="flex items-center gap-2 pt-1 type-button text-primary-500">
+              {content.ctaLabel}
+              <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-quick group-hover:translate-x-1">
+                <path d="M2 8h11M9 4l4 4-4 4" className="fill-none stroke-current" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </p>
+          </div>
+          {/* The focus ring goes round the card the link covers, not the title. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-2 rounded-xl opacity-0 outline outline-2 outline-primary-500 group-has-[:focus-visible]:opacity-100"
+          />
+        </li>
+      ))}
+    </ul>
+  )
+
+  return (
+    <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}>
+      <PageGrid>
+        <Heading className="mb-stack max-w-[6.37em] font-display text-heading-large text-balance text-tertiary-ink">
+          {content.title}
+        </Heading>
+        {content.intro && (
+          <p className="-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{content.intro}</p>
+        )}
+        {drawsDiagrams ? (
+          // The packet runs for a mouse or keyboard focus, so a touch screen, a reader who
+          // asked for less motion and one saving data never fetch it.
+          <Enhance load={loadSchematicMotion} when={mayMoveOnHover}>
+            {list}
+          </Enhance>
+        ) : (
+          list
+        )}
+      </PageGrid>
+    </section>
+  )
+}
+
+interface CardBandProps {
+  card: WorkCard
+  picture: WorkPicture | undefined
+  locale: Locale
+  /** The first card of a list that opens the page: its picture is likely the largest paint. */
+  lead: boolean
+}
+
+/**
+ * The card's picture, holding its frame from the first paint, so nothing below moves when the
+ * file arrives. A screenshot loads lazily at its own ratio, unless it leads the page; a diagram
+ * is drawn in the HTML.
+ */
+function CardBand({ card, picture, locale, lead }: CardBandProps) {
+  if (picture) {
+    const frame = cardFrame(picture)
+    return (
+      <div data-work-band="" className={`${BAND} bg-tertiary-raised`} style={{ aspectRatio: frame.aspectRatio }}>
+        {/* The title names the link; the case study describes the figure in full. */}
+        <img
+          src={picture.src}
+          alt=""
+          width={frame.width}
+          height={frame.height}
+          loading={lead ? 'eager' : 'lazy'}
+          fetchPriority={lead ? 'high' : undefined}
+          decoding="async"
+          className={`h-full w-full ${frame.fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+        />
+      </div>
+    )
+  }
+  const diagram = diagramFor(card.diagram)
+  if (!diagram) return null
+  return (
+    // On the page's own ground, as on the case study, so the raised panel stands off it.
+    <div data-work-band="" className={`${BAND} work-card-plate`}>
+      {/* Its words, from 768 px, a little over their own size at most; below 768 px the wide
+          drawing's words would be too small to read, so a phone gets its shape alone. */}
+      <div className="mx-auto hidden max-w-[44rem] md:block">
+        <Drawing spec={diagram.spec} labels={diagram.labels[locale]} name="wide" className="w-full" schematic />
+      </div>
+      <div className="aspect-[16/10] md:hidden">
+        <Schematic id={card.diagram} />
+      </div>
+    </div>
+  )
+}

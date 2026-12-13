@@ -91,3 +91,38 @@ describe('a case-study figure at publish', () => {
     }
   })
 })
+
+describe('a work list card\'s picture at publish (S28)', () => {
+  it('carries a library image\'s URL and measured size, in every language, and leaves the others as they were', async () => {
+    const [shot] = await sql<{ id: string }>(
+      `insert into media (storage_key, url, mime, width, height)
+       values ('card.webp', 'https://store.test/card.webp', 'image/webp', 1600, 900) returning id`,
+    )
+    const [page] = await sql<{ id: string }>(`insert into pages (slug, status) values ('cards', 'published') returning id`)
+    const [block] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position, settings, is_visible) values ($1, 'work_index', 1, '{"layout":"cards"}', true) returning id`,
+      [page!.id],
+    )
+    const items = [{ page: 'work/library', image: `media:${shot!.id}` }, { page: 'work/site' }]
+    await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [
+      block!.id,
+      JSON.stringify({ sectionLabel: '', title: 'Products', intro: '', cardLabel: '', ctaLabel: 'Read', items }),
+    ])
+    await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'ru', $2, 'ready')`, [
+      block!.id,
+      JSON.stringify({ title: 'Продукты', ctaLabel: 'Читать' }),
+    ])
+
+    const built = await buildPublication()
+    if (!built.ok) throw new Error(JSON.stringify(built.problems))
+    for (const locale of ['en', 'ru'] as const) {
+      const list = built.payload.locales[locale].pages.find((p) => p.slug === 'cards')!.blocks[0]!
+      expect(list.settings).toEqual({ layout: 'cards' })
+      expect((list.content as { items: unknown[] }).items).toEqual([
+        { page: 'work/library', image: 'https://store.test/card.webp', width: 1600, height: 900 },
+        { page: 'work/site' },
+      ])
+    }
+  })
+})
+

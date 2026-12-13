@@ -8,6 +8,7 @@ import { specFor } from '@/diagrams/specs'
 import { useHoverClip, type HoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
+import { WorkCards } from './WorkCards'
 import { clipFor, type WorkClip } from './workClips'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
@@ -29,15 +30,19 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
   const block = useBlock<WorkIndexContent, WorkIndexSettings>('work_index', blockId)
   const { snapshot, locale } = useContent()
   const items = block?.content.items
-  const cards = useMemo(() => workCards(snapshot, (items ?? []).map((item) => item.page)), [snapshot, items])
+  const cards = useMemo(() => workCards(snapshot, items ?? []), [snapshot, items])
   // A list whose pages are all unpublished is a heading over nothing.
   if (!block || cards.length === 0) return null
   const { content } = block
+  // Publish passes settings through unchecked, so anything but `cards` is rows.
+  if ((block.settings as Partial<WorkIndexSettings> | undefined)?.layout === 'cards') {
+    return <WorkCards content={content} cards={cards} first={first} />
+  }
   const Heading = first ? 'h1' : 'h2'
   const CardHeading = first ? 'h2' : 'h3'
   const drawsSchematics = cards.some((card) => specFor(card.diagram))
   const list = (
-    <ul className="mt-10 border-t border-tertiary-ink/15">
+    <ul data-layout="rows" className="mt-10 border-t border-tertiary-ink/15">
       {cards.map((card) => (
         <WorkRow
           key={card.page}

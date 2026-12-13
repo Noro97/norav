@@ -113,6 +113,23 @@ describe('the schematic motion', () => {
     }
   })
 
+  it('runs only the drawing the page shows, when a row holds one for each width', () => {
+    const { container } = render(
+      <ul>
+        <li data-testid="proof">
+          <a href="/work/proof">Proof App</a>
+          <Schematic id="judging-queue" />
+          <Schematic id="judging-queue" />
+        </li>
+      </ul>,
+    )
+    const [shown, hidden] = container.querySelectorAll('svg')
+    Object.assign(hidden!, { checkVisibility: () => false })
+    start(container as HTMLElement, { mode: 'full' })
+    point('proof')
+    expect(packetsIn('proof').map((animation) => animation.target.closest('svg'))).toEqual([shown])
+  })
+
   it('leaves a tap alone, since a touch screen sends a hover with it', () => {
     start(rows(), { mode: 'full' })
     point('norav', 'touch')
