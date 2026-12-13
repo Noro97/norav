@@ -52,7 +52,7 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D21 | Sessions run production themselves through the runbook: backup, rehearsal on a copy, migration, release, check. The owner keeps accounts, passwords and environment variables |
 | D22 | A session asks the owner only about copy and voice, personal facts, money and accounts, visibility, and irreversible deletion outside the plan. It decides everything else and records it in the PR. Visible content stays until its replacement is live |
 | D23 | A session with copy gets one review, on the finished pages, before it publishes. Nothing publishes without that "yes" |
-| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3, and Milestone 4's from S24. The owner talks only to the current session |
+| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3, and Milestone 4's from S24. The owner talks only to the current session. Exception (owner, 2026-12-14): S33, the site's blocks, runs beside the CMS admin redesign, which owns `cms/` |
 
 ## Non-goals
 
@@ -147,14 +147,16 @@ Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md
 | S29 | `prompts/S29-numbers-roles-contact.md` | The four numbers, the three latest roles, contact; the demos leave the home page for `/work`, with one line and a link left; migration, publish | S28 | One copy review |
 | S30 | `prompts/S30-inner-pages.md` | `/work`, `/about`, `/contact` and `/writing` in the new system; migration and publish if content changes | S29 | One copy review, if there are new words |
 | S31 | `prompts/S31-case-and-demo-pages.md` | The three case-study pages and the four demo pages, with blueprints that still match their widgets | S30 | Nothing |
-| S32 | `prompts/S32-sweep-close.md` | Sweeps at 320 px, in Russian and under reduced motion; step two of any block removal; baselines; Milestone 4 closed | S31 | Nothing |
+| S32 | `prompts/S32-sweep-close.md` | Paused, 2026-12-14: the owner turned Milestone 4 toward richer pages first. Its open items stay in the prompt | S31 | Nothing |
+| S33 | No prompt: the owner's brief of 2026-12-14 | The CMS blocks the earlier sessions deleted, rebuilt in comp B and bolder, with schemas the admin edits, placed on the pages with real content; migration, publish. Runs beside the CMS admin redesign, which owns `cms/` | S31 | One copy review |
 
 **Milestone 4 rules.** Every Milestone 4 prompt inherits these on top of the session rules and the Milestone 3 rules.
 
 - **Look open, facts fixed.** The palette, faces and layout follow D5 once S24 records the pick. Facts, D2's H1 and D15's plain first person stay. New words are short, in English and Russian, traced to `facts.md` or published copy, with one review per session before they publish (D23).
 - **The old template is the anti-reference.** No section repeats "mono label, huge black heading, hairline rows". Each session ends by reading `impeccable`'s critique and layout playbooks (`.claude/skills/impeccable/reference/`) against its pages. Its launcher isn't run: it downloads a binary.
 - **Foundations first.** Tokens, then the shell, then sections. No section hardcodes a colour. A palette goes live only after every existing section has been checked under it locally.
-- **Extend blocks, don't replace them.** A new field is optional with a default. A block type that has to go is soft-deleted and published first, and its code goes in S32.
+- **Extend blocks, don't replace them.** A new field is optional with a default. A block the owner added is rebuilt in the new look and placed, not deleted because nothing places it (owner, 2026-12-14). A block type that has to go is soft-deleted and published first, and its code goes after.
+- **Bolder, and more of it** (owner, 2026-12-14). Comp B stays, but the pages read as empty: larger visuals, real imagery, depth and motion, and more sections built from CMS blocks.
 - **Code first, content after.** A merge renders the published content in the new look. The migration and the publish follow the deploy, and visible content stays until its replacement is live (D22).
 - **Media.** Images use media fields with known dimensions. A first-screen image is same-origin. Library images are tested with fixtures.
 - **Comps are throwaway.** S24's branch never merges. Only decisions and token values cross over.
@@ -223,30 +225,20 @@ Every prompt inherits these.
 - **This plan and the session's prompt win over any skill.** A skill's advice that conflicts with a decision here doesn't apply, and following it isn't a reason to add a dependency or widen the session.
 - Since 2026-12-03 every session works through ECC: the `ecc@ecc` plugin and its rules in `.claude/rules/ecc/`. "ECC" in `CLAUDE.md` says which parts to use and where this plan overrides them.
 
-**Every session keeps state:**
+**Every session keeps state** (owner, 2026-12-14: a simpler process):
 
-- At the start, create `.tasks/active/<session>-<slug>.md` with status, origin, what's being done and how it'll be verified.
 - Before trusting anything in `STATE.md` or this plan, check it against the code and `https://cms.norav.dev/api/health`.
-- At the end, move the task file to `.tasks/done/` with what was done and how it was verified, update `STATE.md`, and add to `RETRO.md` anything the next session should know.
-- Before that, run `/ecc:learn-eval` on the session and send each thing it keeps to its one home:
-  - a lesson about this repo goes to `RETRO.md`;
-  - a decision goes to `STATE.md`, or to this plan under G7;
-  - a rule every session must follow goes to `CLAUDE.md`;
-  - a procedure worth repeating becomes a skill in `.claude/skills/`, recorded in `SOURCES.md`;
-  - something about the owner that the repo can't hold goes to the auto-memory, and a memory the session found stale gets a dated correction.
-- `learn-eval`'s "save after confirmation" is covered by that list and needs no question. The exception is a skill in `~/.claude/skills/`, which reaches every project and needs the owner's yes.
-- These updates go in the same PR.
+- At the end, one short note in `.tasks/done/<session>.md`: what changed, what was checked, what's left. A few lines.
+- Update "Current focus" in `STATE.md` in a paragraph, and add to `RETRO.md` only a lesson that will bite again.
+- These updates go in the same PR. `/ecc:learn-eval` is optional.
 
-**Definition of done:**
+**Definition of done** (owner, 2026-12-14):
 
-- `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run build` pass.
+- `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, `npm run size:check` and `npm run chunks:check` pass.
 - If `cms/`, `db/` or `packages/content-schema/` changed, their tests and builds pass too.
-- If the UI changed, it was checked in a browser at desktop and 375px widths, with an empty console.
-- If motion or a visual changed, it was checked in headless Chrome at 1440 and 375 px with reduced motion on and off, on `site-built` with an empty console, and with its chunk held back to show the layout doesn't shift while it loads.
-- If labels changed, the Russian ones were checked at 320 and 375 px.
-- `npm run size:check` passes, the lazy-chunk budgets included once S13 adds them. After a deploy that can move `/`, `npm run measure:live` reads its live median LCP under 1.0 s (from S13).
+- The changed pages were looked at in a browser at 1440 and 375 px, in English and Russian, with an empty console.
+- `npm run motion:check` ran if motion changed, and a blueprint was measured at many widths only if that blueprint changed.
 - The change renders correctly with the content that's published now.
 - Every claim added traces to `facts.md` or to code that was read.
 - The PR body has a Summary, Changes and Test plan, with only what was actually run ticked.
-- CI passes on the PR's latest commit, and the session has merged it, or says what it's waiting for: CI still running, or a production step.
-- The session's final message says what's done, what isn't, and exactly what the owner must do next.
+- The session's final message says what's done, what isn't, and what the owner must do next.

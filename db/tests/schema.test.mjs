@@ -572,7 +572,8 @@ await expectError(
   check('the terminal is moved to the contact page, not recreated', moved[0].slug === 'contact' && Number(moved[0].position) === 2000)
   const { rows: contact } = await db.query(
     `select b.type, b.position from blocks b join pages p on p.id = b.page_id
-      where p.slug = 'contact' and b.deleted_at is null order by b.position`,
+      where p.slug = 'contact' and b.deleted_at is null and b.type in ('kit_cta_banner', 'terminal_footer')
+      order by b.position`,
   )
   check('a call to action sits above it, once', contact.map((row) => row.type).join(',') === 'kit_cta_banner,terminal_footer')
   // Live rows only: 0049, in the migration set, deleted the banner the set's own 0023 placed.
@@ -2651,6 +2652,158 @@ await expectError(
   )
   await db.exec(`update pages set slug = 'work' where slug = 'work-away'`)
   await db.exec(`update pages set slug = 'home' where slug = 'home-away'`)
+}
+
+// ---------------------------------------------------------------------------
+// 0055: the pages fill with sections
+// ---------------------------------------------------------------------------
+{
+  // The migration set at the top already ran 0055 once, and the replays since have moved blocks
+  // about, so the sections it adds are taken off again first: the run below then meets the pages
+  // as production has them, without the new sections. The expectations come from its own plan.
+  const file = readFileSync(join(root, 'migrations', '0055_the_pages_fill_with_sections.sql'), 'utf8')
+  const plan = JSON.parse(file.slice(file.indexOf('$plan$') + '$plan$'.length, file.lastIndexOf('$plan$')))
+  const blocks = async () =>
+    (
+      await db.query(
+        `select p.slug, b.id, b.type, b.anchor_id, b.position, b.is_visible, b.settings, b.version, b.deleted_at is not null as deleted
+           from blocks b join pages p on p.id = b.page_id
+          order by p.slug, b.position, b.id`,
+      )
+    ).rows
+  const copy = async () =>
+    (await db.query(`select block_id, locale, content, status from block_translations order by block_id, locale`)).rows
+  const canon = (value) =>
+    JSON.stringify(value, (_key, inner) =>
+      inner && typeof inner === 'object' && !Array.isArray(inner)
+        ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : inner,
+    )
+  // The block an entry names, by the migration's own rule: its type and anchor, or with no anchor
+  // the first live block of its type.
+  const named = (rows, slug, entry) =>
+    rows.find(
+      (row) =>
+        row.slug === slug &&
+        row.type === entry.type &&
+        !row.deleted &&
+        (entry.anchor ? row.anchor_id === entry.anchor : true),
+    )
+  const fresh = Object.entries(plan).flatMap(([slug, entries]) =>
+    entries.filter((entry) => entry.en).map((entry) => ({ slug, entry })),
+  )
+
+  for (const { slug, entry } of fresh) {
+    await db.query(
+      `update blocks b set deleted_at = now() from pages p
+        where p.id = b.page_id and p.slug = $1 and b.type = $2 and b.anchor_id = $3 and b.deleted_at is null`,
+      [slug, entry.type, entry.anchor],
+    )
+  }
+  const before = await blocks()
+  const words = await copy()
+  const kept = Object.entries(plan).flatMap(([slug, entries]) =>
+    entries.flatMap((entry, index) => {
+      const row = entry.en ? undefined : named(before, slug, entry)
+      return row ? [{ row, place: index + 1 }] : []
+    }),
+  )
+
+  check(
+    'every page the plan fills exists here, and none holds a section it adds',
+    Object.keys(plan).every((slug) => before.some((row) => row.slug === slug)) &&
+      fresh.every(({ slug, entry }) => !named(before, slug, entry)),
+    Object.keys(plan).filter((slug) => !before.some((row) => row.slug === slug)).join(', '),
+  )
+
+  await db.exec(file)
+  const after = await blocks()
+  const wordsAfter = await copy()
+  const placed = fresh.map(({ slug, entry }) => ({ slug, entry, row: named(after, slug, entry) }))
+
+  const wrong = placed.filter(({ entry, row }) => {
+    const en = wordsAfter.find((item) => item.block_id === row?.id && item.locale === 'en')
+    const ru = wordsAfter.find((item) => item.block_id === row?.id && item.locale === 'ru')
+    return !(
+      row &&
+      row.is_visible &&
+      row.version === 1 &&
+      canon(row.settings) === canon(entry.settings) &&
+      canon(en?.content) === canon(entry.en) &&
+      canon(ru?.content) === canon(entry.ru) &&
+      en?.status === 'ready' &&
+      ru?.status === 'ready'
+    )
+  })
+  check(
+    `each of the ${fresh.length} sections is placed, shown, with the plan's settings and its words in both languages, ready`,
+    wrong.length === 0,
+    wrong.map(({ slug, entry }) => `${slug} ${entry.type}#${entry.anchor}`).join(', '),
+  )
+
+  const misplaced = Object.entries(plan).flatMap(([slug, entries]) =>
+    entries.flatMap((entry, index) => {
+      const row = named(after, slug, entry)
+      return row && Number(row.position) !== (index + 1) * 1000 ? [`${slug} ${entry.type}@${row.position}`] : []
+    }),
+  )
+  check('every block the plan names stands at 1000 times its place', misplaced.length === 0, misplaced.join(', '))
+
+  const versions = kept.filter(({ row, place }) => {
+    const now = after.find((item) => item.id === row.id)
+    const moved = Number(row.position) !== place * 1000
+    return now?.version !== row.version + (moved ? 1 : 0)
+  })
+  check(
+    'a block that moves goes a version up, and one already in place keeps its version',
+    kept.length > 0 && versions.length === 0,
+    versions.map(({ row }) => `${row.slug} ${row.type}`).join(', '),
+  )
+
+  const added = new Set(placed.map(({ row }) => row?.id))
+  const moved = new Set(kept.map(({ row }) => row.id))
+  const strip = ({ position, version, ...rest }) => rest
+  check(
+    "the blocks already there keep their words and settings, and the blocks the plan doesn't name are left as they were",
+    JSON.stringify(after.filter((row) => !added.has(row.id) && !moved.has(row.id))) ===
+      JSON.stringify(before.filter((row) => !moved.has(row.id))) &&
+      JSON.stringify(after.filter((row) => moved.has(row.id)).map(strip).sort((a, b) => (a.id < b.id ? -1 : 1))) ===
+        JSON.stringify(before.filter((row) => moved.has(row.id)).map(strip).sort((a, b) => (a.id < b.id ? -1 : 1))) &&
+      JSON.stringify(wordsAfter.filter((row) => !added.has(row.block_id))) === JSON.stringify(words),
+  )
+
+  await db.exec(file)
+  check(
+    'a second run changes nothing, the versions included',
+    JSON.stringify(await blocks()) === JSON.stringify(after) && JSON.stringify(await copy()) === JSON.stringify(wordsAfter),
+  )
+
+  const edited = placed[0]?.row
+  await db.query(
+    `update block_translations set content = content || '{"label": "Edited"}'::jsonb where block_id = $1 and locale = 'en'`,
+    [edited?.id],
+  )
+  const editedWords = await copy()
+  await db.exec(file)
+  check(
+    "an editor's words in a placed section survive a later run",
+    JSON.stringify(await copy()) === JSON.stringify(editedWords),
+  )
+
+  await db.exec(`update pages set slug = 'contact-away' where slug = 'contact'`)
+  const away = await blocks()
+  let failed = null
+  try {
+    await db.exec(file)
+  } catch (error) {
+    failed = error
+  }
+  check(
+    'a database without one of the pages skips it, without an error',
+    failed === null && JSON.stringify(await blocks()) === JSON.stringify(away),
+    failed?.message,
+  )
+  await db.exec(`update pages set slug = 'contact' where slug = 'contact-away'`)
 }
 
 // ---------------------------------------------------------------------------

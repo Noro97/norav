@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SITE_PATH, linkTarget } from './shared'
+import { isPicture, linkTarget } from './shared'
 
 /**
  * A list of pages: the case studies, or the live demos.
@@ -11,12 +11,6 @@ import { SITE_PATH, linkTarget } from './shared'
  * itself can't disagree. A page that isn't published drops out of the list,
  * the way a menu item does, and a list with nothing left in it hides.
  */
-const MEDIA_REF = /^media:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-/** What publish turns a library reference into: Blob's address, or the local setup's. */
-const WEB_ADDRESS = /^https?:\/\/[^\\\s]+$/i
-
-const isPicture = (value: string) => MEDIA_REF.test(value) || WEB_ADDRESS.test(value) || SITE_PATH.test(value)
-
 /**
  * A card's picture, in place of its page's first figure. Optional with no default, so an item
  * saved before the field parses, and publishes, as it did. The form's empty choice arrives as

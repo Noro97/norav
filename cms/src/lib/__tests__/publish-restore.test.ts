@@ -192,7 +192,7 @@ describe('what a restore refuses', () => {
     for (const doc of Object.values(payload.locales)) {
       doc.pages
         .find((page) => page.slug === 'home')!
-        .blocks.push({ id: 'gone', type: 'bento_grid', anchorId: null, content: {}, settings: {} })
+        .blocks.push({ id: 'gone', type: 'kit_services', anchorId: null, content: {}, settings: {} })
     }
     await sql(`insert into publications (payload, locales, checksum) values ($1, array['en','ru'], 'old')`, [
       JSON.stringify(payload),
@@ -201,8 +201,8 @@ describe('what a restore refuses', () => {
 
     const { body: plan } = await doPreview(5)
     expect(plan.data.problems).toContainEqual({
-      path: 'home/bento_grid/en/type',
-      message: '"bento_grid" is no longer a block type, so this page would not render.',
+      path: 'home/kit_services/en/type',
+      message: '"kit_services" is no longer a block type, so this page would not render.',
     })
     const count = (await rows()).length
     const { status } = await doRestore(5, { live: 6 })
