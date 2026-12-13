@@ -18,7 +18,7 @@ const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
 /** A row's picture: a 16:10 box that keeps its place whatever it holds, the Lab cards' frame. */
 const PICTURE_BOX =
-  'relative mt-5 aspect-[16/10] w-full max-w-xs overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-shade'
+  'relative mt-5 aspect-[16/10] w-full max-w-xs overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-card'
 
 /**
  * Case studies or live demos, as an index: one row per page, the title on the

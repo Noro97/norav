@@ -51,7 +51,7 @@ The tertiary names, from back to front:
 | Token | Default (dark) | Use |
 | --- | --- | --- |
 | `tertiary-bg` | `#0F131E` | the page: the portrait's own background, so the photo stands in it with no frame |
-| `tertiary-card` | `#111521` | a card on it, a step up |
+| `tertiary-card` | `#111521` | a card on it, a step up, and the well a picture or a schematic sits in: a schematic's nodes are `tertiary-raised`, so they stand a step above it. Black wells, right on the old near-black ground, read as holes in this one |
 | `tertiary-raised` | `#171C2A` | a panel: a case study's, the terminal |
 | `tertiary-line` | 8 % ink | hairline borders |
 | `tertiary-line-soft` | 6 % ink | input borders, dividers inside a card |
@@ -168,8 +168,24 @@ scaled with it. A device with neither Arial Narrow nor Liberation Sans Narrow
 until the face arrives, and they move once when it does. To check a change,
 hold the faces with `motion:check --hold sofia --hold-ms 3000`
 (`--hold sofia-sans-extra` for the display face alone) and compare the shifts.
-Localhost serves the font before the first paint, so a plain run shows
-nothing. FONT_HOLD_RESULTS
+A plain run shows a swap too, even on localhost: the faces land about 45 ms in,
+after the first paint.
+
+S25's held run (`--hold sofia --hold-ms 3000`, all 26 routes at 320, 375 and
+412 px, plain and reduced, 156 views) failed none. 144 views moved nothing but
+the nav, by 0.0003 at most. Twelve moved because a single heading or paragraph
+wraps at a different word in the fallback than in the web face. That is a
+property of the string, and no one size fixes it:
+
+| Route | Width | Shift | What crosses a wrap |
+| --- | --- | --- | --- |
+| `/writing/baked-content` | 320, 375 | 0.023, 0.015 | the heading at 320 (it needs the display face at 79.6 % or less, and `/` needs 80.0 % or more), the excerpt at both |
+| `/ru/writing/baked-content` | 320, 375 | 0.021, 0.015 | the excerpt |
+| `/ru/work/proof` | 375 | 0.016 | one paragraph |
+| `/ru/demos/filtergraph` | 412 | 0.019 | the description |
+
+Plain, at 1024 px, `/` moved 0.005 and `/about` 0.010, again one paragraph
+each.
 
 ### Weights
 

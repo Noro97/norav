@@ -20,7 +20,7 @@ function LabCard({ row }: { row: LabRow }) {
 
   return (
     <li className="group relative" {...clip.triggers}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-shade">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-card">
         {/* The title names the link, so the picture adds nothing for a screen reader. */}
         <img
           src={row.poster}
