@@ -429,6 +429,8 @@ html { position: relative; }
   overflow: hidden;
   border-radius: var(--radius-lg);
 }
+/* An eyebrow without " · " draws no name, so the role opens the grid and the photo stands beside it there. */
+.hero:not(:has(.hero-name)) .hero-photo { grid-row-start: 1; }
 .hero-photo img {
   width: 100%;
   height: 100%;
