@@ -2198,6 +2198,44 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0050: the night portrait
+// ---------------------------------------------------------------------------
+{
+  // 0038's block above wrote green on deep navy, so this run has a saved theme to replace.
+  const file = readFileSync(join(root, 'migrations', '0050_the_night_portrait.sql'), 'utf8')
+  const settings = async () =>
+    Object.fromEntries((await db.query(`select key, value from settings order by key`)).rows.map((row) => [row.key, row.value]))
+
+  const before = await settings()
+  await db.exec(file)
+  const after = await settings()
+
+  check('there was a saved palette to replace', before.theme?.accent === '#338316', JSON.stringify(before.theme))
+  check(
+    "the palette is comp B's: coral on the photo's ground, with a green dot",
+    JSON.stringify(after.theme) === JSON.stringify({ accent: '#FF6A4D', secondary: '#6FD08C', background: '#0F131E' }),
+    JSON.stringify(after.theme),
+  )
+  check(
+    'every other setting is untouched',
+    JSON.stringify({ ...after, theme: null }) === JSON.stringify({ ...before, theme: null }),
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await settings()) === JSON.stringify(after))
+
+  const { rows: [{ heroes }] } = await db.query(`select count(*)::int as heroes from blocks where type = 'hero' and deleted_at is null`)
+  await db.exec(`update blocks set deleted_at = now() where type = 'hero' and deleted_at is null`)
+  await db.exec(`update settings set value = '{"accent":"#338316","secondary":"#C32C14","background":"#010123"}'::jsonb where key = 'theme'`)
+  await db.exec(file)
+  check(
+    'a database with no live hero keeps its theme',
+    (await settings()).theme?.accent === '#338316',
+    `${heroes} heroes hidden for the run`,
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

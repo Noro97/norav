@@ -2,8 +2,8 @@
  * The kit on a phone.
  *
  * The imported sections were laid out for a desktop and a lighter serif;
- * here their headings are set in Inter Tight, which ships at 900 only, and
- * a 24px line of that in a 200px column is a wall. This file is the
+ * here their headings are set in the site's heavy display face, and a 24px
+ * line of that in a 200px column is a wall. This file is the
  * hand-written counterpart to the generated portfolio-kit.css — that one is
  * never edited, so anything this site adds on top of the kit lives here and
  * is imported after it. Every rule is scoped to `.pf-kit` and to the kit's
@@ -19,21 +19,4 @@
   .pf-kit .section-title { margin-bottom: 32px; }
   .pf-kit .section-eyebrow { margin-bottom: 20px; }
   .pf-kit .writing { padding-top: 64px; padding-bottom: 56px; }
-
-  /* FAQ: the question was 26px in the display face with a 60px number
-     column and 28px of padding — one question per screen. */
-
-  /* Services: a 320px minimum height stacked one card under another leaves
-     a screen of nothing between the blurb and the tags. */
-
-  /* Pricing: a 56px price and a 40px name in a card a phone wide. */
-  .pf-kit .pricing { padding: 64px 0 56px; }
-
-  /* Timeline: the year column was a third of the screen. */
-
-  /* Awards: the count was a 56px numeral beside a 24px name, in a column
-     100px wide — on a phone the count is a badge, not a headline. */
-
-  /* Showreel: a taller frame so the play button has a band of its own between
-     the eyebrow and the title, and the corner labels stay out of the copy. */
 }

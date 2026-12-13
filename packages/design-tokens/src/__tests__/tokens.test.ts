@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { DEFAULT_THEME, deriveThemeTokens } from '@norav/content-schema'
 import { describe, expect, it } from 'vitest'
 import { generate, readTokens } from '../../scripts/build.mjs'
 import { defaults, motion, tokenNames, tokens } from '..'
@@ -42,21 +43,33 @@ describe('design tokens', () => {
   it('names follow [category]-[property]-[variant][-tier]', () => {
     expect(tokenNames.color.text.primary).toBe('--color-text-primary')
     expect(tokenNames.color.background.accentSubtle).toBe('--color-background-accent-subtle')
-    expect(tokenNames.typography.heading.large).toBe('--typography-heading-large')
+    expect(tokenNames.typography.heading.large).toBe('--text-heading-large')
     expect(tokenNames.spacing.gutterX).toBe('--spacing-gutter-x')
-    expect(tokens.spacing.gutterX.tablet).toBe('40px')
+    expect(tokens.spacing.gutterX.tablet).toBe('38.4px')
   })
 
   it('the fluid sizes are evaluated at the three tiers, in order', () => {
     const { mobile, tablet, desktop } = tokens.typography.heading.large.fontSizeAt
-    expect([mobile, tablet, desktop]).toEqual(['36px', '43px', '58.4px'])
-    expect(tokens.typography.body.regular.fontSizeAt.desktop).toBe('16px')
+    expect([mobile, tablet, desktop]).toEqual(['40px', '40px', '64px'])
+    expect(tokens.typography.body.regular.fontSizeAt.desktop).toBe('18px')
+  })
+
+  it('evaluates a clamp with no rem term, the way comp B sets the name', () => {
+    const { mobile, tablet, desktop } = tokens.typography.heading.display.fontSizeAt
+    expect([mobile, tablet, desktop]).toEqual(['68px', '80.6px', '134.4px'])
   })
 
   it('a default resolves every alias down to a value', () => {
-    expect(defaults['--color-text-primary']).toBe('#e0e0e0')
-    expect(defaults['--color-primary-500']).toBe('#338316')
-    expect(defaults['--color-interactive-subtle']).toBe('color-mix(in srgb, #338316 10%, transparent)')
+    expect(defaults['--color-text-primary']).toBe('#f1eee8')
+    expect(defaults['--color-primary-500']).toBe('#FF6A4D')
+    expect(defaults['--color-interactive-subtle']).toBe('color-mix(in srgb, #FF6A4D 10%, transparent)')
+  })
+
+  it('the physical defaults are what the default theme derives', () => {
+    const derived = deriveThemeTokens(DEFAULT_THEME)
+    const physical = Object.fromEntries(Object.entries(defaults).filter(([name]) => name in derived))
+    expect(Object.keys(physical).sort()).toEqual(Object.keys(derived).sort())
+    expect(physical).toEqual(derived)
   })
 
   describe('motion', () => {
@@ -82,6 +95,57 @@ describe('design tokens', () => {
     it('gives Tailwind `duration-quick` and `ease-arrive`, aliasing the same variables', () => {
       expect(css()).toMatch(/--transition-duration-quick: var\(--motion-duration-quick\);/)
       expect(css()).toMatch(/--ease-arrive: var\(--motion-easing-arrive\);/)
+    })
+  })
+
+  describe('type (D5, comp B)', () => {
+    const css = () => readFileSync(join(ROOT, 'src', 'tokens.css'), 'utf8')
+
+    it('sets headings in Sofia Sans Extra Condensed and text in Sofia Sans, each before its fallback face', () => {
+      expect(css()).toMatch(/--font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback', 'Sofia Sans Extra Condensed Scaled Fallback', system-ui, sans-serif;/)
+      expect(css()).toMatch(/--font-sans: 'Sofia Sans', 'Sofia Sans Fallback', system-ui, sans-serif;/)
+      expect(css()).toMatch(/--font-mono: 'JetBrains Mono', ui-monospace, monospace;/)
+    })
+
+    it('has the five weights comp B sets, black at 800 and nothing at 900', () => {
+      expect(css()).toMatch(/--font-weight-normal: 400;/)
+      expect(css()).toMatch(/--font-weight-medium: 500;/)
+      expect(css()).toMatch(/--font-weight-semibold: 600;/)
+      expect(css()).toMatch(/--font-weight-bold: 700;/)
+      expect(css()).toMatch(/--font-weight-black: 800;/)
+      expect(css()).not.toMatch(/--font-weight-[a-z]+: 900;/)
+    })
+
+    it('gives each heading role its size, leading and tracking', () => {
+      expect(css()).toMatch(/--text-heading-display: clamp\(4\.25rem, 10\.5vw, 10rem\);\s+--text-heading-display--line-height: 0\.84;\s+--text-heading-display--letter-spacing: -0\.005em;/)
+      expect(css()).toMatch(/--text-heading-thesis: clamp\(2\.25rem, 3\.6vw, 3\.5rem\);\s+--text-heading-thesis--line-height: 1;/)
+      expect(css()).toMatch(/--text-heading-large: clamp\(2\.5rem, 5vw, 4\.5rem\);\s+--text-heading-large--line-height: 0\.95;/)
+      expect(css()).toMatch(/--text-heading-company: clamp\(2\.5rem, 4\.2vw, 3\.75rem\);\s+--text-heading-company--line-height: 0\.9;/)
+      expect(css()).toMatch(/--text-body-regular: 1\.125rem;\s+--text-body-regular--line-height: 1\.6;\s+--text-body-regular--letter-spacing: 0\.005em;/)
+    })
+
+    it('writes no per-property typography variables, which nothing read', () => {
+      expect(css()).not.toMatch(/--typography-/)
+    })
+  })
+
+  describe('spacing and radius (D5, comp B)', () => {
+    const css = () => readFileSync(join(ROOT, 'src', 'tokens.css'), 'utf8')
+
+    it('puts the fluid spacings in Tailwind\'s theme as clamps, with no tier switching', () => {
+      expect(css()).toMatch(/--spacing-gutter-x: clamp\(20px, 5vw, 80px\);/)
+      expect(css()).toMatch(/--spacing-section-y: clamp\(80px, 10vw, 160px\);/)
+      expect(css()).not.toMatch(/--spacing-gutter-x: var\(--spacing-gutter-x-/)
+    })
+
+    it('evaluates each fluid spacing at the three tiers for code', () => {
+      expect(tokens.spacing.sectionY).toEqual({ css: 'var(--spacing-section-y)', mobile: '80px', tablet: '80px', desktop: '128px' })
+      expect(defaults['--spacing-gutter-x-mobile']).toBe('20px')
+    })
+
+    it('rounds a button by 6 px and a panel by 10 px', () => {
+      expect(css()).toMatch(/--radius-md: 6px;/)
+      expect(css()).toMatch(/--radius-lg: 10px;/)
     })
   })
 

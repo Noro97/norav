@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_THEME, deriveThemeTokens, themeSchema } from '../theme'
+import { DEFAULT_THEME, contrastRatio, deriveThemeTokens, themeSchema } from '../theme'
+
+// D5, the owner's pick of 2026-12-13: comp B, "Night portrait".
+const NIGHT = { accent: '#FF6A4D', secondary: '#6FD08C', background: '#0F131E' }
+// The palette version 31 to 40 published (D5 of 2026-11-22).
+const GREEN_ON_NAVY = { accent: '#338316', secondary: '#C32C14', background: '#010123' }
 
 describe('the palette', () => {
   it('paints the accent exactly as given', () => {
@@ -9,11 +14,12 @@ describe('the palette', () => {
     expect(tokens['--color-background']).toBe('#080b16')
   })
 
-  it('keeps the shipped palette shipping', () => {
+  it('ships the night portrait', () => {
+    expect(DEFAULT_THEME).toEqual(NIGHT)
     const tokens = deriveThemeTokens(DEFAULT_THEME)
-    expect(tokens['--color-crimson-500']).toBe('#338316')
-    expect(tokens['--color-background']).toBe('#010123')
-    expect(tokens['--color-foreground']).toBe('#e0e0e0')
+    expect(tokens['--color-crimson-500']).toBe('#FF6A4D')
+    expect(tokens['--color-background']).toBe('#0F131E')
+    expect(tokens['--color-foreground']).toBe('#f1eee8')
   })
 
   it('derives a scale that darkens in one direction', () => {
@@ -32,13 +38,21 @@ describe('the palette', () => {
   it('flips the text tones when the background is light', () => {
     const dark = deriveThemeTokens({ accent: '#B51A2B', secondary: '#22d3ee', background: '#0a0a1a' })
     const light = deriveThemeTokens({ accent: '#B51A2B', secondary: '#22d3ee', background: '#f7f7fb' })
-    expect(dark['--color-foreground']).toBe('#e0e0e0')
+    expect(dark['--color-foreground']).toBe('#f1eee8')
     expect(light['--color-foreground']).toBe('#14141c')
-    expect(dark['--color-border']).toContain('255, 255, 255')
+    expect(dark['--color-border']).toContain('241, 238, 232')
     expect(light['--color-border']).toContain('0, 0, 0')
     // The pole the neutral alphas mix from flips with them.
-    expect(dark['--color-ink']).toBe('#ffffff')
+    expect(dark['--color-ink']).toBe('#f1eee8')
     expect(light['--color-ink']).toBe('#000000')
+  })
+
+  it('keeps the surfaces a light ground had before comp B', () => {
+    // Comp B's step and drift are for a dark ground; a light one keeps its own.
+    const light = deriveThemeTokens({ accent: '#B51A2B', secondary: '#22d3ee', background: '#f7f7fb' })
+    expect(light['--color-card']).toBe('#f4f4fa')
+    expect(light['--color-secondary']).toBe('#e5e5ee')
+    expect(light['--color-muted']).toBe('#e5e5ee')
   })
 
   it('refuses anything that is not a six-digit hex', () => {
@@ -74,5 +88,83 @@ describe('the second accent', () => {
     // "Delayed" must stay red even on a green-accented site.
     expect(green['--color-danger']).toBe(red['--color-danger'])
     expect(green['--color-success']).toBe('#22c55e')
+  })
+})
+
+describe('the night portrait gives comp B', () => {
+  const t = deriveThemeTokens(NIGHT)
+
+  it('sets text in the ink and the secondary ink', () => {
+    expect(t['--color-foreground']).toBe('#f1eee8')
+    expect(t['--color-card-foreground']).toBe('#f1eee8')
+    expect(t['--color-muted-foreground']).toBe('#a7abb8')
+  })
+
+  it('raises a panel to #171C2A', () => {
+    expect(t['--color-muted']).toBe('#171c2a')
+    expect(t['--color-secondary']).toBe('#171c2a')
+  })
+
+  it('mixes the hairlines and every neutral alpha from the ink', () => {
+    expect(t['--color-ink']).toBe('#f1eee8')
+    expect(t['--color-border']).toBe('rgba(241, 238, 232, 0.08)')
+    expect(t['--color-input']).toBe('rgba(241, 238, 232, 0.06)')
+  })
+
+  it('labels the coral in the ground, not in white', () => {
+    expect(t['--color-primary-foreground']).toBe('#0F131E')
+    expect(t['--color-accent-foreground']).toBe('#0F131E')
+    expect(contrastRatio('#FF6A4D', '#0F131E')).toBeCloseTo(6.55, 2)
+    expect(contrastRatio('#FF6A4D', '#ffffff')).toBeCloseTo(2.83, 2)
+  })
+
+  it('keeps every text tone over 4.5:1 on the ground and the raised panel', () => {
+    for (const surface of [t['--color-background']!, t['--color-muted']!]) {
+      for (const text of [t['--color-foreground']!, t['--color-muted-foreground']!, t['--color-crimson-400']!, t['--color-crimson-500']!]) {
+        expect(contrastRatio(text, surface), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+})
+
+describe('green on navy, the palette before it, stays AA', () => {
+  const t = deriveThemeTokens(GREEN_ON_NAVY)
+
+  it('keeps white on the green button, the better of the two labels', () => {
+    expect(t['--color-primary-foreground']).toBe('#ffffff')
+    expect(contrastRatio('#338316', '#ffffff')).toBeCloseTo(4.77, 2)
+    expect(contrastRatio('#338316', '#010123')).toBeLessThan(4.77)
+  })
+
+  it('keeps the text tones over 4.5:1 on the ground and the raised panel', () => {
+    for (const surface of [t['--color-background']!, t['--color-muted']!]) {
+      for (const text of [t['--color-foreground']!, t['--color-muted-foreground']!, t['--color-crimson-400']!]) {
+        expect(contrastRatio(text, surface), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+})
+
+describe('the label on the accent', () => {
+  it('is whichever of white and the ground reads better on a dark theme', () => {
+    for (const accent of ['#FF6A4D', '#338316', '#22d3ee', '#B51A2B', '#eab308', '#2563eb']) {
+      const t = deriveThemeTokens({ accent, secondary: '#6FD08C', background: '#0F131E' })
+      const best = Math.max(contrastRatio(accent, '#ffffff'), contrastRatio(accent, '#0F131E'))
+      expect(contrastRatio(accent, t['--color-primary-foreground']!), accent).toBeCloseTo(best, 5)
+    }
+  })
+
+  it('is whichever of white and near-black reads better on a light theme', () => {
+    const t = deriveThemeTokens({ accent: '#FF6A4D', secondary: '#6FD08C', background: '#f7f7fb' })
+    expect(t['--color-primary-foreground']).toBe('#14141c')
+  })
+})
+
+describe('contrastRatio', () => {
+  it('is the WCAG 2 ratio, the same either way round', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5)
+    expect(contrastRatio('#F1EEE8', '#0F131E')).toBeCloseTo(16.02, 2)
+    expect(contrastRatio('#0F131E', '#A7ABB8')).toBeCloseTo(8.09, 2)
+    expect(contrastRatio('#6FD08C', '#0F131E')).toBeCloseTo(9.78, 2)
   })
 })

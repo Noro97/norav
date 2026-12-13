@@ -161,10 +161,10 @@ function formatExpiry(value: string): string {
  */
 function burstColours(): string[] {
   return [
-    readToken('--color-crimson-500', '#338316'),
-    readToken('--color-crimson-400', '#5edc30'),
-    readToken('--color-crimson-700', '#1f3e15'),
-    readToken('--color-crimson-300', '#b0e19e'),
+    readToken('--color-crimson-500', '#FF6A4D'),
+    readToken('--color-crimson-400', '#f0a495'),
+    readToken('--color-crimson-700', '#b21d00'),
+    readToken('--color-crimson-300', '#f7cfc8'),
   ]
 }
 

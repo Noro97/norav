@@ -14,23 +14,24 @@ import { z } from 'zod'
 
 const hex = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, 'Use a six-digit hex colour, like #338316')
+  .regex(/^#[0-9a-fA-F]{6}$/, 'Use a six-digit hex colour, like #FF6A4D')
 
 export const themeSchema = z.object({
   accent: hex,
   // Defaulted rather than required: a palette saved before the second accent
   // existed should gain one, not fail validation and lose the accent its owner
   // already chose.
-  secondary: hex.default('#C32C14'),
+  secondary: hex.default('#6FD08C'),
   background: hex,
 })
 
 export type Theme = z.infer<typeof themeSchema>
 
+/** D5: comp B, "Night portrait" — the photo's own ground, coral for actions, green for live states. */
 export const DEFAULT_THEME: Theme = {
-  accent: '#338316',
-  secondary: '#C32C14',
-  background: '#010123',
+  accent: '#FF6A4D',
+  secondary: '#6FD08C',
+  background: '#0F131E',
 }
 
 // ---------------------------------------------------------------------------
@@ -79,13 +80,19 @@ function hslToHex({ h, s, l }: Hsl): string {
   return `#${f(0)}${f(8)}${f(4)}`
 }
 
-/** Relative luminance, for deciding whether text on this colour should be light. */
+/** Relative luminance, as WCAG 2 defines it. */
 function luminance(value: string): number {
   const channel = (i: number) => {
     const c = parseInt(value.slice(1 + i * 2, 3 + i * 2), 16) / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   }
   return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2)
+}
+
+/** The WCAG 2 contrast ratio between two six-digit hex colours, from 1 to 21. */
+export function contrastRatio(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
 }
 
 /**
@@ -150,6 +157,19 @@ function anchor(l: number, accentL: number): number {
     : accentL + ((l - pivot) / (1 - pivot)) * (1 - accentL)
 }
 
+/** D5's ink: text, and the pole of every neutral alpha, on a dark ground. */
+const INK = '#f1eee8'
+
+/**
+ * How far the raised surface (a panel, the terminal) steps from the ground, and how fast a surface
+ * drifts toward neutral as it steps. The dark pair reproduces comp B's raised panel, #171C2A on
+ * #0F131E (D5); a light ground keeps the step it had before.
+ */
+const SURFACE = { dark: { raised: 0.039, drift: 3.1 }, light: { raised: 0.06, drift: 5.6 } }
+
+const rgbList = (value: string) =>
+  [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).join(', ')
+
 export type ThemeTokens = Record<string, string>
 
 /**
@@ -188,18 +208,16 @@ export function deriveThemeTokens(theme: Theme): ThemeTokens {
 
   Object.assign(tokens, SEMANTIC)
 
-  const accentBase = theme.accent
-
   // Surfaces step away from the background rather than toward a fixed grey, so
   // a blue background gets blue-tinted cards instead of neutral ones.
+  const surface = isDark ? SURFACE.dark : SURFACE.light
   const lift = (amount: number) =>
     hslToHex({
       h: background.h,
       // Surfaces also drift toward neutral as they rise. Holding saturation
       // constant instead keeps every layer the same vivid hue, and the page
       // reads flat — the panels stop separating from the page behind them.
-      // The rate reproduces the two hand-tuned surfaces of the original theme.
-      s: background.s * Math.max(0, 1 - amount * 5.6),
+      s: background.s * Math.max(0, 1 - amount * surface.drift),
       l: isDark
         ? Math.min(1, background.l + amount)
         : Math.max(0, background.l - amount),
@@ -207,29 +225,38 @@ export function deriveThemeTokens(theme: Theme): ThemeTokens {
 
   tokens['--color-background'] = theme.background
   tokens['--color-card'] = lift(0.008)
-  tokens['--color-secondary'] = lift(0.06)
-  tokens['--color-muted'] = lift(0.06)
+  tokens['--color-secondary'] = lift(surface.raised)
+  tokens['--color-muted'] = lift(surface.raised)
 
-  const text = isDark ? '#e0e0e0' : '#14141c'
-  const textMuted = isDark ? '#888888' : '#5c5c6b'
+  // On a dark ground the text is D5's ink, a warm paper white, and the
+  // secondary ink is a grey in the ground's own hue, so it belongs to the page
+  // it sits on. Both are comp B's values on its ground, and clear 7:1 on it.
+  const text = isDark ? INK : '#14141c'
+  const textMuted = isDark ? hslToHex({ h: background.h, s: background.s * 0.32, l: 0.6875 }) : '#5c5c6b'
   tokens['--color-foreground'] = text
   tokens['--color-card-foreground'] = text
   tokens['--color-secondary-foreground'] = text
   tokens['--color-muted-foreground'] = textMuted
 
+  const accentBase = theme.accent
   tokens['--color-primary'] = accentBase
   tokens['--color-accent'] = accentBase
   tokens['--color-ring'] = accentBase
-  tokens['--color-primary-foreground'] = luminance(accentBase) > 0.4 ? '#14141c' : '#ffffff'
+  // The label on the accent is whichever of white and the dark pole reads
+  // better on it. A luminance threshold put white on coral, 2.83:1; the ground
+  // reads 6.55:1 there, and white still wins on the green before it (4.77:1).
+  const dark = isDark ? theme.background : '#14141c'
+  tokens['--color-primary-foreground'] =
+    contrastRatio(accentBase, '#ffffff') >= contrastRatio(accentBase, dark) ? '#ffffff' : dark
   tokens['--color-accent-foreground'] = tokens['--color-primary-foreground']
 
-  const line = isDark ? '255, 255, 255' : '0, 0, 0'
+  const line = isDark ? rgbList(INK) : '0, 0, 0'
   tokens['--color-border'] = `rgba(${line}, 0.08)`
   tokens['--color-input'] = `rgba(${line}, 0.06)`
   // The pole every neutral alpha on the site is mixed from — `ink/40` is 40%
-  // text, `ink/[0.03]` a surface tint. White on a dark background, black on a
-  // light one; the components no longer say which.
-  tokens['--color-ink'] = isDark ? '#ffffff' : '#000000'
+  // text, `ink/[0.03]` a surface tint. The ink on a dark background, black on
+  // a light one; the components no longer say which.
+  tokens['--color-ink'] = isDark ? INK : '#000000'
 
   return tokens
 }

@@ -62,7 +62,7 @@ export function Stack({ blockId }: BlockComponentProps) {
           {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
           <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</h2>
           {content.description && (
-            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[60ch]">{content.description}</p>
+            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em]">{content.description}</p>
           )}
         </div>
 

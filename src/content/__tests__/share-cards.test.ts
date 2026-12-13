@@ -23,7 +23,7 @@ describe('share cards', () => {
   })
 
   it('takes its colours from the published theme, and D5’s without one', () => {
-    expect(paletteOf()).toEqual({ background: '#010123', ink: '#ffffff', accent: '#338316' })
+    expect(paletteOf()).toEqual({ background: '#0F131E', ink: '#F1EEE8', accent: '#FF6A4D' })
     expect(paletteOf({ '--color-background': '#000000', '--color-crimson-500': '#b51a2b' })).toMatchObject({
       background: '#000000',
       accent: '#b51a2b',

@@ -81,7 +81,7 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
           {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
           <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</h2>
           {content.description && (
-            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[60ch]">{content.description}</p>
+            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em]">{content.description}</p>
           )}
         </div>
 
@@ -107,12 +107,12 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
                     <span className="font-normal text-tertiary-ink/70"> · {role.role}</span>
                   </h3>
                   {role.description && (
-                    <p className="mt-2 text-body-regular text-tertiary-ink/70 max-w-[62ch] leading-relaxed">
+                    <p className="mt-2 text-body-regular text-tertiary-ink/70 max-w-[35.96em] leading-relaxed">
                       {role.description}
                     </p>
                   )}
                   {!compact && role.achievements.length > 0 && (
-                    <ul className="mt-4 space-y-2 max-w-[62ch]">
+                    <ul className="mt-4 space-y-2 max-w-[35.96em]">
                       {role.achievements.map((achievement, index) => (
                         <li key={index} className="flex gap-3 text-body-small text-tertiary-ink/80 leading-relaxed">
                           <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-tertiary-ink/40" />

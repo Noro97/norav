@@ -17,36 +17,47 @@ derives the palette the tokens alias — see
 
 ## Colour
 
+D5's palette is comp B's, "Night portrait": a warm off-white on the photo's own
+dark ground, coral for actions and nothing else, green for the open-to-work dot.
+Nothing glows. These are the values the CMS derives from the three colours the
+owner saves, and the values the tokens fall back to.
+
 ### The three roles
 
 | Role | Token | Default | What it is for |
 | --- | --- | --- | --- |
-| **Primary** | `primary-{50…900}`, `primary-fg` | `#338316` at 500 (the CMS accent) | The brand, and the one colour of emphasis on a view: the active nav item, the primary button, the highlighted word in a heading, the glow behind a card, the section eyebrow. Once per view. |
-| **Secondary** | `secondary-{50…900}` | `#C32C14` at 500 (the CMS second accent) | The supporting accent: the case studies and the interactive widgets, a second thing that wants attention beside a primary one. Also the *categorical* colour — a tag, a chart series, a node type, a syntax token — where the old code reached for a random Tailwind hue. |
-| **Tertiary** | `tertiary-bg` · `tertiary-card` · `tertiary-raised` · `tertiary-fg` · `tertiary-muted` · `tertiary-line` · `tertiary-line-soft` · `tertiary-ink` · `tertiary-shade` | derived from the CMS background (`#010123`) | The neutral role: every surface, every hairline, every tone of text that is not an accent, every disabled state. Named by what it is for, not by a step, because the same name is white on a dark theme and black on a light one. |
+| **Primary** | `primary-{50…900}`, `primary-fg` | coral `#FF6A4D` at 500 (the CMS accent), 6.55:1 on the ground | Actions: the primary button, a link that does something, the focus ring, the active nav item. D5 keeps it off decoration, so no glow, no tinted card, no coloured word in a heading. The eyebrows and glows that still paint in it go as S26–S29 rebuild their sections. |
+| **Secondary** | `secondary-{50…900}` | green `#6FD08C` at 500 (the CMS second accent), 9.78:1 | The open-to-work dot, and a live state in a widget. Also the *categorical* colour: a tag, a chart series, a node type, a syntax token, where the old code reached for a random Tailwind hue. |
+| **Tertiary** | `tertiary-bg` · `tertiary-card` · `tertiary-raised` · `tertiary-fg` · `tertiary-muted` · `tertiary-line` · `tertiary-line-soft` · `tertiary-ink` · `tertiary-shade` | derived from the CMS background, `#0F131E` | The neutral role: every surface, every hairline, every tone of text that is not an accent, every disabled state. Named by what it is for, not by a step, because the same name is light on a dark theme and dark on a light one. |
 
 Each accent role is a ten-step scale, 500 being the colour the owner typed in
 the CMS and the rest a ramp derived from it. Steps to reach for:
 
 | Step | Use |
 | --- | --- |
-| 300 | a light tint of the accent on text — a number, a highlighted token |
-| 400 | accent text and icons on dark surfaces (the readable step) |
-| 500 | fills, borders, glows — the accent itself |
+| 300 | a light tint of the accent on text: a number, a highlighted token |
+| 400 | accent text and icons on dark surfaces (coral's reads 9.23:1 on the ground) |
+| 500 | fills, borders, the focus ring: the accent itself |
 | 700–900 | deep tints behind content (`from-primary-900/40`) |
+
+`primary-fg` is the label on a coral fill: the ground's own colour, 6.55:1,
+because white on coral reads 2.8. D5's hover, `#FF8A70`, is lighter than 500
+and has no step; the buttons S27 builds decide whether it becomes one. Until
+then `hover:bg-primary-600` darkens to `#FF2D04`, where the label still reads
+4.97.
 
 The tertiary names, from back to front:
 
 | Token | Default (dark) | Use |
 | --- | --- | --- |
-| `tertiary-bg` | `#010123` | the page |
-| `tertiary-card` | `#020226` | a card on it |
-| `tertiary-raised` | `#0c0c36` | a panel above that |
+| `tertiary-bg` | `#0F131E` | the page: the portrait's own background, so the photo stands in it with no frame |
+| `tertiary-card` | `#111521` | a card on it, a step up, and the well a picture or a schematic sits in: a schematic's nodes are `tertiary-raised`, so they stand a step above it. Black wells, right on the old near-black ground, read as holes in this one |
+| `tertiary-raised` | `#171C2A` | a panel: a case study's, the terminal |
 | `tertiary-line` | 8 % ink | hairline borders |
 | `tertiary-line-soft` | 6 % ink | input borders, dividers inside a card |
-| `tertiary-fg` | `#e0e0e0` | body text |
-| `tertiary-muted` | `#888888` | secondary text |
-| `tertiary-ink` | `#ffffff` | **the pole.** Every neutral alpha is mixed from it: `text-tertiary-ink/40` is 40 % text, `bg-tertiary-ink/[0.03]` a surface tint, `border-tertiary-ink/10` a hairline. On a light theme the same classes mix from black. |
+| `tertiary-fg` | `#F1EEE8` | body text, 16.02:1 |
+| `tertiary-muted` | `#A7ABB8` | secondary text, 8.09:1 |
+| `tertiary-ink` | `#F1EEE8` | **the pole**, a warm off-white rather than `#fff`. Every neutral alpha is mixed from it: `text-tertiary-ink/55` is the commonest text tone (5.5:1), `bg-tertiary-ink/[0.03]` a surface tint, `border-tertiary-ink/10` a hairline. `/50` is the faintest that reads, 4.7:1; below it is decoration only. On a light theme the same classes mix from black. |
 | `tertiary-shade` | `#000000` | the other pole, and it does not flip: modal scrims, code panels, anything that must be dark on any theme. |
 
 ### Status — the one set outside the roles
@@ -61,31 +72,31 @@ The tertiary names, from back to front:
 These carry meaning, not brand: a delayed shipment is red whatever accent the
 owner chose. They are for **state a reader has to read correctly** and for
 nothing else. A window-chrome dot, a category tint, a diagram node, a syntax
-token, a star icon — none of these is a state, and all of them were status
-colours before this pass. They are roles now.
+token, a star icon: none of these is a state, and all of them are roles.
 
-> The brief for this pass asked for exactly three colours. Status is kept as a
-> deliberate, fenced exception because collapsing it into the roles would make
-> a shipment table lie — "Delayed" in the brand colour reads as emphasis, not
-> as a problem. Four tokens, one job, never decoration.
+> Status is kept as a deliberate, fenced exception because collapsing it into
+> the roles would make a shipment table lie: "Delayed" in the brand colour
+> reads as emphasis, not as a problem. Four tokens, one job, never decoration.
 
 ### What is not a colour
 
 Two kinds of hex are allowed to remain in a component, each behind an
 `eslint-disable` comment that says why:
 
-- **Third-party brand marks** — GitHub, LinkedIn and Telegram icons in their
+- **Third-party brand marks**: GitHub, LinkedIn and Telegram icons in their
   own colours, the "open in Telegram" button. `AboutHero.tsx`, `ProofWidget.tsx`.
-- **Content** — the five garment colours a product comes in. `AIMerchWidget.tsx`.
+- **Content**: the five garment colours a product comes in. `AIMerchWidget.tsx`.
 
 A `readToken('--color-…', '#fallback')` call is not a hex in a component: the
 fallback is the token's own default, for the one render before the DOM exists.
+The favicon, `public/norav-logo.svg`, is artwork and keeps the colours it was
+drawn in.
 
 ### How a colour reaches the screen
 
 ```
 CMS: accent, secondary, background
-        │  deriveThemeTokens()  (packages/content-schema/src/theme.ts)
+        │  deriveThemeTokens()  (packages/content-schema/src/theme.ts), at publish
         ▼
 physical palette on :root      --color-crimson-*  --color-cyan-*  --color-background
                                --color-card  --color-foreground  --color-ink  …
@@ -98,11 +109,21 @@ utilities in components        bg-primary-500/10  text-tertiary-ink/40  …
 ```
 
 The physical names are an implementation detail. A snapshot published last
-year carries them, so they cannot change — and **no component uses them**.
-The roles are `@theme inline` aliases onto them, so a theme change in the CMS
-repaints every role without a component knowing. Tailwind's own palette is
-removed with `--color-*: initial`: `bg-emerald-500` and `text-white` do not
-compile here.
+year carries them, so they cannot change, which is why `crimson-*` holds the
+coral and `cyan-*` the green, and **no component uses them**. The roles are
+`@theme inline` aliases onto them, so a theme change in the CMS repaints every
+role without a component knowing. Tailwind's own palette is removed with
+`--color-*: initial`: `bg-emerald-500` and `text-white` do not compile here.
+
+On a dark ground the derivation gives comp B's table from any three colours.
+The ink is fixed at `#F1EEE8`. The secondary ink takes the ground's hue at a
+third of its saturation and 69 % lightness. The card and the raised panel lift
+the ground by 0.8 and 3.9 points of lightness, and hairlines are 8 % and 6 %
+ink. The label on an accent fill is whichever of white and the ground reads
+better on it: the ground on coral (6.55), white on the green of 0038 (4.77).
+`packages/content-schema/src/__tests__/theme.test.ts` checks the table for the
+pick's colours and for today's, and that every text tone clears 4.5:1 on the
+ground and on the raised panel. A light ground keeps the near-black ink and the surfaces it had.
 
 ## Typography
 
@@ -110,53 +131,128 @@ compile here.
 
 | Utility | Token | Face | For |
 | --- | --- | --- | --- |
-| `font-display` | `--font-display` | Inter Tight (900 only) | heading sizes |
-| `font-sans` | `--font-sans` | Inter | body — the default on `body` |
-| `font-mono` | `--font-mono` | JetBrains Mono | labels, numbers, code, anything tabular |
+| `font-display` | `--font-display` | Sofia Sans Extra Condensed | the name, headings, company names |
+| `font-sans` | `--font-sans` | Sofia Sans | text and UI, the default on `body` |
+| `font-mono` | `--font-mono` | JetBrains Mono | data and the terminal only: numbers, code, labels, anything tabular |
 
-Before this pass `font-mono` compiled to Tailwind's Menlo stack — the token was
-defined under a name Tailwind does not read — so 240 uses rendered in the
-system monospace while `.label-mono` and the SVG text rendered in JetBrains
-Mono. `font-display` compiled to nothing at all.
+All three are SIL OFL 1.1 and self-hosted. The two Sofias are variable fonts
+from `@fontsource-variable`, one file per script holding every weight: about
+40 KB of Latin each, and 25 KB of Cyrillic that a page fetches only where it
+draws Cyrillic. `src/styles/fonts.css` declares them by hand, and its header
+says why. An English page draws one Russian word, the footer's link to Russian,
+and that word alone fetched the 25 KB Cyrillic face and cost `/about` about
+150 ms of LCP in Lighthouse, so on a page that isn't Russian that link is set
+in the local face. JetBrains Mono keeps its static 400, 500 and 600. The share cards
+(`scripts/share-cards.mjs`) still draw in Inter and Inter Tight, because satori
+reads neither woff2 nor a variable font; they keep `@fontsource/inter*` until
+a static Sofia replaces them.
 
-**Fallback face (S23).** `--font-display` names `Inter Tight Fallback` second: a local Arial Bold (or Liberation Sans Bold) in `src/styles/fallback-fonts.css`, sized to Inter Tight 900 so a heading keeps its lines while the web font loads. The numbers were measured, not guessed. In Chrome, set the site's own headings in each face and compare their widths: Arial Bold needs `size-adjust: 99.5%` for Latin and `100.5%` for Cyrillic. The ascent and descent overrides are Inter Tight's own, 97% and 24%. To check a change, hold the face with `motion:check --hold inter-tight --hold-ms 3000` and compare the shifts with and without it. Localhost serves the font before the first paint, so a plain run shows nothing. `--font-sans` does the same for body text with `Inter Fallback`: Arial at 400 and 500, and Arial Bold at 600, sized 106.2%, 107.3% and 101.3%. Inter's 97% and 24% are divided by each size-adjust, because the overrides are scaled with it. Hold `/inter-` to check both families at once.
+**Fallback faces.** `--font-display` and `--font-sans` each name a local face
+second, in `src/styles/fallback-fonts.css`, sized so a line wraps where the web
+face will wrap it. The numbers were measured in Chrome, not guessed, in two
+passes. First every heading and paragraph of the published snapshot, in each
+language, set in the web face and in the local one, and the widths compared at
+each weight. Then the result itself: every route's first screen at 320, 375 and
+412 px laid out in the web faces and again in the fallbacks alone, with each
+size stepped through a range, keeping the value that left the fewest pages with
+anything moved. That pass moved two values, the display face at 800 in Latin
+(78.7 to 80.2 %, which the home page's H1 needed at 412 px) and the text face
+in Cyrillic (98.8 to 96.2 %).
+
+| Family | Local face | Latin | Cyrillic |
+| --- | --- | --- | --- |
+| `Sofia Sans Extra Condensed Fallback` | Arial Narrow Bold, or Liberation Sans Narrow Bold | 73.6 / 75.6 / 80.2 % at 600 / 700 / 800 | 74.7 / 76.6 / 79.7 % |
+| `Sofia Sans Extra Condensed Scaled Fallback` | Arial Bold, Liberation Sans Bold or Roboto Bold, where neither narrow face is installed | 60.7 / 62.4 / 66.2 % | 61.4 / 63 / 65.5 % |
+| `Sofia Sans Fallback` | Arial at 400–500, Arial Bold at 600–700, or Liberation Sans | 95.9 % and 90.2 % | 96.2 % and 93 % |
+
+Both Sofias are 90 % ascent and 30 % descent with no line gap, and each
+override is that divided by the face's size-adjust, because the overrides are
+scaled with it. Most Android phones, Windows without Office and GitHub's
+Linux runners have neither narrow face. There a full-width `system-ui` broke
+the hero's heading mid-word, and Lighthouse in CI read a CLS of 0.096 on `/ru/`
+when the face arrived. So a second fallback takes a regular bold every platform
+has and scales it down until its lines are as long as the display face's: the
+letters are smaller while the face loads, but the lines break in the same
+places. Laid out alone, it matched the narrow face on every route at 320, 375
+and 412 px. To check a change,
+hold the faces with `motion:check --hold sofia --hold-ms 3000`
+(`--hold sofia-sans-extra` for the display face alone) and compare the shifts.
+A plain run shows a swap too, even on localhost: the faces land about 45 ms in,
+after the first paint.
+
+S25's held run (`--hold sofia --hold-ms 3000`, all 26 routes at 320, 375 and
+412 px, plain and reduced, 156 views) failed none. 144 views moved nothing but
+the nav, by 0.0003 at most. Twelve moved because a single heading or paragraph
+wraps at a different word in the fallback than in the web face. That is a
+property of the string, and no one size fixes it:
+
+| Route | Width | Shift | What crosses a wrap |
+| --- | --- | --- | --- |
+| `/writing/baked-content` | 320, 375 | 0.023, 0.015 | the heading at 320 (it needs the display face at 79.6 % or less, and `/` needs 80.0 % or more), the excerpt at both |
+| `/ru/writing/baked-content` | 320, 375 | 0.021, 0.015 | the excerpt |
+| `/ru/work/proof` | 375 | 0.016 | one paragraph |
+| `/ru/demos/filtergraph` | 412 | 0.019 | the description |
+
+Plain, at 1024 px, `/` moved 0.005 and `/about` 0.010, again one paragraph
+each.
 
 ### Weights
 
-Four. `--font-weight-*: initial` removes the rest.
+Five. `--font-weight-*: initial` removes the rest.
 
 | Utility | Weight | Use |
 | --- | --- | --- |
 | `font-normal` | 400 | body |
-| `font-medium` | 500 | labels, emphasis inside body text |
-| `font-semibold` | 600 | UI — buttons, table cells, card titles at body sizes |
-| `font-black` | 900 | heading sizes, and the big mono numbers |
+| `font-medium` | 500 | nav, labels, emphasis inside body text |
+| `font-semibold` | 600 | UI and the role line; the H1 thesis |
+| `--font-weight-bold` | 700 | comp B's H2, H3 and buttons. A token, not yet a class: the lint refuses `font-bold` |
+| `font-black` | 800 | the name, company names, the headings that set it today, and the big mono numbers |
 
-There is no 700: it read as a second, softer headline next to the 900 display
-face. What was `font-bold` on a heading is `font-black`; on body text it is
-`font-semibold`.
+`font-black` is 800, not CSS's 900: it is the heaviest weight the site sets,
+and the name keeps `eslint.config.js` true. Nothing is set at 900. The lint
+still names four weights and refuses `font-bold`; how 700 reaches a heading
+(a weight class the owner adds to the lint, or the heading size carrying its
+own weight) is S26's to decide.
 
 ### Scale
 
-Fluid, `clamp()`-based, one leading and one tracking per size — tracking
-tightens and leading closes as the size grows, never one value for all.
+Fluid, `clamp()`-based, one leading and one tracking per size. The display
+sizes close to a leading under 1, because the extra-condensed face is tall and
+its caps leave room.
 
-| Utility | Size | Leading | Tracking | Family | Use |
+| Utility | Size | Leading | Tracking | Family, weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `text-heading-display` | 56 → 112 px | 0.98 | −0.03em | display | the hero name |
-| `text-heading-xlarge` | 44 → 80 px | 1.02 | −0.02em | display | a page title |
-| `text-heading-large` | 36 → 60 px | 1.05 | −0.015em | display | **the section heading** |
-| `text-heading-medium` | 28 → 44 px | 1.1 | −0.01em | display | a sub-heading, a big number |
-| `text-heading-small` | 22 → 30 px | 1.2 | −0.01em | display | a card title, a metric |
-| `text-body-large` | 17 → 20 px | 1.6 | 0 | sans | lead paragraphs |
-| `text-body-regular` | 16 px | 1.6 | 0 | sans | body |
-| `text-body-small` | 14 px | 1.55 | 0 | sans | dense UI, table cells |
-| `text-caption` | 12 px | 1.5 | 0 | sans | captions, badges |
+| `text-heading-display` | 68 → 160 px | 0.84 | −0.005em | display, 800, uppercase | the name |
+| `text-heading-xlarge` | 48 → 96 px | 0.9 | 0 | display | a page title |
+| `text-heading-large` | 40 → 72 px | 0.95 | 0 | display, 700 | **the section heading** |
+| `text-heading-company` | 40 → 60 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
+| `text-heading-thesis` | 36 → 56 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
+| `text-heading-medium` | 36 → 48 px | 0.95 | 0 | display, 700 | a case study's H3 |
+| `text-heading-small` | 28 px | 1 | 0 | display | a card title, a metric |
+| `text-body-large` | 20 px | 1.5 | 0.005em | sans | the role line, a lede |
+| `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a lede runs at most 46ch |
+| `text-body-small` | 15 px | 1.55 | 0.005em | sans | dense UI, table cells |
+| `text-caption` | 13 px | 1.5 | 0 | sans or mono | captions, badges, data |
 | `text-label` | 11.2 px | 1.4 | 0.2em | mono | see `type-label` |
 
-Heading sizes carry their own leading and tracking; do not add `leading-tight`
-or `tracking-tight` next to them — the migration stripped 30 of those.
-Tailwind's `text-xs…text-9xl` and any `text-[11px]` are removed and linted. Every size also exists as `--typography-<name>-font-size-{mobile,tablet,desktop}` — the same clamp evaluated at 375, 768 and 1280 px — for code that needs a number.
+The clamps are comp B's: the name is `clamp(4.25rem, 10.5vw, 10rem)`, a
+section heading `clamp(2.5rem, 5vw, 4.5rem)`, and each size reaches its
+ceiling between 1,410 and 1,560 px. On a phone the name takes
+`clamp(3.5rem, 19.5vw, 5.5rem)` instead, which the hero sets when S28 builds
+it. Heading sizes carry their own leading and tracking; do not add
+`leading-tight` or `tracking-tight` next to them.
+
+**Measures are in em, never ch.** `ch` is the width of the current face's
+zero, and the fallbacks' zeros are narrower: 14 % in the display face, 8 % in
+the text face. A `max-w-[60ch]` box is therefore narrower until the web face
+arrives, and its lines rewrap when it does. Write the measure in `em` at the
+web face's own ratio, which is the same width once the face has loaded and
+keeps it while the fallback stands in. 1ch is 0.58em of Sofia Sans at 400, and
+0.387, 0.398 and 0.416em of the display face at 600, 700 and 800. So comp B's
+46ch lede is `max-w-[26.68em]` and its 18ch thesis `max-w-[6.97em]`. Tailwind's `text-xs…text-9xl`
+and any `text-[11px]` are removed and linted. The TypeScript tokens give each
+heading's size at 375, 768 and 1280 px (`fontSizeAt`) for code that needs a
+number.
 
 ### Type roles
 
@@ -168,16 +264,16 @@ label-mono   type-label in primary-500 — the section eyebrow
 ```
 
 `type-label` replaced 71 copies of `font-mono text-xs uppercase tracking-wider`.
-Give it a tone: `type-label text-tertiary-ink/40` for a table header,
+Give it a tone: `type-label text-tertiary-ink/55` for a table header,
 `type-label text-secondary-400` for a badge on a widget.
 
 ### The imported kit
 
-The six sections kept from the portfolio project arrived with type in pixels of
-their own — a 66px section title, 700-weight headings, ten sizes under 16px. They
-were put on this scale when the stylesheet was ported, so
-`src/styles/portfolio-kit.css` never holds a pixel size: each one was mapped to a
-token by where it sits, a fixed size by its value and a `clamp()` by its ceiling.
+One section is kept from the portfolio project, Writing, and
+`src/styles/portfolio-kit.css` holds only its rules. Its type was put on this
+scale when the stylesheet was ported, so the file never holds a pixel size:
+each one was mapped to a token by where it sits, a fixed size by its value and
+a `clamp()` by its ceiling.
 
 | The kit wrote | It becomes |
 | --- | --- |
@@ -186,16 +282,14 @@ token by where it sits, a fixed size by its value and a `clamp()` by its ceiling
 | ≤ 14.5px | `--text-body-small` |
 | ≤ 16.5px | `--text-body-regular` |
 | ≤ 20.5px | `--text-body-large` |
-| ≤ 33px | `--text-heading-small` — a card title |
-| ≤ 45px | `--text-heading-medium` — a sub-heading, a big number |
-| ≤ 80px (its section titles) | `--text-heading-large` — the section heading |
-| ≤ 130px (its banner headlines) | `--text-heading-xlarge` — a page title |
-| past 130px | kept — the marquee's words and the letters behind a banner are decoration, not hierarchy |
+| ≤ 33px | `--text-heading-small`, a card title |
+| ≤ 45px | `--text-heading-medium`, a sub-heading |
+| ≤ 80px (its section titles) | `--text-heading-large`, the section heading |
+| ≤ 130px (its banner headlines) | `--text-heading-xlarge`, a page title |
 
-A heading size brings the heading's line-height, letter-spacing and the 900
-weight with it; 700 and 800 become 900 everywhere. The scale is fluid, so the
-mapped sizes are responsive on their own: the laptop scaler leaves them alone
-(it scales pixels), and `portfolio-kit-mobile.css` sets no type at all.
+Its headings are set at 800. The scale is fluid, so the mapped sizes are
+responsive on their own: the laptop scaler leaves them alone (it scales
+pixels), and `portfolio-kit-mobile.css` sets no type at all.
 `src/components/portfolio-kit/__tests__/type-scale.test.ts` fails if a re-sync
 puts a pixel size back.
 
@@ -203,30 +297,31 @@ puts a pixel size back.
 
 A 4 px base, with named steps for the gaps a design decides:
 `spacing-2xs` 4 · `xs` 8 · `sm` 12 · `md` 16 · `lg` 24 · `xl` 32 · `2xl` 48 ·
-`3xl` 64 · `4xl` 96 — as CSS variables and in the TypeScript tokens. In a
+`3xl` 64 · `4xl` 96, as CSS variables and in the TypeScript tokens. In a
 class, Tailwind's numeric scale (`gap-2`, `p-4`): the named steps are kept out
 of `@theme` on purpose, because `max-w-md` would resolve to `--spacing-md`
 ahead of the container scale.
 
-Four spacings change with the viewport and carry a value per tier:
+Four spacings grow with the viewport, each a clamp from comp B:
 
-| Token | mobile | tablet | desktop | Was |
+| Token | Clamp | 375 px | 1280 px | Use |
 | --- | --- | --- | --- | --- |
-| `spacing-gutter-x` | 24 | 40 | 64 | `px-6 md:px-16` — now `px-gutter-x` |
-| `spacing-section-y` | 80 | 96 | 96 | `py-24` |
-| `spacing-card-padding` | 24 | 32 | 32 | `p-6 md:p-8` |
-| `spacing-stack` | 32 | 40 | 48 | the gap under a heading |
+| `spacing-gutter-x` | `clamp(20px, 5vw, 80px)` | 20 | 64 | the page's side margins: `px-gutter-x` |
+| `spacing-section-y` | `clamp(80px, 10vw, 160px)` | 80 | 128 | the air between sections: `py-section-y` |
+| `spacing-card-padding` | `clamp(22px, 2.6vw, 36px)` | 22 | 33 | inside a card or a panel |
+| `spacing-stack` | `clamp(28px, 3.6vw, 48px)` | 28 | 46 | the gap under a heading |
 
-The live variable (`--spacing-gutter-x`, and the `px-gutter-x` utility) switches
-at the tier boundaries by itself; the `-mobile/-tablet/-desktop` tokens are the
-static values for code that needs one.
+The `-mobile/-tablet/-desktop` tokens are the same clamps evaluated at 375, 768
+and 1280 px, for code that needs a number. Comp B's content width, 1440 px,
+replaces `--container-content` (1280) when S26 builds the shell.
 
-Breakpoints are Tailwind's — `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — and
+Breakpoints are Tailwind's (`sm` 640, `md` 768, `lg` 1024, `xl` 1280), and
 the tiers are mobile (below `md`), tablet (`md` to `lg`), desktop (`lg` up).
 
-Radius: `rounded-full` for pills and dots, `rounded-lg` (12 px) for inputs and
-small tiles, `rounded-xl` (20 px) for icon wells, `rounded-2xl` (28 px) for
-cards.
+Radius: `rounded-full` for pills and dots, `rounded-md` (6 px) for a button,
+`rounded-lg` (10 px) for a panel, a screenshot, an input or a small tile,
+`rounded-xl` (20 px) for icon wells, `rounded-2xl` (28 px) for the cards
+S26–S29 have not rebuilt yet. Comp B's buttons are 50 px tall.
 
 ## Motion
 

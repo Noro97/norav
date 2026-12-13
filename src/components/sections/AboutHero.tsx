@@ -83,7 +83,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
           <h1 className="font-display text-heading-xlarge font-black text-tertiary-ink mt-3">{content.name}</h1>
           <p className="mt-3 text-body-large text-tertiary-ink/70">{content.role}</p>
 
-          <div className="mt-8 space-y-5 text-body-large text-tertiary-ink/80 leading-relaxed max-w-[62ch]">
+          <div className="mt-8 space-y-5 text-body-large text-tertiary-ink/80 leading-relaxed max-w-[35.96em]">
             <p className="text-tertiary-ink">
               {content.bio.lead.map((run, index) => (
                 <Fragment key={index}>

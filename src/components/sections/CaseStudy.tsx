@@ -150,7 +150,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
                     <h3 className="break-words text-body-regular font-semibold text-tertiary-ink md:text-body-large">
                       {decision.title}
                     </h3>
-                    <p className="mt-2 max-w-[68ch] whitespace-pre-line text-body-small leading-relaxed text-tertiary-ink/70 md:text-body-regular">
+                    <p className="mt-2 max-w-[39.44em] whitespace-pre-line text-body-small leading-relaxed text-tertiary-ink/70 md:text-body-regular">
                       {decision.body}
                     </p>
                   </div>

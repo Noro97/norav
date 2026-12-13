@@ -1,6 +1,6 @@
 /*
- * The stylesheet of the two sections kept from the portfolio kit, FAQ and Writing, cut down to the
- * rules they use. Edit it by hand, then re-run scripts/scale-portfolio-kit-for-laptop.mjs.
+ * The stylesheet of the one section kept from the portfolio kit, Writing, cut down to the rules
+ * it uses. Edit it by hand, then re-run scripts/scale-portfolio-kit-for-laptop.mjs.
  *
  * Every rule is scoped to `.pf-kit`, the wrapper KitFrame renders, and every keyframe
  * is prefixed `pfk-`, so nothing here reaches the rest of the site.
@@ -61,118 +61,15 @@
   font-size: var(--text-heading-large);
   margin: 0 0 56px 0;
   text-wrap: pretty;
-  font-weight: 900;
+  font-weight: 800;
   line-height: var(--text-heading-large--line-height);
   letter-spacing: var(--text-heading-large--letter-spacing);
 }
 .pf-kit .section-title em { font-style: italic; }
 .pf-kit .section-head { padding: 0 var(--kit-gutter); }
 
-/* ---------- NAV ---------- */
-
-/* ---------- NAV BURGER + MOBILE MENU ---------- */
-
-/* ---------- HERO ---------- */
-
-/* ---------- ORBITAL ---------- */
-
-/* ---------- SOCIAL PROOF ---------- */
-
-/* marquee strip */
-
-/* ---------- GALLERY ---------- */
-.pf-kit .card {
-  position: relative;
-  display: block;
-  background: var(--bg);
-  padding: 28px 28px 24px;
-  transition: background 300ms;
-  cursor: pointer;
-}
-.pf-kit .card:hover { background: var(--bg-2); }
-
-/* ---------- ABOUT / TESTIMONIALS ---------- */
-.pf-kit .about {
-  padding: 120px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-/* auto-play progress */
-
-/* ---------- CONTACT ---------- */
-.pf-kit .contact {
-  padding: 120px var(--kit-gutter);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-/* floating label field */
-.pf-kit .field { display: flex; flex-direction: column; position: relative; padding-top: 22px; }
-/* float label up on focus or when filled */
-
-/* error state */
-
-/* ok (valid) state */
-
-/* message field footer: error/check + char count */
-
-/* textarea: no resize handle, keep scrollable */
-/* pull the floating label above the textarea too */
-
-/* send spinner */
-
-/* ---------- FOOTER ---------- */
 .pf-kit .dot-sep { color: var(--fg-dim); }
-
-/* ---------- LIGHT MODE ---------- */
-
-/* ---------- SCROLL REVEAL ---------- */
-
-/* selection */
 .pf-kit ::selection { background: var(--accent); color: #1a1a1a; }
-
-/* ---------- MARQUEE ---------- */
-
-/* ---------- SERVICES ---------- */
-
-/* ---------- PROCESS ---------- */
-
-/* ---------- PRICING ---------- */
-.pf-kit .pricing {
-  padding: 120px 0 100px;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-/* ---------- PRESS ---------- */
-
-/* ---------- FAQ ---------- */
-
-/* ---------- CTA BANNER ---------- */
-
-/* ---------- STAT PILLS ---------- */
-
-/* ---------- MEDIA TILES ---------- */
-
-/* ---------- BENTO ---------- */
-
-/* typography cell */
-
-/* portrait cell */
-
-/* print cell */
-
-/* banners/decks/cards */
-
-/* ---------- MENTORSHIP ---------- */
-
-/* TIMELINE */
-
-/* TOOLS */
-
-/* COMPARE */
-
-/* AWARDS */
-
-/* REEL */
 
 /* WRITING */
 .pf-kit .writing { padding: 120px 0; border-bottom: 1px solid var(--line-soft); }
@@ -184,7 +81,7 @@
    A cover uploaded in the CMS has no size the page knows, so the box is the drawn one's 4:1 either way. */
 .pf-kit .post .post-cover { width: 100%; max-width: 760px; height: auto; aspect-ratio: 4 / 1; object-fit: cover; margin: 6px 0; border-radius: 8px; }
 .pf-kit .post-meta { font-family: var(--mono); font-size: var(--text-label); letter-spacing: 0.06em; color: var(--fg-muted); display: flex; gap: 8px; }
-.pf-kit .post :is(h2, h3) { font-family: var(--serif); font-size: var(--text-heading-small); margin: 0; font-weight: 900; line-height: var(--text-heading-small--line-height); letter-spacing: var(--text-heading-small--letter-spacing); }
+.pf-kit .post :is(h2, h3) { font-family: var(--serif); font-size: var(--text-heading-small); margin: 0; font-weight: 800; line-height: var(--text-heading-small--line-height); letter-spacing: var(--text-heading-small--letter-spacing); }
 .pf-kit .post p { color: var(--fg-muted); margin: 0; font-size: var(--text-body-small); flex: 1; text-wrap: pretty; }
 /* The accent's 400 step: small text in the accent itself misses 4.5:1 on the background. */
 .pf-kit .post-link { font-family: var(--mono); font-size: var(--text-caption); letter-spacing: 0.08em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; color: var(--color-primary-400); }
@@ -194,69 +91,3 @@
 @media (max-width: 900px) { .pf-kit .writing-grid { grid-template-columns: minmax(0, 1fr); } }
 /* Said in place of the cards while no post is published. */
 .pf-kit .writing-empty { margin: 0 var(--kit-gutter); padding: 48px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); color: var(--fg-muted); font-size: var(--text-body-regular); }
-
-/* FEED */
-
-/* BIG MARQUEE */
-
-/* BRIEF ASSISTANT */
-.pf-kit .brief { padding: 100px var(--kit-gutter) 80px; border-bottom: 1px solid var(--line-soft); }
-
-/* AGENT PLAN */
-
-/* COMMAND PALETTE TRIGGER */
-
-/* COMMAND PALETTE OVERLAY */
-
-/* MESSAGE DOCK */
-
-/* ANIMATED SUB */
-
-/* PRIORITY STACK */
-
-/* STICKY BOARD */
-
-/* SCRUB REEL */
-
-/* EXPANDING CARDS */
-
-/* LOGO WALL */
-
-/* COLOR PALETTE */
-.pf-kit .palette { padding: 100px 0; border-bottom: 1px solid var(--line-soft); }
-
-/* MAGNETIC CTA */
-
-/* TYPEWRITER */
-
-/* TILT CARDS */
-
-/* FLAP COUNTER */
-
-/* TYPE TESTER */
-
-/* CHAT TESTIMONIALS */
-
-/* KEYBOARD SHEET */
-
-/* SPOTLIGHT */
-
-/* IMAGE TRAIL */
-
-/* HORIZONTAL SHELF */
-
-/* SPINNING STICKER */
-
-/* NOW PLAYING */
-
-/* HOVER PREVIEW ROWS */
-
-/* GLITCH */
-
-/* CALENDAR */
-
-/* SCRATCH */
-.pf-kit .section-title {
-  font-weight: 900;
-}
-

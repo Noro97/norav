@@ -73,7 +73,7 @@ export function CaseStudyDetail({ type }: Props) {
                 className="detail-item grid gap-2 border-b border-tertiary-ink/15 py-6 md:grid-cols-12 md:gap-8"
               >
                 <h3 className="md:col-span-4 text-tertiary-ink font-semibold text-body-regular">{decision.title}</h3>
-                <p className="md:col-span-8 text-tertiary-ink/70 text-body-regular leading-relaxed max-w-[62ch]">
+                <p className="md:col-span-8 text-tertiary-ink/70 text-body-regular leading-relaxed max-w-[35.96em]">
                   {decision.body}
                 </p>
               </li>

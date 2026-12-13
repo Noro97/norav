@@ -6,8 +6,8 @@
  * The JSON is the only file a person edits. Both outputs land in src/ so the
  * site's `@norav/design-tokens` alias reaches them. The CSS is what the site's
  * stylesheet imports — the physical palette on :root, the Tailwind `@theme`
- * blocks, the intent aliases, the responsive variables and their media
- * queries. The TypeScript is the same tokens for a style object, a canvas or
+ * blocks, the intent aliases and the fluid spacings evaluated at each tier.
+ * The TypeScript is the same tokens for a style object, a canvas or
  * three.js: the `var(--…)` string to write, the variable name to read back
  * with `readToken`, and the default each resolves to when there is no DOM.
  *
@@ -102,23 +102,32 @@ function motionValue(token) {
 }
 
 // ---------------------------------------------------------------------------
-// Fluid type, evaluated
+// Fluid sizes, evaluated
 // ---------------------------------------------------------------------------
 
 const ROOT_PX = 16
 
-/** `clamp(2.25rem, 3vw + 1.25rem, 3.75rem)` at a viewport width, in px. A plain rem is itself. */
-function fontSizeAt(size, widthPx) {
-  const clamp = size.match(/^clamp\(\s*([\d.]+)rem,\s*([\d.]+)vw\s*\+\s*([\d.]+)rem,\s*([\d.]+)rem\s*\)$/)
-  if (!clamp) {
-    const rem = size.match(/^([\d.]+)rem$/)
-    if (!rem) throw new Error(`Cannot evaluate font size "${size}"`)
-    return Number(rem[1]) * ROOT_PX
-  }
-  const [, min, vw, rem, max] = clamp.map(Number)
-  const fluid = (vw / 100) * widthPx + rem * ROOT_PX
-  return Math.min(max * ROOT_PX, Math.max(min * ROOT_PX, fluid))
+/** `1.5rem` or `24px` in px. */
+function lengthPx(length) {
+  const match = length.trim().match(/^([\d.]+)(rem|px)$/)
+  if (!match) throw new Error(`Cannot evaluate length "${length}"`)
+  return Number(match[1]) * (match[2] === 'rem' ? ROOT_PX : 1)
 }
+
+/**
+ * A size at a viewport width, in px: `clamp(2.25rem, 3vw + 1.25rem, 3.75rem)`,
+ * `clamp(4.25rem, 10.5vw, 10rem)` or `clamp(20px, 5vw, 80px)`. A plain length is itself.
+ */
+function sizeAt(size, widthPx) {
+  const clamp = size.match(/^clamp\(\s*([\d.]+(?:rem|px)),\s*([\d.]+)vw(?:\s*\+\s*([\d.]+(?:rem|px)))?,\s*([\d.]+(?:rem|px))\s*\)$/)
+  if (!clamp) return lengthPx(size)
+  const [, min, vw, add, max] = clamp
+  const fluid = (Number(vw) / 100) * widthPx + (add ? lengthPx(add) : 0)
+  return Math.min(lengthPx(max), Math.max(lengthPx(min), fluid))
+}
+
+/** A spacing that grows with the viewport rather than stepping at the tiers. */
+const isFluid = (value) => typeof value === 'string' && value.startsWith('clamp(')
 
 const px = (n) => `${Math.round(n * 10) / 10}px`
 
@@ -178,14 +187,13 @@ function generateCss(tokens) {
     line(`  --breakpoint-${name}: ${t.$value};`)
   }
   line()
-  // Only the responsive spacings go through Tailwind. A named step in
+  // Only the fluid spacings go through Tailwind. A named step in
   // `--spacing-*` would be found by `max-w-md` and `w-xl` before Tailwind's
   // own container scale — `max-w-md` became 16px and every paragraph wrapped
   // one word per line. The static scale is on :root below, for CSS and code.
-  line('  /* Responsive spacing — the live variable; it switches at the tier boundaries further down. */')
+  line('  /* Fluid spacing — grows with the viewport between its two ends. */')
   for (const { path, token } of walk(tokens.spacing, ['spacing'])) {
-    if (typeof token.$value === 'string') continue
-    line(`  ${cssVar(path)}: ${token.$value.mobile};`)
+    if (isFluid(token.$value)) line(`  ${cssVar(path)}: ${token.$value};`)
   }
   line()
   for (const { path, token } of walk(tokens.radius, ['radius'])) {
@@ -231,45 +239,19 @@ function generateCss(tokens) {
     }
     line()
   }
-  line('  /* Typography, one property per token, plus the fluid size evaluated at each tier. */')
-  for (const { path, token } of typographyTokens(tokens)) {
-    const base = `--typography-${path.slice(1).join('-')}`
-    const v = token.$value
-    line(`  ${base}-font-family: var(${cssVar(aliasPath(v.fontFamily))});`)
-    line(`  ${base}-font-size: var(--text-${path.slice(1).join('-')});`)
-    line(`  ${base}-font-weight: ${resolve(tokens, v.fontWeight)};`)
-    line(`  ${base}-line-height: ${v.lineHeight};`)
-    line(`  ${base}-letter-spacing: ${v.letterSpacing};`)
-    if (v.textTransform) line(`  ${base}-text-transform: ${v.textTransform};`)
-    for (const [tier, width] of Object.entries(tiers)) {
-      line(`  ${base}-font-size-${tier}: ${px(fontSizeAt(v.fontSize, width))};`)
-    }
-  }
-  line()
   line('  /* Spacing. The named steps are for CSS and code; in a class use Tailwind\'s numeric scale (they would')
-  line('     shadow the container sizes in max-w-* if they went through @theme). Then the responsive ones, per tier. */')
+  line('     shadow the container sizes in max-w-* if they went through @theme). Then each fluid one at the tiers. */')
   for (const { path, token } of walk(tokens.spacing, ['spacing'])) {
-    if (typeof token.$value === 'string') line(`  ${cssVar(path)}: ${token.$value};`)
+    if (!isFluid(token.$value)) line(`  ${cssVar(path)}: ${token.$value};`)
   }
   for (const { path, token } of walk(tokens.spacing, ['spacing'])) {
-    if (typeof token.$value === 'string') continue
-    for (const [tier, value] of Object.entries(token.$value)) line(`  ${cssVar(path)}-${tier}: ${value};`)
+    if (!isFluid(token.$value)) continue
+    for (const [tier, width] of Object.entries(tiers)) line(`  ${cssVar(path)}-${tier}: ${px(sizeAt(token.$value, width))};`)
   }
   line('}')
   line()
 
-  // 5. The live responsive variables switch at the tier boundaries.
-  const responsive = [...walk(tokens.spacing, ['spacing'])].filter(({ token }) => typeof token.$value !== 'string')
-  for (const [tier, bp] of [['tablet', 'md'], ['desktop', 'lg']]) {
-    line(`@media (min-width: ${tokens.breakpoint[bp].$value}) {`)
-    line('  :root {')
-    for (const { path } of responsive) line(`    ${cssVar(path)}: var(${cssVar(path)}-${tier});`)
-    line('  }')
-    line('}')
-    line()
-  }
-
-  // 6. The label as a utility: the one type role that is more than a size.
+  // 5. The label as a utility: the one type role that is more than a size.
   const label = tokens.typography.label.$value
   line('/* A label: an eyebrow, a table header, a badge. No colour of its own — pair it with a tone. */')
   line('@utility type-label {')
@@ -352,20 +334,22 @@ function generateTs(tokens) {
       const name = p.slice(1).join('-')
       const v = token.$value
       const at = Object.entries(tiers)
-        .map(([tier, w]) => `${tier}: ${str(px(fontSizeAt(v.fontSize, w)))}`)
+        .map(([tier, w]) => `${tier}: ${str(px(sizeAt(v.fontSize, w)))}`)
         .join(', ')
       return `{ fontFamily: 'var(${cssVar(aliasPath(v.fontFamily))})', fontSize: 'var(--text-${name})', fontWeight: ${resolve(tokens, v.fontWeight)}, lineHeight: ${v.lineHeight}, letterSpacing: ${str(v.letterSpacing)}${v.textTransform ? `, textTransform: ${str(v.textTransform)}` : ''}, fontSizeAt: { ${at} } }`
     }
     if (category === 'breakpoint') return String(parseInt(token.$value, 10))
-    if (category === 'spacing' && typeof token.$value !== 'string') {
-      const v = token.$value
-      return `{ css: 'var(${cssVar(p)})', mobile: ${str(v.mobile)}, tablet: ${str(v.tablet)}, desktop: ${str(v.desktop)} }`
+    if (category === 'spacing' && isFluid(token.$value)) {
+      const at = Object.entries(tiers)
+        .map(([tier, w]) => `${tier}: ${str(px(sizeAt(token.$value, w)))}`)
+        .join(', ')
+      return `{ css: 'var(${cssVar(p)})', ${at} }`
     }
     return `'var(${cssVar(p)})'`
   }
   const leafName = (p, token) => {
     if (p[0] === 'breakpoint') return String(parseInt(token.$value, 10))
-    if (p[0] === 'typography' && !['font-family', 'font-weight'].includes(p[1])) return `'--typography-${p.slice(1).join('-')}'`
+    if (p[0] === 'typography' && !['font-family', 'font-weight'].includes(p[1])) return `'--text-${p.slice(1).join('-')}'`
     return `'${cssVar(p)}'`
   }
   emitTree('tokens', leafValue)
@@ -378,8 +362,8 @@ function generateTs(tokens) {
   }
   for (const { path, token } of walk(tokens.spacing, ['spacing'])) {
     const v = token.$value
-    if (typeof v === 'string') line(`  '${cssVar(path)}': ${str(v)},`)
-    else for (const [tier, value] of Object.entries(v)) line(`  '${cssVar(path)}-${tier}': ${str(value)},`)
+    if (!isFluid(v)) line(`  '${cssVar(path)}': ${str(v)},`)
+    else for (const [tier, width] of Object.entries(tiers)) line(`  '${cssVar(path)}-${tier}': ${str(px(sizeAt(v, width)))},`)
   }
   for (const { path, token } of walk(tokens.radius, ['radius'])) line(`  '${cssVar(path)}': ${str(token.$value)},`)
   for (const { path, token } of walk(tokens.motion, ['motion'])) line(`  '${cssVar(path)}': ${str(motionCss(token))},`)

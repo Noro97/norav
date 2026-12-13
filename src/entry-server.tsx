@@ -15,6 +15,7 @@ import { postCoverOf, postSeo, postsOf, WRITING_SLUG, type Post } from '@/conten
 import { postCover } from '@/content/post-cover'
 import { DEFAULT_LOCALE, hrefFor, PUBLISHED_LOCALES, readPath, SITE_SLUG } from '@/content/routing'
 import { profileOf } from '@/lib/profile'
+import { setServerTokens } from '@/content/theme'
 import type { Locale, Snapshot } from '@norav/content-schema'
 
 /**
@@ -63,7 +64,7 @@ function drawnCover(post: Post): Pick<PrerenderRoute, 'cover'> {
   const { src, width } = postCoverOf(post)
   if (!width) return {}
   const tokens = themeTokens()
-  const palette = { ink: tokens['--color-ink'] ?? '#ffffff', accent: tokens['--color-crimson-500'] ?? '#338316' }
+  const palette = { ink: tokens['--color-ink'] ?? '#F1EEE8', accent: tokens['--color-crimson-500'] ?? '#FF6A4D' }
   return { cover: { src, svg: postCover({ bodyHtml: post.bodyHtml, slug: post.slug, palette }) } }
 }
 
@@ -113,6 +114,7 @@ export function themeTokens(): Record<string, string> {
 
 export async function renderRoute(path: string): Promise<string> {
   const { locale } = readPath(path)
+  setServerTokens(themeTokens())
   // The browser sets the language before it hydrates (main.tsx); the server does it per page.
   // A section loads its strings only the first time it's placed, and this process renders
   // every language in turn, so each page's strings are loaded here rather than left to it.
