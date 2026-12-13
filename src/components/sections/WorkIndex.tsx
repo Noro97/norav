@@ -8,7 +8,7 @@ import { specFor } from '@/diagrams/specs'
 import { useHoverClip, type HoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { WorkCards } from './WorkCards'
+import { ListLine, WorkCards } from './WorkCards'
 import { clipFor, type WorkClip } from './workClips'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
@@ -80,6 +80,7 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
         ) : (
           list
         )}
+        <ListLine content={content} />
       </div>
     </section>
   )

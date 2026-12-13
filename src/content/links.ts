@@ -5,6 +5,27 @@ import { hrefFor } from './routing'
 const LINK_FIELD = /href$/i
 
 /**
+ * One link, resolved the way every content link is (below). A setting that holds a link,
+ * which `useBlock` doesn't resolve, goes through this, so it gets the page's language too.
+ */
+export function resolveLink(
+  value: string,
+  anchorPages: ReadonlyMap<string, string>,
+  pageSlugs: ReadonlySet<string>,
+  locale: Locale,
+): string {
+  if (value.startsWith('#') && value.length > 1) {
+    const page = anchorPages.get(value.slice(1))
+    return page ? hrefFor(page, locale) : value
+  }
+  if (value.startsWith('/') && !value.startsWith('//')) {
+    const slug = value.slice(1).replace(/\/$/, '')
+    if (pageSlugs.has(slug)) return hrefFor(slug, locale)
+  }
+  return value
+}
+
+/**
  * Turns the links in a block's content into routes.
  *
  * Content written while the site was one long page links to sections by hash —
@@ -20,17 +41,7 @@ export function resolveContentLinks<T>(
   pageSlugs: ReadonlySet<string>,
   locale: Locale,
 ): T {
-  const link = (value: string): string => {
-    if (value.startsWith('#') && value.length > 1) {
-      const page = anchorPages.get(value.slice(1))
-      return page ? hrefFor(page, locale) : value
-    }
-    if (value.startsWith('/') && !value.startsWith('//')) {
-      const slug = value.slice(1).replace(/\/$/, '')
-      if (pageSlugs.has(slug)) return hrefFor(slug, locale)
-    }
-    return value
-  }
+  const link = (value: string) => resolveLink(value, anchorPages, pageSlugs, locale)
 
   const walk = (node: unknown, key?: string): unknown => {
     if (typeof node === 'string') return key && LINK_FIELD.test(key) ? link(node) : node

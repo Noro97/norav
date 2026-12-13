@@ -260,4 +260,31 @@ describe('WorkIndex', () => {
       expect(screen.getByRole('link')).toHaveTextContent('Later')
     })
   })
+
+  describe('the line under the list (S29)', () => {
+    const withLine = (layout: string, line: Record<string, unknown>) => {
+      const base = list(['demos/nexusroute'])
+      useBlock.mockReturnValue({ ...base, settings: { layout }, content: { ...base.content, ...line } })
+    }
+
+    it.each(['rows', 'cards'])('links elsewhere after the last page, drawn as %s', (layout) => {
+      withLine(layout, { linkLabel: 'Four demos you can run in the browser', linkHref: '/work' })
+      renderList()
+      const links = screen.getAllByRole('link')
+      const line = links[links.length - 1]!
+      expect(line).toHaveAccessibleName('Four demos you can run in the browser')
+      expect(line).toHaveAttribute('href', '/work')
+      expect(screen.getByRole('list').contains(line)).toBe(false)
+    })
+
+    it.each([
+      ['no words', { linkHref: '/work' }],
+      ['no link', { linkLabel: 'Four demos you can run in the browser' }],
+      ['a cleared link', { linkLabel: 'Four demos you can run in the browser', linkHref: '' }],
+    ])('draws no line for %s, as every list before 0053', (_name, line) => {
+      withLine('cards', line)
+      renderList()
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+    })
+  })
 })

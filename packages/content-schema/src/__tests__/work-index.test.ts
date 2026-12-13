@@ -80,3 +80,53 @@ describe('work list (S28)', () => {
     })
   })
 })
+
+describe('work list: a line under it that links elsewhere (S29)', () => {
+  const contentOf = (extra: Record<string, unknown>) => validateBlockContent('work_index', { ...list([{ page: 'work/proof' }]), ...extra })
+
+  it('is absent from a list saved before the fields, so publish adds nothing to it', () => {
+    const result = contentOf({})
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.data).not.toHaveProperty('linkLabel')
+      expect(result.data).not.toHaveProperty('linkHref')
+    }
+  })
+
+  it.each([
+    ['/work', 'a page of this site'],
+    ['/work/', 'a page with its trailing slash'],
+    ['https://github.com/Noro97', 'a full address'],
+    ['#demos', "a section's anchor, which the site turns into its page"],
+    ['', "a field the admin saves cleared, which means no line"],
+  ])('takes the link %s, %s', (linkHref) => {
+    const result = contentOf({ linkLabel: 'Four demos you can run in the browser', linkHref })
+    expect(result.ok && (result.data as WorkIndexContent).linkHref).toBe(linkHref)
+  })
+
+  it.each([
+    ['//example.com', 'a path that names another host'],
+    ['/\\example.com', 'a backslash a browser reads as a slash'],
+    ['/\t/example.com', 'a tab a browser drops'],
+    ['javascript:alert(1)', 'a script'],
+    ['data:text/html,<p>x</p>', 'a page made of the link itself'],
+    ['http://example.com', 'an address that isn’t https'],
+    ['work', 'a relative path'],
+    ['#', 'an anchor with no name'],
+  ])('refuses the link %s, %s', (linkHref) => {
+    expect(contentOf({ linkLabel: 'More', linkHref })).toMatchObject({
+      ok: false,
+      issues: [expect.objectContaining({ path: 'linkHref' })],
+    })
+  })
+
+  it('keeps the words short enough for one line', () => {
+    expect(contentOf({ linkLabel: 'x'.repeat(81), linkHref: '/work' })).toMatchObject({ ok: false })
+  })
+
+  it('edits the words per language and the link once for every language', () => {
+    expect(workIndexBlock.form.find((field) => field.field === 'linkLabel')).toMatchObject({ control: 'text' })
+    expect(workIndexBlock.form.find((field) => field.field === 'linkLabel')?.localized).not.toBe(false)
+    expect(workIndexBlock.form.find((field) => field.field === 'linkHref')).toMatchObject({ control: 'text', localized: false })
+  })
+})

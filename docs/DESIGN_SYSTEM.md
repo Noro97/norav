@@ -382,6 +382,30 @@ dozen responsive classes. The default photo has a copy 360 px wide beside it
 (`norayr-avetisyan.360w.webp`), named in its `srcset`; a test reads both files'
 widths. The box sizes the picture, so it carries no `width` or `height`.
 
+**Below the case studies** (S29) the home page reads as comp B, with comp A's
+claims. None of these sections has an eyebrow: the heading says what it is.
+
+- **The claims** (`ImpactStrip.tsx`) are the numbers as sentences in the
+  display face at `text-heading-thesis`: the number at 900, what it counts,
+  and the source in mono `text-caption`, raised to the line's top beside the
+  last word. Below 640 px the source takes its own line (`.claim-source`).
+  A claim that names its proof keeps the proof line (Proof and time).
+- **The roles** (`experience/RoleColumns.tsx`) are the `experience` block with
+  `compact` on: the company in `text-heading-company`, then the role, the
+  period in mono and one line, a column each from 1024 px and stacked below,
+  with no axis. `limit` shows that many from the newest; publish doesn't check
+  settings, so anything but a whole number from 1 shows every role.
+- **A line that leads on** (`ui/ArrowLink.tsx`): coral `type-button` words and
+  comp B's arrow, which steps right on hover. "Full experience" is one, and so
+  is a work list's line under its cards or rows (`linkLabel`, `linkHref`).
+- **The contact** (`ContactCTA.tsx`) closes on a coral field, on the home page
+  and as `/contact` itself: the availability and the heading on the left, the
+  body, the clock, the address large, the two buttons and the profiles on the
+  right, from 1024 px. Words and the dot take `primary-fg`, the ground's
+  colour, whose contrast on coral is the buttons' own. "Email me" is
+  `primary-fg` with coral words, the CV an outline. The focus ring inside the
+  field is `primary-fg` too, since a coral ring on coral is invisible.
+
 **The footer** is the `site` page's blocks in one `<footer>`, the page's one
 footer landmark, on twelve columns; `BlockRenderer` hands each block `chrome`,
 and each says what it spans. In reading order:
@@ -646,7 +670,7 @@ card.
   so the focus a click or tap gives draws nothing. A path the app renders is a
   router `Link`. A stat with no `href` renders as it did before.
 - **The time axis.** `ExperienceTimeline` draws the roles on one axis above
-  the list, from the first role's start to "Present", which is the snapshot's
+  the full list (on `/about`; the home page's columns have none), from the first role's start to "Present", which is the snapshot's
   `publishedAt`, never the clock, so the prerendered and hydrated pages agree.
   `careerAxis()` in `src/content/career.ts` computes each bar's place when the
   page is built. The HTML carries it as `--a`, `--b` and `--lane`, and
@@ -708,14 +732,17 @@ card.
   spreads into columns hung from one rule; below, it is an indented list. Its
   styles are `src/styles/site-map.css`, which comes with the not-found chunk
   and is linked in `404.html`, so no other page carries them.
-- **Your time and mine.** `ContactTime` draws the copy's label, the time in
-  the profile's zone and how far it runs ahead of the reader's device, with
-  the minute in `secondary-400`. The prerendered line is the label and the
-  zone. `useMinute()` gives no minute while hydrating, so the markup matches,
-  then fills in the clock and renews it each minute. The box is two lines
-  tall below 640 px, where the comparison takes its own line, and one above,
-  so the clock adds no shift. `Intl` formats the clock and the gap. No live
-  region: a clock that speaks every minute is noise.
+- **Your time and mine.** `ContactTime` draws the copy's label and the time
+  in the profile's zone in mono, the time at 600 (on the coral field, S29, a
+  second colour for the minute would fail its contrast), and under them, in
+  the text face, how far it runs ahead of the reader's device. The prerendered
+  line is the label and the zone. `useMinute()` gives no minute while
+  hydrating, so the markup matches, then fills in the clock and renews it each
+  minute. The box is two lines tall from the start at every width, so the
+  clock adds no shift: S29 measured a reader 7½ hours behind, whose
+  comparison in mono outgrew one line below 375 px in Russian. `Intl` formats
+  the clock and the gap. No live region: a clock that speaks every minute is
+  noise.
 
 ### WebGL
 

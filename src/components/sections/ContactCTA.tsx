@@ -1,13 +1,22 @@
+import { PageGrid } from '@/components/layout/PageGrid'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useProfile } from '@/content/useProfile'
 import type { ContactCtaContent, ContactCtaSettings } from '@norav/content-schema'
 import { ContactTime } from './ContactTime'
 
+/** Comp B's 50 px button, as the hero's: a 1 px border, 16 px of padding and a 16 px line. */
+const BUTTON = 'press inline-flex items-center rounded-md border px-6 py-4 type-button transition-colors duration-quick'
+
 /**
- * The ask. It closes the home page and is the whole of /contact, where its
- * title is the page's H1. Every way to reach me is a real link a keyboard can
- * reach: the address itself, not a button that copies it.
+ * The ask, as comp B closes the page (D5, S29): a coral field with the ground's colour for every
+ * word, the question large on the left, and on the right the line about how to write, the time
+ * where I am, the address itself, the two ways to act and the profiles. It closes the home page
+ * and is the whole of /contact, where its title is the page's H1. Every way to reach me is a
+ * real link a keyboard can reach: the address itself, not a button that copies it.
+ *
+ * The words take `primary-fg`, the label colour the theme derives for the accent, so they hold
+ * their contrast whatever accent the CMS saves; the focus ring takes it too (`.contact-field`).
  */
 export function ContactCTA({ blockId, first }: BlockComponentProps) {
   const block = useBlock<ContactCtaContent, ContactCtaSettings>('contact_cta', blockId)
@@ -18,61 +27,55 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
   const Heading = first ? 'h1' : 'h2'
   const { timeAhead, timeBehind, timeSame } = content
   const phrases = timeAhead && timeBehind && timeSame ? { ahead: timeAhead, behind: timeBehind, same: timeSame } : undefined
+  const mail = `mailto:${settings.email}`
 
   return (
-    <section className={`relative px-gutter-x ${first ? 'pt-36 md:pt-44 pb-24' : 'py-24 md:py-32'}`}>
-      <div className={`w-full max-w-content mx-auto ${first ? '' : 'border-t border-tertiary-ink/15 pt-12 md:pt-16'}`}>
-        <div className="max-w-3xl">
+    <section className={`contact-field bg-primary-500 text-primary-fg ${first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}`}>
+      <PageGrid columns>
+        <div className="col-span-12 lg:col-span-6">
           {settings.showAvailability && content.availability && (
-            <p className="flex items-center gap-2.5 text-body-small text-tertiary-ink/70">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-status-success" />
+            <p className="mb-6 flex items-center gap-2.5 text-body-small font-medium">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary-fg" />
               {content.availability}
             </p>
           )}
-          {content.label && <p className="label-mono mt-6">{content.label}</p>}
-          <Heading
-            className={`font-display font-black text-tertiary-ink mt-3 text-balance ${first ? 'text-heading-xlarge' : 'text-heading-large'}`}
-          >
-            {content.title}
-          </Heading>
-          {content.body && (
-            <p className="mt-5 text-body-large text-tertiary-ink/70 max-w-[33.64em] leading-relaxed">{content.body}</p>
-          )}
-          {content.timeLabel && location.timezone && (
-            <ContactTime label={content.timeLabel} phrases={phrases} zone={location.timezone} locale={locale} />
+          <Heading className="font-display text-heading-xlarge text-balance">{content.title}</Heading>
+        </div>
+
+        <div className="col-span-12 mt-stack grid content-start justify-items-start gap-6 lg:col-span-6 lg:mt-2">
+          {(content.body || content.timeLabel) && (
+            <div className="grid gap-3">
+              {content.body && <p className="max-w-[27.84em] text-body-large font-medium text-pretty">{content.body}</p>}
+              {content.timeLabel && location.timezone && (
+                <ContactTime label={content.timeLabel} phrases={phrases} zone={location.timezone} locale={locale} />
+              )}
+            </div>
           )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a
-              href={`mailto:${settings.email}`}
-              className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
-            >
+          <a href={mail} className="contact-email font-display break-all underline decoration-2 underline-offset-[0.14em] hover:decoration-4">
+            {settings.email}
+          </a>
+
+          <div className="flex flex-wrap gap-3">
+            <a href={mail} className={`${BUTTON} border-transparent bg-primary-fg text-primary-500 hover:bg-tertiary-raised`}>
               {content.emailLabel}
             </a>
             {content.cvLabel && settings.cvHref && (
-              <a
-                href={settings.cvHref}
-                className="text-body-small font-semibold text-tertiary-ink underline decoration-tertiary-ink/30 underline-offset-4 hover:decoration-tertiary-ink"
-              >
+              <a href={settings.cvHref} className={`${BUTTON} border-primary-fg hover:bg-primary-fg/10`}>
                 {content.cvLabel}
               </a>
             )}
           </div>
-          <p className="mt-4 font-mono text-body-small text-tertiary-ink/70 break-all">
-            <a href={`mailto:${settings.email}`} className="hover:text-tertiary-ink">
-              {settings.email}
-            </a>
-          </p>
 
           {content.socials.length > 0 && (
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+            <ul className="flex flex-wrap gap-x-6">
               {content.socials.map((social) => (
                 <li key={social.href}>
                   <a
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-body-small text-tertiary-ink/70 underline decoration-tertiary-ink/30 underline-offset-4 hover:text-tertiary-ink hover:decoration-tertiary-ink"
+                    className="inline-block py-2 type-button underline-offset-4 hover:underline"
                   >
                     {social.label}
                   </a>
@@ -81,7 +84,7 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
             </ul>
           )}
         </div>
-      </div>
+      </PageGrid>
     </section>
   )
 }

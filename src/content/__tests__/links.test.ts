@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveContentLinks } from '../links'
+import { resolveContentLinks, resolveLink } from '../links'
 
 const anchorPages = new Map([
   ['contact', 'contact'],
@@ -34,5 +34,18 @@ describe('resolveContentLinks', () => {
       title: '#contact is not a link here',
     }
     expect(resolveContentLinks(content, anchorPages, pages, 'ru')).toEqual(content)
+  })
+
+  it("resolves a list's line under it, `linkHref`, like any other content link (S29)", () => {
+    expect(resolveContentLinks({ linkHref: '/work' }, anchorPages, pages, 'ru').linkHref).toBe('/ru/work')
+  })
+})
+
+describe('resolveLink', () => {
+  it('resolves one link the way content links are, for a setting that holds one', () => {
+    expect(resolveLink('/work', anchorPages, pages, 'ru')).toBe('/ru/work')
+    expect(resolveLink('/work', anchorPages, pages, 'en')).toBe('/work')
+    expect(resolveLink('#contact', anchorPages, pages, 'ru')).toBe('/ru/contact')
+    expect(resolveLink('/cv', anchorPages, pages, 'ru')).toBe('/cv')
   })
 })

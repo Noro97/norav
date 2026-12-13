@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { PageGrid } from '@/components/layout/PageGrid'
+import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
 import { cardFrame } from '@/content/figure-frame'
 import { hrefFor } from '@/content/routing'
@@ -65,9 +66,7 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
             {card.stack.length > 0 && <p className="font-mono text-caption text-tertiary-muted">{card.stack.join(' · ')}</p>}
             <p aria-hidden="true" className="flex items-center gap-2 pt-1 type-button text-primary-500">
               {content.ctaLabel}
-              <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-quick group-hover:translate-x-1">
-                <path d="M2 8h11M9 4l4 4-4 4" className="fill-none stroke-current" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Arrow />
             </p>
           </div>
           {/* The focus ring goes round the card the link covers, not the title. */}
@@ -98,8 +97,19 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
         ) : (
           list
         )}
+        <ListLine content={content} />
       </PageGrid>
     </section>
+  )
+}
+
+/** The line after the last card, to the rest of the work elsewhere: the demos, on the home page (S29). */
+export function ListLine({ content }: { content: WorkIndexContent }) {
+  if (!content.linkLabel || !content.linkHref) return null
+  return (
+    <p className="mt-stack">
+      <ArrowLink href={content.linkHref}>{content.linkLabel}</ArrowLink>
+    </p>
   )
 }
 

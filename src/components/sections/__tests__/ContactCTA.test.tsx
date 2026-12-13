@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ContactCTA } from '../ContactCTA'
 
@@ -20,9 +20,12 @@ const CONTENT = {
   socials: [],
 }
 
-function withContent(content: object) {
-  useBlock.mockReturnValue({ content: { ...CONTENT, ...content }, settings: { email: 'hi@example.com', showAvailability: false } })
-  return render(<ContactCTA blockId="contact" />)
+function withContent(content: object, settings: object = {}, first = false) {
+  useBlock.mockReturnValue({
+    content: { ...CONTENT, ...content },
+    settings: { email: 'hi@example.com', showAvailability: false, ...settings },
+  })
+  return render(<ContactCTA blockId="contact" first={first} />)
 }
 
 describe('ContactCTA', () => {
@@ -39,5 +42,43 @@ describe('ContactCTA', () => {
     expect(line.tagName).toBe('P')
     expect(screen.getByText('I work from Yerevan (UTC+4).').nextElementSibling).toBe(line)
     expect(line.querySelector('time')).not.toBeNull()
+  })
+
+  it("is a section's H2 on the home page and the page's H1 on /contact, with no eyebrow over it (S29)", () => {
+    const { unmount } = withContent({})
+    expect(screen.getByRole('heading', { level: 2, name: "Let's talk." })).toBeTruthy()
+    unmount()
+    withContent({}, {}, true)
+    expect(screen.getByRole('heading', { level: 1, name: "Let's talk." })).toBeTruthy()
+    expect(screen.queryByText('Contact')).toBeNull()
+  })
+
+  it('shows the availability only when the setting asks for it', () => {
+    const { unmount } = withContent({ availability: 'Open to senior fullstack roles' })
+    expect(screen.queryByText('Open to senior fullstack roles')).toBeNull()
+    unmount()
+    withContent({ availability: 'Open to senior fullstack roles' }, { showAvailability: true })
+    expect(screen.getByText('Open to senior fullstack roles')).toBeTruthy()
+  })
+
+  it('gives the address itself as a link, and the button beside it', () => {
+    withContent({})
+    expect(screen.getByRole('link', { name: 'hi@example.com' }).getAttribute('href')).toBe('mailto:hi@example.com')
+    expect(screen.getByRole('link', { name: 'Email me' }).getAttribute('href')).toBe('mailto:hi@example.com')
+  })
+
+  it('draws the CV link only with both its words and its address', () => {
+    const { unmount } = withContent({ cvLabel: 'Download the CV (PDF)' })
+    expect(screen.queryByRole('link', { name: 'Download the CV (PDF)' })).toBeNull()
+    unmount()
+    withContent({ cvLabel: 'Download the CV (PDF)' }, { cvHref: '/cv' })
+    expect(screen.getByRole('link', { name: 'Download the CV (PDF)' }).getAttribute('href')).toBe('/cv')
+  })
+
+  it('lists the profiles as links that open apart from the site', () => {
+    withContent({ socials: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/example' }] })
+    const link = within(screen.getByRole('list')).getByRole('link', { name: 'GitHub' })
+    expect(link.getAttribute('href')).toBe('https://github.com/example')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })
 })

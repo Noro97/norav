@@ -2385,6 +2385,158 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0053: the demos leave the home page
+// ---------------------------------------------------------------------------
+{
+  // 0034's replay above rebuilt the home page with a case-study list, a demo list, the numbers
+  // above the case studies and every role; it left English rows only, so a Russian row is added
+  // here for the case studies, as production has one.
+  const file = readFileSync(join(root, 'migrations', '0053_the_demos_leave_the_home_page.sql'), 'utf8')
+  const blocks = async () =>
+    (
+      await db.query(
+        `select p.slug, b.id, b.type, b.anchor_id, b.position, b.settings, b.version, b.deleted_at is not null as deleted
+           from blocks b join pages p on p.id = b.page_id
+          order by p.slug, b.position, b.id`,
+      )
+    ).rows
+  const copy = async () =>
+    (await db.query(`select block_id, locale, content, status from block_translations order by block_id, locale`)).rows
+  // The business card's blocks, in order: the fixtures left a few others on the home page too.
+  const CARD = new Set(['hero', 'work_index', 'impact_strip', 'experience', 'contact_cta'])
+  const order = async () =>
+    (
+      await db.query(
+        `select b.type, b.anchor_id from blocks b join pages p on p.id = b.page_id
+          where p.slug = 'home' and b.deleted_at is null order by b.position`,
+      )
+    ).rows
+      .filter((row) => CARD.has(row.type))
+      .map((row) => (row.type === 'work_index' ? `${row.type}#${row.anchor_id}` : row.type))
+  // jsonb keeps its keys in an order of its own, so objects are compared with their keys sorted.
+  const canon = (value) =>
+    JSON.stringify(value, (_key, inner) =>
+      inner && typeof inner === 'object' && !Array.isArray(inner)
+        ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : inner,
+    )
+
+  const homeRow = (rows, type, anchor) => rows.find((row) => row.slug === 'home' && row.type === type && (anchor === undefined || row.anchor_id === anchor))
+  const start = await blocks()
+  const studies = homeRow(start, 'work_index', 'case-studies')
+  await db.query(
+    `insert into block_translations (block_id, locale, content, status)
+     select block_id, 'ru', content || '{"title": "Продукты, которые я сделал от начала до конца."}'::jsonb, 'ready'
+       from block_translations where block_id = $1 and locale = 'en'
+     on conflict (block_id, locale) do nothing`,
+    [studies?.id],
+  )
+  const before = await blocks()
+  const words = await copy()
+  const orderBefore = await order()
+  const demos = homeRow(before, 'work_index', 'demos')
+  const strip = homeRow(before, 'impact_strip')
+  const roles = homeRow(before, 'experience')
+
+  await db.exec(file)
+  const after = await blocks()
+  const wordsAfter = await copy()
+  const byId = (rows, id) => rows.find((row) => row.id === id)
+  const touched = new Set([demos?.id, studies?.id, strip?.id, roles?.id])
+
+  check('the home page had a demo list, a case-study list, the numbers and the roles', Boolean(demos && studies && strip && roles))
+  check(
+    'the home page held the numbers above the case studies, and the demos',
+    orderBefore.join() === 'impact_strip,work_index#case-studies,work_index#demos,experience,contact_cta',
+    orderBefore.join(),
+  )
+  check(
+    "the home page's demo list is soft-deleted, a version up, its words kept",
+    byId(after, demos?.id)?.deleted === true &&
+      byId(after, demos?.id)?.version === demos?.version + 1 &&
+      JSON.stringify(wordsAfter.filter((row) => row.block_id === demos?.id)) ===
+        JSON.stringify(words.filter((row) => row.block_id === demos?.id)),
+  )
+  check(
+    'the home page is the hero, the case studies, the numbers, the roles and contact',
+    (await order()).join() === 'work_index#case-studies,impact_strip,experience,contact_cta',
+    (await order()).join(),
+  )
+  const en = (rows) => rows.find((row) => row.block_id === studies?.id && row.locale === 'en')
+  const ru = (rows) => rows.find((row) => row.block_id === studies?.id && row.locale === 'ru')
+  check(
+    'the case studies gain the line in English, with its link, and nothing else changes in their words',
+    canon(en(wordsAfter)?.content) ===
+      canon({ ...en(words)?.content, linkLabel: 'Four demos you can run in the browser', linkHref: '/work' }),
+    JSON.stringify(en(wordsAfter)?.content),
+  )
+  check(
+    'the Russian row gains the words alone, since the link is merged from English',
+    canon(ru(wordsAfter)?.content) === canon({ ...ru(words)?.content, linkLabel: 'Четыре демо, которые работают прямо в браузере' }) &&
+      ru(wordsAfter)?.status === ru(words)?.status,
+    JSON.stringify(ru(wordsAfter)?.content),
+  )
+  check(
+    'the case studies keep their settings and go a version up',
+    JSON.stringify(byId(after, studies?.id)?.settings) === JSON.stringify(studies?.settings) &&
+      byId(after, studies?.id)?.version === studies?.version + 1,
+  )
+  check(
+    'the numbers go a version up, with nothing but their place changed',
+    byId(after, strip?.id)?.version === strip?.version + 1 &&
+      Number(byId(after, strip?.id)?.position) > Number(studies?.position) &&
+      JSON.stringify(byId(after, strip?.id)?.settings) === JSON.stringify(strip?.settings),
+  )
+  check(
+    "the home page's roles show three, keeping their other settings, a version up",
+    canon(byId(after, roles?.id)?.settings) === canon({ ...roles?.settings, limit: 3 }) &&
+      byId(after, roles?.id)?.version === roles?.version + 1,
+    JSON.stringify(byId(after, roles?.id)?.settings),
+  )
+  const others = (rows) => rows.filter((row) => !touched.has(row.id))
+  check(
+    "every other block, `/work`'s two lists and `/about`'s roles among them, is left as it was",
+    JSON.stringify(others(after)) === JSON.stringify(others(before)) &&
+      after.some((row) => row.slug === 'work' && row.anchor_id === 'demos' && !row.deleted) &&
+      after.some((row) => row.slug === 'work' && row.anchor_id === 'case-studies' && !row.deleted),
+  )
+  check(
+    'no other words change in any language',
+    JSON.stringify(wordsAfter.filter((row) => row.block_id !== studies?.id)) ===
+      JSON.stringify(words.filter((row) => row.block_id !== studies?.id)),
+  )
+
+  await db.exec(file)
+  check(
+    'a second run changes nothing, the versions included',
+    JSON.stringify(await blocks()) === JSON.stringify(after) && JSON.stringify(await copy()) === JSON.stringify(wordsAfter),
+  )
+
+  await db.query(
+    `update block_translations set content = content || '{"linkLabel": "The demos"}'::jsonb where block_id = $1 and locale = 'en'`,
+    [studies?.id],
+  )
+  const edited = await copy()
+  await db.exec(file)
+  check('words an editor wrote for the line since are kept', JSON.stringify(await copy()) === JSON.stringify(edited))
+
+  await db.exec(`update pages set slug = 'home-away' where slug = 'home'`)
+  const away = await blocks()
+  let failed = null
+  try {
+    await db.exec(file)
+  } catch (error) {
+    failed = error
+  }
+  check(
+    'a database with no home page is left as it was, without an error',
+    failed === null && JSON.stringify(await blocks()) === JSON.stringify(away),
+    failed?.message,
+  )
+  await db.exec(`update pages set slug = 'home' where slug = 'home-away'`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

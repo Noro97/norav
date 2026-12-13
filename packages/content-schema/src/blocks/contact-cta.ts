@@ -3,6 +3,7 @@ import { defineBlock } from '../define-block'
 
 const content = z.object({
   availability: z.string().max(60),
+  /** No longer drawn or edited: comp B's contact has no eyebrow (S29). Kept so saved content stays valid. */
   label: z.string().max(60),
   title: z.string().min(1).max(160),
   body: z.string().max(400),
@@ -62,7 +63,6 @@ export const contactCtaBlock = defineBlock({
   },
   form: [
     { field: 'availability', control: 'text', label: 'Availability badge' },
-    { field: 'label', control: 'text', label: 'Eyebrow' },
     { field: 'title', control: 'text', label: 'Title' },
     { field: 'body', control: 'textarea', label: 'Body' },
     { field: 'emailLabel', control: 'text', label: 'Button label' },

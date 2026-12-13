@@ -11,7 +11,10 @@ You're bringing `/work`, `/about`, `/contact` and `/writing` into the new system
 
 ## 2. Where we are
 
-- `/about` holds the photo, the role time axis, the stack that lights its roles and the FAQ. Its photo is the LCP at 2.85 s locally.
+- `/about` holds the photo, the role time axis, the stack that lights its roles and the FAQ. Its photo is the LCP at 2.85 s locally. Its `experience` block is the full timeline, which S29 left as it was: only the home page's compact form became comp B's columns (`experience/RoleColumns.tsx`).
+- `/contact` is already comp B's coral field: S29 rebuilt `ContactCTA`, which the home page and `/contact` share. Check the page around it, not the field.
+- `/work`'s two lists still draw as rows. The home page's line under the case studies links to `/work` (D4), which opens at its top: sections have no `id`, and the router scrolls every new page to its top, so a `/work#demos` link wouldn't land.
+- `ArrowLink` (`src/components/ui/`) is comp B's coral line with the arrow, for any "see the rest" link.
 - `/writing` holds one post.
 
 ## 3. Goal and principles

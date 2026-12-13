@@ -5,10 +5,20 @@ import { ExperienceTimeline } from '../ExperienceTimeline'
 
 const useBlock = vi.hoisted(() => vi.fn())
 const useCollection = vi.hoisted(() => vi.fn())
+const locale = vi.hoisted(() => ({ current: 'en' }))
 vi.mock('@/content/ContentProvider', () => ({
   useBlock,
   useCollection,
-  useContent: () => ({ snapshot: { publishedAt: '2026-12-08T18:12:04.061Z' } }),
+  useAnchorPages: () => new Map(),
+  useContent: () => ({
+    locale: locale.current,
+    isPreview: false,
+    snapshot: {
+      publishedAt: '2026-12-08T18:12:04.061Z',
+      pages: [{ slug: 'about', blocks: [{ id: 'a', type: 'about', anchorId: null, content: {}, settings: {} }] }],
+      collections: {},
+    },
+  }),
 }))
 vi.mock('@/content/useProfile', () => ({
   useProfile: () => ({ skills: [{ group: 'Frontend', items: 'React 19, Next.js 16, Storybook' }] }),
@@ -39,9 +49,9 @@ const dated = [
 /** Version 38: the same rows, without dates. */
 const undated = dated.map(({ data: { start: _start, end: _end, ...data }, ...rest }) => ({ ...rest, data }))
 
-const block = (compact: boolean) => ({
+const block = (compact: boolean, settings: Record<string, unknown> = {}) => ({
   content: { sectionLabel: 'Experience', title: 'Since 2018, role by role.', description: '', linkLabel: 'Full experience' },
-  settings: { compact, linkHref: '/about' },
+  settings: { compact, linkHref: '/about', ...settings },
   anchorId: 'experience',
 })
 
@@ -56,6 +66,7 @@ const renderAt = (url = '/about') => {
 
 describe('ExperienceTimeline', () => {
   beforeEach(() => {
+    locale.current = 'en'
     useBlock.mockReturnValue(block(false))
     useCollection.mockReturnValue(dated)
   })
@@ -94,10 +105,55 @@ describe('ExperienceTimeline', () => {
     expect(proof.style.getPropertyValue('--lane')).toBe('1')
   })
 
-  it('draws the axis on the home page too', () => {
+  it('draws no axis on the home page, where the roles stand side by side (S29)', () => {
     useBlock.mockReturnValue(block(true))
     const { axis } = renderAt('/')
-    expect(axis).not.toBeNull()
+    expect(axis).toBeNull()
+  })
+
+  it('shows the newest roles up to its limit, the axis drawing only those', () => {
+    useBlock.mockReturnValue(block(false, { limit: 3 }))
+    const { axis } = renderAt()
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    expect(items.map((item) => item.querySelector('h3')?.textContent)).toEqual([
+      expect.stringContaining('Fendr'),
+      expect.stringContaining('Proof App'),
+      expect.stringContaining('Vizogen'),
+    ])
+    expect([...(axis?.querySelectorAll('[data-role]') ?? [])].map((bar) => bar.getAttribute('data-role'))).toEqual([
+      'fendr',
+      'proof-app',
+      'vizogen',
+    ])
+  })
+
+  it.each([
+    ['no limit, as every version before 0053 publishes', undefined],
+    ['a number written as words', '3'],
+    ['none', 0],
+    ['fewer than none', -2],
+    ['part of a role', 2.5],
+  ])('shows every role for %s, since publish passes settings through unchecked', (_name, limit) => {
+    useBlock.mockReturnValue(block(true, { limit }))
+    renderAt('/')
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(4)
+  })
+
+  it('names each role on the home page by its company, a heading of its own, with the role, period and line under it', () => {
+    useBlock.mockReturnValue(block(true, { limit: 3 }))
+    renderAt('/')
+    const first = within(screen.getByRole('list')).getAllByRole('listitem')[0]!
+    expect(within(first).getByRole('heading', { level: 3 })).toHaveTextContent(/^Fendr$/)
+    expect(first).toHaveTextContent('Engineer')
+    expect(first).toHaveTextContent('Sep 2026 — Present')
+    expect(first).toHaveTextContent('Fendr, described.')
+  })
+
+  it('links the full experience in the reader’s language, which a setting never got before', () => {
+    locale.current = 'ru'
+    useBlock.mockReturnValue(block(true))
+    renderAt('/ru/')
+    expect(screen.getByRole('link', { name: /Full experience/ })).toHaveAttribute('href', '/ru/about')
   })
 
   it('marks the roles that used the tool in ?tool=, in the list and on the axis', () => {
@@ -111,9 +167,9 @@ describe('ExperienceTimeline', () => {
 
   it('marks nothing on the home page, where no tool can be chosen', () => {
     useBlock.mockReturnValue(block(true))
-    const { axis } = renderAt('/?tool=next.js')
+    renderAt('/?tool=next.js')
     expect(screen.getAllByRole('listitem').some((item) => item.hasAttribute('data-uses'))).toBe(false)
-    expect(axis?.querySelector('[data-lit], [data-dim]')).toBeNull()
+    expect(screen.queryByText('Next.js')).toBeNull()
   })
 
   it('marks nothing for a tool no one can choose', () => {
