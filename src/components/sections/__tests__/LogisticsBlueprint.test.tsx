@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -18,5 +18,10 @@ describe("NexusRoute's blueprint", () => {
     const file = join(process.cwd(), 'public/assets/demos/nexusroute-map-v1.webp')
     expect(existsSync(file)).toBe(true)
     expect(statSync(file).size).toBeLessThan(40_000)
+    // Chrome writes an extended WebP (VP8X, for its colour profile): the canvas's width and
+    // height, less one, as 24-bit numbers from byte 24.
+    const header = readFileSync(file)
+    expect(header.toString('latin1', 12, 16)).toBe('VP8X')
+    expect([header.readUIntLE(24, 3) + 1, header.readUIntLE(27, 3) + 1]).toEqual([724, 542])
   })
 })

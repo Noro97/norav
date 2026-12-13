@@ -6,7 +6,9 @@ import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_ME
 /**
  * The map at rest, as `scripts/map-picture.mjs` draws it from the built site: Yerevan, its
  * tiles and their attribution. On a phone it opens the first screen, and a picture that
- * needs no code paints long before the map's chain of code and tiles.
+ * needs no code paints long before the map's chain of code and tiles. It's drawn at 412 px.
+ * At other widths it scales, while the live map keeps zoom 12 and shows more or less of the
+ * city: the crossfade covers the difference.
  */
 const MAP_PICTURE = '/assets/demos/nexusroute-map-v1.webp'
 
