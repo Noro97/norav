@@ -280,31 +280,14 @@ type-button  font-sans · 1rem · leading 1 · tracking 0.01em · bold — a but
 Give it a tone: `type-label text-tertiary-ink/55` for a table header,
 `type-label text-secondary-400` for a badge on a widget.
 
-### The imported kit
+### The kit's two types
 
-One section is kept from the portfolio project, Writing, and
-`src/styles/portfolio-kit.css` holds only its rules. Its type was put on this
-scale when the stylesheet was ported, so the file never holds a pixel size:
-each one was mapped to a token by where it sits, a fixed size by its value and
-a `clamp()` by its ceiling.
-
-| The kit wrote | It becomes |
-| --- | --- |
-| ≤ 11.5px | `--text-label` |
-| ≤ 12.5px | `--text-caption` |
-| ≤ 14.5px | `--text-body-small` |
-| ≤ 16.5px | `--text-body-regular` |
-| ≤ 20.5px | `--text-body-large` |
-| ≤ 33px | `--text-heading-small`, a card title |
-| ≤ 45px | `--text-heading-medium`, a sub-heading |
-| ≤ 80px (its section titles) | `--text-heading-large`, the section heading |
-| ≤ 130px (its banner headlines) | `--text-heading-xlarge`, a page title |
-
-Its headings are set at 800. The scale is fluid, so the mapped sizes are
-responsive on their own: the laptop scaler leaves them alone (it scales
-pixels), and `portfolio-kit-mobile.css` sets no type at all.
-`src/components/portfolio-kit/__tests__/type-scale.test.ts` fails if a re-sync
-puts a pixel size back.
+The imported portfolio kit is gone (S30). The two block types it left,
+`kit_faq` and `kit_writing`, keep their schemas and their CMS forms, and the
+site draws them on this scale like any section: `Faq.tsx` and `Writing.tsx`.
+Neither draws the eyebrow or the glyph its fields hold, and the title's three
+parts (lead, accent, tail) read as one line (`joinedTitle` in
+`src/components/layout/section.ts`).
 
 ## Spacing, breakpoints, radius
 
@@ -1013,4 +996,4 @@ reason.
 Not touched: `src/components/portfolio-kit/**` and `src/styles/portfolio-kit.css`.
 The kit is imported verbatim for re-sync and paints from the physical tokens
 through its own thirteen variables, so it follows the theme already; it is
-not held to the roles until a section is promoted.
+not held to the roles until a section is promoted. S30 deleted both.

@@ -79,12 +79,12 @@ describe('carriesStylesheet', () => {
     expect(carriesStylesheet(inBody)).toBe(false)
   })
 
-  it("doesn't mind a kit section's stylesheet, which comes with its lazy chunk", () => {
-    const withKit = inlineStylesheet(BUILT, '/assets/index-b2.css', CSS).replace(
+  it("doesn't mind a lazy chunk's stylesheet, such as the not-found page's map", () => {
+    const withChunk = inlineStylesheet(BUILT, '/assets/index-b2.css', CSS).replace(
       '</head>',
-      '<link rel="stylesheet" crossorigin href="/assets/KitFrame-d4.css">\n  </head>',
+      '<link rel="stylesheet" crossorigin href="/assets/NotFound-d4.css">\n  </head>',
     )
-    expect(carriesStylesheet(withKit)).toBe(true)
+    expect(carriesStylesheet(withChunk)).toBe(true)
   })
 })
 

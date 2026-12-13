@@ -1,5 +1,5 @@
 import { PageGrid } from '@/components/layout/PageGrid'
-import { SECTION_HEADING } from '@/components/layout/section'
+import { joinedTitle, SECTION_HEADING } from '@/components/layout/section'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { KitFaqContent } from '@norav/content-schema'
@@ -18,10 +18,7 @@ export function Faq({ blockId }: BlockComponentProps) {
   const block = useBlock<KitFaqContent>('kit_faq', blockId)
   if (!block) return null
   const { content } = block
-  const title = [content.title, content.titleAccent, content.titleTail]
-    .filter(Boolean)
-    .join(' ')
-    .replace(/ ([.,;:!?])/g, '$1')
+  const title = joinedTitle(content.title, content.titleAccent, content.titleTail)
 
   return (
     <section className="pb-section-y">

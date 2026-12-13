@@ -14,9 +14,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* The portfolio kit under src/components/portfolio-kit is .jsx, kept that
-       way so a re-sync from the source project stays a copy. It is not type
-       checked (checkJs stays off); consumers go through its typed barrels. */
+    /* Tests import build scripts written as .mjs, such as the design tokens'
+       scripts/build.mjs. They are not type checked (checkJs stays off). */
     "allowJs": true,
 
     /* Path aliases */

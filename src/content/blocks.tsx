@@ -1,13 +1,8 @@
 import type { ComponentType, LazyExoticComponent } from 'react'
 import { HeroSection } from '@/components/sections/HeroSection'
-import { useWritingPosts } from '@/components/sections/kit/useWritingPosts'
-import { defineKitSection } from '@/components/sections/kit/defineKitSection'
 import { TerminalSlot } from '@/components/sections/TerminalSlot'
 import { loadNamespaces, type LazyNamespace } from '@/i18n/lazy-namespaces'
 import { preloadable, type Preloadable } from './preloadable'
-import type {
-  KitWritingContent,
-} from '@norav/content-schema'
 
 /**
  * Which component renders which block type.
@@ -93,12 +88,11 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
  // Usable on any page, as many times as it needs them.
  testimonials: named(() => import('@/components/sections/Testimonials'), 'Testimonials'),
 
- // The two kit sections that stayed, reading their copy from the CMS. `defineKitSection` supplies the wrapper, the stylesheet and the accent
- // every one of them needs, so a section is one line here.
-  // The kit's fields, drawn by the site: every answer open, no accordion.
+  // The two types the imported kit left, drawn by the site from the kit's fields.
+  // Every answer open, no accordion.
   kit_faq: named(() => import('@/components/sections/Faq'), 'Faq'),
-  // Its cards come from published posts once there are any.
-  kit_writing: defineKitSection<KitWritingContent>('kit_writing', () => import('@/components/portfolio-kit/sections/more-sections/writing'), 'Writing', useWritingPosts),
+  // Its cards come from published posts, not from the block's own rows.
+  kit_writing: named(() => import('@/components/sections/Writing'), 'Writing'),
 }
 
 /**

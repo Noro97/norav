@@ -13,7 +13,7 @@ export interface FilledRoute {
   body: string
   theme?: Record<string, string>
   noindex?: boolean
-  /** Stylesheets this page links beyond the shell's: the kit's, when it renders a kit section. */
+  /** Stylesheets this page links beyond the shell's: the not-found page's map. */
   styles?: string[]
   locale?: string
   alternates?: { hreflang: string; href: string }[]
@@ -28,7 +28,6 @@ export type CardRoute = Omit<FilledRoute, 'body'>
 export declare function fillShell(shell: string, route: FilledRoute): string
 export declare function fileFor(dist: string, path: string): string
 export declare function chunkStylesheets(dist: string, chunk: string): string[]
-export declare function hasKitSection(body: string): boolean
 export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined
 export declare function writeCovers(dist: string, routes: { path: string; cover?: { src: string; svg: string } }[]): void
 export declare function drawCards<R extends CardRoute>(

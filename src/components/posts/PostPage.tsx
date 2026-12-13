@@ -35,12 +35,12 @@ export function PostPage({ post }: { post: Post }) {
           languages={post.lang === DEFAULT_LOCALE ? [DEFAULT_LOCALE] : [DEFAULT_LOCALE, post.lang]}
         />
 
-        <Link to={hrefFor(WRITING_SLUG, locale)} className="label-mono text-tertiary-ink/60 hover:text-primary-400">
+        <Link to={hrefFor(WRITING_SLUG, locale)} className="inline-block py-2 type-button text-tertiary-muted transition-colors duration-quick hover:text-tertiary-ink">
           ← {t('writing.back')}
         </Link>
 
         <header className="mt-8 mb-10">
-          <p className="label-mono text-tertiary-ink/50">
+          <p className="font-mono text-caption text-tertiary-muted">
             <time dateTime={post.publishedAt}>{postDate(post.publishedAt, locale)}</time>
             <span aria-hidden="true"> · </span>
             {t('writing.minutes', { count: post.readingMinutes })}
@@ -73,7 +73,7 @@ export function PostPage({ post }: { post: Post }) {
         {post.tags.length > 0 && (
           <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags">
             {post.tags.map((tag) => (
-              <li key={tag} className="label-mono rounded border border-tertiary-line px-2 py-1 text-tertiary-ink/60">
+              <li key={tag} className="rounded border border-tertiary-line px-2 py-1 font-mono text-caption text-tertiary-muted">
                 {tag}
               </li>
             ))}

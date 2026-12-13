@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { suitsFirstPaint } from './inline-stylesheet.mjs'
-import { fileFor, hasKitSection } from './prerender.mjs'
+import { fileFor } from './prerender.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -63,10 +63,6 @@ for (const route of routes()) {
   // A drawn cover the page asks for and the build didn't write would leave an empty box until hydration hides it.
   for (const [, src] of html.matchAll(/<img[^>]*src="(\/covers\/[^"]+)"/g)) {
     if (!existsSync(join(dist, ...src.split('/').filter(Boolean)))) problems.push(`${route.path}: no cover at ${src}`)
-  }
-  // A kit section's stylesheet comes with a lazy chunk; without it in the head, the first paint is unstyled.
-  if (hasKitSection(html) && !/<link rel="stylesheet" crossorigin href="\/assets\/KitFrame-[\w-]+\.css">/.test(html)) {
-    problems.push(`${route.path}: a kit section without its stylesheet in the head`)
   }
   // A section React held back to swap in by script isn't in the first paint.
   if (html.includes('<!--$?-->') || html.includes('$RC')) problems.push(`${route.path}: a section arrives by script`)

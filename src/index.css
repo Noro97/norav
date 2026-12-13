@@ -370,22 +370,19 @@ html { position: relative; }
 
 @layer base {
   /* Feedback lives on the press, not the release. Every button on the site
-     — and the kit's, and any link that has taken `press` to say it acts like
-     one — gives a little the instant the pointer goes down, and eases back
+     — and any link that has taken `press` to say it acts like one — gives a little the instant the pointer goes down, and eases back
      more slowly once it lifts. `scale` rather than `transform`, so it stacks
      with the translate a magnetic button or a tilt card is already writing
      to `transform` inline. Under reduced motion the clamp above makes the
      press instant; it does not remove it. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
-  .press,
-  .pf-kit .btn {
+  .press {
     transition: scale var(--motion-duration-base) var(--motion-easing-arrive);
   }
   button:not(:disabled):active,
   [role="button"]:not([aria-disabled="true"]):active,
-  .press:active,
-  .pf-kit .btn:active {
+  .press:active {
     scale: 0.97;
     transition-duration: var(--motion-duration-instant);
   }
