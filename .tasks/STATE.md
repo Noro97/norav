@@ -4,7 +4,7 @@ The working model of this project. Read first every session, update every sessio
 
 ## Stack
 
-- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page: `npm run chunks:check` keeps them off it, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP is gone with `bento_grid`.
+- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page: `npm run chunks:check` keeps them off it, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP went with the old `bento_grid`; the one S33 rebuilt has none.
 - **Motion** since S14: tokens in `packages/design-tokens` (durations, easings, the reveal), `Enhance` and its schedule in `src/motion/`, and each module that moves something in `src/motion/lazy/`, a chunk of its own. "Motion" in `docs/DESIGN_SYSTEM.md` has the rules; `npm run motion:check` proves a visual costs nothing.
 - **Node 26** since S13: `engines` in the site's, `cms/`'s and `db/`'s `package.json`, `.nvmrc`, and both CI jobs. Vercel follows `engines` over both projects' own setting, which says 24.x (the build logs warn so).
 - **CMS:** Next.js 15 App Router, `pg`, TinyMCE, on Vercel at `cms.norav.dev`. Neon Postgres, Vercel Blob.
@@ -22,6 +22,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 ## Current focus
 
 **2026-12-14: the owner turned Milestone 4 toward richer pages, and S32 is paused.** The owner finds comp B "empty and boring", with too little content, and saw the sessions delete the CMS blocks they had added instead of using them, while most of the time went to measurements and records. Their calls: keep comp B and make it bolder; the CMS admin redesign and the site's blocks in two parallel sessions; a simpler process. The checks are now `tsc`, lint, tests, the build, `size:check`, `chunks:check` and a look at 1440 and 375 px in both languages, `motion:check` only when motion changes, and one short note per session (`CLAUDE.md`, "Session rules" in `docs/plan/README.md`). S33 rebuilds the deleted blocks in comp B and places them; S32's sweep waits, its open items still in its prompt.
+
+**S33, stage 1 (2026-12-14):** ten block types are back in comp B (`src/components/sections/s33/`), registered and editable, placed nowhere yet. Stage 2 is migration 0055, which places 17 sections across home, `/work`, the case studies, `/about` and `/contact`, then the publish, after the owner's copy review. Two CMS tests still name `tech_marquee` and `bento_grid` as removed types; the CMS session owns that fix. See `.tasks/done/S33-rich-pages.md`.
 
 **Milestone 4 is planned, 2026-12-13: S24 to S32.** The owner said the design looks poor and asked for a "super business card". Two grilling rounds settled it: the Goal stays, the look is redesigned from three comps the owner picks in S24 (one light), the home page becomes hero with the photo, three large case-study cards, the four numbers, three roles and contact, and the demos move to `/work`. D4, D5 and D14 changed under G7, and "a light theme" left the non-goals. The design is `docs/plan/milestone-4.md`, and the table and rules are in `docs/plan/README.md`.
 

@@ -93,6 +93,18 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   kit_faq: named(() => import('@/components/sections/Faq'), 'Faq'),
   // Its cards come from published posts, not from the block's own rows.
   kit_writing: named(() => import('@/components/sections/Writing'), 'Writing'),
+
+  // The sections the earlier sessions deleted, rebuilt in comp B (S33). Each its own chunk.
+  cta_banner: named(() => import('@/components/sections/s33/CtaBanner'), 'CtaBanner'),
+  metrics: named(() => import('@/components/sections/s33/Metrics'), 'Metrics'),
+  tech_marquee: named(() => import('@/components/sections/s33/TechMarquee'), 'TechMarquee'),
+  capabilities: named(() => import('@/components/sections/s33/Capabilities'), 'Capabilities'),
+  process: named(() => import('@/components/sections/s33/Process'), 'Process'),
+  compare_table: named(() => import('@/components/sections/s33/CompareTable'), 'CompareTable'),
+  tool_stack: named(() => import('@/components/sections/s33/ToolStack'), 'ToolStack'),
+  gallery: named(() => import('@/components/sections/s33/Gallery'), 'Gallery'),
+  bento_grid: named(() => import('@/components/sections/s33/BentoGrid'), 'BentoGrid'),
+  projects_intro: named(() => import('@/components/sections/s33/ProjectsIntro'), 'ProjectsIntro'),
 }
 
 /**

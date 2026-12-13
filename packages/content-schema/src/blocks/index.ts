@@ -26,6 +26,16 @@ import {
 import { caseStudyBlock } from './case-study-story'
 import { testimonialsBlock } from './testimonials'
 import { labTeaserBlock } from './lab-teaser'
+import { ctaBannerBlock } from './cta-banner'
+import { metricsBlock } from './metrics'
+import { techMarqueeBlock } from './tech-marquee'
+import { capabilitiesBlock } from './capabilities'
+import { processBlock } from './process'
+import { compareTableBlock } from './compare-table'
+import { toolStackBlock } from './tool-stack'
+import { galleryBlock } from './gallery'
+import { bentoGridBlock } from './bento-grid'
+import { projectsIntroBlock } from './projects-intro'
 import { kitFaqBlock } from './kit/extra'
 import { kitWritingBlock } from './kit/more'
 
@@ -63,6 +73,19 @@ export const BLOCK_REGISTRY = {
   // an editor can reach.
   kit_faq: kitFaqBlock,
   kit_writing: kitWritingBlock,
+
+  // The sections the earlier sessions deleted because nothing placed them, rebuilt in comp B
+  // and placed (S33). Each is repeatable.
+  cta_banner: ctaBannerBlock,
+  metrics: metricsBlock,
+  tech_marquee: techMarqueeBlock,
+  capabilities: capabilitiesBlock,
+  process: processBlock,
+  compare_table: compareTableBlock,
+  tool_stack: toolStackBlock,
+  gallery: galleryBlock,
+  bento_grid: bentoGridBlock,
+  projects_intro: projectsIntroBlock,
 } satisfies Record<string, BlockDefinition<z.ZodType, z.ZodType>>
 
 export type BlockType = keyof typeof BLOCK_REGISTRY
@@ -153,3 +176,15 @@ export type { LabTeaserContent, LabTeaserSettings } from './lab-teaser'
 export { KIT_GROUP } from './kit/shared'
 export type { KitFaqContent } from './kit/extra'
 export type { KitWritingContent } from './kit/more'
+export type { CtaBannerContent, CtaBannerSettings } from './cta-banner'
+export type { MetricsContent, MetricsSettings } from './metrics'
+export type { TechMarqueeContent, TechMarqueeSettings } from './tech-marquee'
+export type { CapabilitiesContent, CapabilitiesSettings } from './capabilities'
+export type { ProcessContent, ProcessSettings } from './process'
+export type { CompareTableContent, CompareTableSettings } from './compare-table'
+export type { ToolStackContent, ToolStackSettings } from './tool-stack'
+export type { GalleryContent, GallerySettings } from './gallery'
+export type { BentoGridContent, BentoGridSettings } from './bento-grid'
+export type { ProjectsIntroContent, ProjectsIntroSettings } from './projects-intro'
+export { CAPABILITY_ICONS } from './capabilities'
+export { BENTO_SIZES } from './bento-grid'

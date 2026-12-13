@@ -565,3 +565,57 @@ html { position: relative; }
   color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
 }
 .post-body hr { border: 0; border-top: 1px solid var(--color-tertiary-line); margin: 2.5em 0; }
+
+/* ===== THE SECTIONS S33 BROUGHT BACK =====
+   The tools' ribbon (TechMarquee): a run of names and its copy side by side, moved one run's
+   width and back to the start, so the loop has no seam. Only `transform` moves. Pointing holds
+   it; under reduced motion it stands still, wraps, and drops the copy. */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+}
+.marquee--reverse .marquee-track { animation-direction: reverse; animation-duration: 90s; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { mask-image: none; padding-inline: var(--spacing-gutter-x); }
+  .marquee-track { animation: none; width: auto; }
+  .marquee-run { flex-wrap: wrap; }
+  .marquee-copy { display: none; }
+}
+
+/* The steps' track (Process): a rule down the left edge through the numbers on a phone, across
+   through them from 1024 px, where the steps take a column each. */
+.process { position: relative; }
+.process::before {
+  content: '';
+  position: absolute;
+  inset: 1.75rem auto 1.75rem 1.75rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--color-tertiary-ink) 22%, transparent);
+}
+@media (min-width: 1024px) {
+  .process { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .process::before { inset: 1.75rem 0 auto 0; width: auto; height: 1px; }
+}
+
+/* The call to action's word behind the panel: larger than any heading, so it reads as texture. */
+.cta-backdrop { font-size: clamp(7rem, 22vw, 20rem); line-height: 0.8; }
+
+/* The work intro's picture (ProjectsIntro): turned into the page from 1024 px, facing the reader
+   under a fine pointer, flat under reduced motion. */
+@media (min-width: 1024px) {
+  .intro-stage { perspective: 1400px; }
+  .intro-shot { transform: rotateY(-9deg) rotateX(3deg); transition: transform var(--motion-duration-slow) var(--motion-easing-arrive); }
+  @media (pointer: fine) { .intro-stage:hover .intro-shot { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .intro-shot { transform: none; transition: none; } }
+}
+
+/* A section after the coral contact field (/contact's tiles) starts a section's space below it:
+   the field's colour ends at its own edge, where every other section's space is its own. */
+.contents:has(> .contact-field) + .contents > section { padding-top: var(--spacing-section-y); }

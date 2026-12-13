@@ -52,10 +52,14 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
+ *
+ * Raised to 17.5 KB gzip on 2026-12-14 (S33): the ten sections the CMS got back bring
+ * their own rules (the ribbon's loop, the release track, the tilted picture), which took
+ * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
   js: { raw: 322_500, gzip: 104_600 },
-  css: { raw: 127_000, gzip: 17_000 },
+  css: { raw: 127_000, gzip: 17_500 },
   content: { raw: 76_000, gzip: 25_000 },
 }
 

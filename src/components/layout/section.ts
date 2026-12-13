@@ -39,3 +39,11 @@ export function joinedTitle(...parts: (string | undefined)[]): string {
     .join(' ')
     .replace(/ ([.,;:!?])/g, '$1')
 }
+
+/** A section's space: under it always, and above it too when it opens the page, clear of the nav. */
+export function sectionSpace(first = false): string {
+  return first ? 'pt-36 pb-section-y md:pt-44' : 'pb-section-y'
+}
+
+/** A raised surface standing off the ground: comp B's raised colour and a long soft shadow (S33). */
+export const RAISED = 'rounded-xl bg-tertiary-raised shadow-[0_28px_70px_-28px_rgb(0_0_0/0.75)]'

@@ -8,6 +8,19 @@ import type { FormField } from '../define-block'
  */
 export const SITE_PATH = /^\/(?!\/)[^\\\s]*$/
 
+const MEDIA_REF = /^media:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** What publish turns a library reference into: Blob's address, or the local setup's. */
+const WEB_ADDRESS = /^https?:\/\/[^\\\s]+$/i
+
+/** A picture a block shows: a library image, before or after publish resolves it, or a file in the site's own folder. */
+export const isPicture = (value: string): boolean => MEDIA_REF.test(value) || WEB_ADDRESS.test(value) || SITE_PATH.test(value)
+
+/** A media field that may be left empty. */
+export const optionalPicture = z
+  .string()
+  .max(300)
+  .refine((value) => value === '' || isPicture(value), 'A library image, or a file in the site\'s own folder: a path that starts with /.')
+
 const HTTPS_ADDRESS = /^https:\/\/[^\\\s]+$/i
 const SECTION_ANCHOR = /^#[\w-]+$/
 
@@ -100,3 +113,28 @@ export const GALLERY_STYLE_OPTIONS: { value: string; label: string }[] = [
 ]
 export const galleryStyle = z.enum(['grid', 'circular', 'dome', 'card-swap'])
 
+
+/**
+ * The head of the sections S33 brought back (comp B): a title and the line under it, both
+ * optional, and no eyebrow, since the heading says what the section is. An empty title draws no
+ * heading, for a section that sits under the one before it.
+ */
+export const blockHead = z.object({
+  title: z.string().max(120),
+  intro: z.string().max(400),
+})
+
+export const BLOCK_HEAD_FIELDS: FormField[] = [
+  { field: 'title', control: 'text', label: 'Title', help: 'Empty draws no heading.' },
+  { field: 'intro', control: 'textarea', label: 'Line under the title' },
+]
+
+/** A link an editor types, as a field the same in every language. */
+export const linkField = (field: string, label: string, help?: string): FormField => ({
+  field,
+  control: 'text',
+  label,
+  localized: false,
+  placeholder: '/contact',
+  help: help ?? 'A path on this site such as /work, an anchor such as #faq, or an https:// address. Empty means no link.',
+})

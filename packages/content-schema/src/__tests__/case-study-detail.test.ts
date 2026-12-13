@@ -84,8 +84,10 @@ describe('case study detail blocks', () => {
 })
 
 describe('removed in S23', () => {
-  it('registers no block type that nothing places', () => {
-    for (const type of ['capabilities', 'proof_detail', 'kit_process', 'kit_cta_banner', 'kit_compare_table', 'kit_tool_stack']) {
+  // S33 brought `capabilities` back with a new schema, and the kit's four under new names
+  // (`process`, `cta_banner`, `compare_table`, `tool_stack`); the old names stay unknown.
+  it('registers none of the old names', () => {
+    for (const type of ['proof_detail', 'kit_process', 'kit_cta_banner', 'kit_compare_table', 'kit_tool_stack']) {
       expect(isBlockType(type)).toBe(false)
     }
   })
