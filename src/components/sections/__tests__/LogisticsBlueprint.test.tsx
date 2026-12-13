@@ -1,0 +1,22 @@
+import { existsSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { render } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { LogisticsBlueprint } from '../blueprints/logistics'
+
+describe("NexusRoute's blueprint", () => {
+  it('shows a picture of the map at rest, sized before it loads and hidden from screen readers', () => {
+    const { container } = render(<LogisticsBlueprint />)
+    const picture = container.querySelector('img')!
+    expect(picture.getAttribute('src')).toBe('/assets/demos/nexusroute-map-v1.webp')
+    expect(picture.getAttribute('alt')).toBe('')
+    expect([picture.getAttribute('width'), picture.getAttribute('height')]).toEqual(['724', '542'])
+    expect(picture.getAttribute('fetchpriority')).toBe('high')
+  })
+
+  it('ships the picture, small enough to paint first on a phone', () => {
+    const file = join(process.cwd(), 'public/assets/demos/nexusroute-map-v1.webp')
+    expect(existsSync(file)).toBe(true)
+    expect(statSync(file).size).toBeLessThan(40_000)
+  })
+})
