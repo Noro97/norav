@@ -17,5 +17,7 @@
   "writing.minutes": "{{count}} мин чтения",
   "writing.englishOnly": "Эта заметка на английском; русской версии пока нет.",
   "contact.copy": "Скопировать адрес",
-  "contact.copied": "Скопировано"
+  "contact.copied": "Скопировано",
+  "demo.failed": "Живое демо не загрузилось.",
+  "demo.reload": "Обновить"
 }

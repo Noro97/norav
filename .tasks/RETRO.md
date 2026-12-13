@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A line laid over a blueprint paints under it unless it's positioned
+
+The failed-demo message shares the stage's grid cell with the blueprint and comes after it in the DOM, yet it didn't show: the blueprint's cards are `relative` or `absolute`, and positioned boxes paint above every in-flow box, whatever the order. The test passed, since jsdom paints nothing, and only a screenshot of the built page with the widget's chunk renamed, so it 404s, showed it. `relative z-10` fixed it. Put an overlay in a stacking order of its own, and look at it in a browser with the failure forced.
+
 ### 2026-12-13: A held font shows the shift a plain run can't
 
 `/writing` lost 0.13 of CLS on phones in production when Inter Tight arrived, and `motion:check` read nothing, because localhost serves the font before the first paint. Holding the face with `--hold inter-tight --hold-ms 3000` showed it: 0.1139 at 375 px on the build before the fix, 0.0006 after a local face sized to Inter Tight's metrics. The same hold showed what the fix doesn't cover: the hero still moves when Inter, the body face, swaps in. This is the CLAUDE.md rule on holding a file back, applied to fonts. The method is under "Families" in `docs/DESIGN_SYSTEM.md`.
