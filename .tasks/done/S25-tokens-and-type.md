@@ -1,6 +1,6 @@
 # S25: Tokens and type
 
-**Status:** in progress, 2026-12-13
+**Status:** done, 2026-12-13. PR #200 merged at ec8816a; 0050 on production, version 41 live
 **Origin:** `docs/plan/prompts/S25-tokens-and-type.md`, Milestone 4 (`docs/plan/milestone-4.md`), D5 as S24 recorded it
 **Branch:** `claude/s25-tokens-and-type-b05240`, from `main` at 5eb2ff3 (#199 merged)
 
@@ -35,3 +35,21 @@ Comp B, "Night portrait", becomes the design system: palette, faces, type scale 
 - **Devices without a narrow face.** CI's Lighthouse read CLS 0.055 on `/` and 0.096 on `/ru/` (`main`: 0.004 and 0), and `/about` fell to 0.94 performance. The filmstrip showed why: GitHub's Ubuntu runner has neither Arial Narrow nor Liberation Sans Narrow, so the hero's heading painted in a full-width system face, broke mid-word ("Масштабн / ые") and rewrapped when the face landed. Most Android phones and Windows without Office are the same. A second family, `Sofia Sans Extra Condensed Scaled Fallback`, takes Arial Bold, Liberation Sans Bold or Roboto Bold and scales it to the display face's line lengths: 66.2 % in Latin at 800 (the home page at 412 px needs 65.9 to 66.7) and 65.5 % in Cyrillic (63 to 66 all clean). Laid out alone, it matched the narrow face on all 26 routes at 320, 375 and 412 px. The entry stylesheet grew by 120 bytes of gzip, to 731 left.
 - **Plain run, final build.** `motion:check` on all 26 routes at 1440, 1024, 375 and 320 px, with and without reduced motion: 208 views, no failure.
 - **`/about`'s LCP.** On CI `/about` read 3.03 s and 0.94 performance (`main`: 2.86 s, 0.95 to 0.96). Every English page fetched the 25 KB Cyrillic Sofia Sans for one word, the footer's "Русский" (Inter's Cyrillic 400 was 8 KB), and the fonts competing with the photo took 148 KB against 120. That link is set in the local face on pages that aren't Russian: English pages fetch four font files again, 123 KB, and Russian pages are unchanged.
+- **Publish.** Production at version 40 with 49 migrations, backed up. After the merge 0050 applied, and the production dry run matched the rehearsal line for line: 78 changes, all in `settings.theme`, checksum `fc45d5bb…a783`. Released as version 41 at 12:48 UTC; health and manifest read version 41 with that checksum, and the published theme is `#FF6A4D`, `#6FD08C`, `#0F131E` with `#0F131E` as the label on the accent. A build with the pulled snapshots paints `--color-ink:#f1eee8` and theme colour `#0F131E`, 26 routes and 0 prerender problems.
+
+## Before and after
+
+| | Before (`main` at 5eb2ff3) | After |
+| --- | --- | --- |
+| Faces | Inter, Inter Tight: five Latin files, 94.6 KB | Sofia Sans Extra Condensed, Sofia Sans: two Latin files, 80.9 KB, and two Cyrillic, 50.9 KB |
+| Font transfer, English page | 120 KB | 123 KB |
+| Entry CSS, `size:check` | 110.8 KB raw, 16,475 B gzip, 525 B left | 110.6 KB raw, 16.3 KB gzip, 704 B left |
+| Entry JS | 103.1 KB gzip | 103.2 KB gzip, 1,412 B left |
+| Lighthouse CI, LCP / CLS on `/` | 0.80 s / 0.004 | 0.81 s / 0.000 |
+| on `/ru/` | 0.83 s / 0.000, 330 KB | 0.81 s / 0.000, 367 KB |
+| on `/about` | 96, 2.86 s | 96, 2.85 s |
+| `measure:live`, `/` and `/ru/` | 0.99 and 1.00 s (Milestone 3 closed) | 1.00 and 0.99 s |
+| Held-font run, 156 views | (Inter Tight only, S23) | no failure; twelve views move one paragraph, at most 0.023 |
+| Label on the accent | white on green, 4.77:1 | `#0F131E` on coral, 6.55:1 |
+
+The full table is "Baseline, 2026-12-13, S25" in `.tasks/STATE.md`.

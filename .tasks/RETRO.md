@@ -4,6 +4,32 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A condensed face needs a fallback for machines without a condensed local font
+
+The display fallback named Arial Narrow and Liberation Sans Narrow. The Mac has the first, so every local check passed. GitHub's Ubuntu runner has neither, nor do most Android phones or Windows without Office. Lighthouse in CI read CLS 0.096 on `/ru/`, and its filmstrip showed the hero's heading in a full-width system face, broken mid-word. A second fallback scales a bold every platform has to the condensed face's line lengths (66 %). To catch this locally, lay the page out with only the second fallback. And when CI's Lighthouse moves, read the filmstrip in the report before guessing: `screenshot-thumbnails` in each `lhr-*.json` is a base64 JPEG per frame. The 2026-12-11 lesson was the same gap on a phone, so this is now a rule under "Commands" in `CLAUDE.md`.
+
+### 2026-12-13: One word in another script fetches that script's whole face
+
+An English page drew one Russian word, the footer's "Русский", and that was enough to fetch the Cyrillic file of whatever face the link was set in. With Inter that was 8 KB of one weight. With a variable Sofia Sans it was 25 KB of every weight, enough to push `/about`'s photo past Lighthouse's floor. After changing faces, list the font requests of an English page and a Russian one (`list_network_requests` with `resourceTypes: ["font"]`) and ask why each is there.
+
+### 2026-12-13: A measure in `ch` changes width when the face swaps
+
+`max-w-[60ch]` is sixty of the face's "0", and the "0" of a metric-matched fallback is narrower: 14 % for Sofia Sans Extra Condensed at 800, 8 % for Sofia Sans at 400. While the fallback stood in, every measure shrank, the lines wrapped elsewhere, and when the face landed they moved. No `size-adjust` could fix the Russian hero heading, because the box itself was changing. Converting each measure to em at the web face's ratio (`ch × 0.58` for Sofia Sans) fixed `/` at 412 px from 0.042 to nothing. Measures are in em now; "Typography" in `docs/DESIGN_SYSTEM.md` has the ratios.
+
+### 2026-12-13: Size fallbacks against the pages, not only the strings
+
+The first pass matched each face's width on every heading and paragraph of the snapshot, and the held run still moved boxes. The second pass laid each route's first screen out in the web faces and again in the fallbacks alone, at 320, 375 and 412 px, compared every box, and stepped each size through a range: Cyrillic text moved from 98.8 % to 96.2 % and Latin display at 800 from 78.7 % to 80.2 %, and the pages with a box that moves went from 16 to 10 of 78. What's left is one paragraph each whose last word lands on the other side of a wrap at any single size. A plain run on localhost shows the swap too, at about 45 ms on `/` and `/about/` at 1024 px, so "localhost serves the font before the first paint" isn't true for these faces.
+
+### 2026-12-13: A hook's fallback colour is what the prerender paints
+
+`useThemeColor` read `getComputedStyle` in the browser and returned its hard-coded fallback on the server, which has no document. While the fallback matched the published palette nobody saw it. Once S25 moved the fallbacks to comp B ahead of the publish, the server rendered coral where the browser read green, and hydration keeps the server's attribute. The prerender now hands the snapshot's tokens to `readToken` before each page. Any value the server computes without the browser has to come from the snapshot, not from a constant.
+
+### 2026-12-13: Tool notes from S25
+
+- To build a variant while a check reads `dist`, copy the worktree to the scratchpad without `node_modules`, `dist` and `.git`, link `node_modules` back, and build and serve it on its own port. S25 built comp B's palette that way while the held run read the real `dist`.
+- `motion:check` with a 3 s hold takes about 20 s a row: 156 rows is nearly an hour. Each run launches its own Chrome with its own profile, so two runs on halves of the routes are safe and halve the wait.
+- `eslint.config.js` refuses `font-bold` and `font-extrabold`, and the config-protection hook keeps sessions out of it. Check the lint's vocabulary before renaming a class across the site: a rename to `font-extrabold` failed lint 26 times.
+
 ### 2026-12-13: A focus ring in the accent vanishes on a band of the accent
 
 Comp B draws focus as a coral ring and sets its contact block on a coral band; comp C draws a basalt ring and sets its roles on a basalt slab. Tabbing there showed nothing, 1:1, and 24 screenshots at four widths in two languages didn't show it either, because nothing had focus. The code review found both. Wherever a section changes the ground, check the focus ring against that ground, by tabbing to a link in it and reading the computed `outline-color`. The `accessibility` skill already asks for 3:1 against every background a ring lands on, or a ring in `currentColor`; the comps had a fixed colour.
