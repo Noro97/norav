@@ -19,7 +19,8 @@ const EMPTY: Record<Locale, string> = {
 }
 
 /** A cover's band: the work cards' hairline and corners, at the drawn cover's 4:1, so nothing moves when it arrives. */
-const COVER_BAND = `${BAND} relative aspect-[4/1] bg-tertiary-card`
+// The space under the band is the band's, so a band that hides takes it along.
+const COVER_BAND = `${BAND} relative mb-3 aspect-[4/1] bg-tertiary-card`
 
 /**
  * The newest posts, each a card linking to its page (S30): its cover, its date and reading time
@@ -89,7 +90,7 @@ function PostCard({ post, locale, cta, CardHeading }: PostCardProps) {
           }}
         />
       </div>
-      <p className="mt-3 font-mono text-caption text-tertiary-muted">{`${postDate(post.publishedAt, locale, 'short')} · ${reads}`}</p>
+      <p className="font-mono text-caption text-tertiary-muted">{`${postDate(post.publishedAt, locale, 'short')} · ${reads}`}</p>
       <CardHeading lang={lang} className="font-display text-heading-small text-balance text-tertiary-ink break-words">
         {/* The card's one link: its box covers the card, so the whole card answers a click. */}
         <Link

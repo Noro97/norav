@@ -4,9 +4,21 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: Taking over the browser's jump to a fragment means taking all of it
+
+A section has no `id`, so S30 had the router land on the section a link's fragment names. The first version did it for a link to another page and left a link to the page the reader is on to the browser, as before; but the browser has nothing to jump to, so that link changed the address and stayed put. Both reviewers found it, and no published link hits it yet. When the site takes over something the browser does for one case, list every case the browser handled, same page and other page, link and address bar, and test each.
+
+### 2026-12-13: `lang` goes on the words in that language, not on their container
+
+An English post on a Russian page keeps its English words until it's translated. The post page put `lang="en"` on the whole `<article>`, so a screen reader read the Russian way back, date and «мин» in an English voice. The new `/writing` card first did the same on its `<li>`. Both now mark the title, the excerpt and the body, and the page's own words inherit the page's language. Mark the smallest element that holds the other language.
+
+### 2026-12-13: A date the prerender formats names its time zone
+
+`postDate` called `toLocaleDateString` with no `timeZone`. The build formats in the runner's zone, UTC on CI, and the browser in the reader's, so a post published at 21:00 UTC shows one day on the prerendered page and the next in Yerevan, and React drops the section with a hydration error. No post is published, so no check could show it; the React review found it. It reads in UTC now, tested under `TZ=Asia/Yerevan`. S29's clock was the same lesson from the other side: the Mac sits in one zone, and that hides what changes across zones. It is now a rule in `CLAUDE.md`.
+
 ### 2026-12-13: A box held for text that arrives later is measured with the longest real text
 
-The contact clock's line sat in a box one line tall from 640 px, sized before S29. In comp B's mono and in the new half-width column, it wrapped once hydration filled in the comparison, which moved `/contact`'s first screen. The Mac's own time zone, Yerevan, gives the shortest phrase, "the same as yours", so no screenshot showed it. The React review asked about it, and Chrome's `Emulation.setTimezoneOverride` showed it: a half-hour zone gives "7 hours 30 minutes ahead of you". Measuring three zones (−3:30, −8, +5:30) at nine widths in both languages found the line wrapping at 1024–1280 px and, in Russian, below 375 px. When a box is reserved for text that arrives after hydration, list the longest string each input can produce, here the reader's zone, and measure that at every width.
+The contact clock's line sat in a box one line tall from 640 px, sized before S29. In comp B's mono and in the new half-width column, it wrapped once hydration filled in the comparison, which moved `/contact`'s first screen. The Mac's own time zone, Yerevan, gives the shortest phrase, "the same as yours", so no screenshot showed it. The React review asked about it, and Chrome's `Emulation.setTimezoneOverride` showed it: a half-hour zone gives "7 hours 30 minutes ahead of you". Measuring three zones (−3:30, −8, +5:30) at nine widths in both languages found the line wrapping at 1024–1280 px and, in Russian, below 375 px. When a box is reserved for text that arrives after hydration, list the longest string each input can produce, here the reader's zone, and measure that at every width. (S30 made the time-zone half a rule in `CLAUDE.md`.)
 
 ### 2026-12-13: Two builds that share `node_modules` share the prerender's cache
 

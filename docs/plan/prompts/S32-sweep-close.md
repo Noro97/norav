@@ -13,6 +13,8 @@ You're sweeping the redesigned site, removing what the redesign left unused, and
 
 - The redesign touched every page from S25 to S31.
 - Any block type that left every page waits here for step two of its removal.
+- `work_index`'s `rows` layout is still the default, but since 0054 (S30) no published list draws it: the home page's case studies and `/work`'s are cards, `/work`'s demos tiles. Decide whether `rows` and its code go, and what a new list defaults to.
+- `eslint.config.js` still has a block for `src/components/portfolio-kit/**`, which S30 deleted, and `design-system-lint.test.ts` tests it. `config-protection` refuses edits to that file, so the owner removes the block.
 
 ## 3. Goal and principles
 

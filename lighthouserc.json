@@ -48,7 +48,7 @@
         {
           "matchingUrlPattern": "^http://localhost:4173/about$",
           "assertions": {
-            "largest-contentful-paint": ["error", { "maxNumericValue": 3150, "aggregationMethod": "median-run" }]
+            "largest-contentful-paint": ["error", { "maxNumericValue": 900, "aggregationMethod": "median-run" }]
           }
         },
         {
