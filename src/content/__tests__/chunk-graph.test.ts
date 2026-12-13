@@ -109,7 +109,6 @@ describe('lazyModulesInEntry', () => {
     ['src/diagrams/Flow.tsx', 'a diagram'],
     ['src/gl/Field.ts', 'WebGL'],
     ['src/motion/lazy/scrub.ts', 'the lazy half of the motion system'],
-    ['src/components/sections/hero/SystemsStack.tsx', "the hero's drawing"],
     ['src/components/sections/blueprints/proof.tsx', "a demo's frame or blueprint"],
     ['src/components/sections/demo/DemoFrame.tsx', "a demo's frame or blueprint"],
     ['src/i18n/locales/en/projects.json', 'the projects or terminal strings'],

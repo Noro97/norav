@@ -140,7 +140,17 @@ describe('design tokens', () => {
     })
 
     it('leaves text sizes without a weight, so a run inside bold text stays bold', () => {
-      expect(css()).not.toMatch(/--text-(body-[a-z]+|caption|label)--font-weight/)
+      expect(css()).not.toMatch(/--text-(body-[a-z]+|caption|label|button)--font-weight/)
+    })
+
+    // Comp B's buttons are Sofia Sans at 700, which has no class: the lint names four weights.
+    it('gives a button its own type role, comp B\'s 700 at 1rem', () => {
+      expect(css()).toMatch(/--text-button: 1rem;\s+--text-button--line-height: 1;\s+--text-button--letter-spacing: 0\.01em;/)
+      expect(css()).toMatch(
+        /@utility type-button \{\s+font-family: var\(--font-sans\);\s+font-size: var\(--text-button\);\s+line-height: var\(--text-button--line-height\);\s+letter-spacing: var\(--text-button--letter-spacing\);\s+font-weight: var\(--font-weight-bold\);\s+\}/,
+      )
+      expect(tokens.typography.button).toMatchObject({ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-button)', fontWeight: 700 })
+      expect(tokenNames.typography.button).toBe('--text-button')
     })
   })
 

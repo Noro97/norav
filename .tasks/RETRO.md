@@ -4,6 +4,30 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: Tailwind read the notes, and the notes cost the stylesheet 637 bytes
+
+The stylesheet lost 20 bytes of room between two builds of S27 that changed no CSS. A lesson just written in this file had quoted three responsive classes in backticks, and Tailwind 4's automatic source detection scans every file git tracks, Markdown included, so it made a rule for each. Every past session's notes and plans did the same: excluding `.tasks/` and `docs/` with `@source not` took the stylesheet from 151 bytes of gzip left to 788, 51 rules that no code used, and made none appear. The `@source` lines have to follow the `@import`s: placed between two of them, they stopped the tokens' import loading and the build quietly dropped every theme utility (16.8 KB of CSS became 11.6). When a budget moves without a CSS change, diff the selectors of the two builds' stylesheets before looking at the change.
+
+### 2026-12-13: CI's gzip gap grows with the file
+
+STATE said CI's gzip reads about 150 bytes more than a Mac's, and S27 planned the stylesheet against that, which left it no room. CI's log for `main` at cdec3bd read the entry 118 bytes over the Mac's figure and the stylesheet 20 over (1,004 and 217 bytes left, against 1,122 and 237). The gap is a share of the file, about 0.12 %, so the 17 KB stylesheet loses about 20 bytes and the 104 KB entry about 120 to 150. Read both lines of the last CI run on `main` (`gh run view <id> --log | grep '\[size\]'`) before planning a budget.
+
+### 2026-12-13: Three rules cost the stylesheet less than a dozen responsive utilities
+
+The hero's first build had 84 bytes of stylesheet gzip left. Its layout was twelve one-off classes like `sm:inset-y-0`, `lg:w-[min(50vw,760px)]` and `lg:min-h-[min(100svh,940px)]`, each a selector and a media wrapper of its own. Moving them into `.hero` and `.hero-photo` in `src/index.css`, one rule per width, left 167, and shortened the class strings in the entry script too. When the stylesheet is at its budget, a one-off layout goes in a few component rules; colour and type stay on the tokens' utilities. To find the cost, build with and without a rule and gzip at level 9, as `size:check` does: the per-rule deltas add up where a diff of the whole file can't say which rule paid.
+
+### 2026-12-13: A JSON the first page imports is entry bytes, and a test can read the files instead
+
+`heroPhoto` first looked its sizes and copies up in `image-sizes.json`, which put the whole file in the entry, about 200 bytes of gzip, to find two numbers. The box sizes the picture, so it needed no `width` or `height`, and the default's `srcset` is one constant. A test reads both files' real widths with `imageSize` from `scripts/image-sizes.mjs`, so the constant can't drift from the files. The source map named the cost; the JSON itself has no mappings, so its bytes are attributed to the module before it (`hero-photo.ts` read 476 raw bytes for one string).
+
+### 2026-12-13: The hydration test must use the path the prerender writes
+
+The hydration test opened `/ru/` with `data-prerendered="/ru/"`, but the prerender writes `/ru`, and `main.tsx` compares the path without its trailing slash. So the test's Russian page skipped hydration, `createRoot` drew it again, and the server's nodes were replaced without any error to read. Copy the attribute from `scripts/prerender.mjs`, and check `fromServer.isConnected` after hydration, which fails when the page was drawn again.
+
+### 2026-12-13: Words over a bleeding photo need checking at a tablet's width
+
+The hero's words take eight columns from 640 px in comp B, and at 640 and 834 px the paragraph ran over the face. Comp B was drawn at 1440, 1024, 375 and 320. Seven columns, and the photo's crop moved to 30 % so the face sits right of them where the box is narrower than the picture, cleared it at every width. A layout that puts text over a picture is checked at 640, 768 and 834 px too, where a box is often taller than the picture's ratio and `object-fit: cover` crops its sides.
+
 ### 2026-12-13: A label added after CI started still merges nothing, the second time
 
 S26 opened PR #202 without the label to finish `motion:check`, added the label when it passed, and waited twenty minutes for a merge that the job, already finished, couldn't do. S18 recorded the same on PR #181. It's now a rule under "Merging (D20)" in `docs/plan/README.md`: add the label and rerun the merge job in the same step.

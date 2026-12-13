@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   getBlockDefinition,
+  HERO_PHOTO_DEFAULT,
   heroBlock,
   isBlockType,
   listBlockDefinitions,
@@ -64,6 +65,53 @@ describe('hero block', () => {
     expect(translated.headline).toHaveLength(2)
     expect(translated.headline[1]?.text).toBe('and the systems under them.')
     expect(translated.primaryHref).toBe('/work')
+  })
+
+  describe('the photo (S27)', () => {
+    const published = Object.fromEntries(Object.entries(heroBlock.defaults.content).filter(([key]) => key !== 'photo'))
+    const photoOf = (content: Record<string, unknown>) => {
+      const result = validateBlockContent('hero', content)
+      return result.ok ? (result.data as HeroContent).photo : result.issues
+    }
+
+    it('gives a hero published before the field the About page\'s photo', () => {
+      expect(photoOf(published)).toBe(HERO_PHOTO_DEFAULT)
+      expect(HERO_PHOTO_DEFAULT).toBe('/assets/img/norayr-avetisyan.webp')
+    })
+
+    it('reads an emptied field as the default, as the form sends it', () => {
+      expect(photoOf({ ...published, photo: '' })).toBe(HERO_PHOTO_DEFAULT)
+    })
+
+    it('keeps another file in the site\'s own folder', () => {
+      expect(photoOf({ ...published, photo: '/assets/img/another.webp' })).toBe('/assets/img/another.webp')
+    })
+
+    // The first screen's picture loads from the site's own origin (Milestone 4 rules), and the
+    // library's files live on Blob.
+    it.each([
+      'media:0b6f5a3e-8f43-4a2b-9d7c-3c1f2e4d5a6b',
+      'https://example.com/me.webp',
+      '//example.com/me.webp',
+      '/\\example.com/me.webp',
+      'assets/img/me.webp',
+      // A browser drops tabs and line breaks from a URL before it reads it, so each of these
+      // would load from example.com.
+      '/\t/example.com/me.webp',
+      '/\n/example.com/me.webp',
+      '/\r/example.com/me.webp',
+      '/\t\\example.com/me.webp',
+      '/assets/img/me .webp',
+      '/assets\\img/me.webp',
+    ])('refuses %j, which is not a file in the site\'s own folder', (value) => {
+      expect(photoOf({ ...published, photo: value })).toEqual([
+        expect.objectContaining({ path: 'photo', message: expect.stringMatching(/site's own folder/) }),
+      ])
+    })
+
+    it('is one media field for every language', () => {
+      expect(heroBlock.form.find((field) => field.field === 'photo')).toMatchObject({ control: 'media', localized: false })
+    })
   })
 
   it('drops the fields of the hero it replaced', () => {

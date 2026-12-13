@@ -275,12 +275,23 @@ function generateCss(tokens) {
   line(`  text-transform: ${label.textTransform};`)
   line(`  font-weight: var(--font-weight-${aliasPath(label.fontWeight).at(-1)});`)
   line('}')
+  line()
+  // 6. The button's words. Comp B sets them at 700, which has no class: the lint names four weights.
+  const button = tokens.typography.button.$value
+  line('/* A button\'s words: the text face at its own weight. No colour of its own. */')
+  line('@utility type-button {')
+  line(`  font-family: var(${cssVar(aliasPath(button.fontFamily))});`)
+  line('  font-size: var(--text-button);')
+  line('  line-height: var(--text-button--line-height);')
+  line('  letter-spacing: var(--text-button--letter-spacing);')
+  line(`  font-weight: var(--font-weight-${aliasPath(button.fontWeight).at(-1)});`)
+  line('}')
   return out.join('\n') + '\n'
 }
 
-/** heading.*, body.*, caption, label — in that order, as { path: ['typography', 'heading', 'large'] }. */
+/** heading.*, body.*, caption, label, button — in that order, as { path: ['typography', 'heading', 'large'] }. */
 function* typographyTokens(tokens) {
-  for (const group of ['heading', 'body', 'caption', 'label']) {
+  for (const group of ['heading', 'body', 'caption', 'label', 'button']) {
     const node = tokens.typography[group]
     if ('$value' in node) yield { path: ['typography', group], token: node }
     else for (const { path, token } of walk(node, ['typography', group])) yield { path, token }

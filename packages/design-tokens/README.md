@@ -56,7 +56,7 @@ are one value under two names, and a theme change in the CMS repaints both.
 <span className="type-label text-tertiary-ink/40">Status</span>
 <section className="px-gutter-x py-section-y">   // both grow with the viewport
 <div className="rounded-2xl border border-tertiary-line bg-tertiary-card p-card-padding gap-4">
-<button className="bg-primary-500 hover:bg-primary-400 active:bg-primary-600 text-primary-fg">
+<a className="type-button bg-primary-500 hover:bg-primary-400 text-primary-fg">   // a button's words: 700 at 1rem
 <span className="bg-status-success/20 text-status-success">Delivered</span>
 ```
 

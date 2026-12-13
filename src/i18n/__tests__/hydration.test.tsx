@@ -92,7 +92,7 @@ async function openPage(path: string, label: string) {
 
   const { default: i18n } = await import('i18next')
   await import('@/main')
-  const locale = path.startsWith('/ru/') ? 'ru' : 'en'
+  const locale = /^\/ru(\/|$)/.test(path) ? 'ru' : 'en'
   const hadStringsBeforeHydrating = i18n.hasResourceBundle(locale, 'projects')
 
   // Settled before any assertion can fail, so this page never hydrates into the next one.
@@ -160,14 +160,20 @@ describe('a demo', () => {
 })
 
 describe('the home page', () => {
-  it(
-    "keeps the hero's prerendered drawing, and hydrates it once its chunk has come",
-    async () => {
-      await openPage('/', 'Interfaces at scale,')
-      const drawing = document.querySelector('svg[data-drawing="systems-stack"]')
-      expect(drawing).not.toBeNull()
-      await waitFor(() => expect(isHydrated(drawing!)).toBe(true))
-      expect(drawing!.isConnected).toBe(true)
+  // `/ru`, as the prerender writes it in `data-prerendered`: main.tsx hydrates only markup
+  // written for the address without its trailing slash, and renders anything else afresh.
+  it.each([
+    ['/', 'Interfaces at scale,', 'Norayr Avetisyan'],
+    ['/ru', 'Масштабные интерфейсы', 'Норайр Аветисян'],
+  ])(
+    '%s keeps the H1 and the photo the server drew, and hydrates them without a mismatch',
+    async (path, title, name) => {
+      const { fromServer } = await openPage(path, title)
+      const photo = screen.getByRole('img', { name })
+      expect(photo).toHaveAttribute('fetchpriority', 'low')
+      await waitFor(() => expect(isHydrated(photo)).toBe(true))
+      expect(photo.isConnected).toBe(true)
+      expect(screen.getByRole('heading', { level: 1 })).toBe(fromServer)
       expect(hydrationProblems().join('\n\n')).toBe('')
     },
     PAGE_TIMEOUT,

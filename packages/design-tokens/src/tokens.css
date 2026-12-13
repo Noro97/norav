@@ -107,6 +107,9 @@
   --text-label: 0.7rem;
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.2em;
+  --text-button: 1rem;
+  --text-button--line-height: 1;
+  --text-button--letter-spacing: 0.01em;
 
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
@@ -273,4 +276,13 @@
   letter-spacing: var(--text-label--letter-spacing);
   text-transform: uppercase;
   font-weight: var(--font-weight-medium);
+}
+
+/* A button's words: the text face at its own weight. No colour of its own. */
+@utility type-button {
+  font-family: var(--font-sans);
+  font-size: var(--text-button);
+  line-height: var(--text-button--line-height);
+  letter-spacing: var(--text-button--letter-spacing);
+  font-weight: var(--font-weight-bold);
 }

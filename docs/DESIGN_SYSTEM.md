@@ -42,9 +42,9 @@ the CMS and the rest a ramp derived from it. Steps to reach for:
 
 `primary-fg` is the label on a coral fill: the ground's own colour, 6.55:1,
 because white on coral reads 2.8. D5's hover, `#FF8A70`, is lighter than 500
-and has no step; the buttons S27 builds decide whether it becomes one. Until
-then `hover:bg-primary-600` darkens to `#FF2D04`, where the label still reads
-4.97.
+and has no step. The hero's buttons (S27) lighten to `primary-400`, `#F0A495`,
+the nearest step on the light side, where the label reads 9.2. An older button
+still darkens to `primary-600`, `#FF2D04`, where it reads 4.97.
 
 The tertiary names, from back to front:
 
@@ -219,8 +219,8 @@ through `var(--tw-font-weight, …)`: `font-black` on a section heading is 800.
 Body, caption and label sizes carry none, so a run inside bold text stays
 bold. A heading size used for something that isn't a heading, such as a big
 mono number or a quote mark, names its weight, usually `font-normal`. Comp B's
-buttons are 700 too; they get a type role like `type-label` when S27 builds
-them, rather than a weight class the lint refuses.
+buttons are 700 too, which no class gives (the lint refuses `font-bold`), so
+their words take the type role `type-button`.
 
 ### Scale
 
@@ -246,8 +246,8 @@ its caps leave room.
 The clamps are comp B's: the name is `clamp(4.25rem, 10.5vw, 10rem)`, a
 section heading `clamp(2.5rem, 5vw, 4.5rem)`, and each size reaches its
 ceiling between 1,410 and 1,560 px. On a phone the name takes
-`clamp(3.5rem, 19.5vw, 5.5rem)` instead, which the hero sets when S28 builds
-it. Heading sizes carry their own leading and tracking; do not add
+`clamp(3.5rem, 19.5vw, 5.5rem)` instead, which `.hero-name` sets below 640 px
+(`src/index.css`). Heading sizes carry their own leading and tracking; do not add
 `leading-tight` or `tracking-tight` next to them.
 
 **Measures are in em, never ch.** `ch` is the width of the current face's
@@ -264,12 +264,17 @@ number.
 
 ### Type roles
 
-Two named combinations, so a component says what a run of text *is*:
+Three named combinations, so a component says what a run of text *is*:
 
 ```
 type-label   font-mono · text-label · uppercase · tracking 0.2em · medium — no colour
 label-mono   type-label in primary-500 — the section eyebrow
+type-button  font-sans · 1rem · leading 1 · tracking 0.01em · bold — a button's words
 ```
+
+`type-label` and `type-button` are generated with the tokens
+(`packages/design-tokens/scripts/build.mjs`); `label-mono` is in
+`src/index.css`.
 
 `type-label` replaced 71 copies of `font-mono text-xs uppercase tracking-wider`.
 Give it a tone: `type-label text-tertiary-ink/55` for a table header,
@@ -353,12 +358,29 @@ its content runs to 1440 px read the page's width as the content's.
 `col-span-*`. `as` makes it the element itself, so a header or a footer needs no
 wrapper. The nav and the footer use it. A section not rebuilt yet gets the same
 box from `px-gutter-x` outside and `max-w-content` inside, so its left edge is
-the nav's; S27–S31 move each onto `PageGrid` as they rebuild it. Measures
+the nav's; the hero moved in S27, and S28–S31 move the rest as they rebuild
+them. Measures
 inside the column stay in em (Typography).
 
 **The nav** is `PageGrid as` a row: the logo, then the links in the text face
 at 500, secondary ink at rest, coral under the pointer, and for the page
 you're on ink over a 2 px coral rule.
+
+**The hero** (`HeroSection.tsx`, S27) is comp B's first screen on twelve
+columns. The name is the eyebrow's words before its first " · ", a word to a
+line in `text-heading-display`; the role is the rest, then the availability
+beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run in
+`tertiary-muted`, since coral is for actions), the paragraph, and two
+`type-button` links, 50 px tall: coral with the ground's colour for words, and
+a 40 % ink outline. The words take seven columns from 640 px, the full width
+below. The portrait is the block's `photo`, a file in the site's own folder,
+empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
+from 640 px it bleeds off the right edge, under the nav, and fades into the
+ground at its left and bottom. Its layout is `.hero` and `.hero-photo` in
+`src/index.css`, not utilities: three rules cost the stylesheet less than the
+dozen responsive classes. The default photo has a copy 360 px wide beside it
+(`norayr-avetisyan.360w.webp`), named in its `srcset`; a test reads both files'
+widths. The box sizes the picture, so it carries no `width` or `height`.
 
 **The footer** is the `site` page's blocks in one `<footer>`, the page's one
 footer landmark, on twelve columns; `BlockRenderer` hands each block `chrome`,
@@ -411,7 +433,7 @@ finding in review.
   terminal's commands, answers within `instant` or doesn't animate. A move
   between pages is the one exception: a `quick` crossfade that starts only
   once the next page is ready, so it adds no wait ("Between pages"). What they
-  see once a visit, such as the hero's request, may take a sequence of `base`
+  see once a visit, such as a diagram's run, may take a sequence of `base`
   steps.
 - A control's motion takes `base` or less. Longer is for a move that explains
   something.
@@ -429,12 +451,13 @@ finding in review.
 
 - Every visual is in the prerendered HTML in its final, readable state, and
   motion is added after hydration. Nothing above the fold starts invisible and
-  waits for script. What only the motion uses, such as the hero's packet and the
-  outlines that light as it lands, may start hidden, because the drawing is
+  waits for script. What only the motion uses, such as a diagram's packet and
+  the outlines that light as it lands, may start hidden, because the drawing is
   complete without them.
-- The hero's text and the H1 never move. One of them is the LCP element: the
-  thesis on `/` and on a wide `/ru/`, and the subtitle under it on a phone-width
-  `/ru/`.
+- The hero has no motion, and nothing in it waits or moves. On a phone its LCP
+  element is the paragraph under the H1, on `/` and `/ru/`; from 1024 px it is
+  the portrait. The portrait asks at low priority, because Lighthouse's
+  simulation counts a picture that finishes before a text LCP as blocking it.
 - A drawing reserves its box, with `width`, `height` and `viewBox` on the `svg`
   and `h-auto w-full`, so its motion can't shift anything. Below the width it's
   drawn from, it's `display: none`. A wrapper that exists only for the wide
@@ -481,10 +504,10 @@ does.
 ### `Enhance`
 
 ```tsx
-const loadMotion = () => import('@/motion/lazy/systems-stack')
+const loadSpecimen = () => import('@/gl/lab-specimen')
 
-<Enhance load={loadMotion} className="hidden lg:block">
-  <SystemsDrawing />
+<Enhance load={loadSpecimen} when={canRunHeavy} className="lab-specimen">
+  <SpecimenPoster />
 </Enhance>
 ```
 
@@ -513,14 +536,13 @@ the first page, and the build names its chunk `motion-<file>-<hash>.js`, which
 has its own budget. A module placed anywhere else falls under the "any other"
 budget unseen. A diagram's motion is the one exception, under "Diagrams" below.
 
-A visual's static form needs no code on the first page either. The hero loads
-`SystemsStack`, and `Enhance` and its schedule with it, through `lazy()` inside
-`Suspense`. The prerendered page already shows the drawing, and React keeps
-that markup until the chunk comes. A visit from another page renders first, so
-the fallback holds the drawing's box. `chunks:check` keeps
-`src/components/sections/hero/` off the first page. Hold that chunk back with
-`motion:check -- --hold /assets/SystemsStack- --hold-ms 3000` to see nothing
-move while it comes.
+A visual's static form needs no code on the first page either. Put it, with
+`Enhance` and its schedule, in a component loaded through `lazy()` inside
+`Suspense`, as a demo block is. The prerendered page already shows it, and
+React keeps that markup until the chunk comes. A visit from another page
+renders first, so the fallback holds its box. Add its folder to `LAZY_ONLY` in
+`scripts/chunk-graph.mjs`, and hold its chunk back with `motion:check --
+--hold <chunk name> --hold-ms 3000` to see nothing move while it comes.
 
 ### Diagrams
 
@@ -714,16 +736,15 @@ Under reduced motion there are fewer and gentler changes, not none.
 as `mode`. In the gentle form nothing travels, slides or parts while you watch.
 What changes is opacity or colour, over `quick` at most. Step buttons replace
 playback, and a press still gives feedback. A state the gentle form shows from
-the start, such as the hero's parted stack, comes from a `motion-reduce:`
-class, so it's in the first paint.
+the start comes from a `motion-reduce:` class, so it's in the first paint.
 
 Under reduced motion, the clamp in `src/index.css` cuts every CSS animation and
 transition to 0.01 ms. It's the safety net for Tailwind's transitions and the
 kit's CSS. It doesn't reach Web Animations, so a module owns its gentle form.
 
 Each module has a test that starts it with `mode: 'gentle'` and checks that no
-animation changes `transform`. `src/motion/__tests__/systems-stack.test.tsx` is
-the pattern.
+animation changes `transform`. "the diagram, gentle" in
+`src/diagrams/__tests__/motion.test.tsx` is the pattern.
 
 ### Budgets
 
@@ -733,14 +754,20 @@ stylesheet, `npm run size:check`) and `scripts/chunk-graph.mjs` (each lazy chunk
 The current figures are in `.tasks/STATE.md`. Two follow from them:
 
 - The entry has little room left, under 1 KB of gzip on CI. A visual's code
-  goes in a lazy component, as the hero's does, and code a click needs only
+  goes in a lazy component, as a demo's does, and code a click needs only
   sometimes loads on intent, as the page transition does. `size:check` prints
-  the bytes left: read CI's figure, because a Mac's gzip reads about 150 bytes
-  smaller.
+  the bytes left: read CI's figure, because a Mac's gzip reads about 120 to 150
+  bytes smaller on the entry and about 20 on the stylesheet.
 - When a limit trips, build with `--sourcemap` and read what the first page
   carries before raising it. Three times the answer was code that didn't need
   to be there, once a dependency's fallback for an older React
   (`src/lib/use-sync-external-store-shim.ts`).
+- Tailwind makes a rule for every class name it finds in a tracked file, prose
+  included, so `src/index.css` keeps `.tasks/` and `docs/` out of its scan
+  (`@source not`), after the imports, since an at-rule above them stops the
+  theme loading. On S27's branch the notes' class names cost the stylesheet
+  637 bytes of gzip, 51 rules no code used. A class built at runtime from pieces would have worked only
+  while a note named it in full: write each class as a whole literal.
 - The stylesheet is near its limit, so scroll-linked motion sets its styles
   inline from its lazy chunk. A page whose first screen is text carries all of
   it in its head (`scripts/inline-stylesheet.mjs`), so every byte added there
@@ -786,7 +813,8 @@ depends on what the paint depended on, not on bytes alone.
    scroll, when anything on the first screen moves between its two reads, or
    when a drawing's label is wider than its box in the web font. The rest of
    each line is yours to read:
-   - `lcp` is the thesis, or on a phone-width `/ru/` the subtitle.
+   - `lcp` on `/` and `/ru/` is the hero's portrait at 1440 and 1024 px and
+     the paragraph under the H1 at 375 and 320.
    - `shifts` are what `main`'s build gives under the same command.
    - `chunks` lists the motion, diagram and WebGL chunks fetched, and any
      chunk `--hold` names, and names none at a width where the visual is

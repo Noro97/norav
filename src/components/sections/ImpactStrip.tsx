@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router'
-import { useBlock, useContent } from '@/content/ContentProvider'
-import { rendersHere } from '@/content/address'
+import { SiteLink } from '@/components/navigation/SiteLink'
+import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { ImpactStripContent, ImpactStripSettings } from '@norav/content-schema'
 
@@ -24,23 +22,6 @@ const LINE =
 const CUE =
   'underline decoration-tertiary-ink/25 underline-offset-4 transition-colors duration-quick ' +
   'group-hover:decoration-primary-400 group-focus-visible:decoration-primary-400'
-
-/** A page this app draws stays in the app; the CV, the Lab, the other language and anything off-site go to the browser. */
-function ProofLink({ href, children }: { href: string; children: ReactNode }) {
-  const { snapshot, locale, isPreview } = useContent()
-  const className = 'group relative flex flex-col gap-2'
-  const path = href.split(/[?#]/)[0] ?? ''
-  const inApp = href.startsWith('/') && !href.startsWith('//') && rendersHere(path, snapshot, locale, isPreview)
-  return inApp ? (
-    <Link to={href} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  )
-}
 
 function StatBody({ stat, linked }: { stat: Stat; linked: boolean }) {
   const cue = linked ? CUE : ''
@@ -79,9 +60,9 @@ export function ImpactStrip({ blockId }: BlockComponentProps) {
           {content.stats.map((stat, index) =>
             stat.href ? (
               <li key={index} className={ROW}>
-                <ProofLink href={stat.href}>
+                <SiteLink href={stat.href} className="group relative flex flex-col gap-2">
                   <StatBody stat={stat} linked />
-                </ProofLink>
+                </SiteLink>
               </li>
             ) : (
               <li key={index} className={`flex flex-col gap-2 ${ROW}`}>
