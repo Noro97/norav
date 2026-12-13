@@ -10,17 +10,21 @@ import { diagramFor } from '@/diagrams/registry'
 import { Schematic } from '@/diagrams/schematic/Schematic'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
+import { CLIP_POSTER } from './DemoClip'
 import { clipFor } from './workClips'
 import type { Locale, WorkIndexContent } from '@norav/content-schema'
 
 /** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
-/** A demo's still is a frame of its clip, recorded at this size (`workClips.ts`). */
-const CLIP_POSTER = { width: 640, height: 400 }
-
 /** The band under a card's panel: a hairline round it and comp B's 10 px corners. */
-const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
+export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
+
+/** A list's heading: a page title when the list opens the page, else a section heading. */
+export function listHeading(first: boolean | undefined): string {
+  const size = first ? 'max-w-[6.97em] text-heading-xlarge' : 'max-w-[6.37em] text-heading-large'
+  return `mb-stack ${size} font-display text-balance text-tertiary-ink`
+}
 
 interface WorkCardsProps {
   content: WorkIndexContent
@@ -82,9 +86,7 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
   return (
     <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}>
       <PageGrid>
-        <Heading className="mb-stack max-w-[6.37em] font-display text-heading-large text-balance text-tertiary-ink">
-          {content.title}
-        </Heading>
+        <Heading className={listHeading(first)}>{content.title}</Heading>
         {content.intro && (
           <p className="-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{content.intro}</p>
         )}

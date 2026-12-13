@@ -63,12 +63,13 @@ const content = z.object({
 })
 
 /**
- * Rows, ruled like a table of contents, or cards: each page as a wide band of its picture
- * with what it is on a panel over the band's lower edge (comp B, S28). A migration can write
- * any value here, since publish passes settings through, so the site draws rows for anything
- * but `cards`.
+ * Rows, ruled like a table of contents; cards, each page as a wide band of its picture with what
+ * it is on a panel over the band's lower edge (comp B, S28); or tiles, smaller cards two across,
+ * the picture over the words, as `/work` lists the demos under the case studies (S30). A
+ * migration can write any value here, since publish passes settings through, so the site draws
+ * rows for anything it doesn't know.
  */
-const settings = z.object({ layout: z.enum(['rows', 'cards']).default('rows') })
+const settings = z.object({ layout: z.enum(['rows', 'cards', 'tiles']).default('rows') })
 
 export const workIndexBlock = defineBlock({
   type: 'work_index',
@@ -109,7 +110,7 @@ export const workIndexBlock = defineBlock({
           control: 'media',
           label: 'Picture',
           localized: false,
-          help: 'Shown when the list draws cards. Empty shows the first screenshot of the page\'s case study, or its diagram.',
+          help: 'Shown when the list draws cards or tiles. Empty shows the first screenshot of the page\'s case study, or its diagram.',
         },
       ],
     },
@@ -132,10 +133,11 @@ export const workIndexBlock = defineBlock({
       label: 'Layout',
       source: 'settings',
       localized: false,
-      help: 'Rows list each page under a rule. Cards show each page\'s picture large, with the eyebrow and the label on each card left out.',
+      help: 'Rows list each page under a rule. Cards show each page\'s picture large; tiles show it smaller, two across. Both leave out the eyebrow and the label on each card.',
       options: [
         { value: 'rows', label: 'Rows' },
         { value: 'cards', label: 'Cards' },
+        { value: 'tiles', label: 'Tiles' },
       ],
     },
   ],

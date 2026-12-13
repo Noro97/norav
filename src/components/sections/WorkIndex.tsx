@@ -5,11 +5,13 @@ import { hrefFor } from '@/content/routing'
 import { workCards, type WorkCard } from '@/content/work'
 import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
-import { useHoverClip, type HoverClip } from '@/hooks/useHoverClip'
+import { useHoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
+import { DemoClip } from './DemoClip'
 import { ListLine, WorkCards } from './WorkCards'
-import { clipFor, type WorkClip } from './workClips'
+import { WorkTiles } from './WorkTiles'
+import { clipFor } from './workClips'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 
@@ -34,10 +36,10 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
   // A list whose pages are all unpublished is a heading over nothing.
   if (!block || cards.length === 0) return null
   const { content } = block
-  // Publish passes settings through unchecked, so anything but `cards` is rows.
-  if ((block.settings as Partial<WorkIndexSettings> | undefined)?.layout === 'cards') {
-    return <WorkCards content={content} cards={cards} first={first} />
-  }
+  // Publish passes settings through unchecked, so anything but `cards` or `tiles` is rows.
+  const layout = (block.settings as Partial<WorkIndexSettings> | undefined)?.layout
+  if (layout === 'cards') return <WorkCards content={content} cards={cards} first={first} />
+  if (layout === 'tiles') return <WorkTiles content={content} cards={cards} first={first} />
   const Heading = first ? 'h1' : 'h2'
   const CardHeading = first ? 'h2' : 'h3'
   const drawsSchematics = cards.some((card) => specFor(card.diagram))
@@ -125,7 +127,11 @@ function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
             </div>
           </div>
         )}
-        {clip && <DemoClip clip={clip} hover={hover} />}
+        {clip && (
+          <div data-work-picture="" className={PICTURE_BOX}>
+            <DemoClip clip={clip} hover={hover} />
+          </div>
+        )}
       </div>
       <div className="md:col-span-8">
         {card.description && (
@@ -145,41 +151,5 @@ function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
         className="pointer-events-none absolute -inset-x-3 inset-y-1 rounded-lg opacity-0 outline outline-2 outline-primary-400 group-has-[:focus-visible]:opacity-100"
       />
     </li>
-  )
-}
-
-/**
- * A demo's still, then its clip over it, the way the Lab cards play theirs. The
- * still is the clip's first frame, so the clip fades in over the same picture.
- */
-function DemoClip({ clip, hover }: { clip: WorkClip; hover: HoverClip }) {
-  return (
-    <div data-work-picture="" className={PICTURE_BOX}>
-      {/* The title names the link, so the picture adds nothing for a screen reader. */}
-      <img
-        src={clip.poster}
-        alt=""
-        width={640}
-        height={400}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      {hover.mounted && (
-        <video
-          {...hover.video}
-          aria-hidden="true"
-          tabIndex={-1}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-quick ${hover.showing ? 'opacity-100' : 'opacity-0'}`}
-        >
-          <source src={clip.webm} type="video/webm" />
-          <source src={clip.mp4} type="video/mp4" />
-        </video>
-      )}
-    </div>
   )
 }
