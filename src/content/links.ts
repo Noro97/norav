@@ -19,8 +19,11 @@ export function resolveLink(
     return page ? hrefFor(page, locale) : value
   }
   if (value.startsWith('/') && !value.startsWith('//')) {
-    const slug = value.slice(1).replace(/\/$/, '')
-    if (pageSlugs.has(slug)) return hrefFor(slug, locale)
+    // A fragment after the path names a section of that page, where the reader lands (S30).
+    const hash = value.indexOf('#')
+    const path = hash === -1 ? value : value.slice(0, hash)
+    const slug = path.slice(1).replace(/\/$/, '')
+    if (pageSlugs.has(slug)) return hrefFor(slug, locale) + (hash === -1 ? '' : value.slice(hash))
   }
   return value
 }
@@ -32,7 +35,8 @@ export function resolveLink(
  * a "Get in touch" button with `#contact`. Those sections are pages now, and
  * nothing on the site answers to a hash any more, so `#contact` becomes the
  * route of the page holding the `contact` section. A path to a published page
- * gains the language prefix, so `/contact` on the Russian site is `/ru/contact`.
+ * gains the language prefix, so `/contact` on the Russian site is `/ru/contact`,
+ * and keeps a fragment after it, which names a section of that page to land on.
  * Everything else — a full URL, a file, mail — is left exactly as written.
  */
 export function resolveContentLinks<T>(

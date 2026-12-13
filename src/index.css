@@ -103,6 +103,11 @@
    useScrollToTopOnNavigate) because there is nothing to have travelled from. */
 html { scroll-behavior: smooth; }
 
+/* A section an address names (`/work#demos`, S30) lands this far down, clear of the fixed menu
+   with room above its heading. BlockRenderer's wrapper has no box, so its first child is the
+   section that scrolls. */
+[data-section] > * { scroll-margin-top: 6rem; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
@@ -370,22 +375,19 @@ html { position: relative; }
 
 @layer base {
   /* Feedback lives on the press, not the release. Every button on the site
-     — and the kit's, and any link that has taken `press` to say it acts like
-     one — gives a little the instant the pointer goes down, and eases back
+     — and any link that has taken `press` to say it acts like one — gives a little the instant the pointer goes down, and eases back
      more slowly once it lifts. `scale` rather than `transform`, so it stacks
      with the translate a magnetic button or a tilt card is already writing
      to `transform` inline. Under reduced motion the clamp above makes the
      press instant; it does not remove it. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
-  .press,
-  .pf-kit .btn {
+  .press {
     transition: scale var(--motion-duration-base) var(--motion-easing-arrive);
   }
   button:not(:disabled):active,
   [role="button"]:not([aria-disabled="true"]):active,
-  .press:active,
-  .pf-kit .btn:active {
+  .press:active {
     scale: 0.97;
     transition-duration: var(--motion-duration-instant);
   }
@@ -431,11 +433,18 @@ html { position: relative; }
 }
 /* An eyebrow without " · " draws no name, so the role opens the grid and the photo stands beside it there. */
 .hero:not(:has(.hero-name)) .hero-photo { grid-row-start: 1; }
-.hero-photo img {
+.hero-photo img,
+.about-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 30% 18%;
+}
+/* The About page's portrait (S30): no frame, four columns beside the name on a phone, and from
+   640 px beside everything under it, fading into the ground at its foot, so it stands in the page. */
+.about-photo { grid-column: 9 / -1; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-lg); }
+@media (min-width: 640px) {
+  .about-photo { grid-row: span 2; border-radius: 0; mask-image: linear-gradient(to top, transparent, #000 25%); }
 }
 @media (max-width: 639px) {
   .hero-name { font-size: clamp(3.5rem, 19.5vw, 5.5rem); }

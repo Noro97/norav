@@ -86,10 +86,12 @@ export function postAt(snapshot: Snapshot, slug: string): Post | undefined {
   return postsOf(snapshot).find((post) => post.slug === name)
 }
 
+/** A post's date, read in UTC: the build and every reader's browser name the same day, so hydration agrees. */
 export function postDate(iso: string, locale: Locale, style: 'short' | 'long' = 'long'): string {
   return new Date(iso).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-GB', {
     day: style === 'long' ? 'numeric' : undefined,
     month: style === 'long' ? 'long' : 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   })
 }

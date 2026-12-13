@@ -1,4 +1,5 @@
 import { PageGrid } from '@/components/layout/PageGrid'
+import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import type { ExperienceContent, ExperienceData } from '@norav/content-schema'
 
@@ -22,8 +23,8 @@ export function RoleColumns({ title, description, roles, more }: RoleColumnsProp
   return (
     <section className="pb-section-y">
       <PageGrid>
-        <h2 className="mb-stack max-w-[6.37em] font-display text-heading-large text-balance text-tertiary-ink">{title}</h2>
-        {description && <p className="-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{description}</p>}
+        <h2 className={SECTION_HEADING}>{title}</h2>
+        {description && <p className={SECTION_INTRO}>{description}</p>}
         <ol className="grid gap-10 lg:grid-cols-3">
           {roles.map(({ id, data: role }) => (
             <li key={id} className="grid content-start gap-2">

@@ -42,6 +42,12 @@ describe('resolveContentLinks', () => {
 })
 
 describe('resolveLink', () => {
+  it("keeps a section of a published page on its path, in the reader's language (S30)", () => {
+    expect(resolveLink('/work#demos', anchorPages, pages, 'ru')).toBe('/ru/work#demos')
+    expect(resolveLink('/work#demos', anchorPages, pages, 'en')).toBe('/work#demos')
+    expect(resolveLink('/cv#page=2', anchorPages, pages, 'ru')).toBe('/cv#page=2')
+  })
+
   it('resolves one link the way content links are, for a setting that holds one', () => {
     expect(resolveLink('/work', anchorPages, pages, 'ru')).toBe('/ru/work')
     expect(resolveLink('/work', anchorPages, pages, 'en')).toBe('/work')

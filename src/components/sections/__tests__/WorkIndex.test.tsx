@@ -261,13 +261,103 @@ describe('WorkIndex', () => {
     })
   })
 
+  describe('as tiles (S30)', () => {
+    const tiles = (pages: string[]) => ({ ...list(pages), settings: { layout: 'tiles' } })
+
+    beforeEach(() => {
+      useContent.mockReturnValue({
+        locale: 'en',
+        snapshot: {
+          pages: [
+            demo('demos/nexusroute', 'NexusRoute'),
+            demo('demos/omnigrid', 'OmniGrid'),
+            study('work/proof', 'Proof App', 'judging-queue'),
+            study('work/later', 'Later', 'drawn-next-year'),
+          ],
+        },
+      })
+    })
+
+    it("shows each demo's first frame in its tile, in the HTML, lazily, with no clip until someone points at it", () => {
+      useBlock.mockReturnValue(tiles(['demos/nexusroute', 'demos/omnigrid']))
+      const { container } = renderList()
+      expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'tiles')
+      const posters = screen.getAllByRole('listitem').map((tile) => tile.querySelector('[data-work-band] img'))
+      expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
+        '/assets/work/nexusroute-v1.webp',
+        '/assets/work/omnigrid-v1.webp',
+      ])
+      for (const poster of posters) {
+        expect(poster).toHaveAttribute('alt', '')
+        expect(poster).toHaveAttribute('width', '640')
+        expect(poster).toHaveAttribute('height', '400')
+        expect(poster).toHaveAttribute('loading', 'lazy')
+      }
+      expect(container.querySelector('video')).toBeNull()
+    })
+
+    it('names each link by its title alone under the section heading, with no eyebrow and no label on a tile', () => {
+      useBlock.mockReturnValue(tiles(['demos/nexusroute', 'demos/omnigrid']))
+      renderList()
+      expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+        ['NexusRoute', '/demos/nexusroute'],
+        ['OmniGrid', '/demos/omnigrid'],
+      ])
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Four demos you can run in the browser.')
+      expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['NexusRoute', 'OmniGrid'])
+      expect(screen.queryByText('Live demos')).toBeNull()
+      expect(screen.queryByText('Demo')).toBeNull()
+      expect(screen.getByText('NexusRoute demo.')).toBeInTheDocument()
+      expect(screen.getAllByText('Open the demo')[0]!.closest('[aria-hidden]')).not.toBeNull()
+    })
+
+    it('titles the page when it opens one', () => {
+      useBlock.mockReturnValue(tiles(['demos/nexusroute']))
+      renderList(true)
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Four demos')
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('NexusRoute')
+    })
+
+    it("draws a case study's schematic in its tile, and no band for a page with nothing to show", () => {
+      useBlock.mockReturnValue(tiles(['work/proof', 'work/later']))
+      renderList()
+      const [proof, later] = screen.getAllByRole('listitem')
+      expect(proof!.querySelector('[data-work-band] svg[data-schematic="judging-queue"]')).not.toBeNull()
+      expect(later!.querySelector('[data-work-band]')).toBeNull()
+    })
+
+    describe('with a mouse', () => {
+      beforeEach(() => {
+        vi.stubGlobal('matchMedia', (query: string) => ({
+          matches: !query.includes('reduced-motion'),
+          addEventListener() {},
+          removeEventListener() {},
+        }))
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+        vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+      })
+      afterEach(() => {
+        vi.unstubAllGlobals()
+        vi.restoreAllMocks()
+      })
+
+      it('plays the demo while the pointer is on its tile', () => {
+        useBlock.mockReturnValue(tiles(['demos/nexusroute']))
+        const { container } = renderList()
+        fireEvent.pointerEnter(screen.getByRole('listitem'), { pointerType: 'mouse' })
+        expect(container.querySelector('[data-work-band] video source')).toHaveAttribute('src', '/assets/work/nexusroute-v1.webm')
+        expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
+      })
+    })
+  })
+
   describe('the line under the list (S29)', () => {
     const withLine = (layout: string, line: Record<string, unknown>) => {
       const base = list(['demos/nexusroute'])
       useBlock.mockReturnValue({ ...base, settings: { layout }, content: { ...base.content, ...line } })
     }
 
-    it.each(['rows', 'cards'])('links elsewhere after the last page, drawn as %s', (layout) => {
+    it.each(['rows', 'cards', 'tiles'])('links elsewhere after the last page, drawn as %s', (layout) => {
       withLine(layout, { linkLabel: 'Four demos you can run in the browser', linkHref: '/work' })
       renderList()
       const links = screen.getAllByRole('link')

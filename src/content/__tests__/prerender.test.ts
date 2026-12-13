@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
-import { chunkStylesheets, fileFor, fillShell, hasKitSection, languageAssets } from '../../../scripts/prerender.mjs'
+import { chunkStylesheets, fileFor, fillShell, languageAssets } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
 <html lang="en" class="dark">
@@ -150,26 +150,20 @@ describe('fillShell', () => {
   })
 })
 
-describe('a page with a kit section', () => {
-  it('links the kit stylesheet in its head, after the shell\'s', () => {
-    const html = fillShell(SHELL, { ...route, styles: ['/assets/KitFrame-a1.css'] })
-    expect(html).toContain('<link rel="stylesheet" crossorigin href="/assets/KitFrame-a1.css">')
-    expect(html.indexOf('KitFrame-a1.css')).toBeLessThan(html.indexOf('</head>'))
-  })
-
-  it('is told from its markup', () => {
-    expect(hasKitSection('<main><section class="pf-kit"><section class="writing">')).toBe(true)
-    expect(hasKitSection('<main><section class="story-part">')).toBe(false)
+describe('a page with a lazy chunk\'s stylesheet', () => {
+  it('links it in its head, after the shell\'s', () => {
+    const html = fillShell(SHELL, { ...route, styles: ['/assets/NotFound-a1.css'] })
+    expect(html).toContain('<link rel="stylesheet" crossorigin href="/assets/NotFound-a1.css">')
+    expect(html.indexOf('NotFound-a1.css')).toBeLessThan(html.indexOf('</head>'))
   })
 
   it('finds the stylesheet Vite named after a chunk, and nothing else', () => {
     const dist = mkdtempSync(join(tmpdir(), 'prerender-'))
     try {
       mkdirSync(join(dist, 'assets'))
-      for (const file of ['KitFrame-wf_VEp1y.css', 'KitFrame-CqktonyR.js', 'NotFound-D_x1.css', 'index-BNB.css']) {
+      for (const file of ['NotFound-D_x1.css', 'NotFound-CqktonyR.js', 'site-map-wf_VEp1y.css', 'index-BNB.css']) {
         writeFileSync(join(dist, 'assets', file), '')
       }
-      expect(chunkStylesheets(dist, 'KitFrame')).toEqual(['/assets/KitFrame-wf_VEp1y.css'])
       expect(chunkStylesheets(dist, 'NotFound')).toEqual(['/assets/NotFound-D_x1.css'])
     } finally {
       rmSync(dist, { recursive: true, force: true })

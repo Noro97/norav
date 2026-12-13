@@ -25,7 +25,7 @@ const MODULE_SCRIPT = /<script type="module"[^>]*>/
 /** A boolean `disabled` attribute on a tag, with the character after it. */
 const DISABLED = /\sdisabled([\s/>=])/
 
-/** The site's stylesheet, as Vite links it. A kit section's sheet has a name of its own. */
+/** The site's stylesheet, as Vite links it. A lazy chunk's sheet has a name of its own. */
 const SITE_LINK = /<link rel="stylesheet"[^>]*href="\/assets\/index-[\w-]+\.css"[^>]*>/g
 
 /** The style inlineStylesheet writes, with the space after it, ahead of the module script. */
@@ -81,8 +81,8 @@ export const leadsWithPicture = (markup) => PICTURE_FIRST.test(markup)
 
 /**
  * Whether a page's head carries the site's stylesheet ahead of its module script,
- * and links it only disabled. A kit section's stylesheet, which comes with that
- * section's lazy chunk, is still a link, and is fine.
+ * and links it only disabled. A lazy chunk's stylesheet, such as the not-found
+ * page's map, is still a link, and is fine.
  */
 export function carriesStylesheet(html) {
   const head = headOf(html)

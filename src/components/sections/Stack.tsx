@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { useBlock, useCollection } from '@/content/ContentProvider'
 import { useProfile } from '@/content/useProfile'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -38,7 +40,8 @@ function Tools({ items, chosen }: { items: string; chosen: ChosenTool }) {
 
 /**
  * The tools I work with, from the profile's skills: the same list the
- * terminal's `ask` answers from, so the two can't drift apart.
+ * terminal's `ask` answers from, so the two can't drift apart. Each group is a
+ * column from 640 px under its name in the display face (comp B, S30).
  *
  * It is evidence rather than a list of claims: choosing a tool that a role's
  * stack names marks those roles in the experience above (`?tool=`, so the view
@@ -56,30 +59,25 @@ export function Stack({ blockId }: BlockComponentProps) {
   const used = chosen.tool ? roles.filter(({ data }) => usesTool(data.stack, chosen.tool)) : []
 
   return (
-    <section className="relative px-gutter-x py-20 md:py-28">
-      <div className="w-full max-w-content mx-auto">
-        <div className="max-w-3xl">
-          {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
-          <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</h2>
-          {content.description && (
-            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em]">{content.description}</p>
-          )}
-        </div>
+    <section className="pb-section-y">
+      <PageGrid>
+        <h2 className={SECTION_HEADING}>{content.title}</h2>
+        {content.description && <p className={SECTION_INTRO}>{content.description}</p>}
 
-        <dl className="mt-10 border-t border-tertiary-ink/15">
+        <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
           {skills.map((group) => (
-            <div key={group.group} className="grid gap-2 border-b border-tertiary-ink/15 py-6 md:grid-cols-12 md:gap-8">
-              <dt className="md:col-span-4 text-body-regular font-semibold text-tertiary-ink">{group.group}</dt>
-              <dd className="md:col-span-8 text-body-regular text-tertiary-ink/70 leading-relaxed">
+            <div key={group.group}>
+              <dt className="font-display text-heading-small text-tertiary-ink">{group.group}</dt>
+              <dd className="mt-3 max-w-[35.96em] text-body-regular text-tertiary-muted leading-relaxed">
                 <Tools items={group.items} chosen={chosen} />
               </dd>
             </div>
           ))}
         </dl>
 
-        <div aria-live="polite" aria-atomic="true" data-testid="tool-roles" className="md:grid md:grid-cols-12 md:gap-8">
+        <div aria-live="polite" aria-atomic="true" data-testid="tool-roles">
           {chosen.tool && (
-            <div className="mt-6 border-l-2 border-primary-400 pl-4 md:col-span-8 md:col-start-5">
+            <div className="mt-10 border-l-2 border-primary-400 pl-4">
               <p className="text-body-regular font-semibold text-primary-400">{chosen.tool}</p>
               <ul className="mt-2 space-y-1">
                 {used.map(({ id, data }) => (
@@ -91,7 +89,7 @@ export function Stack({ blockId }: BlockComponentProps) {
             </div>
           )}
         </div>
-      </div>
+      </PageGrid>
     </section>
   )
 }

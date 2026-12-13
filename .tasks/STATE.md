@@ -189,6 +189,7 @@ Before: `main` at 45a5de6 with version 44. After: the branch's build, the build 
 - **Lighthouse 13, mobile, median of 3, local,** `cms.norav.dev` blocked: `/` 753 ms before and 778 after, `/ru/` 790 and 787, `/contact` 773 and 771; CLS 0, 0.006 and 0 both times; performance and accessibility 100. The LCP is the hero's, above everything S29 changed.
 - **`motion:check`** on `/`, `/ru/`, `/contact` and `/ru/contact` at 1440, 1024, 375 and 320 px, plain and reduced: 32 views plain and 32 with `--hold-ms 3000`, no failure, the shifts `main`'s (0.0006 at most).
 - **The clock's box**, measured in Chrome with the time zone overridden to −3:30, −8 and +5:30, at nine widths from 320 to 1440 px in both languages: 62 of 62 fit the two lines reserved.
+- **`measure:live`** after the deploy read `/` 1.00 s twice and `/ru/` 1.05 s then 1.00 s, just past the 1,000 ms line, against S28's 0.99 and 0.99; S29 left the first screen unchanged, and the inlined stylesheet grew 143 B gzip.
 
 ## Baseline, 2026-12-13, S28
 

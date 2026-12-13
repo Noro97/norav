@@ -190,10 +190,10 @@ function withoutCard(route) {
 }
 
 /**
- * The stylesheet a lazy chunk brings: the kit sections' (KitFrame.tsx) and the
- * not-found page's map (NotFound.tsx). index.html doesn't link it, so a page that
- * renders one links it in its own head: otherwise the first paint is unstyled and
- * shifts when the chunk arrives. Vite names it after the module that imports it.
+ * The stylesheet a lazy chunk brings: the not-found page's map (NotFound.tsx).
+ * index.html doesn't link it, so the page that renders it links it in its own
+ * head: otherwise the first paint is unstyled and shifts when the chunk arrives.
+ * Vite names it after the module that imports it.
  */
 export function chunkStylesheets(dist, chunk) {
   const assets = join(dist, 'assets')
@@ -220,9 +220,6 @@ export function languageAssets(dist, locale) {
   return snapshot && strings ? { snapshot: `/assets/${snapshot}`, strings: `/assets/${strings}` } : undefined
 }
 
-/** Whether rendered markup holds a kit section: KitFrame's wrapper. */
-export const hasKitSection = (body) => /<section class="pf-kit"/.test(body)
-
 export function fileFor(dist, path) {
   return path === '/' ? join(dist, 'index.html') : join(dist, ...decodeURI(path).split('/').filter(Boolean), 'index.html')
 }
@@ -241,7 +238,6 @@ async function main() {
     /* @vite-ignore */ pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')).href
   )
   const theme = themeTokens()
-  const kit = chunkStylesheets(dist, 'KitFrame')
   const russian = languageAssets(dist, 'ru')
   writeCovers(dist, routes())
   const pages = await drawCards(dist, routes(), { name: profileName(), tokens: theme })
@@ -253,7 +249,7 @@ async function main() {
       const file = fileFor(dist, route.path)
       mkdirSync(dirname(file), { recursive: true })
       const language = route.locale === 'ru' ? russian : undefined
-      writeFileSync(file, fillShell(shell, { ...route, body, theme, styles: hasKitSection(body) ? kit : [], language }))
+      writeFileSync(file, fillShell(shell, { ...route, body, theme, language }))
     } catch (error) {
       failed.push(route.path)
       console.error(`[prerender] ${route.path} keeps the empty shell: ${error.message}`)

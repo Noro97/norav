@@ -10,9 +10,8 @@ import { loadedPageTransition, loadPageTransition } from '@/lib/load-page-transi
 /**
  * Sends plain links to pages of this site through the router, as one motion.
  *
- * Most of the site links with the router's own <Link>. Two things cannot: the
- * imported kit sections, which render plain <a href> from their content, and a
- * post body, which is HTML from the CMS. Without this every such click reloads
+ * Most of the site links with the router's own <Link>. A post body cannot: it is
+ * HTML from the CMS, with plain <a href>. Without this every such click reloads
  * the whole application to show a page it already has. So a click on a link
  * inside `root` that leads to a page of this site becomes a router navigation;
  * everything a browser should keep handling — a new tab, a modified click, a
@@ -27,10 +26,14 @@ import { loadedPageTransition, loadPageTransition } from '@/lib/load-page-transi
  * Another page arrives in a view transition (`src/lib/page-transition.ts`). Its
  * sections and the transition's own code are fetched when the link is pointed
  * at, focused or touched, unless the reader's device asks to save data; a click
- * before the code arrives navigates as before. A fragment on the page the
- * reader is on stays the browser's jump; another page starts at its top, as
- * `useScrollToTopOnNavigate` says, so a link's fragment there is dropped. A
- * preview key rides in the fragment, so it goes along to the next page.
+ * before the code arrives navigates as before. A fragment that names a section
+ * of the page linked, this one or another, goes along, and the reader lands
+ * there (`useScrollToTopOnNavigate`): a section has no id, so the browser has
+ * nothing to jump to. Landing on another page's section waits for its sections
+ * to be drawn, so the reader doesn't land on a loader. Any other fragment stays
+ * the browser's jump on this page, and is dropped on another, which starts at
+ * its top. A preview key rides in the fragment, so it goes along to the next
+ * page.
  */
 export function useRouterLinks(root: RefObject<HTMLElement | null>) {
   const navigate = useNavigate()
@@ -60,15 +63,18 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>) {
       const { link, url } = found
       const here = window.location
       const samePage = url.pathname === here.pathname
-      if (samePage && url.search === here.search && url.hash) return
+      const section = sectionOf(url, snapshot, locale)
+      if (samePage && url.search === here.search && url.hash && !section) return
 
       event.preventDefault()
+      const fragment = [section, previewKey(here.hash)].filter(Boolean).join('&')
+      const to = url.pathname + url.search + (fragment && `#${fragment}`)
       // Like <Link>, a link to the address the reader is on replaces it, not pushes.
-      const to = url.pathname + url.search + previewFragment(here.hash)
-      const go = () => navigate(to, { replace: samePage && url.search === here.search })
+      const go = () => navigate(to, { replace: samePage && url.search === here.search && !section })
       const transition = samePage ? undefined : loadedPageTransition()
       if (!transition) {
-        go()
+        if (section && !samePage) void preloadPage(url.pathname, snapshot, locale).then(go, go)
+        else go()
         return
       }
       transition.transitionTo({
@@ -99,16 +105,28 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>) {
   }, [root, navigate, snapshot, locale, isPreview])
 }
 
+/** The page this app draws at an address, in the reader's language. */
+function pageAt(pathname: string, snapshot: Snapshot, locale: Locale) {
+  const { slug, locale: language } = readPath(pathname)
+  return language === locale ? snapshot.pages.find((candidate) => candidate.slug === slug) : undefined
+}
+
 /** The sections of the page at an address, loaded. A post's page is already here. */
 function preloadPage(pathname: string, snapshot: Snapshot, locale: Locale): Promise<unknown> {
-  const { slug, locale: language } = readPath(pathname)
-  const page = language === locale ? snapshot.pages.find((candidate) => candidate.slug === slug) : undefined
+  const page = pageAt(pathname, snapshot, locale)
   return preloadSections(page ? page.blocks.map((block) => block.type) : [])
 }
 
-/** The current fragment when it carries a preview key, which the next page needs too. */
-function previewFragment(hash: string): string {
-  return /^#(.*&)?preview=/.test(hash) ? hash : ''
+/** The section of the linked page that the link's fragment names, if the page has one by that name. */
+function sectionOf(url: URL, snapshot: Snapshot, locale: Locale): string | undefined {
+  const name = url.hash.slice(1).split('&')[0]
+  if (!name) return undefined
+  return pageAt(url.pathname, snapshot, locale)?.blocks.some((block) => block.anchorId === name) ? name : undefined
+}
+
+/** The preview key the current fragment carries, which the next page needs too. */
+function previewKey(hash: string): string | undefined {
+  return /(?:^#|&)(preview=[^&]*)/.exec(hash)?.[1]
 }
 
 function savesData(): boolean {

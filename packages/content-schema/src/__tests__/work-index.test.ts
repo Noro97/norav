@@ -23,6 +23,11 @@ describe('work list (S28)', () => {
       expect(result.ok && (result.data as WorkIndexSettings).layout).toBe('cards')
     })
 
+    it('takes tiles, the smaller cards two across (S30)', () => {
+      const result = validateBlockSettings('work_index', { layout: 'tiles' })
+      expect(result.ok && (result.data as WorkIndexSettings).layout).toBe('tiles')
+    })
+
     it('refuses a layout the site does not draw', () => {
       expect(validateBlockSettings('work_index', { layout: 'carousel' })).toMatchObject({ ok: false })
     })
@@ -33,6 +38,11 @@ describe('work list (S28)', () => {
         source: 'settings',
         localized: false,
       })
+    })
+
+    it('offers each layout the site draws in the form', () => {
+      const field = workIndexBlock.form.find((candidate) => candidate.field === 'layout') as { options: { value: string }[] }
+      expect(field.options.map((option) => option.value)).toEqual(['rows', 'cards', 'tiles'])
     })
   })
 

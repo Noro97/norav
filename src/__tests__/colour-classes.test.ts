@@ -11,7 +11,7 @@ import { hasRuleFor, loadUtilities, root } from './stylesheet'
  * Tailwind about everything else, so a typo in a role or a step that doesn't
  * exist fails too. It reads the source with Tailwind's own scanner, so a class
  * in a data map, a default prop or a comment counts the same as one in a
- * `className`. The kit and the tests are left out, as the lint leaves them.
+ * `className`. The tests are left out, as the lint leaves them.
  */
 const COLOUR_UTILITY =
   /^(?:[^:\s]+:)*!?(?:bg|text|border(?:-[trblxyse])?|from|via|to|ring(?:-offset)?|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|fill|stroke|outline|decoration|accent|caret|divide|placeholder)-/
@@ -23,7 +23,7 @@ const NOT_CLASSES = new Set([
 ])
 
 const isSource = (file: string) =>
-  !file.includes('/portfolio-kit/') && !file.includes('/__tests__/') && !/\.test\.tsx?$/.test(file)
+  !file.includes('/__tests__/') && !/\.test\.tsx?$/.test(file)
 
 const found = new Map<string, string[]>()
 

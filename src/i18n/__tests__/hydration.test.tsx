@@ -202,7 +202,7 @@ describe('a post', () => {
     'has its cover on its card in /writing, loaded lazily',
     async () => {
       const { fromServer } = await openPage('/writing', TITLE)
-      const card = fromServer.closest('a')!
+      const card = fromServer.closest('li')!
       const cover = card.querySelector('img')
       expect(cover?.getAttribute('src')).toMatch(DRAWN)
       expect(cover).toHaveAttribute('alt', '')

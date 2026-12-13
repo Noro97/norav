@@ -13,6 +13,8 @@ You're bringing the three case-study pages and the four demo pages into the new 
 
 - Each demo has a blueprint while its code loads, measured in S22 at 17 widths from 320 to 1920 px to match its widget's height. NexusRoute's blueprint holds a picture of its map.
 - `/work/proof` is in Lighthouse CI.
+- The `label-mono` eyebrows left in sections are in `CaseStudy`, `CaseStudyDetail` and `DemoFrame`, which are S31's pages, and in `LabTeaser` (when its label is filled), `Testimonials` and `WorkIndex`'s rows. S30 put comp B's section heading and the line under it in `src/components/layout/section.ts` (`SECTION_HEADING`, `SECTION_INTRO`) and the two buttons in `src/components/ui/button.ts`; use them rather than another copy.
+- A link can land on a section of another page, `/work#demos` (S30): the fragment is a block's anchor, which `BlockRenderer` writes as `data-section`, and `useScrollToTopOnNavigate` scrolls to it. A section with no top padding of its own lands 6rem down, under the menu.
 
 ## 3. Goal and principles
 

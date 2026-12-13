@@ -1,12 +1,10 @@
 import { PageGrid } from '@/components/layout/PageGrid'
+import { BUTTON } from '@/components/ui/button'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useProfile } from '@/content/useProfile'
 import type { ContactCtaContent, ContactCtaSettings } from '@norav/content-schema'
 import { ContactTime } from './ContactTime'
-
-/** Comp B's 50 px button, as the hero's: a 1 px border, 16 px of padding and a 16 px line. */
-const BUTTON = 'press inline-flex items-center rounded-md border px-6 py-4 type-button transition-colors duration-quick'
 
 /**
  * The ask, as comp B closes the page (D5, S29): a coral field with the ground's colour for every

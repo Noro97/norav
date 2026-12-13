@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Snapshot } from '@norav/content-schema'
-import { COVER_HEIGHT, COVER_WIDTH, postAt, postCoverOf, postSeo, postsOf, type Post } from '../posts'
+import { COVER_HEIGHT, COVER_WIDTH, postAt, postCoverOf, postDate, postSeo, postsOf, type Post } from '../posts'
 
 const snapshot = {
   version: 1,
@@ -52,6 +52,20 @@ const post: Post = {
   seo: {},
   lang: 'en',
 }
+
+describe('postDate', () => {
+  it('reads the day in UTC, so the prerendered page and a reader in any time zone agree (S30)', () => {
+    const was = process.env.TZ
+    process.env.TZ = 'Asia/Yerevan'
+    try {
+      expect(postDate('2026-11-28T21:00:00.000Z', 'en')).toBe('28 November 2026')
+      expect(postDate('2026-11-30T21:00:00.000Z', 'en', 'short')).toBe('Nov 2026')
+    } finally {
+      if (was === undefined) delete process.env.TZ
+      else process.env.TZ = was
+    }
+  })
+})
 
 describe('postSeo', () => {
   it('gives a post with no cover a drawn card, with the post title on it', () => {

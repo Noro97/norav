@@ -280,31 +280,14 @@ type-button  font-sans · 1rem · leading 1 · tracking 0.01em · bold — a but
 Give it a tone: `type-label text-tertiary-ink/55` for a table header,
 `type-label text-secondary-400` for a badge on a widget.
 
-### The imported kit
+### The kit's two types
 
-One section is kept from the portfolio project, Writing, and
-`src/styles/portfolio-kit.css` holds only its rules. Its type was put on this
-scale when the stylesheet was ported, so the file never holds a pixel size:
-each one was mapped to a token by where it sits, a fixed size by its value and
-a `clamp()` by its ceiling.
-
-| The kit wrote | It becomes |
-| --- | --- |
-| ≤ 11.5px | `--text-label` |
-| ≤ 12.5px | `--text-caption` |
-| ≤ 14.5px | `--text-body-small` |
-| ≤ 16.5px | `--text-body-regular` |
-| ≤ 20.5px | `--text-body-large` |
-| ≤ 33px | `--text-heading-small`, a card title |
-| ≤ 45px | `--text-heading-medium`, a sub-heading |
-| ≤ 80px (its section titles) | `--text-heading-large`, the section heading |
-| ≤ 130px (its banner headlines) | `--text-heading-xlarge`, a page title |
-
-Its headings are set at 800. The scale is fluid, so the mapped sizes are
-responsive on their own: the laptop scaler leaves them alone (it scales
-pixels), and `portfolio-kit-mobile.css` sets no type at all.
-`src/components/portfolio-kit/__tests__/type-scale.test.ts` fails if a re-sync
-puts a pixel size back.
+The imported portfolio kit is gone (S30). The two block types it left,
+`kit_faq` and `kit_writing`, keep their schemas and their CMS forms, and the
+site draws them on this scale like any section: `Faq.tsx` and `Writing.tsx`.
+Neither draws the eyebrow or the glyph its fields hold, and the title's three
+parts (lead, accent, tail) read as one line (`joinedTitle` in
+`src/components/layout/section.ts`).
 
 ## Spacing, breakpoints, radius
 
@@ -405,6 +388,29 @@ claims. None of these sections has an eyebrow: the heading says what it is.
   colour, whose contrast on coral is the buttons' own. "Email me" is
   `primary-fg` with coral words, the CV an outline. The focus ring inside the
   field is `primary-fg` too, since a coral ring on coral is invisible.
+
+**`/about`** (S30) opens on the name as the title card, the one H1, in
+`text-heading-xlarge` at 900 in capitals, then the role, the availability dot,
+the lede (its highlighted runs in `tertiary-muted`), the paragraphs, the facts
+as a two-column `dl` with mono terms, the CV as the coral button, the address
+with its copy button, and the profiles. The portrait is the same file as the
+home page's, with the same 360 px copy in its `srcset`, frameless: on a phone
+it takes columns 9 to 12 beside the name, rounded; from 640 px it runs down
+beside the words and fades into the ground at its foot (`.about-photo`). It is
+asked for at low priority, so on a phone the words, not the picture, are the
+largest paint and the page gets its stylesheet in the head. The roles below
+are the full timeline: the company in `text-heading-company` and the role and
+period on four columns, the words and the stack line on eight from 1024 px. The
+stack is its groups two across, each name in the display face, and the
+questions are two across from 1024 px (Faq). No section has an eyebrow or a
+rule between rows. Section headings and the line under them are
+`SECTION_HEADING` and `SECTION_INTRO` in `src/components/layout/section.ts`;
+buttons are `BUTTON_PRIMARY` and `BUTTON_OUTLINE` in `src/components/ui/button.ts`.
+
+**`/writing`** (S30) is the newest three posts as cards two across from 768 px,
+like the tiles below: the cover in a 4:1 band, the date and reading time in
+mono, the title as the card's link, the excerpt, the "read" line. An English
+post on a Russian page marks its title and excerpt `lang="en"`.
 
 **The footer** is the `site` page's blocks in one `<footer>`, the page's one
 footer landmark, on twelve columns; `BlockRenderer` hands each block `chrome`,
@@ -658,6 +664,16 @@ card.
 - The li makes its own stacking context and the band sits under it at
   `z-index: -1`, so the title link's box covers the band as well as the panel.
 
+A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
+cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
+in `text-heading-small`, the description, the stack in mono and the list's
+"read" line. A demo's band is its first frame, and plays its clip on a hover or
+keyboard focus as a row does; a case study's is its picture, else its
+schematic, else no band. As on a card, the whole tile is the link and the
+heading the only words above the list. `/work` draws its case studies as cards
+and its demos as tiles (0054); `rows`, the default, is left with no list
+drawing it.
+
 ### Proof and time
 
 - **A number's proof.** An impact stat with an `href` links to the page that
@@ -716,10 +732,16 @@ card.
   (`?tool=`, a `replace`), and a fragment on the same page, which stays the
   browser's jump. The other language is a full load and crossfades by
   `@view-transition { navigation: auto }`.
-- **Fragments.** Another page starts at its top, so a router link drops its own
-  fragment; the content's only cross-page anchors point at `/lab/`, which the
-  server serves. In preview the `#preview=` fragment rides along to the next
-  page, so a reload still shows the draft.
+- **Fragments.** Another page starts at its top, unless the link's fragment
+  names one of its sections (a block's anchor, which `BlockRenderer` writes as
+  `data-section`): then the fragment goes along and the page lands on that
+  section, 6rem down so the fixed menu clears it (`scroll-margin-top`). The
+  home page's line to the demos is `/work#demos` (S30). Without a transition,
+  the click waits for the page's sections, so the reader lands on the section
+  and not on its loader. An address typed or shared lands the same way on
+  arrival. Any other fragment is dropped. In preview the `preview=` key rides
+  along to the next page, after the section if there is one
+  (`#demos&preview=…`), so a reload still shows the draft.
 - **Scroll and focus.** `useScrollToTopOnNavigate` runs in a layout effect, so
   the new page is captured at its top and never shows a frame at the old
   page's scroll. Focus is where it was before the transitions.
@@ -1013,4 +1035,4 @@ reason.
 Not touched: `src/components/portfolio-kit/**` and `src/styles/portfolio-kit.css`.
 The kit is imported verbatim for re-sync and paints from the physical tokens
 through its own thirteen variables, so it follows the theme already; it is
-not held to the roles until a section is promoted.
+not held to the roles until a section is promoted. S30 deleted both.
