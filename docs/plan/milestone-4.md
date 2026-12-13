@@ -27,7 +27,7 @@ The record is `.tasks/STATE.md` and `.tasks/done/`. In short, on 2026-12-13:
 
 ### Look open, facts fixed
 
-The palette, the faces and the layout are open until the owner picks a comp in S24. Today's look is the anti-reference: no section repeats "mono label, huge black heading, hairline rows". The content stays: the facts come from `facts.md`, the voice is plain first person (D15), the H1 thesis stays (D2), and new words are short, in English and Russian, with one review per session before they publish (D23).
+The owner picked comp B, "Night portrait", in S24: D5 holds its palette, faces and layout. Today's look is the anti-reference: no section repeats "mono label, huge black heading, hairline rows". The content stays: the facts come from `facts.md`, the voice is plain first person (D15), the H1 thesis stays (D2), and new words are short, in English and Russian, with one review per session before they publish (D23).
 
 ### Foundations first
 

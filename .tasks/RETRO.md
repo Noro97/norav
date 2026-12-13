@@ -4,6 +4,20 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A focus ring in the accent vanishes on a band of the accent
+
+Comp B draws focus as a coral ring and sets its contact block on a coral band; comp C draws a basalt ring and sets its roles on a basalt slab. Tabbing there showed nothing, 1:1, and 24 screenshots at four widths in two languages didn't show it either, because nothing had focus. The code review found both. Wherever a section changes the ground, check the focus ring against that ground, by tabbing to a link in it and reading the computed `outline-color`. The `accessibility` skill already asks for 3:1 against every background a ring lands on, or a ring in `currentColor`; the comps had a fixed colour.
+
+### 2026-12-13: A picked palette has to go through the theme, not only the swatches
+
+S24's swatches proved coral `#FF6A4D` carries the ground's colour at 6.55:1. `deriveThemeTokens` would have put white on it instead, 2.83:1, because it picks the label by the accent's luminance (0.321, under its 0.4 line), and it fixes dark-mode text at `#e0e0e0` whatever the pick says. Before a palette becomes tokens, run its three theme colours through the derivation and compare what comes out with the comp. S25's prompt carries this one.
+
+### 2026-12-13: Tool notes from S24
+
+- `Page.captureScreenshot` in WebP fails with "Unable to encode screenshot" above WebP's 16,383 px. A full-page phone shot at DPR 2 passes it: scale the clip to `16000 / (height × DPR)`.
+- The Fact-Forcing Gate refuses `rm -rf` even inside the scratchpad. Write each run to a fresh folder instead.
+- Branch previews on Vercel ask for a Vercel sign-in, so they can't show the owner anything. Screenshots committed to the branch, linked in the PR through `raw.githubusercontent.com`, work because the repository is public.
+
 ### 2026-12-13: A line laid over a blueprint paints under it unless it's positioned
 
 The failed-demo message shares the stage's grid cell with the blueprint and comes after it in the DOM, yet it didn't show: the blueprint's cards are `relative` or `absolute`, and positioned boxes paint above every in-flow box, whatever the order. The test passed, since jsdom paints nothing, and only a screenshot of the built page with the widget's chunk renamed, so it 404s, showed it. `relative z-10` fixed it. Put an overlay in a stacking order of its own, and look at it in a browser with the failure forced.
