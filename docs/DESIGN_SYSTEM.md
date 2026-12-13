@@ -849,6 +849,12 @@ depends on what the paint depended on, not on bytes alone.
      still. `--hold Widget-` reads the blueprint while the widget's code waits;
      the demo's own chunk, such as `--hold /assets/proof-`, reads the
      prerendered page with no script for that section.
+   `motion:check` reads the first screen only. For a picture further down,
+   such as a work card's, put a few lines of Node in front of the preview
+   that hold the picture's path for a few seconds and pass the rest through,
+   open the page through it in the browser pane, scroll to the picture, and
+   compare every box's top and height before and after it arrives, with a
+   buffered `layout-shift` observer running.
 4. Look at the screenshots it writes, in both forms, and at a frame in the
    middle of the motion if it matters.
 5. Run Lighthouse, `npx -y @lhci/cli@0.16.0 collect`, on the same pages: the
