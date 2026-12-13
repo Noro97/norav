@@ -10,11 +10,14 @@ A hiring manager or tech lead spends 2–3 minutes on the site and concludes thi
 
 **Milestone 3 makes the site show the work as well as tell it:** one purposeful animated or interactive idea per section, code-drawn illustrations of the systems the case studies describe, and a landing page that still paints in under a second. `milestone-3.md` holds its design.
 
+**Milestone 4 turns the site into a business card:** a new visual direction the owner picks from three comps, a home page that says who, what and how to reach in one pass, with the photo and the three case studies large, and the same speed. `milestone-4.md` holds its design.
+
 ## Where this comes from
 
 | Source | Status |
 | --- | --- |
 | This plan | Current |
+| `docs/plan/milestone-4.md` | Current. Milestone 4's design: the audit behind it, its principles, the home page as a business card, the order and the risks. Its decisions are D4, D5 and D14 here |
 | `docs/plan/milestone-3.md` | Current. Milestone 3's design: principles, the idea for each section, the WebGL decision, ranked improvements and risks. Its decisions are D4, D5, D11 and D12 here |
 | [Redesign brief, Sep 2026](https://claude.ai/artifact/Jn3Se1kLhN6vToytzj9DvT) | Base for audit, voice, structure, copy and image prompts, except where the decisions below override it |
 | `docs/archive/2026-09-redesign/specs/2026-09-22-site-redesign-design.md` | Same |
@@ -29,8 +32,8 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D1 | The site's main job is senior fullstack hiring at remote EU/US product companies. No contract door, no Staff |
 | D2 | Headline: "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js". H1 stays the thesis: "Interfaces at scale, and the systems under them." |
 | D3 | Three full case studies: Proof App, Nova Prism, norav.dev with its CMS. Employer work gets short entries with approved metrics only, no screenshots or internals |
-| D4 | NexusRoute, OmniGrid, FilterGraph and MerchForge sit in a section labelled "Live demos", with numbers measured in the demo only. They stay the main signature, joined by code-drawn illustrations of the systems the case studies describe (owner, 2026-12-04, G7; they were "the site's one signature moment") |
-| D5 | Visual direction: engineered and alive. Type and palette lead: green `#338316` on deep navy `#010123`, rust `#C32C14` only for live states (owner, 2026-11-22; it was crimson `#B51A2B` on `#0a0a1a` with cyan `#22d3ee`). Every section gets one purposeful animated or interactive idea that explains the work, and nothing else moves. Under reduced motion, fewer and gentler changes, not none (owner, 2026-12-04, G7; it was "engineered restraint, type-led and mostly still"). The rules are in `docs/plan/milestone-3.md`, and in the Motion section of `docs/DESIGN_SYSTEM.md` once S14 writes it. Token names don't change, so `crimson-*` holds the green and `cyan-*` the rust |
+| D4 | NexusRoute, OmniGrid, FilterGraph and MerchForge sit in a section labelled "Live demos" on `/work`, with numbers measured in the demo only. The home page keeps one line that links to them, and the three case studies lead it, with code-drawn illustrations of the systems they describe (owner, 2026-12-13, G7; from 2026-12-04 the demos were the main signature on the home page, and before that "the site's one signature moment") |
+| D5 | Visual direction: a new palette, type and layout, which the owner picks from three comps in S24, with today's look as the anti-reference (owner, 2026-12-13, G7). S25 writes the chosen palette and fonts here and into `packages/design-tokens`. Until then the tokens stay: green `#338316` on deep navy `#010123`, rust `#C32C14` only for live states (owner, 2026-11-22; it was crimson `#B51A2B` on `#0a0a1a` with cyan `#22d3ee`). What stays through the redesign: every section gets one purposeful animated or interactive idea that explains the work, and nothing else moves. Under reduced motion, fewer and gentler changes, not none (owner, 2026-12-04, G7; it was "engineered restraint, type-led and mostly still"). The rules are in `docs/plan/milestone-3.md`, and in the Motion section of `docs/DESIGN_SYSTEM.md` once S14 writes it. Token names don't change until S25 decides, so `crimson-*` holds the green and `cyan-*` the rust |
 | D6 | The brief's "Learning now" section and status ledger are removed. n8n, Make, Zapier and LangChain aren't claimed. The automation page stays gone |
 | D7 | Creative-Lab keeps its own repo and deployment and is served at `norav.dev/lab`. The hiring path loads none of its code. "Lab" means Creative-Lab only |
 | D8 | 8–10 Lab exhibits go public, in English, chosen by audit for mobile, performance and asset licences. The session chooses, and the owner can veto any of them once they're live |
@@ -39,7 +42,7 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D11 | Targets for the landing page: the live median LCP of `/` stays under 1.0 s on the Lighthouse mobile preset, as `/work/norav` claims; Lighthouse 95+; full keyboard use; reduced-motion support. CI fails past the bundle budgets, below 95, or past an LCP threshold S13 sets from CI's own median (target 1.2 s). WebGL, canvas and video load only after first paint, on visibility, behind a static poster. WebGL is off under reduced motion, Save-Data and on low-end devices, with at most one context per page (owner, 2026-12-04, G7; it was "LCP under 1.5s on mobile" and "no WebGL on the hiring path") |
 | D12 | Media tiers: (1) real recordings and screenshots for anything showing the work, (2) code-driven animation, (3) generated images for atmosphere only, never presented as product output. No AI video and no new subscriptions in Milestone 1. 3D comes only from geometry built in code, or from CC0 models with their source and licence recorded next to the file. The Lab's 14 `.glb` scans aren't used, because nothing records where they came from (owner, 2026-12-04) |
 | D13 | English first. Milestone 1 is English only. Multi-language support stays in the CMS, and Russian comes back in S12 |
-| D14 | Your name is the main identity, and the logo is a small mark and favicon. A real photo goes in About, never an AI portrait |
+| D14 | Your name is the main identity, and the logo is a small mark and favicon. A real photo goes in About and in the home page's hero, never an AI portrait (owner, 2026-12-13; it was About only) |
 | D15 | Content is drafted from code and `facts.md`, written in plain first person. The owner corrects every piece, and nothing publishes without review |
 | D16 | The site's CV is at `/cv`, with an email address and no phone number |
 | D17 | The terminal stays as a footer easter egg. Its prompt reads from the facts source. `ask` is paused (owner, 2026-11-21): hidden behind `ASK_ENABLED`, its account isn't topped up, and sessions don't raise it |
@@ -49,18 +52,18 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D21 | Sessions run production themselves through the runbook: backup, rehearsal on a copy, migration, release, check. The owner keeps accounts, passwords and environment variables |
 | D22 | A session asks the owner only about copy and voice, personal facts, money and accounts, visibility, and irreversible deletion outside the plan. It decides everything else and records it in the PR. Visible content stays until its replacement is live |
 | D23 | A session with copy gets one review, on the finished pages, before it publishes. Nothing publishes without that "yes" |
-| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3. The owner talks only to the current session |
+| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3, and Milestone 4's from S24. The owner talks only to the current session |
 
 ## Non-goals
 
-A light theme, a blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, merging Creative-Lab's code into this repo, a 3D library on the hiring path, and AI video.
+A blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, merging Creative-Lab's code into this repo, a 3D library on the hiring path, and AI video.
 
 ## Target structure
 
 | Route | Contents |
 | --- | --- |
-| `/` | Hero, proof strip, three case studies, live demos, compact experience, contact. Lab teaser arrives in S9 |
-| `/work` | Index of case studies and demos |
+| `/` | Hero with the photo, the three case studies as large cards, the four numbers, the three latest roles, contact. One line links to the live demos on `/work` (Milestone 4; until S29 it holds the demos, the full experience and the Lab teaser) |
+| `/work` | Index of case studies and live demos |
 | `/work/proof`, `/work/nova-prism`, `/work/norav` | Full case studies |
 | `/demos/nexusroute`, `/demos/omnigrid`, `/demos/filtergraph`, `/demos/merchforge` | Widget plus a short explanation |
 | `/about` | Bio, photo, full experience, tool stack, FAQ |
@@ -129,6 +132,32 @@ The owner's own track blocks none of these: the Lab plate, testimonials (D19), d
 - **No new runtime dependency.** WebGL is the site's own small helper. framer-motion stays only in the widgets that already use it, and three.js doesn't come back.
 - **Labels come from copy.** A diagram, caption or label says only what published copy or `facts.md` says. A session that adds words gets one review before it publishes (G3).
 - **Budgets hold.** The entry chunk keeps its budget, and from S13 each lazy chunk has its own.
+
+### Milestone 4
+
+Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md` explains each step and why it's in this order. S24's pick decides the look of everything after it, so each session edits the next one's prompt in its own PR when what it found changes it.
+
+| # | Prompt | Delivers | Starts after | Owner does |
+| --- | --- | --- | --- | --- |
+| S24 | `prompts/S24-comps.md` | Three first-screen comps of the home page in three directions, one of them light, on a branch that never merges; a docs PR records the pick in D5 | This plan merged | Picks a comp, says what to borrow, confirms the faces |
+| S25 | `prompts/S25-tokens-and-type.md` | The dead kit CSS deleted first, then the new palette, type and spacing in `packages/design-tokens`, fallback faces for the new faces, `DESIGN_SYSTEM.md` rewritten, the theme migration, publish | S24 | Nothing |
+| S26 | `prompts/S26-shell.md` | The page grid, nav, footer and terminal in the new system; the Lab teaser moves to the footer; the router stops resolving `site` as a page; migration, publish | S25 | Nothing |
+| S27 | `prompts/S27-home-hero.md` | The hero with the photo, buttons and open-to-work status, within D11; migration, publish | S26 | Nothing |
+| S28 | `prompts/S28-case-study-cards.md` | The three case studies as full-width cards with real screenshots and diagrams, through media fields; migration, publish | S27 | Optionally, Proof App screenshots |
+| S29 | `prompts/S29-numbers-roles-contact.md` | The four numbers, the three latest roles, contact; the demos leave the home page for `/work`, with one line and a link left; migration, publish | S28 | One copy review |
+| S30 | `prompts/S30-inner-pages.md` | `/work`, `/about`, `/contact` and `/writing` in the new system; migration and publish if content changes | S29 | One copy review, if there are new words |
+| S31 | `prompts/S31-case-and-demo-pages.md` | The three case-study pages and the four demo pages, with blueprints that still match their widgets | S30 | Nothing |
+| S32 | `prompts/S32-sweep-close.md` | Sweeps at 320 px, in Russian and under reduced motion; step two of any block removal; baselines; Milestone 4 closed | S31 | Nothing |
+
+**Milestone 4 rules.** Every Milestone 4 prompt inherits these on top of the session rules and the Milestone 3 rules.
+
+- **Look open, facts fixed.** The palette, faces and layout follow D5 once S24 records the pick. Facts, D2's H1 and D15's plain first person stay. New words are short, in English and Russian, traced to `facts.md` or published copy, with one review per session before they publish (D23).
+- **The old template is the anti-reference.** No section repeats "mono label, huge black heading, hairline rows". Each session ends by reading `impeccable`'s critique and layout playbooks (`.claude/skills/impeccable/reference/`) against its pages. Its launcher isn't run: it downloads a binary.
+- **Foundations first.** Tokens, then the shell, then sections. No section hardcodes a colour. A palette goes live only after every existing section has been checked under it locally.
+- **Extend blocks, don't replace them.** A new field is optional with a default. A block type that has to go is soft-deleted and published first, and its code goes in S32.
+- **Code first, content after.** A merge renders the published content in the new look. The migration and the publish follow the deploy, and visible content stays until its replacement is live (D22).
+- **Media.** Images use media fields with known dimensions. A first-screen image is same-origin. Library images are tested with fixtures.
+- **Comps are throwaway.** S24's branch never merges. Only decisions and token values cross over.
 
 ## Operating instructions
 
