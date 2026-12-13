@@ -421,7 +421,8 @@ None of these blocks anything. Milestone 3 closed without them.
   - two from S6, `norav-content-2026-11-10.dump` and `-11-12.dump`;
   - four from S12, `norav-content-2026-11-28.dump`, `-1442`, `-1517` and `-2151`. A session's delete was refused;
   - one from the Lab link, `norav-content-2026-12-04-lab.dump`, version 35. A session's delete was refused again.
-  - one from S22's era, `norav-content-2026-12-11.dump`.
+  - one from S22's era, `norav-content-2026-12-11.dump`;
+  - S23's, `norav-content-2026-12-12.dump`, version 40 before 0049. The rehearsal's data folder `/tmp/norav-s23-pg` is also left, since the hook refused its removal; a reboot clears it.
 - Three skills in the main checkout's `.claude/skills/`, `apple-design`, `code-quality` and `task-blueprint`, have no row in `SOURCES.md`: nothing records where they came from or that they were reviewed. Add a row for each, or remove them. Found in S23.
 - The kit stylesheet (`src/styles/portfolio-kit*.css`) still holds rules for `about`, `brief`, `contact`, `field`, `palette` and `pricing`, from kit sections deleted before S23; nothing renders them. Say whether a session may delete them (G4). Found in S23.
 
