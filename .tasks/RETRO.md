@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A held font shows the shift a plain run can't
+
+`/writing` lost 0.13 of CLS on phones in production when Inter Tight arrived, and `motion:check` read nothing, because localhost serves the font before the first paint. Holding the face with `--hold inter-tight --hold-ms 3000` showed it: 0.1139 at 375 px on the build before the fix, 0.0006 after a local face sized to Inter Tight's metrics. The same hold showed what the fix doesn't cover: the hero still moves when Inter, the body face, swaps in. This is the CLAUDE.md rule on holding a file back, applied to fonts. The method is under "Families" in `docs/DESIGN_SYSTEM.md`.
+
+### 2026-12-13: A background check can stall while the machine sleeps, and look as if it's running
+
+The `--hold-ms 3000` run over 26 routes stopped at 113 of 208 lines when the Mac slept, and its process was still alive ten hours later, with no error. A running process isn't progress: read the log's modification time (`stat -f %Sm`) before waiting on a long check, and rerun only the routes it didn't reach. Separately, `motion-check.mjs` has no `--help`: an unknown flag runs the default check against port 4173, which may be another session's server.
+
 ### 2026-12-13: A new migration reaches every older test in `db/tests`
 
 `db/tests` applies every migration before its first check. 0049 soft-deletes six block types, so it had already removed the `kit_cta_banner` and `kit_process` rows that 0023's and 0025's checks read, and their replays then put fresh rows beside the deleted ones. Two older checks failed, and the same test passed 290 of 290 without 0049, which named the cause. Scoping those two queries to live rows fixed it, and 0049's own check leaves the removed types out of "every other live block is untouched". This is the third time, after "A content migration has to leave an empty database alone" and "A replayed migration test has to recreate what the first pass removed", so it's now a rule in `CLAUDE.md`.
