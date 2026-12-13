@@ -2,36 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import type {
-  Locale,
-  SerializedBlockDefinition,
-  SerializedCollectionDefinition,
-} from '@norav/content-schema'
-import { Editor, type EditorBlock } from '@/components/Editor'
-import { CollectionEditor } from '@/components/CollectionEditor'
-import { ThemeEditor } from '@/components/ThemeEditor'
-import { MediaLibrary } from '@/components/MediaLibrary'
-import { ProfileEditor } from '@/components/ProfileEditor'
-import { PostsEditor } from '@/components/PostsEditor'
-import { PublicationHistory } from '@/components/PublicationHistory'
-import type { PageSummary, WorkspaceView } from '@/components/ViewSwitcher'
-import { ROOT_SLUG } from '@/lib/pages'
-import { PagesProvider } from '@/components/PagesContext'
-import type { EnvironmentInfo } from '@/lib/environment'
-
-
-
-interface Loaded {
-  user: { email: string; environment?: EnvironmentInfo }
-  /** Which page `blocks` came from. Not always the one that is selected. */
-  slug: string
-  pages: PageSummary[]
-  blocks: EditorBlock[]
-  definitions: SerializedBlockDefinition[]
-  collections: SerializedCollectionDefinition[]
-  locales: Locale[]
-  sourceLocale: Locale
-}
+import { AdminShell } from '@/components/shell/AdminShell'
+import { useAdmin, type Boot } from '@/components/shell/admin-context'
+import { Brand } from '@/components/ui/Brand'
+import { Notice } from '@/components/ui/feedback'
+import { PagesScreen } from '@/components/pages/PagesScreen'
+import { CollectionScreen } from '@/components/site/CollectionScreen'
+import { ThemeScreen } from '@/components/site/ThemeScreen'
+import { ProfileScreen } from '@/components/site/ProfileScreen'
+import { HistoryScreen } from '@/components/site/HistoryScreen'
+import { MediaScreen } from '@/components/media/MediaScreen'
+import { PostsScreen } from '@/components/posts/PostsScreen'
 
 /**
  * The admin is an API client, not a server-rendered page.
@@ -42,210 +23,95 @@ interface Loaded {
  */
 export default function AdminPage() {
   const router = useRouter()
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [boot, setBoot] = useState<Boot | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [view, setView] = useState<WorkspaceView>({ kind: 'page', slug: ROOT_SLUG })
-  // Which page is loaded, kept apart from which view is showing: switching to
-  // the palette or the media library must not refetch a page, and coming back
-  // must not lose the one that was open.
-  const [pageSlug, setPageSlug] = useState(ROOT_SLUG)
-
-  const changeView = useCallback((next: WorkspaceView) => {
-    if (next.kind === 'page') setPageSlug(next.slug)
-    setView(next)
-  }, [])
 
   useEffect(() => {
     let cancelled = false
 
     async function load() {
-      const [me, schema, pages, page] = await Promise.all([
+      const [me, schema, pages] = await Promise.all([
         fetch('/api/auth/me'),
         fetch('/api/admin/schema'),
         fetch('/api/admin/pages'),
-        fetch(`/api/admin/pages/${pageSlug}`),
       ])
-
       if (me.status === 401) {
         router.replace('/login')
         return
       }
-      if (!me.ok || !schema.ok || !pages.ok || !page.ok) {
-        if (!cancelled) setError('Could not load the editor. Check the server logs.')
+      if (!me.ok || !schema.ok || !pages.ok) {
+        if (!cancelled) setError('The admin could not load. The server logs say why.')
         return
       }
-
-      const [meBody, schemaBody, pagesBody, pageBody] = await Promise.all([
-        me.json(),
-        schema.json(),
-        pages.json(),
-        page.json(),
-      ])
+      const [meBody, schemaBody, pagesBody] = await Promise.all([me.json(), schema.json(), pages.json()])
       if (cancelled) return
-
-      setLoaded({
+      setBoot({
         user: meBody.data,
-        slug: pageSlug,
         pages: pagesBody.data.pages,
         definitions: schemaBody.data.blocks,
         collections: schemaBody.data.collections,
         locales: schemaBody.data.locales,
         sourceLocale: schemaBody.data.sourceLocale,
-        blocks: pageBody.data.blocks,
       })
     }
 
     void load().catch(() => {
-      if (!cancelled) setError('Could not reach the API.')
+      if (!cancelled) setError('The server did not answer. Check that it is running, then reload.')
     })
-
     return () => {
       cancelled = true
     }
-  }, [router, pageSlug])
-
-  const reloadPages = useCallback(async () => {
-    const response = await fetch('/api/admin/pages')
-    if (!response.ok) return
-    const body = await response.json()
-    setLoaded((prev) => (prev ? { ...prev, pages: body.data.pages } : prev))
-  }, [])
+  }, [router])
 
   const signOut = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
     router.replace('/login')
   }, [router])
 
-  if (error) {
+  if (!boot) {
     return (
-      <main className="main">
-        <div className="status err">{error}</div>
-      </main>
+      <div className="grid min-h-dvh place-items-center p-6">
+        <div className="grid w-full max-w-sm justify-items-start gap-5">
+          <Brand />
+          {error ? (
+            <Notice kind="err">{error}</Notice>
+          ) : (
+            <div className="grid w-full gap-2" aria-busy="true" aria-label="Loading">
+              <div className="skeleton" style={{ height: 14, width: '60%' }} />
+              <div className="skeleton" style={{ height: 14, width: '40%' }} />
+            </div>
+          )}
+        </div>
+      </div>
     )
   }
 
-  if (!loaded) {
-    return (
-      <main className="main">
-        <p className="subtle">Loading…</p>
-      </main>
-    )
-  }
-
-  const withPages = (node: React.ReactNode) => (
-    <PagesProvider value={{ pages: loaded.pages, reload: reloadPages }}>{node}</PagesProvider>
+  return (
+    <AdminShell boot={boot} onSignOut={() => void signOut()}>
+      <Screen />
+    </AdminShell>
   )
+}
 
-  if (view.kind === 'theme') {
-    return withPages(
-      <ThemeEditor
-        collections={loaded.collections}
-        userEmail={loaded.user.email}
-        environment={loaded.user.environment}
-        view={view}
-        onViewChange={changeView}
-        onSignOut={signOut}
-      />,
-    )
-  }
-
-  if (view.kind === 'profile') {
-    return withPages(
-      <ProfileEditor
-        collections={loaded.collections}
-        userEmail={loaded.user.email}
-        environment={loaded.user.environment}
-        view={view}
-        onViewChange={changeView}
-        onSignOut={signOut}
-      />,
-    )
-  }
-
-  if (view.kind === 'posts') {
-    return withPages(
-      <PostsEditor
-        collections={loaded.collections}
-        userEmail={loaded.user.email}
-        environment={loaded.user.environment}
-        view={view}
-        onViewChange={changeView}
-        onSignOut={signOut}
-      />,
-    )
-  }
-
-  if (view.kind === 'history') {
-    return withPages(
-      <PublicationHistory
-        collections={loaded.collections}
-        userEmail={loaded.user.email}
-        environment={loaded.user.environment}
-        view={view}
-        onViewChange={changeView}
-        onSignOut={signOut}
-      />,
-    )
-  }
-
-  if (view.kind === 'media') {
-    return withPages(
-      <MediaLibrary
-        collections={loaded.collections}
-        userEmail={loaded.user.email}
-        environment={loaded.user.environment}
-        view={view}
-        onViewChange={changeView}
-        onSignOut={signOut}
-      />,
-    )
-  }
-
-  if (view.kind === 'collection') {
-    const definition = loaded.collections.find((candidate) => candidate.key === view.key)
-    if (definition) {
-      return withPages(
-        <CollectionEditor
-          definition={definition}
-          collections={loaded.collections}
-          locales={loaded.locales}
-          sourceLocale={loaded.sourceLocale}
-          userEmail={loaded.user.email}
-          environment={loaded.user.environment}
-          view={view}
-          onViewChange={changeView}
-          onSignOut={signOut}
-        />,
-      )
+function Screen() {
+  const { view, collections } = useAdmin()
+  switch (view.kind) {
+    case 'theme':
+      return <ThemeScreen />
+    case 'profile':
+      return <ProfileScreen />
+    case 'posts':
+      return <PostsScreen key="posts" />
+    case 'history':
+      return <HistoryScreen />
+    case 'media':
+      return <MediaScreen />
+    case 'collection': {
+      const definition = collections.find((candidate) => candidate.key === view.key)
+      if (definition) return <CollectionScreen key={definition.key} definition={definition} />
+      return <PagesScreen />
     }
+    default:
+      return <PagesScreen />
   }
-
-  return withPages(
-    // Keyed by the page the blocks actually came from, not by the one that is
-    // selected. The editor seeds its state from props once, at mount; keying on
-    // the selection remounted it the instant a page was clicked, while the
-    // fetch was still in flight, so it seeded from the previous page's blocks
-    // and never remounted again. The header said /site and the list underneath
-    // was the home page's.
-    //
-    // Remounting per page is still right: another page is another editing
-    // session, and carrying a selection or an unsaved draft into it would be
-    // worse than dropping it.
-    <Editor
-      key={loaded.slug}
-      pageSlug={loaded.slug}
-      loading={loaded.slug !== pageSlug}
-      blocks={loaded.blocks}
-      definitions={loaded.definitions}
-      collections={loaded.collections}
-      locales={loaded.locales}
-      sourceLocale={loaded.sourceLocale}
-      userEmail={loaded.user.email}
-      environment={loaded.user.environment}
-      view={view}
-      onViewChange={changeView}
-      onSignOut={signOut}
-      onPagesChanged={reloadPages}
-    />,
-  )
 }
