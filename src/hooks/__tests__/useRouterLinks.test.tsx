@@ -175,6 +175,13 @@ describe('useRouterLinks', () => {
     expect(screen.getByTestId('how')).toHaveTextContent('PUSH')
   })
 
+  it('routes a link to a section of the page the reader is on, which the browser has no id to jump to', () => {
+    at('/work')
+    expect(followed(screen.getByText('The demos'))).toBe(false)
+    expect(screen.getByTestId('where').textContent).toBe('/work#demos')
+    expect(transitionTo).not.toHaveBeenCalled()
+  })
+
   it('carries a preview key beside the section', () => {
     at('/about#preview=abc')
     fireEvent.click(screen.getByText('The demos'))

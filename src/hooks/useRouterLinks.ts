@@ -26,13 +26,14 @@ import { loadedPageTransition, loadPageTransition } from '@/lib/load-page-transi
  * Another page arrives in a view transition (`src/lib/page-transition.ts`). Its
  * sections and the transition's own code are fetched when the link is pointed
  * at, focused or touched, unless the reader's device asks to save data; a click
- * before the code arrives navigates as before. A fragment on the page the
- * reader is on stays the browser's jump. On another page a fragment that names
- * one of its sections goes along, and the reader lands there
- * (`useScrollToTopOnNavigate`); any other starts the page at its top and is
- * dropped. Landing on a section waits for the page's sections to be drawn, so
- * the reader doesn't land on a loader. A preview key rides in the fragment, so
- * it goes along to the next page.
+ * before the code arrives navigates as before. A fragment that names a section
+ * of the page linked, this one or another, goes along, and the reader lands
+ * there (`useScrollToTopOnNavigate`): a section has no id, so the browser has
+ * nothing to jump to. Landing on another page's section waits for its sections
+ * to be drawn, so the reader doesn't land on a loader. Any other fragment stays
+ * the browser's jump on this page, and is dropped on another, which starts at
+ * its top. A preview key rides in the fragment, so it goes along to the next
+ * page.
  */
 export function useRouterLinks(root: RefObject<HTMLElement | null>) {
   const navigate = useNavigate()
@@ -62,17 +63,17 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>) {
       const { link, url } = found
       const here = window.location
       const samePage = url.pathname === here.pathname
-      if (samePage && url.search === here.search && url.hash) return
+      const section = sectionOf(url, snapshot, locale)
+      if (samePage && url.search === here.search && url.hash && !section) return
 
       event.preventDefault()
-      const section = samePage ? undefined : sectionOf(url, snapshot, locale)
       const fragment = [section, previewKey(here.hash)].filter(Boolean).join('&')
       const to = url.pathname + url.search + (fragment && `#${fragment}`)
       // Like <Link>, a link to the address the reader is on replaces it, not pushes.
-      const go = () => navigate(to, { replace: samePage && url.search === here.search })
+      const go = () => navigate(to, { replace: samePage && url.search === here.search && !section })
       const transition = samePage ? undefined : loadedPageTransition()
       if (!transition) {
-        if (section) void preloadPage(url.pathname, snapshot, locale).then(go, go)
+        if (section && !samePage) void preloadPage(url.pathname, snapshot, locale).then(go, go)
         else go()
         return
       }

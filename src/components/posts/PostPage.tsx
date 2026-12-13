@@ -24,7 +24,8 @@ export function PostPage({ post }: { post: Post }) {
   return (
     // The same column as every section: the gutter outside, the content width
     // inside — so a post starts at the same left edge as the rest of the site.
-    <article className="px-gutter-x pt-32 pb-24" lang={post.lang}>
+    // The post's own words carry its language; the date, the way back and the note stay the page's.
+    <article className="px-gutter-x pt-32 pb-24">
       <div className="mx-auto w-full max-w-content">
         <PageHead
           slug={slug}
@@ -45,13 +46,15 @@ export function PostPage({ post }: { post: Post }) {
             <span aria-hidden="true"> · </span>
             {t('writing.minutes', { count: post.readingMinutes })}
           </p>
-          <h1 className="mt-4 font-display text-heading-large font-black text-tertiary-ink wrap-break-word">{post.title}</h1>
-          {post.excerpt && <p className="mt-4 max-w-[39.44em] text-body-large text-tertiary-ink/70">{post.excerpt}</p>}
-          {post.lang !== locale && (
-            <p className="mt-4 text-caption text-tertiary-ink/50" lang={locale}>
-              {t('writing.englishOnly')}
+          <h1 lang={post.lang} className="mt-4 font-display text-heading-large font-black text-tertiary-ink wrap-break-word">
+            {post.title}
+          </h1>
+          {post.excerpt && (
+            <p lang={post.lang} className="mt-4 max-w-[39.44em] text-body-large text-tertiary-muted">
+              {post.excerpt}
             </p>
           )}
+          {post.lang !== locale && <p className="mt-4 text-caption text-tertiary-muted">{t('writing.englishOnly')}</p>}
         </header>
 
         <img
@@ -68,10 +71,10 @@ export function PostPage({ post }: { post: Post }) {
           }}
         />
 
-        <div className="post-body" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+        <div className="post-body" lang={post.lang} dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
 
         {post.tags.length > 0 && (
-          <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags">
+          <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags" lang={post.lang}>
             {post.tags.map((tag) => (
               <li key={tag} className="rounded border border-tertiary-line px-2 py-1 font-mono text-caption text-tertiary-muted">
                 {tag}
