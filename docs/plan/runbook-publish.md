@@ -64,7 +64,7 @@ On 2026-11-28, production had all 40 migrations in the repo applied, with conten
    ```bash
    cd ~/Desktop/projects/webapp/cms && node --env-file=.env -e "require('node:child_process').execFileSync('pg_dump',[process.env.DATABASE_URL,'--format=custom','--no-owner','--no-privileges','--exclude-table-data=admin_users','--exclude-table-data=sessions','--exclude-table-data=login_attempts','--exclude-table-data=preview_tokens','--exclude-table-data=audit_log','--file='+process.env.HOME+'/Desktop/norav-content-'+new Date().toISOString().slice(0,10)+'.dump'],{stdio:'inherit'})"
    ```
-   It only reads production. Keep the file outside this repo, and delete it once the change has been checked.
+   It only reads production. Keep the file outside this repo, and delete it once the change has been checked. The file is named by the UTC date, which in Yerevan is still the day before until 04:00. If a file of that name is already on the Desktop, it is a backup someone kept: change the name, as S29 and S30 did with `-s29` and `-s30`, rather than overwrite it.
 
 ## Copy production for a rehearsal
 

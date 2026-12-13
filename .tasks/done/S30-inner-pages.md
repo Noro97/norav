@@ -1,6 +1,6 @@
 # S30: Inner pages
 
-**Status:** in progress, 2026-12-13
+**Status:** done, 2026-12-13. PR #211 merged as bf8474a; migration 0054 and version 46 are on production
 **Origin:** `docs/plan/prompts/S30-inner-pages.md`, Milestone 4 (`docs/plan/milestone-4.md`), D4, D5, D11, D14, D22, D23
 **Branch:** `claude/dazzling-lamarr-2f6c2e`, from `main` at 9396b65 (#210 merged, version 45 baked, 53 migrations)
 
@@ -61,7 +61,8 @@
     - A cover that fails before hydration keeps its band, but the prerendered page only names covers the build drew.
     - A link to `//about` in post HTML, which predates S30, would reach `history.pushState` as a protocol-relative address. Left as a follow-up.
 - **`motion:check`** on `/`, `/ru/`, `/work`, `/ru/work`, `/about`, `/ru/about`, `/contact`, `/ru/contact`, `/writing` and `/ru/writing`, at 1440, 1024, 768, 375 and 320 px, reduced motion off and on: 100 of 100 pass plain and 100 of 100 with `--hold-ms 3000`.
-  - Two shifts stand out. `/ru/about` reads 0.0042 to 0.0119 at 1024, 768 and 320 px, against 0.0001 on `main`: with the fallback face, the intro's Russian paragraph takes three lines instead of two.
+  - `/work` reads 0.003 at 375 px, and `/writing` 0.03 at 320 px, where the post's title wraps at another word in the fallback face, the string S25 already listed for `/writing/baked-content`.
+  - Two more shifts stand out. `/ru/about` reads 0.0042 to 0.0119 at 1024, 768 and 320 px, against 0.0001 on `main`: with the fallback face, the intro's Russian paragraph takes three lines instead of two.
   - `/ru/contact` reads 0.05 at 1024 px, the footer moving, and `main` reads the same, so it came with S29, not S30. It doesn't come from a font swap, since the fallback moves the field by 1 px. S32's sweep looks at it.
 - **Lighthouse after,** the same build, mobile, median of 3, `cms.norav.dev` blocked:
   - `/work` 776 ms, LCP the first card's description.
@@ -73,3 +74,10 @@
 - **Entry after,** `size:check` on the Mac, the build Vercel ships with version 45: JS 103.6 KB gzip, 1,011 bytes left (881 before); CSS 16.5 KB gzip, 473 left (435 before); content 6,085 left, unchanged. On CI expect about 120 and 20 bytes less. 57 lazy chunks within budget (55 before); 26 routes prerendered, 0 problems.
 - **Lazy chunks, raw/gzip, before then after:** `WorkIndex` 9,496/3,516 to 7,070/2,597, with S28's cards and the new tiles in `WorkCards` (5,534/2,366, from `WorkIndex`); `AboutHero` 3,860/1,538 to 3,382/1,433; `ExperienceTimeline` 5,030/1,873 to 4,489/1,705; `Stack` 2,441/1,057 to 2,012/962; `Faq` 1,052/543 to 700/412; `ContactCTA` 3,979/1,857 to 3,873/1,812. The kit's `writing` (2,832/1,288), `KitFrame` (253/216) and `KitFrame.css` (4,012/1,251) are gone; `Writing` is 2,698/1,451.
 - **Checks on this build:** `tsc`, lint, `npm test` (119 files, 1,239 tests), `npm --prefix db test` (347), `npm --prefix cms run typecheck`, `npm --prefix cms test` (187), `npm --prefix cms run build`.
+- **Production, rehearsal.** Health before: 53 migrations, version 45. A backup, `norav-content-2026-12-13-s30.dump`: the runbook names the file by the UTC date, still the 13th, so the suffix keeps the owner's S28 backup, `norav-content-2026-12-13.dump`. It was restored into a local Postgres, 53 migrations and version 45, and 0054 applied there. The dry run read 6 changes, all expected:
+  - In both languages, the home page's case-study line went from `linkHref` `/work` to `/work#demos`. Russian has no `linkHref` of its own, so it follows English, and there was no "Russian may be behind".
+  - `/work`'s case studies got `layout: cards` and its demos `layout: tiles`.
+  - Checksum `bb7ba5a85648`.
+- **Merged.** PR #211 merged as bf8474a at 20:27 UTC, once CI passed on 0e410dd, Lighthouse CI included, with `/about` under its new 900 ms limit.
+- **Production.** The main checkout was pulled to bf8474a, with `cms` and `db` reinstalled from their lockfiles. 0054 went to production (54 migrations). Production's dry run read the same 6 changes and the same checksum as the rehearsal. Released as version 46 at 20:28 UTC, with `rebuild: not_configured`. `health` read 54 migrations and version 46, and the manifest version 46, checksum `bb7ba5a85648`.
+- **After.** The snapshot PR from `claude/s30-snapshot` bakes version 46, whose snapshots differ from version 45 only in those three places per language. `measure:live` and the clicks on norav.dev follow its deploy.

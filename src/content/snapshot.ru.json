@@ -534,7 +534,7 @@
             ],
             "title": "Продукты, которые я сделал от начала до конца.",
             "ctaLabel": "Читать кейс",
-            "linkHref": "/work",
+            "linkHref": "/work#demos",
             "cardLabel": "Кейс",
             "linkLabel": "Четыре демо, которые работают прямо в браузере",
             "sectionLabel": "Кейсы"
@@ -770,7 +770,9 @@
             "sectionLabel": "Работы"
           },
           "anchorId": "case-studies",
-          "settings": {}
+          "settings": {
+            "layout": "cards"
+          }
         },
         {
           "id": "cc67df01-d817-4a77-acc6-a40cf18bab09",
@@ -797,7 +799,9 @@
             "sectionLabel": "Живые демо"
           },
           "anchorId": "demos",
-          "settings": {}
+          "settings": {
+            "layout": "tiles"
+          }
         }
       ]
     },
@@ -1171,8 +1175,8 @@
     }
   ],
   "locale": "ru",
-  "version": 45,
-  "checksum": "1bd57bdfd109e17de4e7f9536a5ed8be4278dfefedbbc9f3b66c141c0536732b",
+  "version": 46,
+  "checksum": "bb7ba5a85648315a71478775b004bee947cc2458d9f9b22db2b061f4885f197e",
   "settings": {
     "site": {},
     "theme": {
@@ -1909,5 +1913,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T18:58:00.279Z"
+  "publishedAt": "2026-12-13T20:28:08.986Z"
 }

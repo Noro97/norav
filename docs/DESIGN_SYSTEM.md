@@ -194,7 +194,10 @@ property of the string, and no one size fixes it:
 | `/ru/demos/filtergraph` | 412 | 0.019 | the description |
 
 Plain, at 1024 px, `/` moved 0.005 and `/about` 0.010, again one paragraph
-each.
+each. S30's pages are the same. `/ru/about`'s intro takes a third line in the
+fallback at 1024, 768 and 320 px, 0.004 to 0.012 in a plain run. On
+`/writing` at 320 px, the post's title, the heading in the table above, now on
+its card, reads 0.03.
 
 ### Weights
 
