@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { CLAIM, CLAIM_VALUE, CLAIMS, PROSE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import type { CaseStudyDetailContent } from '@norav/content-schema'
 
 interface Props {
@@ -28,59 +30,42 @@ export function CaseStudyDetail({ type }: Props) {
   useReveal(sectionRef, '.detail-item')
 
   if (!block) return null
-  const { sectionLabel, title, intro, decisions, metrics } = block.content
+  const { title, intro, decisions, metrics } = block.content
 
   // Nothing written is not an empty section with a heading over it — it is no
   // section. The demo above already stands on its own.
   if (!title && !intro && decisions.length === 0 && metrics.length === 0) return null
 
+  // No eyebrow (`sectionLabel`): in comp B the heading says what the section is.
   return (
-    <section
-      ref={sectionRef}
-      className="relative px-gutter-x py-20 md:py-24"
-    >
-      <div className="relative z-10 w-full max-w-content mx-auto">
-        {sectionLabel && <span className="label-mono">{sectionLabel}</span>}
-        {title && (
-          <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3 mb-4">
-            {title}
-          </h2>
-        )}
-        {intro && <p className="text-tertiary-ink/70 text-body-regular max-w-2xl leading-relaxed">{intro}</p>}
+    <section ref={sectionRef} className="pb-section-y">
+      <PageGrid>
+        {title && <h2 className={SECTION_HEADING}>{title}</h2>}
+        {intro && <p className={SECTION_INTRO}>{intro}</p>}
 
         {metrics.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12">
+          <dl className={`detail-item mb-stack ${CLAIMS}`}>
             {metrics.map((metric, index) => (
-              <div
-                key={index}
-                className="detail-item rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent backdrop-blur-xl px-5 py-6"
-              >
-                <div className="font-mono text-heading-medium font-normal text-primary-400 tabular-nums">
-                  {metric.value}
-                </div>
-                <div className="text-tertiary-ink/55 text-caption mt-2 leading-snug">{metric.label}</div>
+              <div key={index} className={CLAIM}>
+                <dt className="min-w-0 text-pretty">{metric.label}</dt>
+                <dd className={CLAIM_VALUE}>{metric.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         )}
 
         {decisions.length > 0 && (
           // Not numbered: these are points about one demo, not steps in an order.
-          <ul className="mt-10 border-t border-tertiary-ink/15">
+          <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {decisions.map((decision, index) => (
-              <li
-                key={index}
-                className="detail-item grid gap-2 border-b border-tertiary-ink/15 py-6 md:grid-cols-12 md:gap-8"
-              >
-                <h3 className="md:col-span-4 text-tertiary-ink font-semibold text-body-regular">{decision.title}</h3>
-                <p className="md:col-span-8 text-tertiary-ink/70 text-body-regular leading-relaxed max-w-[35.96em]">
-                  {decision.body}
-                </p>
+              <li key={index} className="detail-item">
+                <h3 className="font-display text-heading-small text-balance text-tertiary-ink">{decision.title}</h3>
+                <p className={`mt-3 ${PROSE}`}>{decision.body}</p>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </PageGrid>
     </section>
   )
 }

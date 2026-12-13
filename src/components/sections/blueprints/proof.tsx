@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { demoBlock, demoCode } from '../demo/DemoFrame'
 import { ACTION, Dot, OUTLINE, WindowBar, Words } from './kit'
-import { ACTIVITIES, CHIP, DEMO_CARD, LIVENESS_CHALLENGES, PANEL, PIPELINE_NODES, PROOF_ACTION, PROOF_NODE, PROOF_RIGHT } from './layout'
+import { ACTIVITIES, CHIP, CHIPS, DEMO_ACTION, DEMO_CARD, LIVENESS_CHALLENGES, PANEL, PIPELINE_NODES, PROOF_NODE, PROOF_RIGHT } from './layout'
 
 /** The proof demo as it opens, before a run: the controls on the left, the six steps on the right. */
 export function ProofBlueprint() {
@@ -15,7 +15,7 @@ export function ProofBlueprint() {
 
         <div>
           <Words className="type-label block mb-2">{t('projects:proof.labels.activity')}</Words>
-          <div className="flex flex-wrap gap-2">
+          <div className={CHIPS}>
             {ACTIVITIES.map((activity) => (
               <span key={activity.key} className={`${CHIP} ${OUTLINE}`}>
                 <Words className="mr-1.5">{activity.icon}</Words>
@@ -33,8 +33,7 @@ export function ProofBlueprint() {
           </div>
         </div>
 
-        <span className={`${PROOF_ACTION} ${ACTION}`}>
-          <Dot className="w-2.5 h-2.5" />
+        <span className={`${DEMO_ACTION} ${ACTION}`}>
           <Words>{t('projects:proof.button.start')}</Words>
         </span>
 
@@ -44,12 +43,12 @@ export function ProofBlueprint() {
             { value: '0d', label: t('projects:proof.metrics.streak') },
           ].map((metric) => (
             <div key={metric.value} className="case-study-card p-3 text-center">
-              <Words className="block text-heading-small font-black font-mono">{metric.value}</Words>
-              <Words className="block text-caption font-mono mt-1">{metric.label}</Words>
+              <Words className="block text-heading-small font-black font-mono tabular-nums">{metric.value}</Words>
+              <Words className="block text-caption mt-1">{metric.label}</Words>
             </div>
           ))}
         </div>
-        <Words className="block text-caption font-mono">{t('projects:proof.simulated')}</Words>
+        <Words className="block text-caption">{t('projects:proof.simulated')}</Words>
 
         {/* The run's log, empty until a run. */}
         <div />
@@ -57,7 +56,6 @@ export function ProofBlueprint() {
 
       <div className={PROOF_RIGHT}>
         <div className="flex items-center gap-2 mb-6">
-          <Dot />
           <Words className="font-mono text-caption">{t('projects:proof.pipeline.title')}</Words>
         </div>
 

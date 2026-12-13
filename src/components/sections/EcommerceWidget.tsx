@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
+import { useId, useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { AnimatePresence } from 'framer-motion'
@@ -10,12 +10,14 @@ import type { FilterState, Product } from '@/types'
 import { ProductDetailModal } from './ProductDetailModal'
 import { originOf } from '@/lib/motion'
 import type { ModalOrigin } from '@/components/ui/ModalShell'
+import { CHOSEN, UNCHOSEN } from '@/components/ui/selection'
 import type { DemoProps } from './demo/DemoFrame'
 import { Arrive } from './demo/Arrive'
 import {
   CATEGORIES,
   FILTER_GRAPH_VIEWBOX,
   ITEMS_PER_PAGE,
+  PRODUCT_ART,
   PRODUCT_NAMES,
   SHOP_CARD,
   SHOP_CATEGORY,
@@ -31,14 +33,6 @@ import {
   pagePath,
 } from './blueprints/layout'
 
-// A tint per category, from the three roles — the difference between two
-// tiles is the hue of the accent, not a fourth colour.
-export const CATEGORY_COLORS: Record<string, string> = {
-  Electronics: 'from-secondary-900/60 to-secondary-800/10',
-  Clothing: 'from-primary-900/40 to-primary-800/10',
-  Home: 'from-tertiary-ink/[0.08] to-tertiary-ink/[0.02]',
-  Sports: 'from-secondary-700/40 to-secondary-900/10',
-}
 
 const MOCK_PRODUCTS: Product[] = (() => {
   const products: Product[] = []
@@ -85,38 +79,42 @@ function filtersToParams(filters: FilterState): string {
   return str ? `?${str}` : ''
 }
 
+/** Idle edges and nodes in the ink; what a set filter reaches in the secondary green, the live state (D5). */
+const INK = 'var(--color-tertiary-ink)'
+const LIVE = 'var(--color-secondary-500)'
+
+function GraphNode({ x, y, r = 18, label, size = 8, on }: { x: number; y: number; r?: number; label: string; size?: number; on: boolean }) {
+  return (
+    <>
+      <circle cx={x} cy={y} r={r} fill={on ? LIVE : INK} fillOpacity={on ? 0.18 : 0.04} stroke={on ? LIVE : INK} strokeOpacity={on ? 0.9 : 0.25} strokeWidth="1" />
+      <text x={x} y={y + 4} textAnchor="middle" fill={INK} fillOpacity={on ? 1 : 0.6} fontSize={size} fontFamily="var(--font-mono)">{label}</text>
+    </>
+  )
+}
+
+function GraphEdge({ from, to, on }: { from: [number, number]; to: [number, number]; on: boolean }) {
+  return <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={on ? LIVE : INK} strokeOpacity={on ? 0.6 : 0.15} strokeWidth="1" strokeDasharray={on ? undefined : '4 2'} />
+}
+
 function FilterGraph({ filters }: { filters: FilterState }) {
   const hasCat = filters.categories.length > 0
   const hasPrice = filters.priceRange[0] > 0 || filters.priceRange[1] < 1000
   const hasSort = filters.sortBy !== 'price-asc'
 
   return (
-    <svg viewBox={FILTER_GRAPH_VIEWBOX} className="w-full">
-      <line x1="68" y1="30" x2="132" y2="30" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasCat ? 0.6 : 0.08} strokeDasharray={hasCat ? 'none' : '4 2'} />
-      <line x1="168" y1="30" x2="228" y2="30" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasSort ? 0.5 : 0.08} strokeDasharray={hasSort ? 'none' : '4 2'} />
-      <line x1="55" y1="48" x2="88" y2="80" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasPrice ? 0.4 : 0.06} />
-      <line x1="115" y1="82" x2="178" y2="95" stroke="var(--color-primary-500)" strokeWidth="1" opacity={0.3} />
-      <line x1="155" y1="48" x2="188" y2="78" stroke="var(--color-primary-500)" strokeWidth="1" opacity={0.25} />
-      <line x1="238" y1="45" x2="212" y2="78" stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasSort ? 0.4 : 0.08} />
+    <svg viewBox={FILTER_GRAPH_VIEWBOX} className="w-full" aria-hidden="true">
+      <GraphEdge from={[68, 30]} to={[132, 30]} on={hasCat} />
+      <GraphEdge from={[168, 30]} to={[228, 30]} on={hasSort} />
+      <GraphEdge from={[55, 48]} to={[88, 80]} on={hasPrice} />
+      <GraphEdge from={[115, 82]} to={[178, 95]} on={hasPrice} />
+      <GraphEdge from={[155, 48]} to={[188, 78]} on={hasCat} />
+      <GraphEdge from={[238, 45]} to={[212, 78]} on={hasSort} />
 
-      <circle cx="50" cy="30" r="18" fill={hasCat ? 'var(--color-primary-500)' : 'var(--color-secondary)'} stroke="var(--color-primary-500)" strokeWidth="1.5" opacity={hasCat ? 1 : 0.3}>
-        {hasCat && <animate attributeName="r" values="18;19;18" dur="2s" repeatCount="indefinite" />}
-      </circle>
-      <text x="50" y="34" textAnchor="middle" fill="var(--color-tertiary-ink)" fontSize="8" fontFamily="var(--font-mono)">CAT</text>
-
-      <circle cx="150" cy="30" r="18" fill={hasCat ? 'var(--color-primary-700)' : 'var(--color-secondary)'} stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasCat ? 0.8 : 0.2} />
-      <text x="150" y="34" textAnchor="middle" fill="var(--color-tertiary-ink)" fontSize="8" fontFamily="var(--font-mono)">SUB</text>
-
-      <circle cx="250" cy="30" r="18" fill={hasSort ? 'var(--color-primary-700)' : 'var(--color-secondary)'} stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasSort ? 0.8 : 0.25} />
-      <text x="250" y="34" textAnchor="middle" fill="var(--color-tertiary-ink)" fontSize="8" fontFamily="var(--font-mono)">SORT</text>
-
-      <circle cx="100" cy="95" r="18" fill={hasPrice ? 'var(--color-primary-700)' : 'var(--color-secondary)'} stroke="var(--color-primary-500)" strokeWidth="1" opacity={hasPrice ? 0.8 : 0.2} />
-      <text x="100" y="99" textAnchor="middle" fill="var(--color-tertiary-ink)" fontSize="7" fontFamily="var(--font-mono)">PRICE</text>
-
-      <circle cx="200" cy="95" r="22" fill="var(--color-primary-500)" fillOpacity="0.15" stroke="var(--color-primary-500)" strokeWidth="1.5" opacity={0.9}>
-        <animate attributeName="r" values="22;23;22" dur="3s" repeatCount="indefinite" />
-      </circle>
-      <text x="200" y="99" textAnchor="middle" fill="var(--color-primary-500)" fontSize="7" fontFamily="var(--font-mono)">RESULT</text>
+      <GraphNode x={50} y={30} label="CAT" on={hasCat} />
+      <GraphNode x={150} y={30} label="SUB" on={hasCat} />
+      <GraphNode x={250} y={30} label="SORT" on={hasSort} />
+      <GraphNode x={100} y={95} label="PRICE" size={7} on={hasPrice} />
+      <GraphNode x={200} y={95} r={22} label="RESULT" size={7} on={hasCat || hasPrice || hasSort} />
     </svg>
   )
 }
@@ -127,6 +125,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
   const { t } = useTranslation(['projects', 'common'])
   const { pathname } = useLocation()
   const sectionRef = useRef<HTMLDivElement>(null)
+  const id = useId()
   const [filters, setFilters] = useState<FilterState>(parseFiltersFromURL)
   const [page, setPage] = useState(0)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
@@ -196,18 +195,18 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
         <div className={`${SHOP_SIDEBAR} ecom-sidebar`}>
           {/* Dependency Graph */}
           <div className={SHOP_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p className="type-label text-tertiary-ink/55 mb-3">
               {t('projects:ecommerce.filterDependencyGraph')}
-            </h4>
+            </p>
             <FilterGraph filters={filters} />
           </div>
 
           {/* Category filter */}
           <div className={SHOP_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p id={`${id}-categories`} className="type-label text-tertiary-ink/55 mb-3">
               {t('projects:ecommerce.categories')}
-            </h4>
-            <div className="space-y-1.5">
+            </p>
+            <div role="group" aria-labelledby={`${id}-categories`} className="space-y-1.5">
               {CATEGORIES.map((cat) => {
                 const isActive = filters.categories.includes(cat)
                 const count = categoryCount(cat)
@@ -215,22 +214,23 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                   <button
                     key={cat}
                     onClick={() => toggleCategory(cat)}
+                    aria-pressed={isActive}
                     className={`${SHOP_CATEGORY} group text-left`}
                   >
                     <div
                       className={`w-4 h-4 rounded border shrink-0 transition-colors duration-quick flex items-center justify-center ${
                         isActive
-                          ? 'border-secondary-500 bg-secondary-500'
+                          ? 'border-tertiary-ink bg-tertiary-ink'
                           : 'border-tertiary-ink/20 group-hover:border-tertiary-ink/40'
                       }`}
                     >
                       {isActive && (
-                        <svg viewBox="0 0 12 12" className="w-2.5 h-2.5 text-tertiary-ink" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <svg viewBox="0 0 12 12" className="w-2.5 h-2.5 text-tertiary-bg" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                           <path d="M2 6l3 3 5-5" />
                         </svg>
                       )}
                     </div>
-                    <span className={`text-body-small font-mono ${isActive ? 'text-tertiary-ink/80' : 'text-tertiary-ink/50'}`}>
+                    <span className={`text-body-small ${isActive ? 'text-tertiary-ink' : 'text-tertiary-ink/60'}`}>
                       {cat}
                     </span>
                     <span className="ml-auto text-caption font-mono text-tertiary-ink/55">{count}</span>
@@ -242,7 +242,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
               <div className="mt-3 pt-3 border-t border-tertiary-ink/5">
                 <div className="flex flex-wrap gap-1">
                   {availableSubcategories.map((sub) => (
-                    <span key={sub} className="case-study-pill py-0.5 text-caption font-mono text-primary-400 bg-primary-500/5">
+                    <span key={sub} className="case-study-pill py-0.5 text-caption text-tertiary-muted">
                       {sub}
                     </span>
                   ))}
@@ -253,9 +253,9 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
 
           {/* Price range */}
           <div className={SHOP_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p id={`${id}-price`} className="type-label text-tertiary-ink/55 mb-3">
               {t('projects:ecommerce.priceRange')}
-            </h4>
+            </p>
             <div className="space-y-3">
               <input
                 type="range"
@@ -269,7 +269,9 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                     priceRange: [prev.priceRange[0], Number(e.target.value)],
                   }))
                 }
-                className="w-full accent-primary-500"
+                aria-labelledby={`${id}-price`}
+                aria-valuetext={`$${filters.priceRange[1]}`}
+                className="w-full accent-tertiary-ink"
               />
               <div className="flex justify-between font-mono text-caption text-tertiary-ink/55">
                 <span>${filters.priceRange[0]}</span>
@@ -280,18 +282,19 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
 
           {/* Sort */}
           <div className={SHOP_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p id={`${id}-sort`} className="type-label text-tertiary-ink/55 mb-3">
               {t('projects:ecommerce.sortBy')}
-            </h4>
-            <div className="space-y-1">
+            </p>
+            <div role="group" aria-labelledby={`${id}-sort`} className="space-y-1">
               {SORT_OPTION_KEYS.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, sortBy: opt.value })) }}
+                  aria-pressed={filters.sortBy === opt.value}
                   className={`${SHOP_SORT} transition-colors duration-quick ${
                     filters.sortBy === opt.value
-                      ? 'text-secondary-400 bg-secondary-500/10'
-                      : 'text-tertiary-ink/55 hover:text-tertiary-ink/60 hover:bg-tertiary-ink/3'
+                      ? 'text-tertiary-ink bg-tertiary-ink/[0.08]'
+                      : 'text-tertiary-ink/55 hover:text-tertiary-ink/80 hover:bg-tertiary-ink/[0.04]'
                   }`}
                 >
                   {t(`projects:${opt.labelKey}`)}
@@ -302,10 +305,10 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
 
           {/* URL params display */}
           <div className={`${SHOP_CARD} flex-1`}>
-            <h4 className="type-label text-tertiary-ink/55 mb-2">
+            <p className="type-label text-tertiary-ink/55 mb-2">
               {t('projects:ecommerce.urlState')}
-            </h4>
-            <code className="text-caption font-mono text-primary-400 break-all block leading-relaxed">
+            </p>
+            <code className="text-caption font-mono text-secondary-400 break-all block leading-relaxed">
               {pagePath(pathname)}{filtersToParams(filters)}
             </code>
           </div>
@@ -315,13 +318,13 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
         <div className="ecom-grid">
           {/* Header row */}
           <div className="flex items-center justify-between mb-4">
-            <span className="font-mono text-caption text-tertiary-ink/55">
+            <span className="text-caption text-tertiary-muted">
               {t('projects:ecommerce.productsCount', { filtered: filteredProducts.length, total: MOCK_PRODUCTS.length })}
             </span>
             {filters.categories.length > 0 && (
               <button
                 onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, categories: [] })) }}
-                className="font-mono text-caption text-primary-400 hover:text-primary-400 transition-colors"
+                className="text-caption font-semibold text-primary-500 hover:text-primary-400 transition-colors duration-quick"
               >
                 {t('common:buttons.clearFilters')}
               </button>
@@ -347,7 +350,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                   className={`press ${SHOP_TILE} group cursor-pointer hover:-translate-y-0.5 transition-transform`}
                 >
                   <div
-                    className={`aspect-square rounded-lg mb-3 flex flex-col items-center justify-center gap-1 bg-gradient-to-br ${CATEGORY_COLORS[product.category] ?? 'from-tertiary-ink/5 to-transparent'} border border-tertiary-ink/[0.04]`}
+                    className={`aspect-square rounded-lg mb-3 flex flex-col items-center justify-center gap-1 ${PRODUCT_ART}`}
                   >
                     <span className="type-label text-tertiary-ink/55">
                       {product.category}
@@ -356,11 +359,11 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                       {product.subcategory}
                     </span>
                   </div>
-                  <h5 className="font-mono text-caption text-tertiary-ink/70 truncate" title={product.name}>
+                  <p className="text-caption text-tertiary-ink truncate" title={product.name}>
                     {product.name}
-                  </h5>
+                  </p>
                   <div className="flex items-center justify-between mt-1.5">
-                    <span className="font-mono text-body-small font-medium text-secondary-300">
+                    <span className="font-mono text-body-small font-medium text-tertiary-ink tabular-nums">
                       ${product.price.toFixed(2)}
                     </span>
                     <span className="font-mono text-caption text-tertiary-ink/55 uppercase">
@@ -376,7 +379,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 <span className="font-mono text-body-small text-tertiary-ink/55">{t('projects:ecommerce.noProducts')}</span>
                 <button
                   onClick={() => setFilters({ categories: [], priceRange: [0, 1000], sortBy: 'price-asc' })}
-                  className="font-mono text-caption text-primary-400 hover:text-primary-400 mt-2 transition-colors"
+                  className="text-caption font-semibold text-primary-500 hover:text-primary-400 mt-2 transition-colors duration-quick"
                 >
                   {t('common:buttons.resetAll')}
                 </button>
@@ -398,10 +401,9 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 <button
                   key={i}
                   onClick={() => setPage(i)}
+                  aria-current={page === i ? 'page' : undefined}
                   className={`${SHOP_PAGE} flex items-center justify-center font-mono text-caption transition-colors duration-quick ${
-                    page === i
-                      ? 'border-secondary-500/40 bg-secondary-500/10 text-secondary-400'
-                      : 'border-tertiary-ink/10 text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20'
+                    page === i ? CHOSEN : UNCHOSEN
                   }`}
                 >
                   {i + 1}

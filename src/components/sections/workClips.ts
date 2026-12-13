@@ -17,10 +17,10 @@ const take = (demo: string, version: string): WorkClip => {
 
 /** By the slug of the page the row opens. */
 export const WORK_CLIPS: Readonly<Record<string, WorkClip>> = {
-  'demos/nexusroute': take('nexusroute', 'v1'),
-  'demos/omnigrid': take('omnigrid', 'v1'),
-  'demos/filtergraph': take('filtergraph', 'v1'),
-  'demos/merchforge': take('merchforge', 'v1'),
+  'demos/nexusroute': take('nexusroute', 'v2'),
+  'demos/omnigrid': take('omnigrid', 'v2'),
+  'demos/filtergraph': take('filtergraph', 'v2'),
+  'demos/merchforge': take('merchforge', 'v2'),
 }
 
 /** The page's clip, if it has one; a slug that names something on every object finds nothing. */

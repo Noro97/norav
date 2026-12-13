@@ -65,6 +65,26 @@ describe('CaseStudyDetail', () => {
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Only a heading')
   })
 
+  it('draws no eyebrow, even a filled one: the heading names the section (comp B)', () => {
+    withContent({ sectionLabel: 'Under the hood', title: 'How it works', decisions: [{ title: 'A', body: 'B' }] })
+    const { container } = render(<CaseStudyDetail type="merch_detail" />)
+    expect(screen.queryByText('Under the hood')).toBeNull()
+    expect(container.querySelector('.label-mono')).toBeNull()
+  })
+
+  it('names each decision with a heading of its own', () => {
+    withContent({ title: 'How it works', decisions: [{ title: 'One source of truth.', body: 'One object.' }] })
+    render(<CaseStudyDetail type="merch_detail" />)
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('One source of truth.')
+  })
+
+  it('names each number before its value, as a description list needs', () => {
+    withContent({ metrics: [{ label: 'Scripting time', value: '−70%' }] })
+    const { container } = render(<CaseStudyDetail type="logistics_detail" />)
+    const row = container.querySelector('dl > div')!
+    expect([...row.children].map((child) => child.tagName)).toEqual(['DT', 'DD'])
+  })
+
   it('carries no anchor id: the menu reaches pages by route, not sections by hash', () => {
     withContent({ title: 'Anchored' })
     useBlock.mockReturnValue({

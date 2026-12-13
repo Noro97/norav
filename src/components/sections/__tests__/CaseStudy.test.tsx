@@ -4,7 +4,11 @@ import { getBlockDefinition } from '@norav/content-schema'
 import { CaseStudy } from '../CaseStudy'
 
 const useBlock = vi.hoisted(() => vi.fn())
-vi.mock('@/content/ContentProvider', () => ({ useBlock, useContent: () => ({ locale: 'en' }) }))
+// An empty snapshot: a link to a page it doesn't hold is a plain link, so no router is needed.
+vi.mock('@/content/ContentProvider', () => ({
+  useBlock,
+  useContent: () => ({ locale: 'en', snapshot: { pages: [], collections: {} }, isPreview: false }),
+}))
 
 const EMPTY = getBlockDefinition('case_study')!.defaults.content as Record<string, unknown>
 
@@ -122,7 +126,7 @@ describe('CaseStudy', () => {
     expect([...row.children].map((child) => child.tagName)).toEqual(['DT', 'DD'])
   })
 
-  it('takes two chips or two links with the same text without a key collision', () => {
+  it('takes a tool named twice, or two links with the same text, without a key collision', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     withContent({
       title: 'Twice',
@@ -133,10 +137,44 @@ describe('CaseStudy', () => {
       ],
     })
     render(<CaseStudy blockId="a" />)
-    expect(screen.getAllByText('React')).toHaveLength(2)
+    expect(screen.getByText('React · React')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Source' })).toHaveLength(2)
     expect(error.mock.calls.filter(([message]) => /same key/.test(String(message)))).toEqual([])
     error.mockRestore()
+  })
+
+  it('draws no eyebrow, even a filled one: the title says what the page is (comp B)', () => {
+    withContent({ sectionLabel: 'Case study', title: 'Nova Prism', context: 'The context.', decisions: [{ title: 'A', body: 'B' }] })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    expect(screen.queryByText('Case study')).toBeNull()
+    expect(container.querySelector('.label-mono')).toBeNull()
+  })
+
+  it('lists the stack as one line, as the work cards do', () => {
+    withContent({ title: 'norav.dev', techStack: [{ name: 'Next.js' }, { name: 'PostgreSQL' }, { name: 'Vite' }] })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    expect(screen.getByText('Next.js · PostgreSQL · Vite')).toBeInTheDocument()
+    expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('names each decision with a heading under the part, in the order written', () => {
+    withContent({ decisions: [{ title: 'Bake it in', body: 'Because the CMS can fail.' }, { title: 'One registry', body: 'For all three.' }] })
+    render(<CaseStudy blockId="a" />)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Decisions')
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Bake it in', 'One registry'])
+  })
+
+  it('keeps a page of the site in the same tab, and opens another site in a new one', () => {
+    withContent({
+      links: [
+        { label: 'The post', href: '/writing/baked-content' },
+        { label: 'Source', href: 'https://example.com/source' },
+      ],
+    })
+    render(<CaseStudy blockId="a" />)
+    expect(screen.getByRole('link', { name: 'The post' })).toHaveAttribute('href', '/writing/baked-content')
+    expect(screen.getByRole('link', { name: 'The post' })).not.toHaveAttribute('target')
+    expect(screen.getByRole('link', { name: 'Source' })).toHaveAttribute('rel', 'noreferrer')
   })
 
   it('leaves the heading to a demo above it', () => {

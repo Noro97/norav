@@ -26,8 +26,8 @@ owner saves, and the values the tokens fall back to.
 
 | Role | Token | Default | What it is for |
 | --- | --- | --- | --- |
-| **Primary** | `primary-{50…900}`, `primary-fg` | coral `#FF6A4D` at 500 (the CMS accent), 6.55:1 on the ground | Actions: the primary button, a link that does something, the focus ring, the active nav item. D5 keeps it off decoration, so no glow, no tinted card, no coloured word in a heading. The eyebrows and glows that still paint in it go as S26–S29 rebuild their sections. |
-| **Secondary** | `secondary-{50…900}` | green `#6FD08C` at 500 (the CMS second accent), 9.78:1 | The open-to-work dot, and a live state in a widget. Also the *categorical* colour: a tag, a chart series, a node type, a syntax token, where the old code reached for a random Tailwind hue. |
+| **Primary** | `primary-{50…900}`, `primary-fg` | coral `#FF6A4D` at 500 (the CMS accent), 6.55:1 on the ground | Actions: the primary button, a link that does something, the focus ring, the active nav item. D5 keeps it off decoration, so no glow, no tinted card, no coloured word in a heading, and no chosen option: a chosen chip, size, page or sort is drawn in the ink (`CHOSEN` in `src/components/ui/selection.ts`). Since S31 the demos use it only for their own action, a link and the focus ring. |
+| **Secondary** | `secondary-{50…900}` | green `#6FD08C` at 500 (the CMS second accent), 9.78:1 | The open-to-work dot, and a live state in a widget: the step a demo is running, Yerevan on NexusRoute's map, a filter that is set, the `LIVE` mark, the address the filters write. Also the *categorical* colour: a tag, a chart series, a node type, a syntax token, where the old code reached for a random Tailwind hue. A number is not a state: counts, prices and totals are in the ink. |
 | **Tertiary** | `tertiary-bg` · `tertiary-card` · `tertiary-raised` · `tertiary-fg` · `tertiary-muted` · `tertiary-line` · `tertiary-line-soft` · `tertiary-ink` · `tertiary-shade` | derived from the CMS background, `#0F131E` | The neutral role: every surface, every hairline, every tone of text that is not an accent, every disabled state. Named by what it is for, not by a step, because the same name is light on a dark theme and dark on a light one. |
 
 Each accent role is a ten-step scale, 500 being the colour the owner typed in
@@ -318,9 +318,9 @@ Breakpoints are Tailwind's (`sm` 640, `md` 768, `lg` 1024, `xl` 1280), and
 the tiers are mobile (below `md`), tablet (`md` to `lg`), desktop (`lg` up).
 
 Radius: `rounded-full` for pills and dots, `rounded-md` (6 px) for a button,
-`rounded-lg` (10 px) for a panel, a screenshot, an input or a small tile,
-`rounded-xl` (20 px) for icon wells, `rounded-2xl` (28 px) for the cards
-S26–S29 have not rebuilt yet. Comp B's buttons are 50 px tall.
+`rounded-lg` (10 px) for a panel, a screenshot, an input, a small tile, a demo's
+surface or a modal, `rounded-xl` (20 px) for icon wells. Comp B's buttons are
+50 px tall, a demo's own action included (`DEMO_ACTION` is `BUTTON`).
 
 ## Page grid
 
@@ -533,6 +533,24 @@ does.
 - To check one, hold the widget's chunk (`--hold Widget-` below) and compare
   the blueprint's height with the live stage's at each width, in both
   languages.
+- A demo is drawn in comp B's vocabulary (S31): its surface is
+  `.case-study-card`, flat, a hairline on the card colour, nothing blurred
+  behind it and nothing glowing; a panel opens with its name in mono, no
+  window dots; its action is comp B's button (`BUTTON_PRIMARY`, and
+  `BUTTON_OUTLINE` for the way back); a chosen option is in the ink; mono is
+  for data (counts, prices, code, logs, node names) and the text face for
+  words (labels under a number, product names, notes). A card's label is a
+  `p` in `type-label`, not a heading, because the frame's title decides the
+  level. The blueprint changes with the widget, in the same commit.
+- A row of options in the text face sits in `CHIPS`, a grid of cells no
+  narrower than the widest chip in either face, not in a wrapping flex row.
+  The fallback face is a few pixels off Sofia's on a short label, and a flex
+  row breaks where the labels' widths sum past the row's: at 412 px the
+  third activity chip fit in one face and not the other, and Lighthouse read
+  a CLS of 0.014 on `/work/proof` when the face landed. In cells, where a
+  chip sits depends only on the row's width. The widest chip today is
+  "Jumping Jacks", 123 px in the fallback face against a cell of at least
+  8rem (128 px); a longer label needs a wider cell.
 
 ### `Enhance`
 
@@ -976,6 +994,10 @@ Sports:      'from-emerald-900/40 to-emerald-800/10',
 Electronics: 'from-secondary-900/60 to-secondary-800/10',
 Sports:      'from-secondary-700/40 to-secondary-900/10',
 ```
+
+S31 went one step further: the tiles' words name the category, so every tile
+takes one quiet surface (`PRODUCT_ART` in `blueprints/layout.ts`) and coral
+leaves the catalogue.
 
 Where a class cannot reach — canvas, WebGL, SVG attributes, a library that
 wants a resolved colour:

@@ -4,8 +4,9 @@ import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
 import type { DemoProps } from './demo/DemoFrame'
 import { Arrive } from './demo/Arrive'
-import { ACTIVITIES, CHIP, DEMO_CARD, LIVENESS_CHALLENGES, PANEL, PIPELINE_NODES, PROOF_ACTION, PROOF_NODE, PROOF_RIGHT, type Activity } from './blueprints/layout'
+import { ACTIVITIES, CHIP, CHIPS, DEMO_CARD, LIVENESS_CHALLENGES, PANEL, PIPELINE_NODES, PROOF_NODE, PROOF_RIGHT, type Activity } from './blueprints/layout'
 import { CHOSEN, UNCHOSEN } from '@/components/ui/selection'
+import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
 import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
 
@@ -211,12 +212,8 @@ export function ProofWidget({ onArrive }: DemoProps) {
       <div ref={sectionRef} className={DEMO_CARD}>
         {/* LEFT — Controls */}
         <div className={`${PANEL} proof-left`}>
-          {/* Window chrome */}
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-3 h-3 rounded-full bg-primary-500/60" />
-            <div className="w-3 h-3 rounded-full bg-tertiary-ink/15" />
-            <div className="w-3 h-3 rounded-full bg-tertiary-ink/10" />
-            <span className="ml-3 font-mono text-caption text-tertiary-ink/55">{t('projects:proof.windowLabel')}</span>
+            <span className="font-mono text-caption text-tertiary-ink/55">{t('projects:proof.windowLabel')}</span>
           </div>
 
           {/* Activity selector */}
@@ -224,7 +221,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
             <span id={`${id}-activity`} className="type-label block text-tertiary-ink/55 mb-2">
               {t('projects:proof.labels.activity')}
             </span>
-            <div role="group" aria-labelledby={`${id}-activity`} className="flex flex-wrap gap-2">
+            <div role="group" aria-labelledby={`${id}-activity`} className={CHIPS}>
               {ACTIVITIES.map((act, i) => (
                 <button
                   key={act.key}
@@ -246,7 +243,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
             <span className="w-2 h-2 rounded-full bg-status-warning animate-pulse shrink-0" />
             <div>
               <span className="font-mono text-caption text-tertiary-ink/55 block">{t('projects:proof.liveness.title')}</span>
-              <span className="font-mono text-body-small text-status-warning/80">
+              <span className="font-mono text-body-small text-tertiary-ink">
                 {t(`projects:proof.liveness.${livenessChallenge}`)}
               </span>
             </div>
@@ -256,7 +253,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
           {pipelineStatus === 'done' ? (
             <button
               onClick={handleReset}
-              className={`${PROOF_ACTION} bg-tertiary-ink/5 border border-tertiary-ink/20 text-tertiary-ink/60 transition-colors duration-quick hover:bg-tertiary-ink/10 hover:text-tertiary-ink/80`}
+              className={BUTTON_OUTLINE}
             >
               {t('projects:proof.button.reset')}
             </button>
@@ -264,9 +261,8 @@ export function ProofWidget({ onArrive }: DemoProps) {
             <button
               onClick={handleStart}
               disabled={pipelineStatus === 'running'}
-              className={`${PROOF_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-[color,background-color,border-color,opacity] duration-quick hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`${BUTTON_PRIMARY} disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-primary-500`}
             >
-              <span className={`w-2.5 h-2.5 rounded-full ${pipelineStatus === 'running' ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
               {pipelineStatus === 'running'
                 ? t('projects:proof.button.running')
                 : t('projects:proof.button.start')
@@ -276,16 +272,16 @@ export function ProofWidget({ onArrive }: DemoProps) {
 
           {/* Metrics */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="case-study-card p-3 text-center border-secondary-500/30">
-              <div className="text-heading-small font-black text-secondary-300 font-mono">+{points}</div>
-              <div className="text-caption text-tertiary-ink/50 font-mono mt-1">{t('projects:proof.metrics.points')}</div>
+            <div className="case-study-card p-3 text-center">
+              <div className="text-heading-small font-black text-tertiary-ink font-mono tabular-nums">+{points}</div>
+              <div className="text-caption text-tertiary-muted mt-1">{t('projects:proof.metrics.points')}</div>
             </div>
             <div className="case-study-card p-3 text-center">
-              <div className="text-heading-small font-black text-primary-400 font-mono">{streak}d</div>
-              <div className="text-caption text-tertiary-ink/50 font-mono mt-1">{t('projects:proof.metrics.streak')}</div>
+              <div className="text-heading-small font-black text-tertiary-ink font-mono tabular-nums">{streak}d</div>
+              <div className="text-caption text-tertiary-muted mt-1">{t('projects:proof.metrics.streak')}</div>
             </div>
           </div>
-          <p className="text-caption text-tertiary-ink/55 font-mono">{t('projects:proof.simulated')}</p>
+          <p className="text-caption text-tertiary-muted">{t('projects:proof.simulated')}</p>
 
           {/* Pipeline log */}
           <div className="font-mono text-caption space-y-1 max-h-28 overflow-y-auto">
@@ -309,7 +305,6 @@ export function ProofWidget({ onArrive }: DemoProps) {
         {/* RIGHT — Pipeline Diagram */}
         <div className={`${PROOF_RIGHT} proof-right`}>
           <div className="flex items-center gap-2 mb-6">
-            <div className="w-3 h-3 rounded-full bg-secondary-500/40" />
             <span className="font-mono text-caption text-tertiary-ink/55">{t('projects:proof.pipeline.title')}</span>
           </div>
 
@@ -321,9 +316,9 @@ export function ProofWidget({ onArrive }: DemoProps) {
                 <div key={node.key}>
                   {/* Node */}
                   <div
-                    className={`${PROOF_NODE} transition-[background-color,border-color,box-shadow] duration-slow ${
+                    className={`${PROOF_NODE} transition-[background-color,border-color] duration-slow ${
                       status === 'active'
-                        ? 'border-primary-500/50 bg-primary-500/5 shadow-[0_0_20px_color-mix(in_srgb,_var(--color-primary-500)_15%,_transparent)]'
+                        ? 'border-tertiary-ink/40 bg-tertiary-ink/[0.04]'
                         : status === 'done'
                         ? 'border-status-success/20 bg-status-success/[0.02]'
                         : 'border-tertiary-ink/8 bg-transparent'
@@ -332,7 +327,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
                     {/* Icon */}
                     <div className={`w-8 h-8 rounded-md flex items-center justify-center font-mono text-caption font-semibold transition-colors duration-slow ${
                       status === 'active'
-                        ? 'bg-primary-500/20 text-primary-400'
+                        ? 'bg-tertiary-ink/10 text-tertiary-ink'
                         : status === 'done'
                         ? 'bg-status-success/10 text-status-success'
                         : 'bg-tertiary-ink/5 text-tertiary-ink/55'
@@ -348,7 +343,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
 
                     {/* Label */}
                     <span className={`font-mono text-body-small transition-colors duration-slow ${
-                      status === 'active' ? 'text-primary-400' :
+                      status === 'active' ? 'text-tertiary-ink' :
                       status === 'done' ? 'text-status-success/70' : 'text-tertiary-ink/55'
                     }`}>
                       {t(`projects:${node.nodeKey}`)}
@@ -358,8 +353,8 @@ export function ProofWidget({ onArrive }: DemoProps) {
                     <div className="ml-auto">
                       {status === 'active' && (
                         <span className="relative flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-50" />
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-500" />
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-400 opacity-50" />
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-secondary-500" />
                         </span>
                       )}
                       {status === 'done' && (
@@ -378,7 +373,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
                         nodeStatuses[i] === 'done'
                           ? 'border-status-success/30'
                           : nodeStatuses[i] === 'active'
-                          ? 'border-primary-500/40'
+                          ? 'border-tertiary-ink/30'
                           : 'border-tertiary-ink/8'
                       }`} />
                     </div>
@@ -389,10 +384,10 @@ export function ProofWidget({ onArrive }: DemoProps) {
           </div>
 
           {/* Result card */}
-          <div className={`case-study-card mt-6 p-5 transition-[opacity,translate,border-color] duration-base ease-arrive motion-reduce:translate-y-0 ${
+          <div className={`case-study-card mt-6 p-5 transition-[opacity,translate] duration-base ease-arrive motion-reduce:translate-y-0 ${
             showResult
-              ? 'border-primary-500/30 opacity-100 translate-y-0'
-              : 'border-transparent opacity-0 translate-y-4 pointer-events-none'
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-4 pointer-events-none'
           }`}>
             <div className="flex items-center gap-2 mb-3">
               <svg viewBox="0 0 16 16" className="w-5 h-5 text-status-success" fill="none" stroke="currentColor" strokeWidth="2">
@@ -415,7 +410,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-caption text-secondary-300 font-semibold">
+                <span className="font-mono text-caption text-tertiary-ink font-semibold">
                   {t('projects:proof.result.physioPoints', { count: pointsFor(activity) })}
                 </span>
               </div>

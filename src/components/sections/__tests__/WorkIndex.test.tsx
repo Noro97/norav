@@ -98,8 +98,8 @@ describe('WorkIndex', () => {
     const { container } = renderList()
     const posters = screen.getAllByRole('listitem').map((row) => row.querySelector('[data-work-picture] img'))
     expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
-      '/assets/work/nexusroute-v1.webp',
-      '/assets/work/omnigrid-v1.webp',
+      '/assets/work/nexusroute-v2.webp',
+      '/assets/work/omnigrid-v2.webp',
     ])
     for (const poster of posters) {
       // The title names the link, so the picture says nothing to a screen reader.
@@ -135,8 +135,8 @@ describe('WorkIndex', () => {
         source.getAttribute('type'),
       ])
       expect(sources).toEqual([
-        ['/assets/work/nexusroute-v1.webm', 'video/webm'],
-        ['/assets/work/nexusroute-v1.mp4', 'video/mp4'],
+        ['/assets/work/nexusroute-v2.webm', 'video/webm'],
+        ['/assets/work/nexusroute-v2.mp4', 'video/mp4'],
       ])
       expect(container.querySelector('video')).toHaveAttribute('aria-hidden', 'true')
       expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
@@ -284,8 +284,8 @@ describe('WorkIndex', () => {
       expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'tiles')
       const posters = screen.getAllByRole('listitem').map((tile) => tile.querySelector('[data-work-band] img'))
       expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
-        '/assets/work/nexusroute-v1.webp',
-        '/assets/work/omnigrid-v1.webp',
+        '/assets/work/nexusroute-v2.webp',
+        '/assets/work/omnigrid-v2.webp',
       ])
       for (const poster of posters) {
         expect(poster).toHaveAttribute('alt', '')
@@ -345,7 +345,7 @@ describe('WorkIndex', () => {
         useBlock.mockReturnValue(tiles(['demos/nexusroute']))
         const { container } = renderList()
         fireEvent.pointerEnter(screen.getByRole('listitem'), { pointerType: 'mouse' })
-        expect(container.querySelector('[data-work-band] video source')).toHaveAttribute('src', '/assets/work/nexusroute-v1.webm')
+        expect(container.querySelector('[data-work-band] video source')).toHaveAttribute('src', '/assets/work/nexusroute-v2.webm')
         expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
       })
     })

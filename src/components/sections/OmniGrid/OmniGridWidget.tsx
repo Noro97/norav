@@ -10,6 +10,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table'
 import { useReveal } from '@/hooks/useReveal'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useBlock } from '@/content/ContentProvider'
 import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
@@ -52,6 +53,7 @@ function OmniGridContent({ onArrive }: DemoProps) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>('omnigrid')
   const { t } = useTranslation(['projects', 'common'])
   const sectionRef = useRef<HTMLDivElement>(null)
+  const still = useReducedMotion()
 
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -106,24 +108,21 @@ function OmniGridContent({ onArrive }: DemoProps) {
 
   return (
     <Arrive onArrive={onArrive} className="relative">
-      {/* Ambient glow, held to the top of the demo so the rows arriving never move it */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-secondary-500/[0.03] blur-[120px] pointer-events-none" />
-
       {/* Main content: sidebar + table */}
       <div ref={sectionRef} className={TABLE_BODY}>
         {/* Sidebar */}
         <div className={`${TABLE_SIDEBAR} omnigrid-sidebar`}>
           {/* Cache Status */}
           <div className={TABLE_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-4">
+            <p className="type-label text-tertiary-ink/55 mb-4">
               {t('projects:omnigrid.cache.status')}
-            </h4>
+            </p>
             <div className="flex items-center gap-3 mb-4">
               <span className={`case-study-pill text-caption font-mono transition-colors duration-quick ${CACHE_COLORS[cacheStatus]}`}>
                 {t(`projects:omnigrid.cache.${cacheStatus.toLowerCase()}`)}
               </span>
               {showLightning && (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-secondary-400 animate-pulse">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-secondary-400" aria-hidden="true">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
               )}
@@ -140,30 +139,26 @@ function OmniGridContent({ onArrive }: DemoProps) {
 
           {/* Cache-Hit visualization */}
           <div className={TABLE_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p className="type-label text-tertiary-ink/55 mb-3">
               Cache-Hit Flow
-            </h4>
-            <svg viewBox={CACHE_FLOW_VIEWBOX} className="w-full">
+            </p>
+            <svg viewBox={CACHE_FLOW_VIEWBOX} className="w-full" aria-hidden="true">
               {/* Request node */}
               <circle cx="30" cy="40" r="18" fill="color-mix(in srgb, var(--color-secondary-500) 15%, transparent)" stroke="color-mix(in srgb, var(--color-secondary-500) 40%, transparent)" strokeWidth="1.5" />
               <text x="30" y="44" textAnchor="middle" fill="color-mix(in srgb, var(--color-secondary-500) 80%, transparent)" fontSize="7" fontFamily="var(--font-mono)">REQ</text>
 
               {/* Arrow to cache */}
               <line x1="50" y1="40" x2="90" y2="40" stroke="color-mix(in srgb, var(--color-secondary-500) 40%, transparent)" strokeWidth="1" strokeDasharray="4 2">
-                <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="1.5s" repeatCount="indefinite" />
+                {!still && <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="1.5s" repeatCount="indefinite" />}
               </line>
 
               {/* Cache node */}
-              <circle cx="120" cy="40" r="22" fill="color-mix(in srgb, var(--color-status-success) 15%, transparent)" stroke="color-mix(in srgb, var(--color-status-success) 50%, transparent)" strokeWidth="1.5">
-                <animate attributeName="r" values="22;23;22" dur="2s" repeatCount="indefinite" />
-              </circle>
+              <circle cx="120" cy="40" r="22" fill="color-mix(in srgb, var(--color-status-success) 15%, transparent)" stroke="color-mix(in srgb, var(--color-status-success) 50%, transparent)" strokeWidth="1.5" />
               <text x="120" y="37" textAnchor="middle" fill="color-mix(in srgb, var(--color-status-success) 90%, transparent)" fontSize="7" fontFamily="var(--font-mono)">CACHE</text>
               <text x="120" y="47" textAnchor="middle" fill="color-mix(in srgb, var(--color-status-success) 50%, transparent)" fontSize="6" fontFamily="var(--font-mono)">HIT</text>
 
               {/* Lightning bolt */}
-              <polygon points="155 28 148 42 155 42 152 56 162 38 155 38 158 28" fill="color-mix(in srgb, var(--color-secondary-500) 60%, transparent)">
-                <animate attributeName="opacity" values="0.6;1;0.6" dur="1s" repeatCount="indefinite" />
-              </polygon>
+              <polygon points="155 28 148 42 155 42 152 56 162 38 155 38 158 28" fill="color-mix(in srgb, var(--color-secondary-500) 60%, transparent)" />
 
               {/* Response node */}
               <circle cx="200" cy="40" r="18" fill="color-mix(in srgb, var(--color-secondary-500) 10%, transparent)" stroke="color-mix(in srgb, var(--color-secondary-500) 30%, transparent)" strokeWidth="1" />
@@ -171,21 +166,21 @@ function OmniGridContent({ onArrive }: DemoProps) {
 
               {/* Arrow cache to response */}
               <line x1="168" y1="40" x2="180" y2="40" stroke="color-mix(in srgb, var(--color-secondary-500) 30%, transparent)" strokeWidth="1" strokeDasharray="4 2">
-                <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="1s" repeatCount="indefinite" />
+                {!still && <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="1s" repeatCount="indefinite" />}
               </line>
             </svg>
           </div>
 
           {/* Engineering Log */}
           <div className={TABLE_CARD}>
-            <h4 className="type-label text-tertiary-ink/55 mb-3">
+            <p className="type-label text-tertiary-ink/55 mb-3">
               {t('projects:omnigrid.engineering.title')}
-            </h4>
+            </p>
 
             <div className="mb-4">
-              <h5 className="text-caption font-semibold text-secondary-400/80 mb-1.5">
+              <p className="text-caption font-semibold text-tertiary-ink mb-1.5">
                 {t('projects:omnigrid.engineering.headlessVsComponent')}
-              </h5>
+              </p>
               <p className="text-caption text-tertiary-ink/55 leading-relaxed">
                 {t('projects:omnigrid.engineering.headlessDesc')}
               </p>
@@ -194,9 +189,9 @@ function OmniGridContent({ onArrive }: DemoProps) {
             <div className="h-px bg-tertiary-ink/[0.06] my-3" />
 
             <div>
-              <h5 className="text-caption font-semibold text-secondary-400/80 mb-1.5">
+              <p className="text-caption font-semibold text-tertiary-ink mb-1.5">
                 {t('projects:omnigrid.engineering.serverVsClient')}
-              </h5>
+              </p>
               <p className="text-caption text-tertiary-ink/55 leading-relaxed">
                 {t('projects:omnigrid.engineering.serverDesc')}
               </p>
@@ -219,7 +214,8 @@ function OmniGridContent({ onArrive }: DemoProps) {
                 value={globalFilter}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 placeholder={t('projects:omnigrid.filterPlaceholder')}
-                className={`${TABLE_FILTER} text-tertiary-ink/70 bg-tertiary-ink/[0.03] border-tertiary-ink/[0.08] placeholder:text-tertiary-ink/55 focus:outline-none focus:border-secondary-500/30 transition-colors backdrop-blur-sm`}
+                aria-label={t('projects:omnigrid.filterPlaceholder')}
+                className={`${TABLE_FILTER} text-tertiary-ink/70 bg-tertiary-ink/[0.03] border-tertiary-ink/[0.08] placeholder:text-tertiary-ink/55 focus:border-primary-500/50 transition-colors`}
               />
             </div>
 
@@ -246,12 +242,12 @@ function OmniGridContent({ onArrive }: DemoProps) {
                   key={header.id}
                   onClick={header.column.getToggleSortingHandler()}
                   style={{ width: header.getSize(), flexShrink: 0 }}
-                  className={`${TABLE_HEAD_CELL} text-tertiary-ink/55 cursor-pointer hover:text-secondary-400/80 transition-colors select-none`}
+                  className={`${TABLE_HEAD_CELL} text-tertiary-ink/55 cursor-pointer hover:text-tertiary-ink transition-colors select-none`}
                 >
                   <span className="flex items-center gap-1">
                     {flexRender(header.column.columnDef.header, header.getContext())}
-                    {header.column.getIsSorted() === 'asc' && <span className="text-secondary-400">↑</span>}
-                    {header.column.getIsSorted() === 'desc' && <span className="text-secondary-400">↓</span>}
+                    {header.column.getIsSorted() === 'asc' && <span className="text-tertiary-ink">↑</span>}
+                    {header.column.getIsSorted() === 'desc' && <span className="text-tertiary-ink">↓</span>}
                   </span>
                 </div>
               ))}
@@ -263,7 +259,7 @@ function OmniGridContent({ onArrive }: DemoProps) {
                 <div
                   key={row.id}
                   onClick={(e) => handleRowClick(row.original, originOf(e))}
-                  className="flex items-center border-b border-tertiary-ink/[0.03] hover:bg-secondary-500/[0.04] transition-colors cursor-pointer min-w-[1060px]"
+                  className="flex items-center border-b border-tertiary-ink/[0.03] hover:bg-tertiary-ink/[0.03] transition-colors cursor-pointer min-w-[1060px]"
                 >
                   {row.getVisibleCells().map((cell) => {
                     const isStatus = cell.column.id === 'status'

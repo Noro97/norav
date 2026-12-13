@@ -14,15 +14,17 @@ export function Arrow() {
   )
 }
 
+/** The look of a link that leads somewhere: the action's colour in the button's words, padded to a 24 px target. */
+export const ARROW_LINK = 'group py-1 type-button text-primary-500'
+
 /**
  * A line that leads to the rest of something elsewhere, as comp B draws "Full experience" and the
  * home page's line to the demos: coral words and the arrow. Inline rather than a flex row, so a
  * line that wraps on a phone keeps the arrow after its last word instead of at the far edge.
- * Padded to a 24 px target.
  */
 export function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <SiteLink href={href} className="group py-1 type-button text-primary-500">
+    <SiteLink href={href} className={ARROW_LINK}>
       <span className="underline-offset-4 group-hover:underline">{children}</span>
       {' '}
       <Arrow />

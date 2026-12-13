@@ -10,7 +10,7 @@
 import { writeFileSync } from 'node:fs'
 import { launchChrome } from './devtools.mjs'
 
-const OUT = 'public/assets/demos/nexusroute-map-v1.webp'
+const OUT = 'public/assets/demos/nexusroute-map-v2.webp'
 const MAX_BYTES = 40_000
 const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:4173'
 

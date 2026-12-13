@@ -3,8 +3,8 @@ import type { Box, Point } from './types'
 
 /*
  * The pieces a diagram is drawn from. Neutrals for everything that stands
- * still; rust only for what is live: the packet and the outlines that light as
- * it lands. Every live piece starts at opacity 0, so the drawing is complete
+ * still; the secondary green only for what is live (D5): the packet and the
+ * outlines that light as it lands. Every live piece starts at opacity 0, so the drawing is complete
  * without its motion.
  */
 

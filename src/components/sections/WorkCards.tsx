@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
+import { PAGE_TITLE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
 import { cardFrame } from '@/content/figure-frame'
@@ -23,7 +23,7 @@ export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-terti
 
 /** A list's heading: a page title when the list opens the page, else a section heading. */
 export function listHeading(first: boolean | undefined): string {
-  return first ? 'mb-stack max-w-[6.97em] font-display text-heading-xlarge text-balance text-tertiary-ink' : SECTION_HEADING
+  return first ? PAGE_TITLE : SECTION_HEADING
 }
 
 interface WorkCardsProps {

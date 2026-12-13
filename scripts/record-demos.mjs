@@ -25,7 +25,7 @@ const out = args.out ?? 'public/assets/work'
 const ffmpeg = args.ffmpeg ?? 'ffmpeg'
 const only = args.only?.split(',')
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const VIEWPORT = { width: 1280, height: 900 }
 /** Where the frame's top is scrolled to: below the fixed header. */
 const BELOW_HEADER = 96

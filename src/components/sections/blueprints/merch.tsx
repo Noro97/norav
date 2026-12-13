@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { demoBlock, demoCode } from '../demo/DemoFrame'
-import { Dot, OUTLINE, WindowBar, Words } from './kit'
+import { OUTLINE, WindowBar, Words } from './kit'
 import {
   CHIP,
+  CHIPS,
   COLOR_KEYS,
   COLOR_VALUES,
   DEFAULT_CONFIG,
@@ -39,7 +40,7 @@ export function MerchBlueprint() {
 
         <div>
           <Words className="type-label block mb-2">{t('projects:merch.labels.productType')}</Words>
-          <div className="flex flex-wrap gap-2">
+          <div className={CHIPS}>
             {PRODUCT_TYPE_KEYS.map((key) => (
               <span key={key} className={`${CHIP} ${OUTLINE}`}>
                 <Words>{t(`projects:${key}`)}</Words>
@@ -98,7 +99,7 @@ export function MerchBlueprint() {
 
           <div className="ml-auto text-right basis-full sm:basis-auto">
             <Words className="type-label block">{t('common:labels.total')}</Words>
-            <Words className="font-mono text-heading-small font-black">{`$${merchOutput(config).pricing.total.toFixed(2)}`}</Words>
+            <Words className="font-mono text-heading-small font-black tabular-nums">{`$${merchOutput(config).pricing.total.toFixed(2)}`}</Words>
           </div>
         </div>
 
@@ -117,7 +118,6 @@ export function MerchBlueprint() {
 
       <div className={MERCH_RIGHT}>
         <div className="flex items-center gap-2 mb-4">
-          <Dot />
           <Words className="font-mono text-caption">output.json</Words>
           <Words className="type-label ml-auto">{t('common:status.live')}</Words>
         </div>

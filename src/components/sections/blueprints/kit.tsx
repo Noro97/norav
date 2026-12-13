@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 
 /** A control's edge: a button, a field, a tile. */
 export const OUTLINE = 'border border-dashed border-tertiary-ink/15'
-/** The primary action's edge, in the accent the demo's button has. */
+/** The demo's action's edge, in the coral its button is filled with. */
 export const ACTION = 'border border-dashed border-primary-500/30'
 
 /**
@@ -37,14 +37,11 @@ export function Dot({ className = 'w-3 h-3' }: { className?: string }) {
   )
 }
 
-/** The three dots a demo's window opens with, its name, and whatever the demo puts after it. */
+/** The name a demo's panel opens with, and whatever the demo puts after it. */
 export function WindowBar({ name, children }: { name: string; children?: ReactNode }) {
   return (
     <div className="flex items-center gap-2 mb-2">
-      <Dot />
-      <Dot />
-      <Dot />
-      <Words className="ml-3 font-mono text-caption">{name}</Words>
+      <Words className="font-mono text-caption">{name}</Words>
       {children}
     </div>
   )

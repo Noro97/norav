@@ -1,4 +1,5 @@
 import { useId, type MouseEvent } from 'react'
+import { BUTTON_OUTLINE } from '@/components/ui/button'
 import { Enhance } from '@/motion/Enhance'
 import type { MotionModule } from '@/motion/types'
 import { Drawing, word } from './Drawing'
@@ -85,7 +86,7 @@ export function Diagram({ spec, labels, caption, load, className }: DiagramProps
           {LAYOUTS.map(({ name, className: shown }) => (
             <Drawing key={name} spec={spec} labels={labels} name={name} className={shown} />
           ))}
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-3">
             {spec.scenarios.map((scenario) => (
               <button
                 key={scenario.id}
@@ -93,7 +94,7 @@ export function Diagram({ spec, labels, caption, load, className }: DiagramProps
                 data-scenario={scenario.id}
                 data-outcome={word(spec, labels.outcomes, scenario.id)}
                 onClick={remember}
-                className="inline-flex min-h-11 items-center rounded-full border border-tertiary-ink/[0.1] px-4 font-mono text-caption text-tertiary-ink/70 transition-colors hover:border-tertiary-ink/25 hover:text-tertiary-ink"
+                className={BUTTON_OUTLINE}
               >
                 {word(spec, labels.scenarios, scenario.id)}
               </button>
@@ -103,7 +104,7 @@ export function Diagram({ spec, labels, caption, load, className }: DiagramProps
         </div>
       </Enhance>
       {caption && (
-        <figcaption id={captionId} className="mt-3 text-caption text-tertiary-ink/60">
+        <figcaption id={captionId} className="mt-4 text-caption text-tertiary-muted">
           {caption}
         </figcaption>
       )}

@@ -43,16 +43,14 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
       origin={origin}
       containerClassName="z-[100]"
       backdropClassName="bg-tertiary-shade/70 backdrop-blur-sm"
-      panelClassName="w-full max-w-lg rounded-2xl border border-tertiary-line bg-tertiary-bg/95 shadow-2xl overflow-hidden"
+      panelClassName="w-full max-w-lg rounded-lg border border-tertiary-line bg-tertiary-card overflow-hidden"
     >
-      {/* Top accent */}
-      <div className="h-px bg-gradient-to-r from-transparent via-secondary-500/40 to-transparent" />
 
       <div className="p-6 md:p-8">
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
-            <div className="type-label text-secondary-300 mb-2">
+            <div className="type-label text-tertiary-ink/55 mb-2">
               Shipment Details
             </div>
             <h3 className="font-display text-heading-small font-black text-tertiary-ink">
@@ -76,7 +74,7 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
           <DetailField label="Carrier" value={shipment.carrier} />
           <DetailField label="ETD" value={shipment.etd} />
           <DetailField label="Weight" value={`${shipment.weight.toLocaleString()} kg`} />
-          <DetailField label="Cost" value={`$${shipment.cost.toLocaleString()}`} valueClass="text-secondary-300 font-semibold" />
+          <DetailField label="Cost" value={`$${shipment.cost.toLocaleString()}`} valueClass="text-tertiary-ink font-semibold" />
           <DetailField
             label="Status"
             value={shipment.status}
@@ -110,9 +108,9 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
                   <div className="flex w-full items-center">
                     <TrackLine done={i < progress} hidden={i === 0} className="mr-1" />
                     <div
-                      className={`w-7 h-7 md:w-8 md:h-8 shrink-0 rounded-full flex items-center justify-center border transition-[background-color,border-color,box-shadow] duration-quick ${
+                      className={`w-7 h-7 md:w-8 md:h-8 shrink-0 rounded-full flex items-center justify-center border transition-[background-color,border-color] duration-quick ${
                         isCurrent
-                          ? 'border-secondary-500/50 bg-secondary-500/20 shadow-[0_0_12px_color-mix(in_srgb,_var(--color-secondary-500)_30%,_transparent)]'
+                          ? 'border-secondary-500/50 bg-secondary-500/20'
                           : isActive
                             ? 'border-status-success/30 bg-status-success/10'
                             : 'border-tertiary-ink/[0.06] bg-tertiary-ink/[0.02]'
@@ -135,9 +133,6 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
           </ol>
         </div>
       </div>
-
-      {/* Bottom glow */}
-      <div className="h-px bg-gradient-to-r from-transparent via-secondary-500/20 to-transparent" />
     </ModalShell>
   )
 }
@@ -150,7 +145,7 @@ function TrackLine({ done, hidden, className }: { done: boolean; hidden: boolean
 
 function DetailField({ label, value, valueClass = 'text-tertiary-ink/70' }: { label: string; value: string; valueClass?: string }) {
   return (
-    <div className="rounded-xl bg-tertiary-ink/[0.02] border border-tertiary-ink/[0.06] p-3">
+    <div className="rounded-lg bg-tertiary-ink/[0.02] border border-tertiary-ink/[0.06] p-3">
       <div className="text-caption font-mono text-tertiary-ink/55 uppercase tracking-wider mb-1">{label}</div>
       <div className={`text-body-small font-mono ${valueClass}`}>{value}</div>
     </div>

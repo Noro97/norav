@@ -11,6 +11,7 @@ import type { DemoProps } from './demo/DemoFrame'
 import { Arrive } from './demo/Arrive'
 import {
   CHIP,
+  CHIPS,
   COLOR_KEYS,
   COLOR_VALUES,
   DEFAULT_CONFIG,
@@ -61,11 +62,11 @@ function escapeHtml(str: string): string {
 function syntaxHighlight(json: string): string {
   const safe = escapeHtml(json)
   return safe
-    .replace(/(&quot;.*?&quot;)\s*:/g, '<span class="text-primary-400">$1</span>:')
+    .replace(/(&quot;.*?&quot;)\s*:/g, '<span class="text-tertiary-muted">$1</span>:')
     .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="text-secondary-400">$1</span>')
-    .replace(/:\s*(true)/g, ': <span class="text-primary-300">$1</span>')
+    .replace(/:\s*(true)/g, ': <span class="text-tertiary-ink">$1</span>')
     .replace(/:\s*(false)/g, ': <span class="text-tertiary-ink/55">$1</span>')
-    .replace(/:\s*(\d+\.?\d*)/g, ': <span class="text-secondary-300">$1</span>')
+    .replace(/:\s*(\d+\.?\d*)/g, ': <span class="text-tertiary-ink">$1</span>')
 }
 
 /** The demo's body. Its words are the frame's (demo/DemoFrame.tsx), and its blueprint is blueprints/merch.tsx. */
@@ -139,10 +140,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
         {/* Left — UI Constructor */}
         <div className={`${PANEL} merch-left`}>
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-3 h-3 rounded-full bg-primary-500/60" />
-            <div className="w-3 h-3 rounded-full bg-tertiary-ink/15" />
-            <div className="w-3 h-3 rounded-full bg-tertiary-ink/10" />
-            <span className="ml-3 font-mono text-caption text-tertiary-ink/55">constructor.ui</span>
+            <span className="font-mono text-caption text-tertiary-ink/55">constructor.ui</span>
             <span className="ml-auto font-mono text-caption text-tertiary-ink/55">{changeCount} {t('common:labels.changes')}</span>
           </div>
 
@@ -151,7 +149,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
             <span id={`${id}-type`} className="type-label block text-tertiary-ink/55 mb-2">
               {t('projects:merch.labels.productType')}
             </span>
-            <div role="group" aria-labelledby={`${id}-type`} className="flex flex-wrap gap-2">
+            <div role="group" aria-labelledby={`${id}-type`} className={CHIPS}>
               {PRODUCT_TYPE_VALUES.map((type, i) => (
                 <button
                   key={type}
@@ -179,9 +177,9 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                   onClick={() => updateConfig('color', colorName)}
                   title={t(`projects:${COLOR_KEYS[i]}`)}
                   aria-pressed={config.color === colorName}
-                  className={`w-8 h-8 rounded-full border-2 transition-[border-color,scale] duration-quick ease-arrive ${
+                  className={`w-8 h-8 rounded-full border-2 transition-[border-color,box-shadow,scale] duration-quick ease-arrive ${
                     config.color === colorName
-                      ? 'border-secondary-500 scale-110'
+                      ? 'border-tertiary-bg ring-2 ring-tertiary-ink scale-110'
                       : 'border-tertiary-ink/10 hover:border-tertiary-ink/30'
                   }`}
                   style={{ backgroundColor: COLOR_HEXES[i] }}
@@ -225,7 +223,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
               value={config.text}
               onChange={(e) => updateConfig('text', e.target.value)}
               maxLength={30}
-              className={`${MERCH_FIELD} bg-tertiary-ink/5 border-tertiary-ink/10 text-tertiary-ink/80 focus:outline-none focus:border-primary-500/50 transition-colors`}
+              className={`${MERCH_FIELD} bg-tertiary-ink/5 border-tertiary-ink/10 text-tertiary-ink/80 focus:border-primary-500/50 transition-colors`}
               placeholder={t('projects:merch.placeholder.enterText')}
             />
             <span className="font-mono text-caption text-tertiary-ink/55 mt-1 block">{config.text.length}/30</span>
@@ -272,12 +270,12 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                 aria-labelledby={`${id}-premium-label`}
                 onClick={() => updateConfig('premium', !config.premium)}
                 className={`relative w-12 h-6 rounded-full transition-colors ${
-                  config.premium ? 'bg-primary-500' : 'bg-tertiary-ink/10'
+                  config.premium ? 'bg-tertiary-ink' : 'bg-tertiary-ink/10'
                 }`}
               >
                 <span
-                  className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-tertiary-ink transition-transform duration-quick ease-arrive ${
-                    config.premium ? 'translate-x-6' : 'translate-x-0'
+                  className={`absolute top-1 left-1 w-4 h-4 rounded-full transition-[translate,background-color] duration-quick ease-arrive ${
+                    config.premium ? 'translate-x-6 bg-tertiary-bg' : 'translate-x-0 bg-tertiary-ink'
                   }`}
                 />
               </button>
@@ -285,8 +283,8 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
 
             {/* Price preview */}
             <div className="ml-auto text-right basis-full sm:basis-auto">
-              <span className="type-label text-secondary-300 block">{t('common:labels.total')}</span>
-              <span className="font-mono text-heading-small text-secondary-300 font-black">
+              <span className="type-label text-tertiary-ink/55 block">{t('common:labels.total')}</span>
+              <span className="font-mono text-heading-small text-tertiary-ink font-black tabular-nums">
                 ${(fullOutput.pricing.total).toFixed(2)}
               </span>
             </div>
@@ -316,11 +314,10 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
         {/* Right — Live JSON */}
         <div className={`${MERCH_RIGHT} merch-right`}>
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-3 h-3 rounded-full bg-secondary-500/40" />
             <span className="font-mono text-caption text-tertiary-ink/55">output.json</span>
             <span
               className={`type-label ml-auto ${
-                isTyping ? 'text-primary-400' : 'text-status-success/50'
+                isTyping ? 'text-tertiary-ink/55' : 'text-secondary-400'
               }`}
             >
               {isTyping ? t('common:status.syncing') : t('common:status.live')}
@@ -341,13 +338,10 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
               dangerouslySetInnerHTML={{
                 __html:
                   syntaxHighlight(displayedJson) +
-                  (isTyping ? '<span class="animate-pulse text-primary-400">|</span>' : ''),
+                  (isTyping ? '<span class="animate-pulse text-tertiary-ink">|</span>' : ''),
               }}
             />
           </div>
-
-          {/* Line numbers gutter effect */}
-          <div className="absolute left-0 top-14 bottom-0 w-8 bg-gradient-to-r from-tertiary-ink/[0.01] to-transparent pointer-events-none" />
         </div>
       </div>
 

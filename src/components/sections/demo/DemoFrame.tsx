@@ -1,7 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBlock } from '@/content/ContentProvider'
-import { withoutNumber } from '@/content/case-studies'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { PAGE_TITLE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
 import { whenInView } from '@/motion/schedule'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
@@ -45,9 +46,9 @@ class KeepBlueprint extends Component<{ onFail: () => void; children: ReactNode 
 function DemoFailed() {
   const { t } = useTranslation('common')
   return (
-    <p role="status" style={CELL} className="relative z-10 self-start justify-self-center mt-4 case-study-pill flex items-center gap-3 font-mono text-caption text-tertiary-ink/70">
+    <p role="status" style={CELL} className="relative z-10 self-start justify-self-center mt-4 case-study-pill flex flex-wrap items-center gap-x-3 text-body-small text-tertiary-ink">
       {t('demo.failed')}
-      <button type="button" onClick={() => location.reload()} className="text-primary-400 underline underline-offset-4 hover:text-tertiary-ink transition-colors duration-quick">
+      <button type="button" onClick={() => location.reload()} className="font-semibold text-primary-500 underline underline-offset-4 hover:text-primary-400 transition-colors duration-quick">
         {t('demo.reload')}
       </button>
     </p>
@@ -99,6 +100,7 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
 /**
  * A live demo's section: its own words, which are the page's prerendered text and stay
  * put, and under them the stage. NexusRoute's words sit beside its stage from 1024 px.
+ * No eyebrow (`sectionLabel`): in comp B the title says what the page is.
  */
 function DemoFrame({ type, first, split, children }: { type: string; first?: boolean; split?: boolean; children: ReactNode }) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>(type)
@@ -107,22 +109,18 @@ function DemoFrame({ type, first, split, children }: { type: string; first?: boo
   const Title = first ? 'h1' : 'h2'
 
   return (
-    <section className="relative min-h-screen px-gutter-x py-24">
-      <div className={`relative z-10 w-full max-w-content mx-auto${split ? ' grid grid-cols-1 lg:grid-cols-2 gap-12 items-center' : ''}`}>
-        <div className={split ? undefined : 'mb-10'}>
-          <span className="label-mono">{withoutNumber(content.sectionLabel)}</span>
-          <Title className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</Title>
-          <p className="text-body-large text-tertiary-ink/50 max-w-2xl mt-4">{content.description}</p>
-          <div className="flex flex-wrap gap-2 mt-4">
-            {content.techStack.map((tag) => (
-              <span key={tag.name} className="case-study-pill text-caption font-mono text-tertiary-ink/55">
-                {tag.name}
-              </span>
-            ))}
-          </div>
+    // Opening the page, it clears the fixed menu as the other first sections do.
+    <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}>
+      <PageGrid className={split ? 'grid grid-cols-1 items-center gap-12 lg:grid-cols-2' : undefined}>
+        <div className={split ? undefined : 'mb-stack'}>
+          <Title className={`break-words ${first ? PAGE_TITLE : SECTION_HEADING}`}>{content.title}</Title>
+          <p className="max-w-[26.68em] text-body-large text-pretty text-tertiary-muted">{content.description}</p>
+          {content.techStack.length > 0 && (
+            <p className={`mt-5 break-words ${STACK_LINE}`}>{content.techStack.map((tag) => tag.name).join(' · ')}</p>
+          )}
         </div>
         {children}
-      </div>
+      </PageGrid>
     </section>
   )
 }
