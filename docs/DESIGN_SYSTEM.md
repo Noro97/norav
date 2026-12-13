@@ -159,13 +159,19 @@ in Cyrillic (98.8 to 96.2 %).
 | Family | Local face | Latin | Cyrillic |
 | --- | --- | --- | --- |
 | `Sofia Sans Extra Condensed Fallback` | Arial Narrow Bold, or Liberation Sans Narrow Bold | 73.6 / 75.6 / 80.2 % at 600 / 700 / 800 | 74.7 / 76.6 / 79.7 % |
+| `Sofia Sans Extra Condensed Scaled Fallback` | Arial Bold, Liberation Sans Bold or Roboto Bold, where neither narrow face is installed | 60.7 / 62.4 / 66.2 % | 61.4 / 63 / 65.5 % |
 | `Sofia Sans Fallback` | Arial at 400–500, Arial Bold at 600–700, or Liberation Sans | 95.9 % and 90.2 % | 96.2 % and 93 % |
 
 Both Sofias are 90 % ascent and 30 % descent with no line gap, and each
 override is that divided by the face's size-adjust, because the overrides are
-scaled with it. A device with neither Arial Narrow nor Liberation Sans Narrow
-(Windows without Office, most Android phones) sets headings in `system-ui`
-until the face arrives, and they move once when it does. To check a change,
+scaled with it. Most Android phones, Windows without Office and GitHub's
+Linux runners have neither narrow face. There a full-width `system-ui` broke
+the hero's heading mid-word, and Lighthouse in CI read a CLS of 0.096 on `/ru/`
+when the face arrived. So a second fallback takes a regular bold every platform
+has and scales it down until its lines are as long as the display face's: the
+letters are smaller while the face loads, but the lines break in the same
+places. Laid out alone, it matched the narrow face on every route at 320, 375
+and 412 px. To check a change,
 hold the faces with `motion:check --hold sofia --hold-ms 3000`
 (`--hold sofia-sans-extra` for the display face alone) and compare the shifts.
 A plain run shows a swap too, even on localhost: the faces land about 45 ms in,

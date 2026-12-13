@@ -51,7 +51,7 @@
   --font-*: initial;
   --font-weight-*: initial;
 
-  --font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback', 'Sofia Sans Extra Condensed Scaled Fallback', system-ui, sans-serif;
   --font-sans: 'Sofia Sans', 'Sofia Sans Fallback', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-family-display: var(--font-display);

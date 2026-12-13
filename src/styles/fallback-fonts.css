@@ -9,8 +9,9 @@
  * them too.
  *
  * The display face is extra-condensed, so its fallback is Arial Narrow Bold (Liberation Sans Narrow
- * on Linux), at 73.6% to 80.2% of its size. Russian has its own faces. A device with neither keeps
- * system-ui and its shift.
+ * on Linux), at 73.6% to 80.2% of its size. Russian has its own faces. Most Android phones, Windows
+ * without Office and GitHub's Linux runners have neither, and there a full-width system face broke
+ * the hero's heading mid-word and moved the page when the web face landed.
  */
 @font-face {
   font-family: 'Sofia Sans Extra Condensed Fallback';
@@ -66,6 +67,72 @@
   size-adjust: 79.7%;
   ascent-override: 112.9%;
   descent-override: 37.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/*
+ * Where neither narrow face is installed: Arial Bold, Liberation Sans Bold or Roboto Bold, scaled
+ * down until a line is as long as the display face's. The letters are smaller than the web face's
+ * while it loads, but the lines break in the same places. At 800, measured as the narrow face was:
+ * the snapshot's headings put the ratio at 64.3% in Latin and 66% in Cyrillic, and the home page at
+ * 412 px needs Latin between 65.9% and 66.7%. 600 and 700 take the narrow face's sizes times the
+ * same factor.
+ */
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 60.7%;
+  ascent-override: 148.3%;
+  descent-override: 49.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 62.4%;
+  ascent-override: 144.2%;
+  descent-override: 48.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 66.2%;
+  ascent-override: 136%;
+  descent-override: 45.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 61.4%;
+  ascent-override: 146.6%;
+  descent-override: 48.9%;
+  line-gap-override: 0%;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 63%;
+  ascent-override: 142.9%;
+  descent-override: 47.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Scaled Fallback';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 65.5%;
+  ascent-override: 137.4%;
+  descent-override: 45.8%;
   line-gap-override: 0%;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }

@@ -102,7 +102,7 @@ describe('design tokens', () => {
     const css = () => readFileSync(join(ROOT, 'src', 'tokens.css'), 'utf8')
 
     it('sets headings in Sofia Sans Extra Condensed and text in Sofia Sans, each before its fallback face', () => {
-      expect(css()).toMatch(/--font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback', system-ui, sans-serif;/)
+      expect(css()).toMatch(/--font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback', 'Sofia Sans Extra Condensed Scaled Fallback', system-ui, sans-serif;/)
       expect(css()).toMatch(/--font-sans: 'Sofia Sans', 'Sofia Sans Fallback', system-ui, sans-serif;/)
       expect(css()).toMatch(/--font-mono: 'JetBrains Mono', ui-monospace, monospace;/)
     })
