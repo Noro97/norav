@@ -129,8 +129,7 @@ html { scroll-behavior: smooth; }
    the decorative blurs on cards drop too: they cost GPU for a hint of depth
    the reader has said they do not want. */
 @media (prefers-reduced-transparency: reduce) {
-  [class*="backdrop-blur"],
-  .case-study-card {
+  [class*="backdrop-blur"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -288,13 +287,14 @@ html { scroll-behavior: smooth; }
   display: none;
 }
 
-/* ===== CASE STUDY CARD — shared surface treatment for all project widgets ===== */
+/* ===== CASE STUDY CARD — the surface every live demo is drawn on =====
+   Comp B's panel: flat, a step up from the ground, a hairline edge and the
+   panel's radius. Nothing glows, and nothing blurs what is behind it. */
 .case-study-card {
   position: relative;
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-tertiary-line);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-tertiary-ink) 3%, transparent), transparent);
-  backdrop-filter: blur(20px);
+  background: var(--color-tertiary-card);
 }
 
 .case-study-pill {
@@ -308,6 +308,9 @@ html { scroll-behavior: smooth; }
 }
 
 /* ===== CASE STUDY MAP — Leaflet, drawn in the theme's own colours =====
+   Yerevan is the one live mark, in the secondary green (D5); the hubs and
+   their routes are drawn in the ink. Coral stays for the stress test, the
+   one action.
    Scoped under the card: leaflet.css arrives later in its own chunk, and at
    equal specificity its white attribution and grey background would win. */
 .logistics-map .leaflet-container {
@@ -316,24 +319,24 @@ html { scroll-behavior: smooth; }
 }
 
 .logistics-map .map-node {
-  fill: var(--color-primary-500);
-  fill-opacity: 0.75;
-  stroke: var(--color-primary-400);
+  fill: var(--color-tertiary-ink);
+  fill-opacity: 0.6;
+  stroke: var(--color-tertiary-ink);
   stroke-width: 1;
   stroke-opacity: 0.4;
 }
 
 .logistics-map .map-route {
   fill: none;
-  stroke: var(--color-primary-500);
+  stroke: var(--color-tertiary-ink);
   stroke-width: 1;
-  stroke-opacity: 0.35;
+  stroke-opacity: 0.25;
 }
 
 .logistics-map .map-home {
-  fill: var(--color-primary-500);
+  fill: var(--color-secondary-500);
   fill-opacity: 1;
-  stroke: var(--color-primary-500);
+  stroke: var(--color-secondary-500);
   stroke-width: 2;
   stroke-opacity: 0.6;
   animation: mapHomePulse 2.4s ease-out infinite;

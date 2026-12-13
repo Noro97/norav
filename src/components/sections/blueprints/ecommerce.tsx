@@ -62,7 +62,7 @@ export function EcommerceBlueprint() {
             {CATEGORIES.map((category) => (
               <span key={category} className={SHOP_CATEGORY}>
                 <span className={`block w-4 h-4 rounded shrink-0 ${OUTLINE}`} />
-                <Words className="text-body-small font-mono">{category}</Words>
+                <Words className="text-body-small">{category}</Words>
                 <Words className="ml-auto text-caption font-mono">{String(categoryCount(category))}</Words>
               </span>
             ))}
@@ -73,7 +73,7 @@ export function EcommerceBlueprint() {
           <Words className="type-label block mb-3">{t('projects:ecommerce.priceRange')}</Words>
           <div className="space-y-3">
             {/* A faint, disabled slider: the browser draws it, so its line is exactly as tall as the demo's. */}
-            <input type="range" max={1000} defaultValue={1000} className="w-full accent-primary-500 opacity-20" disabled />
+            <input type="range" max={1000} defaultValue={1000} className="w-full accent-tertiary-ink opacity-20" disabled />
             <div className="flex justify-between font-mono text-caption">
               <Words>$0</Words>
               <Words>$1000</Words>
@@ -103,7 +103,7 @@ export function EcommerceBlueprint() {
 
       <div>
         <div className="flex items-center justify-between mb-4">
-          <Words className="font-mono text-caption">
+          <Words className="text-caption">
             {t('projects:ecommerce.productsCount', { filtered: PRODUCT_TOTAL, total: PRODUCT_TOTAL })}
           </Words>
         </div>
@@ -112,9 +112,9 @@ export function EcommerceBlueprint() {
           {FIRST_PAGE.map((name) => (
             <div key={name} className={SHOP_TILE}>
               <div className={`aspect-square rounded-lg mb-3 ${OUTLINE}`} />
-              <Words className="block font-mono text-caption truncate">{name}</Words>
+              <Words className="block text-caption truncate">{name}</Words>
               <div className="flex items-center justify-between mt-1.5">
-                <Words className="font-mono text-body-small font-medium">$000.00</Words>
+                <Words className="font-mono text-body-small font-medium tabular-nums">$000.00</Words>
                 <Words className="font-mono text-caption uppercase">#000</Words>
               </div>
             </div>

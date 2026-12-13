@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router'
 import { getBlockDefinition } from '@norav/content-schema'
 import { AIMerchWidget } from '../AIMerchWidget'
+import { EcommerceWidget } from '../EcommerceWidget'
 import { ProofWidget } from '../ProofWidget'
 import { ProductDetailModal } from '../ProductDetailModal'
 
@@ -86,6 +88,51 @@ describe('Proof', () => {
   })
 })
 
+describe('FilterGraph', () => {
+  beforeEach(() => {
+    placed('ecommerce')
+    // The demo writes its filters to the address and reads them back on load.
+    window.history.replaceState(null, '', '/')
+  })
+  const renderShop = () => render(<MemoryRouter><EcommerceWidget /></MemoryRouter>)
+
+  it('says which categories are chosen, not only in colour', () => {
+    renderShop()
+    const clothing = within(screen.getByRole('group', { name: 'Categories' })).getByRole('button', { name: /^Clothing/ })
+    expect(clothing).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(clothing)
+    expect(clothing).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('says which sort is chosen, and only one', () => {
+    renderShop()
+    const options = within(screen.getByRole('group', { name: 'Sort By' })).getAllByRole('button')
+    expect(options.filter((o) => o.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+
+    const other = options.find((o) => o.getAttribute('aria-pressed') === 'false')!
+    fireEvent.click(other)
+    expect(other).toHaveAttribute('aria-pressed', 'true')
+    expect(options.filter((o) => o.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+  })
+
+  it('names the price slider and reads its value in dollars', () => {
+    renderShop()
+    expect(screen.getByRole('slider', { name: 'Price Range' })).toHaveAttribute('aria-valuetext', '$1000')
+  })
+
+  it('marks the page it shows', () => {
+    renderShop()
+    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: '2' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('puts no heading under the frame\'s, whose level the page decides', () => {
+    renderShop()
+    expect(screen.queryAllByRole('heading')).toHaveLength(0)
+  })
+})
+
 describe('the product modal', () => {
   const product = { id: 1, name: 'Lamp', category: 'Home', subcategory: 'Lighting', price: 40, image: '' }
 
@@ -100,6 +147,14 @@ describe('the product modal', () => {
     const colors = burstColours()
     expect(colors).toHaveLength(4)
     for (const colour of colors) expect(colour).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+
+  it('ties each checkout label to its field', async () => {
+    render(<ProductDetailModal product={product} onClose={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }))
+    for (const name of ['Card Number', 'Cardholder Name', 'Expiry', 'CVV']) {
+      expect(await screen.findByLabelText(name), name).toBeInTheDocument()
+    }
   })
 
   it('follows a published accent', () => {

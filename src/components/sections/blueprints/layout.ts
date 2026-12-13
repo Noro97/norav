@@ -1,4 +1,5 @@
 import type { MerchConfig } from '@/types'
+import { BUTTON } from '@/components/ui/button'
 
 /*
  * What decides each demo's size: the classes that place its panels, and the lists that
@@ -11,12 +12,21 @@ import type { MerchConfig } from '@/types'
 export const DEMO_CARD = 'case-study-card grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden'
 /** The controls' panel, on the left from 1024 px. */
 export const PANEL = 'bg-tertiary-ink/[0.02] p-6 md:p-8 space-y-5'
-export const CHIP = 'px-3 py-1.5 text-caption font-mono rounded border'
+/** An option among a few: words in the text face, the button's radius. */
+export const CHIP = 'px-2.5 py-1.5 text-caption text-center rounded-md border'
+/**
+ * A row of chips, in cells no narrower than the widest chip in either face. Wrapped as a flex row,
+ * the chips broke where their widths summed past the row's, and the fallback face's widths are a few
+ * pixels off Sofia's: at 412 px the third chip fit in one face and not the other, so the row moved
+ * when the font landed. A cell's width depends only on the row's.
+ */
+export const CHIPS = 'grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2'
+/** A demo's own action is comp B's button; its blueprint draws the same box (button.ts). */
+export const DEMO_ACTION = BUTTON
 
 // ── Proof ────────────────────────────────────────────────────────────────────
 
 export const PROOF_RIGHT = 'bg-tertiary-bg p-6 md:p-8 border-t lg:border-t-0 lg:border-l border-tertiary-ink/5'
-export const PROOF_ACTION = 'group relative inline-flex items-center gap-3 px-7 py-3.5 font-mono text-body-small tracking-wider uppercase rounded'
 export const PROOF_NODE = 'flex items-center gap-3 px-4 py-3 rounded-lg border'
 
 export interface Activity {
@@ -54,9 +64,9 @@ export const PIPELINE_NODES = [
 // ── MerchForge ───────────────────────────────────────────────────────────────
 
 export const MERCH_RIGHT = 'bg-tertiary-bg p-6 md:p-8 border-l border-tertiary-ink/5 relative'
-export const MERCH_SIZE = 'h-10 min-w-10 px-2 text-caption font-mono rounded border'
-export const MERCH_FIELD = 'w-full border rounded px-3 py-2 text-body-small font-mono'
-export const MERCH_STEP = 'w-9 h-9 rounded border font-mono text-body-small'
+export const MERCH_SIZE = 'h-10 min-w-10 px-2 text-caption font-mono rounded-md border'
+export const MERCH_FIELD = 'w-full border rounded-md px-3 py-2 text-body-small'
+export const MERCH_STEP = 'w-9 h-9 rounded-md border font-mono text-body-small'
 export const MERCH_JSON = 'font-mono text-body-small leading-relaxed whitespace-pre-wrap break-words'
 
 export const PRODUCT_TYPE_KEYS = [
@@ -146,8 +156,8 @@ export const MAP_BOX = 'case-study-card relative aspect-[4/3] overflow-hidden bg
 export const MAP_LABEL = 'case-study-pill absolute top-3 left-3 font-mono text-caption'
 /** Under the map: the counts, the stress test, and the log line, which keeps its room before the map has loaded. */
 export const LOGISTICS_CONTROLS = 'mt-6 space-y-6'
-export const LOGISTICS_METRIC = 'case-study-card p-4 text-center'
-export const LOGISTICS_ACTION = 'group relative inline-flex items-center gap-3 px-7 py-3.5 font-mono text-body-regular tracking-wider uppercase rounded'
+/** A metric's label stays on one line: "Маршруты" is 62 px in Sofia and 63 in the fallback, and a cell 62 px wide hyphenated it in one face only. */
+export const LOGISTICS_METRIC = 'case-study-card px-3 py-4 text-center whitespace-nowrap'
 export const LOGISTICS_LOG = 'font-mono text-caption space-y-1 max-h-20 overflow-hidden'
 
 // Hub cities — Armenia + neighbouring region
@@ -164,10 +174,12 @@ export const SHOP_GRID = 'grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-
 export const SHOP_SIDEBAR = 'flex flex-col gap-5'
 export const SHOP_CARD = 'case-study-card p-4'
 export const SHOP_CATEGORY = 'flex items-center gap-2.5 w-full py-1.5'
-export const SHOP_SORT = 'w-full text-left px-2 py-1.5 rounded text-caption font-mono'
+export const SHOP_SORT = 'w-full text-left px-2 py-1.5 rounded-md text-caption'
 export const SHOP_TILES = 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3'
 export const SHOP_TILE = 'case-study-card p-3'
-export const SHOP_PAGE = 'w-8 h-8 rounded border'
+export const SHOP_PAGE = 'w-8 h-8 rounded-md border'
+/** A product's picture, in a tile and in its modal: one quiet surface for every category, which the words on it name (D5). */
+export const PRODUCT_ART = 'bg-tertiary-ink/[0.04] border border-tertiary-ink/[0.06]'
 /** The dependency graph's drawing, which is as tall as this makes it at the sidebar's width. */
 export const FILTER_GRAPH_VIEWBOX = '0 0 300 120'
 
@@ -217,7 +229,7 @@ export const TABLE_BODY = 'relative z-10 grid grid-cols-1 lg:grid-cols-[280px_1f
 export const TABLE_SIDEBAR = 'flex flex-col gap-4'
 export const TABLE_CARD = 'case-study-card p-5'
 export const TABLE_FILTER_BAR = 'flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4'
-export const TABLE_FILTER = 'w-full pl-9 pr-4 py-2.5 text-caption font-mono border rounded-xl'
+export const TABLE_FILTER = 'w-full pl-9 pr-4 py-2.5 text-caption border rounded-md'
 export const TABLE_STATS = 'flex items-center gap-3 text-caption font-mono'
 /** The table's height once its hundred rows are in, and while they're on their way. */
 export const TABLE_HEIGHT = 'h-[600px]'

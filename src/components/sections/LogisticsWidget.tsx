@@ -6,7 +6,8 @@ import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
 import type { DemoProps } from './demo/DemoFrame'
 import { Arrive } from './demo/Arrive'
-import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './blueprints/layout'
+import { HUBS, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './blueprints/layout'
+import { BUTTON_PRIMARY } from '@/components/ui/button'
 
 const MapView = lazy(() => import('./MapView'))
 
@@ -109,7 +110,7 @@ export function LogisticsWidget({ onArrive }: DemoProps) {
           <Suspense
             fallback={
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-tertiary-ink/15 border-t-tertiary-ink/60 rounded-full animate-spin" />
               </div>
             }
           >
@@ -129,16 +130,16 @@ export function LogisticsWidget({ onArrive }: DemoProps) {
           {/* Counted from what the map is drawing */}
           <div className="grid grid-cols-3 gap-4">
             <div className={LOGISTICS_METRIC}>
-              <div className="text-heading-small font-black text-secondary-300 font-mono">{markerCount}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.nodes')}</div>
+              <div className="text-heading-small font-black text-tertiary-ink font-mono tabular-nums">{markerCount}</div>
+              <div className="text-caption text-tertiary-muted mt-1">{t('logistics.metrics.nodes')}</div>
             </div>
             <div className={LOGISTICS_METRIC}>
-              <div className="text-heading-small font-black text-primary-400 font-mono">{routeCount}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.routes')}</div>
+              <div className="text-heading-small font-black text-tertiary-ink font-mono tabular-nums">{routeCount}</div>
+              <div className="text-caption text-tertiary-muted mt-1">{t('logistics.metrics.routes')}</div>
             </div>
             <div className={LOGISTICS_METRIC}>
-              <div className="text-heading-small font-black text-primary-400 font-mono">{HUBS.length}</div>
-              <div className="text-caption text-tertiary-ink/60 font-mono mt-1">{t('logistics.metrics.hubs')}</div>
+              <div className="text-heading-small font-black text-tertiary-ink font-mono tabular-nums">{HUBS.length}</div>
+              <div className="text-caption text-tertiary-muted mt-1">{t('logistics.metrics.hubs')}</div>
             </div>
           </div>
 
@@ -146,9 +147,8 @@ export function LogisticsWidget({ onArrive }: DemoProps) {
           <button
             onClick={handleStressTest}
             disabled={isStressTesting}
-            className={`${LOGISTICS_ACTION} bg-primary-500/10 border border-primary-500/30 text-primary-400 transition-[color,background-color,border-color,opacity] duration-quick hover:bg-primary-500/20 hover:border-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${BUTTON_PRIMARY} disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-primary-500`}
           >
-            <span className={`w-2.5 h-2.5 rounded-full ${isStressTesting ? 'bg-status-warning animate-pulse' : 'bg-primary-500'}`} />
             {isStressTesting ? t('logistics.stressTest.rendering', { count: markerCount }) : t('logistics.stressTest.run')}
           </button>
 

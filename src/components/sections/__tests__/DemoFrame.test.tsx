@@ -70,7 +70,7 @@ beforeEach(() => {
   window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver
   const { defaults } = getBlockDefinition('proof')!
   useBlock.mockReturnValue({
-    content: { ...(defaults.content as object), title: 'Proof App', description: 'A fitness app.', sectionLabel: 'Case study 01' },
+    content: { ...(defaults.content as object), title: 'Proof App', description: 'A fitness app.', sectionLabel: 'Case study 01', techStack: [{ name: 'Supabase' }, { name: 'Gemini' }] },
     settings: defaults.settings,
     anchorId: null,
   })
@@ -86,7 +86,14 @@ describe('a demo while it loads', () => {
     render(<Block first />)
     expect(screen.getByRole('heading', { level: 1, name: 'Proof App' })).toBeInTheDocument()
     expect(screen.getByText('A fitness app.')).toBeInTheDocument()
-    expect(screen.getByText('Case study')).toBeInTheDocument()
+  })
+
+  it('draws no eyebrow over the title, and its tools as one line (comp B)', () => {
+    const Block = demoBlock('proof', deferredDemo().Section, Blueprint)
+    const { container } = render(<Block first />)
+    expect(screen.queryByText(/Case study/)).toBeNull()
+    expect(container.querySelector('.label-mono')).toBeNull()
+    expect(screen.getByText('Supabase · Gemini')).toBeInTheDocument()
   })
 
   it('names it with an h2 further down the page', () => {

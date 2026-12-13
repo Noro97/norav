@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { demoBlock, demoCode } from '../demo/DemoFrame'
-import { ACTION, Dot, OUTLINE, Words } from './kit'
-import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './layout'
+import { ACTION, OUTLINE, Words } from './kit'
+import { DEMO_ACTION, HUBS, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_METRIC, MAP_BOX, MAP_LABEL } from './layout'
 
 /**
  * The map at rest, as `scripts/map-picture.mjs` draws it from the built site: Yerevan, its
@@ -10,7 +10,7 @@ import { HUBS, LOGISTICS_ACTION, LOGISTICS_CONTROLS, LOGISTICS_LOG, LOGISTICS_ME
  * At other widths it scales, while the live map keeps zoom 12 and shows more or less of the
  * city: the crossfade covers the difference.
  */
-const MAP_PICTURE = '/assets/demos/nexusroute-map-v1.webp'
+const MAP_PICTURE = '/assets/demos/nexusroute-map-v2.webp'
 
 /** NexusRoute before its map loads: a picture of the map, the empty counts and the stress test. */
 export function LogisticsBlueprint() {
@@ -24,7 +24,7 @@ export function LogisticsBlueprint() {
   return (
     <div>
       <div className={MAP_BOX}>
-        <img src={MAP_PICTURE} alt="" width={724} height={542} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={MAP_PICTURE} alt="" width={738} height={552} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
         <span className={`${MAP_LABEL} ${OUTLINE}`}>
           <Words>{t('projects:logistics.liveLabel', { count: HUBS.length })}</Words>
         </span>
@@ -34,14 +34,13 @@ export function LogisticsBlueprint() {
         <div className="grid grid-cols-3 gap-4">
           {metrics.map((metric) => (
             <div key={metric.label} className={LOGISTICS_METRIC}>
-              <Words className="block text-heading-small font-black font-mono">{metric.value}</Words>
-              <Words className="block text-caption font-mono mt-1">{metric.label}</Words>
+              <Words className="block text-heading-small font-black font-mono tabular-nums">{metric.value}</Words>
+              <Words className="block text-caption mt-1">{metric.label}</Words>
             </div>
           ))}
         </div>
 
-        <span className={`${LOGISTICS_ACTION} ${ACTION}`}>
-          <Dot className="w-2.5 h-2.5" />
+        <span className={`${DEMO_ACTION} ${ACTION}`}>
           <Words>{t('projects:logistics.stressTest.run')}</Words>
         </span>
 

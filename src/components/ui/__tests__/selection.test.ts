@@ -4,7 +4,7 @@ import { CHOSEN, UNCHOSEN } from '../selection'
 
 /**
  * The chosen state against the real stylesheet: every class compiles, and the
- * chosen one reads the secondary scale the theme writes.
+ * chosen one is drawn in the ink, not in either accent.
  */
 let utilities: (candidates: string[]) => string
 
@@ -21,9 +21,9 @@ describe.each([
   })
 })
 
-it('paints the chosen option from the secondary scale the theme writes', () => {
+it('paints the chosen option in the ink: coral is for actions and green for the open dot and a live state (D5)', () => {
   const css = utilities(CHOSEN.split(/\s+/))
-  expect(css).toMatch(/border-color: var\(--color-cyan-500\)/)
-  expect(css).toMatch(/color-mix\(in oklab, var\(--color-cyan-500\) 10%, transparent\)/)
-  expect(css).toMatch(/\bcolor: var\(--color-cyan-400\)/)
+  expect(css).toMatch(/border-color: var\(--color-ink\)/)
+  expect(css).toMatch(/\bcolor: var\(--color-ink\)/)
+  expect(css).not.toMatch(/--color-(cyan|crimson)-/)
 })

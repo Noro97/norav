@@ -5,8 +5,29 @@
  */
 export const SECTION_HEADING = 'mb-stack max-w-[6.37em] font-display text-heading-large text-balance text-tertiary-ink'
 
+/**
+ * A page's own title, when its first section holds the H1: one size up from a section heading,
+ * at most 18 characters to a line.
+ */
+export const PAGE_TITLE = 'mb-stack max-w-[6.97em] font-display text-heading-xlarge text-balance text-tertiary-ink'
+
 /** The line under a section heading, drawn up to it: comp B's lede measure, in the quieter ink. */
 export const SECTION_INTRO = '-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted'
+
+/** A run of the page's prose in the quieter ink, at comp B's 62-character measure. */
+export const PROSE = 'max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted'
+
+/** The tools a piece of work was built with, as one line of data, as the work cards show them. */
+export const STACK_LINE = 'font-mono text-caption text-tertiary-muted'
+
+/**
+ * A number as comp A's claim, in comp B's display face (D5): the value, then what it counts,
+ * as one line rather than a row of large figures. The term comes first in the markup, as a
+ * description list needs, and the row puts the value first on screen.
+ */
+export const CLAIMS = 'grid gap-3 font-display text-heading-small text-tertiary-ink'
+export const CLAIM = 'flex flex-row-reverse items-baseline justify-end gap-x-3'
+export const CLAIM_VALUE = 'shrink-0 font-black tabular-nums'
 
 /**
  * A kit block's title, which the CMS keeps in three parts (lead, accent, tail), as one line:

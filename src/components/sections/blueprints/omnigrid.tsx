@@ -33,8 +33,6 @@ export function OmniGridBlueprint() {
 
   return (
     <div className="relative">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-secondary-500/[0.03] blur-[120px] pointer-events-none" />
-
       <div className={TABLE_BODY}>
         <div className={TABLE_SIDEBAR}>
           <div className={TABLE_CARD}>

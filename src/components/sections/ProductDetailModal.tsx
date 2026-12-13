@@ -1,12 +1,13 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useId, useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { motion as motionTokens } from '@norav/design-tokens'
 import type { Product } from '@/types'
 import { readToken } from '@/content/theme'
-import { CATEGORY_COLORS } from './EcommerceWidget'
+import { PRODUCT_ART } from './blueprints/layout'
 import { ModalShell, type ModalOrigin } from '@/components/ui/ModalShell'
+import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { ARRIVE, SPRING } from '@/lib/motion'
 
@@ -63,14 +64,14 @@ function StarRating({ rating }: { rating: number }) {
           <svg key={i} width="14" height="14" viewBox="0 0 24 24" fill="none">
             <defs>
               <linearGradient id={`star-fill-${i}`}>
-                <stop offset={`${fill * 100}%`} stopColor="var(--color-primary-500)" />
-                <stop offset={`${fill * 100}%`} stopColor="rgba(255,255,255,0.1)" />
+                <stop offset={`${fill * 100}%`} stopColor="var(--color-secondary-500)" />
+                <stop offset={`${fill * 100}%`} stopColor="var(--color-tertiary-ink)" stopOpacity="0.1" />
               </linearGradient>
             </defs>
             <path
               d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
               fill={`url(#star-fill-${i})`}
-              stroke="var(--color-primary-500)"
+              stroke="var(--color-secondary-500)"
               strokeWidth="1"
               strokeOpacity="0.4"
             />
@@ -101,12 +102,12 @@ function StepIndicator({ current }: { current: Step }) {
             <div
               className={`w-2.5 h-2.5 rounded-full border transition-colors duration-quick ${
                 i <= stepIndex
-                  ? 'bg-primary-500 border-primary-500'
+                  ? 'bg-tertiary-ink border-tertiary-ink'
                   : 'bg-tertiary-ink/5 border-tertiary-ink/10'
               }`}
             />
             <span className={`font-mono text-caption tracking-wider uppercase ${
-              i <= stepIndex ? 'text-primary-400' : 'text-tertiary-ink/55'
+              i <= stepIndex ? 'text-tertiary-ink' : 'text-tertiary-ink/55'
             }`}>
               {labels[i]}
             </span>
@@ -114,7 +115,7 @@ function StepIndicator({ current }: { current: Step }) {
           {i < STEP_LIST.length - 1 && (
             <div
               className={`w-12 h-px mb-3.5 transition-colors duration-quick ${
-                i < stepIndex ? 'bg-primary-500/40' : 'bg-tertiary-ink/8'
+                i < stepIndex ? 'bg-tertiary-ink/40' : 'bg-tertiary-ink/8'
               }`}
             />
           )}
@@ -168,6 +169,10 @@ function burstColours(): string[] {
   ]
 }
 
+/** A checkout field. Focus shows the site's ring, and the border answers too. */
+const FIELD =
+  'w-full bg-tertiary-ink/[0.03] border border-tertiary-ink/[0.08] rounded-lg px-3 py-2.5 font-mono text-body-small text-tertiary-ink/80 placeholder:text-tertiary-ink/55 focus:border-primary-500/40 transition-colors'
+
 interface Props {
   product: Product
   onClose: () => void
@@ -177,6 +182,7 @@ interface Props {
 
 export function ProductDetailModal({ product, onClose, origin }: Props) {
   const { t } = useTranslation(['projects', 'common'])
+  const id = useId()
   const [step, setStep] = useState<Step>('detail')
   const [direction, setDirection] = useState(1)
   const [quantity, setQuantity] = useState(1)
@@ -235,19 +241,13 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
     <ModalShell
       onClose={onClose}
       origin={origin}
-      panelClassName="max-w-lg w-full rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-card to-tertiary-bg backdrop-blur-xl overflow-hidden max-h-[90vh] flex flex-col"
+      panelClassName="max-w-lg w-full rounded-lg border border-tertiary-line bg-tertiary-card overflow-hidden max-h-[90vh] flex flex-col"
     >
-      {/* Top accent */}
-      <div className="h-px bg-gradient-to-r from-transparent via-primary-500/40 to-transparent shrink-0" />
 
       <div className="p-5 md:p-6 overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-50" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-400" />
-            </span>
             <span className="font-mono text-caption text-tertiary-ink/55 uppercase tracking-[0.15em]">
               #{String(product.id).padStart(3, '0')}
             </span>
@@ -280,7 +280,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 transition={SPRING.settle}
               >
                 {/* Product gradient area */}
-                <div className={`aspect-[5/2] rounded-xl mb-4 flex flex-col items-center justify-center gap-1 bg-gradient-to-br ${CATEGORY_COLORS[product.category] ?? 'from-tertiary-ink/5 to-transparent'} border border-tertiary-ink/[0.04]`}>
+                <div className={`aspect-[5/2] rounded-lg mb-4 flex flex-col items-center justify-center gap-1 ${PRODUCT_ART}`}>
                   <span className="font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider">
                     {product.category}
                   </span>
@@ -294,7 +294,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                   {product.name}
                 </h3>
                 <div className="flex items-center gap-3 mt-1.5">
-                  <span className="font-mono text-heading-small font-medium text-primary-400">
+                  <span className="font-mono text-heading-small font-medium text-tertiary-ink tabular-nums">
                     ${product.price.toFixed(2)}
                   </span>
                   <span className={`font-mono text-caption px-2 py-0.5 rounded-full ${
@@ -350,13 +350,13 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={handleAddToCart}
-                    className="flex-1 h-10 rounded-lg border border-tertiary-ink/[0.1] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/60 hover:text-tertiary-ink/80 hover:border-tertiary-ink/20 transition-colors duration-quick"
+                    className={`${BUTTON_OUTLINE} flex-1 justify-center`}
                   >
                     {t('projects:ecommerce.modal.addToCart')}
                   </button>
                   <button
                     onClick={() => goTo('checkout')}
-                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-colors duration-quick"
+                    className={`${BUTTON_PRIMARY} flex-1 justify-center`}
                   >
                     {t('projects:ecommerce.modal.buyNow')}
                   </button>
@@ -375,68 +375,72 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 transition={SPRING.settle}
               >
                 {/* Order summary */}
-                <div className="rounded-xl border border-tertiary-ink/[0.06] bg-tertiary-ink/[0.02] p-3 mb-5">
+                <div className="rounded-lg border border-tertiary-ink/[0.06] bg-tertiary-ink/[0.02] p-3 mb-5">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="font-mono text-caption text-tertiary-ink/70">{product.name}</span>
                       <span className="font-mono text-caption text-tertiary-ink/55 ml-2">x{quantity}</span>
                     </div>
-                    <span className="font-mono text-body-small text-primary-400 font-medium">${total}</span>
+                    <span className="font-mono text-body-small text-tertiary-ink font-medium tabular-nums">${total}</span>
                   </div>
                 </div>
 
                 {/* Payment form */}
                 <div className="space-y-3">
                   <div>
-                    <label className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
+                    <label htmlFor={`${id}-card`} className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
                       {t('projects:ecommerce.modal.cardNumber')}
                     </label>
                     <input
                       type="text"
+                      id={`${id}-card`}
                       value={form.cardNumber}
                       onChange={(e) => setForm((f) => ({ ...f, cardNumber: formatCardNumber(e.target.value) }))}
                       placeholder="0000 0000 0000 0000"
                       maxLength={19}
-                      className="w-full bg-tertiary-ink/[0.03] border border-tertiary-ink/[0.08] rounded-lg px-3 py-2.5 font-mono text-body-small text-tertiary-ink/80 placeholder:text-tertiary-ink/55 focus:border-primary-500/40 focus:outline-none transition-colors"
+                      className={FIELD}
                     />
                   </div>
                   <div>
-                    <label className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
+                    <label htmlFor={`${id}-name`} className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
                       {t('projects:ecommerce.modal.cardName')}
                     </label>
                     <input
                       type="text"
+                      id={`${id}-name`}
                       value={form.cardName}
                       onChange={(e) => setForm((f) => ({ ...f, cardName: e.target.value }))}
                       placeholder="John Doe"
-                      className="w-full bg-tertiary-ink/[0.03] border border-tertiary-ink/[0.08] rounded-lg px-3 py-2.5 font-mono text-body-small text-tertiary-ink/80 placeholder:text-tertiary-ink/55 focus:border-primary-500/40 focus:outline-none transition-colors"
+                      className={FIELD}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
+                      <label htmlFor={`${id}-expiry`} className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
                         {t('projects:ecommerce.modal.expiry')}
                       </label>
                       <input
                         type="text"
-                        value={form.expiry}
+                        id={`${id}-expiry`}
+                      value={form.expiry}
                         onChange={(e) => setForm((f) => ({ ...f, expiry: formatExpiry(e.target.value) }))}
                         placeholder="MM/YY"
                         maxLength={5}
-                        className="w-full bg-tertiary-ink/[0.03] border border-tertiary-ink/[0.08] rounded-lg px-3 py-2.5 font-mono text-body-small text-tertiary-ink/80 placeholder:text-tertiary-ink/55 focus:border-primary-500/40 focus:outline-none transition-colors"
+                        className={FIELD}
                       />
                     </div>
                     <div>
-                      <label className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
+                      <label htmlFor={`${id}-cvv`} className="block font-mono text-caption text-tertiary-ink/55 uppercase tracking-wider mb-1.5">
                         {t('projects:ecommerce.modal.cvv')}
                       </label>
                       <input
                         type="password"
-                        value={form.cvv}
+                        id={`${id}-cvv`}
+                      value={form.cvv}
                         onChange={(e) => setForm((f) => ({ ...f, cvv: e.target.value.replace(/\D/g, '').slice(0, 3) }))}
                         placeholder="***"
                         maxLength={3}
-                        className="w-full bg-tertiary-ink/[0.03] border border-tertiary-ink/[0.08] rounded-lg px-3 py-2.5 font-mono text-body-small text-tertiary-ink/80 placeholder:text-tertiary-ink/55 focus:border-primary-500/40 focus:outline-none transition-colors"
+                        className={FIELD}
                       />
                     </div>
                   </div>
@@ -446,7 +450,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={() => goTo('detail')}
-                    className="h-10 px-4 rounded-lg border border-tertiary-ink/[0.08] bg-tertiary-ink/[0.03] font-mono text-caption text-tertiary-ink/50 hover:text-tertiary-ink/70 hover:border-tertiary-ink/15 transition-colors duration-quick flex items-center gap-1.5"
+                    className={`${BUTTON_OUTLINE} gap-1.5`}
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="m15 18-6-6 6-6" />
@@ -456,7 +460,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
                   <button
                     onClick={handlePay}
                     disabled={!isFormValid || isProcessing}
-                    className="flex-1 h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2"
+                    className={`${BUTTON_PRIMARY} flex-1 justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none`}
                   >
                     {isProcessing ? (
                       <>
@@ -554,7 +558,7 @@ function ConfirmationStep({
       </p>
 
       {/* Order summary */}
-      <div className="w-full rounded-xl border border-tertiary-ink/[0.06] bg-tertiary-ink/[0.02] p-3 mt-5">
+      <div className="w-full rounded-lg border border-tertiary-ink/[0.06] bg-tertiary-ink/[0.02] p-3 mt-5">
         <div className="flex items-center justify-between">
           <div className="text-left">
             <span className="font-mono text-caption text-tertiary-ink/70 block">{product.name}</span>
@@ -562,7 +566,7 @@ function ConfirmationStep({
               {quantity} {t('projects:ecommerce.modal.items', { count: quantity })}
             </span>
           </div>
-          <span className="font-mono text-body-small text-primary-400 font-medium">${total}</span>
+          <span className="font-mono text-body-small text-tertiary-ink font-medium tabular-nums">${total}</span>
         </div>
       </div>
 
@@ -572,7 +576,7 @@ function ConfirmationStep({
 
       <button
         onClick={onClose}
-        className="mt-5 w-full h-10 rounded-lg bg-primary-500 font-mono text-caption text-tertiary-ink font-medium hover:bg-primary-600 transition-colors duration-quick"
+        className={`${BUTTON_PRIMARY} mt-5 w-full justify-center`}
       >
         {t('projects:ecommerce.modal.close')}
       </button>

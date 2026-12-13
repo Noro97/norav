@@ -1,21 +1,44 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
 import { figureFrame } from '@/content/figure-frame'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
+import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
 import { VideoPlayer } from '@/components/ui/VideoPlayer'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
+import { diagramFor } from '@/diagrams/registry'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyStoryContent } from '@norav/content-schema'
 
-/** A labelled part of the story. No text is no label either. */
-function Part({ label, text }: { label: string; text: string }) {
+/**
+ * A part of the story on the page's twelve columns, as `/about`'s roles are: its name in the
+ * display face in the first four from 1024 px, and what it says in the other eight.
+ */
+const PART = 'story-part grid gap-4 lg:grid-cols-12 lg:gap-8'
+const PART_NAME = 'font-display text-heading-medium text-balance text-tertiary-ink lg:col-span-4'
+const PART_BODY = 'min-w-0 lg:col-span-8'
+/** Something that belongs under a part's words without a name of its own: in the right eight columns. */
+const UNDER = 'grid lg:grid-cols-12 lg:gap-8'
+const UNDER_BODY = 'story-part min-w-0 lg:col-span-8 lg:col-start-5'
+
+function Part({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className={PART}>
+      <h2 className={PART_NAME}>{label}</h2>
+      <div className={PART_BODY}>{children}</div>
+    </section>
+  )
+}
+
+/** A labelled part that is only words. No text is no part either. */
+function TextPart({ label, text }: { label: string; text: string }) {
   if (!text) return null
   return (
-    <section className="story-part">
-      <h2 className="label-mono">{label}</h2>
-      <p className="mt-3 max-w-2xl whitespace-pre-line text-body-regular leading-relaxed text-tertiary-ink/70">{text}</p>
-    </section>
+    <Part label={label}>
+      <p className={`whitespace-pre-line ${PROSE}`}>{text}</p>
+    </Part>
   )
 }
 
@@ -46,22 +69,31 @@ function CaseStudyFigure({ figure }: { figure: Figure }) {
           // zero high, and everything below it, an autoplay clip included, sits
           // closer to the screen than it is.
           style={{ aspectRatio: frame.aspectRatio }}
-          className={`w-full rounded-2xl border border-tertiary-ink/[0.08]${
-            figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''
-          }`}
+          className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
         />
       )}
-      {figure.caption && <figcaption className="mt-3 text-caption text-tertiary-ink/60">{figure.caption}</figcaption>}
+      {figure.caption && <figcaption className="mt-3 max-w-[35.96em] text-caption text-tertiary-muted">{figure.caption}</figcaption>}
     </figure>
   )
 }
 
+/** A link at the end of the story: a page of this site in the same tab, anything else in a new one. */
+function StoryLink({ href, label }: { href: string; label: string }) {
+  if (!/^https?:\/\//.test(href)) return <ArrowLink href={href}>{label}</ArrowLink>
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={ARROW_LINK}>
+      <span className="underline-offset-4 group-hover:underline">{label}</span> <Arrow />
+    </a>
+  )
+}
+
 /**
- * One case study, top to bottom: context, the problem, the footage, the decisions,
- * what came of it, and what you'd do differently.
+ * One case study, top to bottom: context, the problem and its system, the footage, the
+ * decisions, what came of it, and what you'd do differently.
  *
  * Every part hides when it has nothing in it, and a study with nothing written
- * renders nothing at all. Repeatable, so it reads its own row by id.
+ * renders nothing at all. Repeatable, so it reads its own row by id. Its eyebrow
+ * (`sectionLabel`) isn't drawn: in comp B the title says what the page is.
  */
 export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const block = useBlock<CaseStudyStoryContent>('case_study', blockId)
@@ -72,7 +104,6 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
 
   if (!block) return null
   const {
-    sectionLabel,
     title,
     description,
     techStack,
@@ -92,42 +123,33 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const listed = [techStack, figures, decisions, metrics, links].some((rows) => rows.length > 0)
   if (!written && !listed) return null
 
-  const hasHeader = sectionLabel || title || description || techStack.length > 0
+  const hasHeader = title || description || techStack.length > 0
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
   const Heading = first ? 'h1' : 'h2'
 
   return (
     // Opening the page, it clears the fixed menu as the other first sections do.
     // Under a demo, the demo's own padding is the gap.
-    <article ref={sectionRef} className={`relative px-gutter-x pb-24 ${first ? 'pt-36 md:pt-44' : ''}`}>
-      <div className="relative z-10 mx-auto w-full max-w-content space-y-14">
+    <article ref={sectionRef} className={first ? 'pt-36 pb-section-y md:pt-44' : 'pb-section-y'}>
+      <PageGrid className="grid gap-16 lg:gap-24">
         {hasHeader && (
           <header>
-            {sectionLabel && <span className="label-mono">{sectionLabel}</span>}
-            {title && (
-              <Heading className="mt-3 break-words font-display text-heading-large font-black text-tertiary-ink">{title}</Heading>
-            )}
-            {description && (
-              <p className="mt-4 max-w-2xl text-body-large leading-relaxed text-tertiary-ink/70">{description}</p>
-            )}
+            {title && <Heading className={`break-words ${first ? PAGE_TITLE : SECTION_HEADING}`}>{title}</Heading>}
+            {description && <p className="max-w-[26.68em] text-body-large text-pretty text-tertiary-muted">{description}</p>}
             {techStack.length > 0 && (
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {techStack.map((tech, index) => (
-                  <li
-                    key={index}
-                    className="max-w-full break-words rounded-full border border-tertiary-ink/[0.1] px-3 py-1 font-mono text-caption text-tertiary-ink/70"
-                  >
-                    {tech.name}
-                  </li>
-                ))}
-              </ul>
+              <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>
             )}
           </header>
         )}
 
-        <Part label={t('caseStudy.context')} text={context} />
-        <Part label={t('caseStudy.problem')} text={problem} />
-        <SystemDiagram id={diagram} caption={diagramCaption} className="story-part" />
+        <TextPart label={t('caseStudy.context')} text={context} />
+        <TextPart label={t('caseStudy.problem')} text={problem} />
+        {/* The system the problem lives in, under its words. An id the kit doesn't know draws nothing. */}
+        {diagramFor(diagram) && (
+          <div className={UNDER}>
+            <SystemDiagram id={diagram} caption={diagramCaption} className={UNDER_BODY} />
+          </div>
+        )}
 
         {figures.length > 0 && (
           <div className="grid gap-10 md:grid-cols-3">
@@ -138,60 +160,48 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
         )}
 
         {decisions.length > 0 && (
-          <section className="story-part">
-            <h2 className="label-mono">{t('caseStudy.decisions')}</h2>
-            <ol className="mt-3">
+          // Not numbered on screen: three choices with their costs, not steps in an order.
+          <Part label={t('caseStudy.decisions')}>
+            <ol className="grid gap-10">
               {decisions.map((decision, index) => (
-                <li key={index} className="flex gap-5 border-t border-tertiary-ink/[0.08] py-7 last:border-b md:gap-8">
-                  <span className="label-mono shrink-0 pt-1 tabular-nums text-primary-400">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="break-words text-body-regular font-semibold text-tertiary-ink md:text-body-large">
-                      {decision.title}
-                    </h3>
-                    <p className="mt-2 max-w-[39.44em] whitespace-pre-line text-body-small leading-relaxed text-tertiary-ink/70 md:text-body-regular">
-                      {decision.body}
-                    </p>
-                  </div>
+                <li key={index}>
+                  <h3 className="break-words font-display text-heading-small text-balance text-tertiary-ink">{decision.title}</h3>
+                  <p className={`mt-3 whitespace-pre-line ${PROSE}`}>{decision.body}</p>
                 </li>
               ))}
             </ol>
-          </section>
+          </Part>
         )}
 
-        <Part label={t('caseStudy.outcome')} text={outcome} />
+        <TextPart label={t('caseStudy.outcome')} text={outcome} />
 
         {metrics.length > 0 && (
-          <dl className="story-part grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {metrics.map((metric, index) => (
-              // The term comes first, as a description list needs; the value shows first.
-              <div key={index} className="flex min-w-0 flex-col-reverse justify-end rounded-2xl border border-tertiary-ink/[0.08] px-5 py-6">
-                <dt className="mt-2 text-caption leading-snug text-tertiary-ink/70">{metric.label}</dt>
-                <dd className="break-words font-mono text-heading-medium font-normal tabular-nums text-primary-400">{metric.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className={UNDER}>
+            <dl className={`${UNDER_BODY} ${CLAIMS}`}>
+              {metrics.map((metric, index) => (
+                <div key={index} className={CLAIM}>
+                  <dt className="min-w-0 text-pretty">{metric.label}</dt>
+                  <dd className={CLAIM_VALUE}>{metric.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         )}
 
-        <Part label={t('caseStudy.retro')} text={retro} />
+        <TextPart label={t('caseStudy.retro')} text={retro} />
 
         {links.length > 0 && (
-          <ul className="story-part flex flex-wrap gap-x-6 gap-y-2">
-            {links.map((link, index) => (
-              <li key={index}>
-                <a
-                  href={link.href}
-                  className="text-body-regular text-primary-400 underline underline-offset-4 hover:text-primary-300"
-                  {...(/^https?:\/\//.test(link.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className={UNDER}>
+            <ul className={`${UNDER_BODY} flex flex-wrap gap-x-8 gap-y-2`}>
+              {links.map((link, index) => (
+                <li key={index}>
+                  <StoryLink href={link.href} label={link.label} />
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-      </div>
+      </PageGrid>
     </article>
   )
 }
