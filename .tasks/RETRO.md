@@ -4,6 +4,22 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A box held for text that arrives later is measured with the longest real text
+
+The contact clock's line sat in a box one line tall from 640 px, sized before S29. In comp B's mono and in the new half-width column, it wrapped once hydration filled in the comparison, which moved `/contact`'s first screen. The Mac's own time zone, Yerevan, gives the shortest phrase, "the same as yours", so no screenshot showed it. The React review asked about it, and Chrome's `Emulation.setTimezoneOverride` showed it: a half-hour zone gives "7 hours 30 minutes ahead of you". Measuring three zones (−3:30, −8, +5:30) at nine widths in both languages found the line wrapping at 1024–1280 px and, in Russian, below 375 px. When a box is reserved for text that arrives after hydration, list the longest string each input can produce, here the reader's zone, and measure that at every width.
+
+### 2026-12-13: Two builds that share `node_modules` share the prerender's cache
+
+The before-and-after scratch copies link to the worktree's `node_modules`. Two of their builds ran at once, and one copy's prerendered HTML met the other copy's bundle, so React threw #418 on a page that was fine. `scripts/prerender.mjs` writes its server bundle to `node_modules/.cache/prerender/`, and that cache path is shared through the symlink. Built one at a time, the error was gone. Build scratch copies one after another, or give each copy its own `node_modules`.
+
+### 2026-12-13: `useBlock` gives content links the page's language, not settings
+
+The Russian home page's "Весь опыт" went to English `/about` until S29: `curl norav.dev/ru/` showed `href="/about"`. `useBlock` resolves every content key ending in `href`, but `experience` keeps its link in `settings.linkHref`, which nothing resolved. `resolveLink` is exported now, and the roles call it. Publish doesn't check settings either, so the admin's save is the only gate on such a link. A link an editor types belongs in content. If it has to be a setting, it goes through `resolveLink` and `linkTarget`.
+
+### 2026-12-13: A flex row puts a wrapped label's icon at the far edge
+
+`ArrowLink` started as `inline-flex` with the label and the arrow as two items. In Russian at 375 px the label wrapped, and the arrow sat alone at the right edge, centred on two lines. As an inline link with the arrow after a no-break space, the arrow follows the last word. A trailing icon on text that can wrap stays inline. A flex row only suits a label that can't wrap.
+
 ### 2026-12-13: An overlap belongs on the pair, not on the thing that moves
 
 Comp B's card lifts its panel over the picture's lower edge with a negative top margin, and S28 first put that margin on `.work-card-panel` alone. Both reviewers found the case the screenshots couldn't show: a published page with no picture and no diagram draws no band, so its panel would rise 48 to 120 px over the heading or the card above, and its stretched link would take clicks there. The margin now sits on `.work-card-band + .work-card-panel`. A rule that places one box against another is written on the pair, so it goes away with the other box; and a test that a box is absent doesn't prove what moves into its place.

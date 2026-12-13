@@ -893,6 +893,12 @@ depends on what the paint depended on, not on bytes alone.
 6. Review the motion code with the `review-animations` skill, and record the
    results in the PR.
 
+A box held for text that fills in after hydration, such as the contact clock,
+is measured with the longest text each input can give, not the Mac's: set the
+reader's zone with CDP's `Emulation.setTimezoneOverride` (a half-hour zone such
+as `America/St_Johns` gives the longest gap) and compare the box's height with
+its `min-height` at every width, in both languages (S29).
+
 A check that needs lazy images, a hover or keyboard focus runs over CDP in a
 Chrome from `launchChrome()` in `scripts/devtools.mjs`, not in the browser
 pane, which loads no lazy image while hidden. Turn on

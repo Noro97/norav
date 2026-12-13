@@ -517,6 +517,34 @@
           "settings": {}
         },
         {
+          "id": "7e0bf102-f743-432b-a456-42ecc8ec29c7",
+          "type": "work_index",
+          "content": {
+            "intro": "",
+            "items": [
+              {
+                "page": "work/proof"
+              },
+              {
+                "page": "work/nova-prism"
+              },
+              {
+                "page": "work/norav"
+              }
+            ],
+            "title": "Продукты, которые я сделал от начала до конца.",
+            "ctaLabel": "Читать кейс",
+            "linkHref": "/work",
+            "cardLabel": "Кейс",
+            "linkLabel": "Четыре демо, которые работают прямо в браузере",
+            "sectionLabel": "Кейсы"
+          },
+          "anchorId": "case-studies",
+          "settings": {
+            "layout": "cards"
+          }
+        },
+        {
           "id": "7c7aa383-8c67-4c66-8470-3494c57d1b37",
           "type": "impact_strip",
           "content": {
@@ -560,59 +588,6 @@
           "settings": {}
         },
         {
-          "id": "7e0bf102-f743-432b-a456-42ecc8ec29c7",
-          "type": "work_index",
-          "content": {
-            "intro": "",
-            "items": [
-              {
-                "page": "work/proof"
-              },
-              {
-                "page": "work/nova-prism"
-              },
-              {
-                "page": "work/norav"
-              }
-            ],
-            "title": "Продукты, которые я сделал от начала до конца.",
-            "ctaLabel": "Читать кейс",
-            "cardLabel": "Кейс",
-            "sectionLabel": "Кейсы"
-          },
-          "anchorId": "case-studies",
-          "settings": {
-            "layout": "cards"
-          }
-        },
-        {
-          "id": "1a3f6616-a856-480d-86ff-9e5e6d9f3515",
-          "type": "work_index",
-          "content": {
-            "intro": "Это демо, а не клиентские проекты. Они работают на тестовых данных, и каждая цифра в них измеряется, пока вы ими пользуетесь.",
-            "items": [
-              {
-                "page": "demos/nexusroute"
-              },
-              {
-                "page": "demos/omnigrid"
-              },
-              {
-                "page": "demos/filtergraph"
-              },
-              {
-                "page": "demos/merchforge"
-              }
-            ],
-            "title": "Четыре демо, которые работают прямо в браузере.",
-            "ctaLabel": "Открыть демо",
-            "cardLabel": "Демо",
-            "sectionLabel": "Живые демо"
-          },
-          "anchorId": "demos",
-          "settings": {}
-        },
-        {
           "id": "ec3ced60-9d67-4a6b-a634-4ea3d18ebd02",
           "type": "experience",
           "content": {
@@ -623,6 +598,7 @@
           },
           "anchorId": "career",
           "settings": {
+            "limit": 3,
             "compact": true,
             "linkHref": "/about",
             "showImages": false
@@ -1195,8 +1171,8 @@
     }
   ],
   "locale": "ru",
-  "version": 44,
-  "checksum": "34cd74a4eb72f15939fec35a99f5e2e751c747b81c52090cf54621d89c747e0a",
+  "version": 45,
+  "checksum": "1bd57bdfd109e17de4e7f9536a5ed8be4278dfefedbbc9f3b66c141c0536732b",
   "settings": {
     "site": {},
     "theme": {
@@ -1933,5 +1909,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T17:50:21.072Z"
+  "publishedAt": "2026-12-13T18:58:00.279Z"
 }
