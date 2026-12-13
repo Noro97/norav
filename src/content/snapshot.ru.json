@@ -495,6 +495,7 @@
           "type": "hero",
           "content": {
             "sub": "Я пишу на JavaScript и TypeScript с 2018 года. В MTS Web Services я построил дизайн-систему из 200+ компонентов, которой пользовались 15+ команд. В Proof App я один сделал весь продукт, включая бэкенд на Postgres.",
+            "photo": "/assets/img/norayr-avetisyan.webp",
             "eyebrow": "Норайр Аветисян · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
             "headline": [
               {
@@ -1192,8 +1193,8 @@
     }
   ],
   "locale": "ru",
-  "version": 42,
-  "checksum": "7393e19bee8592d25b130586acd2ef0ddde511edaad195f2dea915b778328bb8",
+  "version": 43,
+  "checksum": "4de724dccc7b3f5e745ab39d0daeabd7d9a72cdae70739f724ad7e2cd9c30b58",
   "settings": {
     "site": {},
     "theme": {
@@ -1930,5 +1931,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T14:57:26.286Z"
+  "publishedAt": "2026-12-13T16:51:37.645Z"
 }

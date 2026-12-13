@@ -1,6 +1,6 @@
 # S27: The hero
 
-**Status:** done, 2026-12-13. The PR from this branch; no migration (the photo's default is the content); the release's dry run after the merge decides whether a version 43 and a snapshot PR follow
+**Status:** done, 2026-12-13. PR #205 (the code, merged as 8439a66), version 43 on production with no migration, then the snapshot PR from `claude/s27-snapshot`
 **Origin:** `docs/plan/prompts/S27-home-hero.md`, Milestone 4 (`docs/plan/milestone-4.md`), D5 (comp B), D11, D14
 **Branch:** `claude/s27-home-hero-14a4d3`, from `main` at cdec3bd (#203 merged, version 42)
 
@@ -34,4 +34,5 @@
 - **Held back.** `motion:check` on `/` and `/ru/`, plain, `--hold-ms 3000`, and with the portrait held 3 s: 16 views each, no failure. With the portrait held, the LCP waits for it from 1024 px and stays the paragraph on a phone. With the faces held, at 412 px too: 20 views, no failure; `/ru/` at 412 px moves 0.007 when they land, the Russian paragraph wrapping to five lines in Sofia Sans and six in the fallback.
 - **Every route.** `motion:check` plain on the other 24 routes after the stylesheet change: 192 views, no failure, the largest moves the font-swap wraps S25 recorded (the post at 320 px, 0.023). On the final build, `/` and `/ru/` plain again: 16 views, 0.0006 at most.
 - **The Lab.** The owner's answer to G4, relayed by the starting session: the Lab is a later track, and its old home-page form stays. Recorded in `STATE.md`.
-
+- **Production.** After the merge: the main checkout fast-forwarded to 8439a66, and a backup was taken at version 42. The dry run read 2 changes, the hero's `photo` in `en` and `ru`, filled from its default, and nothing else. There was no rehearsal, since no migration ran. Version 43 was released with checksum `4de724dc…`; health reads 51 migrations and version 43, and so does the manifest. On norav.dev, `/` at 1024 px shows the full portrait and `/ru/` at 375 px the 360 px copy, with no console error and no sideways scroll. The backup went to the Trash.
+- **Live after.** `measure:live`, median of 5: `/` 0.99 s and `/ru/` 0.97 s, first byte 93 and 92 ms (before: 0.98 and 1.00 with Lighthouse's median of 3; S26's `measure:live`: 1.00 and 0.99).
