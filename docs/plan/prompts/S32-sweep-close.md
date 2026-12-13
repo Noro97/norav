@@ -14,6 +14,8 @@ You're sweeping the redesigned site, removing what the redesign left unused, and
 - The redesign touched every page from S25 to S31.
 - Any block type that left every page waits here for step two of its removal.
 - `work_index`'s `rows` layout is still the default, but since 0054 (S30) no published list draws it: the home page's case studies and `/work`'s are cards, `/work`'s demos tiles. Decide whether `rows` and its code go, and what a new list defaults to.
+- `motion:check` reads a 0.05 shift on `/ru/contact` at 1024 px, the footer moving at about 40 ms, on `main` since S29 as well; the fallback faces move the field by only 1 px, so it is not a font swap. `/ru/about` reads 0.004 to 0.012 at 1024, 768 and 320 px, where the intro's Russian paragraph takes a third line in the fallback face (S30).
+- A link to `//about` in post HTML would reach `history.pushState` as a protocol-relative address (`useRouterLinks`, from S20; S30's security review).
 - `eslint.config.js` still has a block for `src/components/portfolio-kit/**`, which S30 deleted, and `design-system-lint.test.ts` tests it. `config-protection` refuses edits to that file, so the owner removes the block.
 
 ## 3. Goal and principles
