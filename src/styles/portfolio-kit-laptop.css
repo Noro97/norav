@@ -4,15 +4,6 @@
     .pf-kit .section-title {
         margin: 0 0 44.8px 0
     }
-    .pf-kit .about {
-        padding: 96px 0
-    }
-    .pf-kit .contact {
-        padding: 96px var(--kit-gutter)
-    }
-    .pf-kit .pricing {
-        padding: 96px 0 80px
-    }
     .pf-kit .writing {
         padding: 96px 0
     }
@@ -21,11 +12,5 @@
     }
     .pf-kit .writing-empty {
         padding: 38.4px 0
-    }
-    .pf-kit .brief {
-        padding: 80px var(--kit-gutter) 64px
-    }
-    .pf-kit .palette {
-        padding: 80px 0
     }
 }
