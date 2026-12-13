@@ -4,6 +4,29 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-13: A label added after CI started still merges nothing, the second time
+
+S26 opened PR #202 without the label to finish `motion:check`, added the label when it passed, and waited twenty minutes for a merge that the job, already finished, couldn't do. S18 recorded the same on PR #181. It's now a rule under "Merging (D20)" in `docs/plan/README.md`: add the label and rerun the merge job in the same step.
+
+### 2026-12-13: Read a comp's numbers from its CSS box, not from the notes about it
+
+S25's notes and the S26 prompt said comp B's content runs to 1440 px. Comp B's CSS says the page does: `.wrap` is `max-width: 1440px` on a border-box with the gutter as padding, so the content is 1,280 px from 1,600 px up. A 1440 px content box would have widened every section at 1920 px, which the comp never does. When a session turns a comp into tokens, it reads the comp's own rule for each layout number (`git show <comp ref>:public/comps/...`) and states the box model it assumed.
+
+### 2026-12-13: An item placed by grid lines keeps its DOM place in the tab order
+
+The Lab card sits top right of the footer from 1280 px by `xl:col-start-9 xl:row-start-1`, but its block came after the terminal's button in the DOM, so Tab went button, Lab, against the eye, and on a phone the terminal opened under the Lab card, away from the button. Both came from one choice, the block's position on the `site` page, which a migration sets. Placing an item by grid lines needs the DOM order checked at each breakpoint where the placement changes, and that order is decided where the content's order is: here 0051's position and which block draws the button.
+
+### 2026-12-13: A conditional element under a ref leaves an effect that read it once without it
+
+`useRouterLinks(ref)` reads `ref.current` in an effect whose dependencies don't change when the element mounts. Wrapping the `<footer ref>` itself in a condition meant that after a client-side 404 the footer came back with no listeners. Keep the element mounted and hide it (`hidden`), or make the effect depend on what mounts it.
+
+### 2026-12-13: Tool notes from S26
+
+- To see a migration's effect on the site before production, apply it to a copy of the baked snapshot: a short script moves the rows in `src/content/snapshot.*.json` in a scratch copy of the worktree, then build and serve that copy on its own port.
+- `motion:check` on 26 routes, three ways (plain, `--hold-ms 3000`, `--hold sofia --hold-ms 3000`), is 624 rows. Three runs in parallel on halves of the work took about an hour.
+- A test that only holds once a release is live can be written red first: copy the new snapshots aside, `git checkout origin/main -- src/content/snapshot.*.json`, run it, and copy them back.
+- A full-page capture (`captureBeyondViewport`) of a scrolled page draws fixed elements, and the skip link parked above the viewport, in the middle of the image. It isn't a bug on the page.
+
 ### 2026-12-13: A condensed face needs a fallback for machines without a condensed local font
 
 The display fallback named Arial Narrow and Liberation Sans Narrow. The Mac has the first, so every local check passed. GitHub's Ubuntu runner has neither, nor do most Android phones or Windows without Office. Lighthouse in CI read CLS 0.096 on `/ru/`, and its filmstrip showed the hero's heading in a full-width system face, broken mid-word. A second fallback scales a bold every platform has to the condensed face's line lengths (66 %). To catch this locally, lay the page out with only the second fallback. And when CI's Lighthouse moves, read the filmstrip in the report before guessing: `screenshot-thumbnails` in each `lhr-*.json` is a base64 JPEG per frame. The 2026-12-11 lesson was the same gap on a phone, so this is now a rule under "Commands" in `CLAUDE.md`.
