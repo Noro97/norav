@@ -1,7 +1,7 @@
 # Asset prompts
 
 **Date:** 2026-11-27
-**Session:** S11 (`docs/plan/prompts/S11-media-and-motion.md`)
+**Session:** S11 (`docs/archive/plan/prompts/S11-media-and-motion.md`)
 **Source:** the brief's section 5, "SVG & image prompts", adapted to the site as it is now. The brief's AI-track Lab is gone (D6), so its plate placements and covers don't apply as written.
 
 The owner generates the images in the tool they already use. The session reviews them, duotones them to the palette, and integrates them. No new subscriptions (D12).

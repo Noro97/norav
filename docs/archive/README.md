@@ -15,3 +15,5 @@ today — for that, start at the [root README](../../README.md) and
 | 2026-06-10 | [code-quality-audit](./2026-06-10-code-quality-audit.md) | Full-project audit and the fixes it shipped; predates the CMS |
 | 2026-09-22 | [2026-09-redesign/specs](./2026-09-redesign/specs/2026-09-22-site-redesign-design.md) | Redesign spec. [docs/plan](../plan/README.md) overrides it, and still uses it as a base |
 | 2026-09-22 | [2026-09-redesign/plans](./2026-09-redesign/plans/) | Its two checkbox plans, replaced by [docs/plan](../plan/README.md). Their ticks don't reflect what shipped |
+| 2026-12-13 | [plan/milestone-3.md](./plan/milestone-3.md) | Milestone 3's design, S13 to S23, done 2026-12-13 |
+| 2026-12-13 | [plan/prompts](./plan/prompts/) | The prompts of the finished sessions, S1 to S26. Paths inside them still say `docs/plan/prompts/`, where they lived while they ran |

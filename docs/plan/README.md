@@ -8,7 +8,7 @@ A hiring manager or tech lead spends 2–3 minutes on the site and concludes thi
 
 **Milestone 1 is a version good enough to share:** true content, a clear path through the work, and nothing that contradicts the CV. Everything else can follow it.
 
-**Milestone 3 makes the site show the work as well as tell it:** one purposeful animated or interactive idea per section, code-drawn illustrations of the systems the case studies describe, and a landing page that still paints in under a second. `milestone-3.md` holds its design.
+**Milestone 3 makes the site show the work as well as tell it:** one purposeful animated or interactive idea per section, code-drawn illustrations of the systems the case studies describe, and a landing page that still paints in under a second. `docs/archive/plan/milestone-3.md` holds its design.
 
 **Milestone 4 turns the site into a business card:** a new visual direction the owner picks from three comps, a home page that says who, what and how to reach in one pass, with the photo and the three case studies large, and the same speed. `milestone-4.md` holds its design.
 
@@ -18,7 +18,7 @@ A hiring manager or tech lead spends 2–3 minutes on the site and concludes thi
 | --- | --- |
 | This plan | Current |
 | `docs/plan/milestone-4.md` | Current. Milestone 4's design: the audit behind it, its principles, the home page as a business card, the order and the risks. Its decisions are D4, D5 and D14 here |
-| `docs/plan/milestone-3.md` | Current. Milestone 3's design: principles, the idea for each section, the WebGL decision, ranked improvements and risks. Its decisions are D4, D5, D11 and D12 here |
+| `docs/archive/plan/milestone-3.md` | Archived with Milestone 3, done 2026-12-13. Its design: principles, the idea for each section, the WebGL decision, ranked improvements and risks. Its decisions are D4, D5, D11 and D12 here |
 | [Redesign brief, Sep 2026](https://claude.ai/artifact/Jn3Se1kLhN6vToytzj9DvT) | Base for audit, voice, structure, copy and image prompts, except where the decisions below override it |
 | `docs/archive/2026-09-redesign/specs/2026-09-22-site-redesign-design.md` | Same |
 | `docs/archive/2026-09-redesign/plans/` | Replaced by this plan. Don't work from them |
@@ -84,14 +84,14 @@ Each session is one branch and one PR, except S4, which needs two. A session's P
 
 | # | Prompt | Delivers | Starts after | Owner does |
 | --- | --- | --- | --- | --- |
-| S1 | `prompts/S1-truth-patch.md` | Unsupported claims gone from the live site, Fendr added, CV at `/cv` | This plan merged | Approve and publish |
-| S2 | `prompts/S2-baseline-and-cleanup.md` | Lighthouse baseline, CI budgets, old plans archived, branch cleanup, runbook rehearsed | S1 | Approve the deletion list, decide 4 unmerged branches |
-| S3 | `prompts/S3-facts-and-content-model.md` | Profile facts source, case-study block, video support, production caught up | S2 | Run production catch-up |
-| S4 | `prompts/S4-deletion-and-speed.md` | Kit and unused blocks gone, Leaflet and motion off the landing page, prerendering | S3 | Nothing |
-| S5 | `prompts/S5-new-site-structure.md` | Home, Live demos, About, Contact, palette, new copy, redirects, share image | S4 | One copy review |
-| S6 | `prompts/S6-case-studies.md` | Proof App, Nova Prism and norav.dev with real footage | S5 | Record Proof App, one copy review |
-| S7 | `prompts/S7-creative-lab.md` | Exhibit audit, 8–10 exhibits, live at `/lab` | S6. In the `creative-lab` repo | Say yes to making `creative-lab` public |
-| S8 | `prompts/S8-launch.md` | Final checks, fresh secrets scan, repo public | S7, or S6 if S7 is cut | Set the API spending cap, say yes to going public |
+| S1 | `docs/archive/plan/prompts/S1-truth-patch.md` | Unsupported claims gone from the live site, Fendr added, CV at `/cv` | This plan merged | Approve and publish |
+| S2 | `docs/archive/plan/prompts/S2-baseline-and-cleanup.md` | Lighthouse baseline, CI budgets, old plans archived, branch cleanup, runbook rehearsed | S1 | Approve the deletion list, decide 4 unmerged branches |
+| S3 | `docs/archive/plan/prompts/S3-facts-and-content-model.md` | Profile facts source, case-study block, video support, production caught up | S2 | Run production catch-up |
+| S4 | `docs/archive/plan/prompts/S4-deletion-and-speed.md` | Kit and unused blocks gone, Leaflet and motion off the landing page, prerendering | S3 | Nothing |
+| S5 | `docs/archive/plan/prompts/S5-new-site-structure.md` | Home, Live demos, About, Contact, palette, new copy, redirects, share image | S4 | One copy review |
+| S6 | `docs/archive/plan/prompts/S6-case-studies.md` | Proof App, Nova Prism and norav.dev with real footage | S5 | Record Proof App, one copy review |
+| S7 | `docs/archive/plan/prompts/S7-creative-lab.md` | Exhibit audit, 8–10 exhibits, live at `/lab` | S6. In the `creative-lab` repo | Say yes to making `creative-lab` public |
+| S8 | `docs/archive/plan/prompts/S8-launch.md` | Final checks, fresh secrets scan, repo public | S7, or S6 if S7 is cut | Set the API spending cap, say yes to going public |
 
 S7 doesn't block S8. If it isn't ready, or the usage limit is short, launch without it, and `/lab` follows.
 
@@ -99,28 +99,28 @@ S7 doesn't block S8. If it isn't ready, or the usage limit is short, launch with
 
 | # | Prompt | Delivers |
 | --- | --- | --- |
-| S9 | `prompts/S9-lab-teaser.md` | Landing-page teaser, Lab catalog in the CMS, smaller Lab stylesheet |
-| S10 | `prompts/S10-cms-depth.md` | Revision restore, editable metadata |
-| S11 | `prompts/S11-media-and-motion.md` | Generated images from the brief, per-page OG images, motion polish |
-| S12 | `prompts/S12-extras.md` | Russian, testimonials, first post |
+| S9 | `docs/archive/plan/prompts/S9-lab-teaser.md` | Landing-page teaser, Lab catalog in the CMS, smaller Lab stylesheet |
+| S10 | `docs/archive/plan/prompts/S10-cms-depth.md` | Revision restore, editable metadata |
+| S11 | `docs/archive/plan/prompts/S11-media-and-motion.md` | Generated images from the brief, per-page OG images, motion polish |
+| S12 | `docs/archive/plan/prompts/S12-extras.md` | Russian, testimonials, first post |
 
 ### Milestone 3
 
-Planned on 2026-12-04. `milestone-3.md` explains each idea and why it's in this order. Each session edits the next one's prompt in its own PR when what it found changes it.
+Planned on 2026-12-04. `docs/archive/plan/milestone-3.md` explains each idea and why it's in this order. Each session edits the next one's prompt in its own PR when what it found changes it.
 
 | # | Prompt | Delivers | Starts after | Owner does |
 | --- | --- | --- | --- | --- |
-| S13 | `prompts/S13-guardrails.md` | Node 26, a live LCP check, Lighthouse on four routes, room in the entry chunk, lazy-chunk budgets, confetti under reduced motion, dead CSS and the unused illustrations gone | This plan merged | Nothing |
-| S14 | `prompts/S14-motion-system.md` | Motion tokens, `Enhance`, `canRunHeavy()`, the reduced-motion policy, a dead-class test, the hero drawing | S13 | Nothing |
-| S15 | `prompts/S15-diagram-kit.md` | The diagram kit and the norav.dev publish-pipeline diagram, migration 0045, publish | S14 | One copy review |
-| S16 | `prompts/S16-queue-and-contract.md` | Proof App and Nova Prism diagrams, migration 0046, publish | S15 | One copy review |
-| S17 | `prompts/S17-lab-specimen.md` | The WebGL2 helper and a code-built 3D specimen on the Lab teaser, with a contour field as its fallback | S16 | Optionally, the Lab plate from `asset-prompts.md` |
-| S18 | `prompts/S18-home-index.md` | Mini schematics on case-study rows, real demo clips on demo rows | S17 | Nothing |
-| S19 | `prompts/S19-evidence-and-time.md` | Proof links on the impact numbers, the experience time axis, stack-to-role highlighting, migration 0047, publish | S18 | Nothing |
-| S20 | `prompts/S20-between-pages.md` | View transitions, a map on the 404 page, the contact block's time line, migration 0048, publish | S19 | One copy review |
-| S21 | `prompts/S21-covers-and-translations.md` | Post covers drawn from the post, one share-card renderer, a `release` warning when Russian lags English | S20 | Nothing |
-| S22 | `prompts/S22-demo-pages.md` | Blueprint placeholders, widgets mounted on visibility, `/work/proof` LCP, `/work/proof` in Lighthouse CI | S21 | Nothing |
-| S23 | `prompts/S23-terminal-sweep-close.md` | Terminal power-on and `pipeline`, six unused block types removed in two steps, a sweep at 320 px and under reduced motion, baselines, Milestone 3 closed | S22 | Nothing |
+| S13 | `docs/archive/plan/prompts/S13-guardrails.md` | Node 26, a live LCP check, Lighthouse on four routes, room in the entry chunk, lazy-chunk budgets, confetti under reduced motion, dead CSS and the unused illustrations gone | This plan merged | Nothing |
+| S14 | `docs/archive/plan/prompts/S14-motion-system.md` | Motion tokens, `Enhance`, `canRunHeavy()`, the reduced-motion policy, a dead-class test, the hero drawing | S13 | Nothing |
+| S15 | `docs/archive/plan/prompts/S15-diagram-kit.md` | The diagram kit and the norav.dev publish-pipeline diagram, migration 0045, publish | S14 | One copy review |
+| S16 | `docs/archive/plan/prompts/S16-queue-and-contract.md` | Proof App and Nova Prism diagrams, migration 0046, publish | S15 | One copy review |
+| S17 | `docs/archive/plan/prompts/S17-lab-specimen.md` | The WebGL2 helper and a code-built 3D specimen on the Lab teaser, with a contour field as its fallback | S16 | Optionally, the Lab plate from `asset-prompts.md` |
+| S18 | `docs/archive/plan/prompts/S18-home-index.md` | Mini schematics on case-study rows, real demo clips on demo rows | S17 | Nothing |
+| S19 | `docs/archive/plan/prompts/S19-evidence-and-time.md` | Proof links on the impact numbers, the experience time axis, stack-to-role highlighting, migration 0047, publish | S18 | Nothing |
+| S20 | `docs/archive/plan/prompts/S20-between-pages.md` | View transitions, a map on the 404 page, the contact block's time line, migration 0048, publish | S19 | One copy review |
+| S21 | `docs/archive/plan/prompts/S21-covers-and-translations.md` | Post covers drawn from the post, one share-card renderer, a `release` warning when Russian lags English | S20 | Nothing |
+| S22 | `docs/archive/plan/prompts/S22-demo-pages.md` | Blueprint placeholders, widgets mounted on visibility, `/work/proof` LCP, `/work/proof` in Lighthouse CI | S21 | Nothing |
+| S23 | `docs/archive/plan/prompts/S23-terminal-sweep-close.md` | Terminal power-on and `pipeline`, six unused block types removed in two steps, a sweep at 320 px and under reduced motion, baselines, Milestone 3 closed | S22 | Nothing |
 
 The owner's own track blocks none of these: the Lab plate, testimonials (D19), deleting the dumps on the Desktop, the deploy hook `release` reads (G2), and Vercel's Node setting if it ignores `engines` (G6).
 
@@ -139,9 +139,9 @@ Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md
 
 | # | Prompt | Delivers | Starts after | Owner does |
 | --- | --- | --- | --- | --- |
-| S24 | `prompts/S24-comps.md` | Three first-screen comps of the home page in three directions, one of them light, on a branch that never merges; a docs PR records the pick in D5 | This plan merged | Picks a comp, says what to borrow, confirms the faces |
-| S25 | `prompts/S25-tokens-and-type.md` | The dead kit CSS deleted first, then the new palette, type and spacing in `packages/design-tokens`, fallback faces for the new faces, `DESIGN_SYSTEM.md` rewritten, the theme migration, publish | S24 | Nothing |
-| S26 | `prompts/S26-shell.md` | The page grid, nav, footer and terminal in the new system; the Lab teaser moves to the footer; the router stops resolving `site` as a page; migration, publish | S25 | Nothing |
+| S24 | `docs/archive/plan/prompts/S24-comps.md` | Three first-screen comps of the home page in three directions, one of them light, on a branch that never merges; a docs PR records the pick in D5 | This plan merged | Picks a comp, says what to borrow, confirms the faces |
+| S25 | `docs/archive/plan/prompts/S25-tokens-and-type.md` | The dead kit CSS deleted first, then the new palette, type and spacing in `packages/design-tokens`, fallback faces for the new faces, `DESIGN_SYSTEM.md` rewritten, the theme migration, publish | S24 | Nothing |
+| S26 | `docs/archive/plan/prompts/S26-shell.md` | The page grid, nav, footer and terminal in the new system; the Lab teaser moves to the footer; the router stops resolving `site` as a page; migration, publish | S25 | Nothing |
 | S27 | `prompts/S27-home-hero.md` | The hero with the photo, buttons and open-to-work status, within D11; migration, publish | S26 | Nothing |
 | S28 | `prompts/S28-case-study-cards.md` | The three case studies as full-width cards with real screenshots and diagrams, through media fields; migration, publish | S27 | Optionally, Proof App screenshots |
 | S29 | `prompts/S29-numbers-roles-contact.md` | The four numbers, the three latest roles, contact; the demos leave the home page for `/work`, with one line and a link left; migration, publish | S28 | One copy review |
@@ -161,7 +161,7 @@ Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md
 
 ## Operating instructions
 
-**Sessions start each other (D24).** When a session's last stage is done, it starts the next with `start_session`, as the owner's standing instruction: `initiation: "user_asked"`, `context: "fresh"`, its own worktree, and one line: `Read docs/plan/prompts/S5-new-site-structure.md and follow it.` The app refuses a start on a turn that an automated event began, so the session leaves a card there instead, and one click starts it.
+**Sessions start each other (D24).** When a session's last stage is done, it starts the next with `start_session`, as the owner's standing instruction: `initiation: "user_asked"`, `context: "fresh"`, its own worktree, and one line: `Read docs/plan/prompts/S28-case-study-cards.md and follow it.` The app refuses a start on a turn that an automated event began, so the session leaves a card there instead, and one click starts it.
 
 - **First check the limits** with `get_usage`. At 85% or more of the weekly limit, don't start. Say so, and say when it resets.
 - **S7** runs with `cwd: ~/Desktop/projects/pet-pr/creative-lab`, the full path to its prompt, and `model: claude-sonnet-5-5`. The main checkout has to be on an up-to-date `main`, so pull it first. If the limits are short, S6 starts S8 and S7 waits.
