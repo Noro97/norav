@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { PageGrid } from '@/components/layout/PageGrid'
+import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
 import { cardFrame } from '@/content/figure-frame'
@@ -22,8 +23,7 @@ export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-terti
 
 /** A list's heading: a page title when the list opens the page, else a section heading. */
 export function listHeading(first: boolean | undefined): string {
-  const size = first ? 'max-w-[6.97em] text-heading-xlarge' : 'max-w-[6.37em] text-heading-large'
-  return `mb-stack ${size} font-display text-balance text-tertiary-ink`
+  return first ? 'mb-stack max-w-[6.97em] font-display text-heading-xlarge text-balance text-tertiary-ink' : SECTION_HEADING
 }
 
 interface WorkCardsProps {
@@ -87,9 +87,7 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
     <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}>
       <PageGrid>
         <Heading className={listHeading(first)}>{content.title}</Heading>
-        {content.intro && (
-          <p className="-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{content.intro}</p>
-        )}
+        {content.intro && <p className={SECTION_INTRO}>{content.intro}</p>}
         {drawsDiagrams ? (
           // The packet runs for a mouse or keyboard focus, so a touch screen, a reader who
           // asked for less motion and one saving data never fetch it.

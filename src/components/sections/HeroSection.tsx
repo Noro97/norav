@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SiteLink } from '@/components/navigation/SiteLink'
+import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
 import { heroPhoto, splitEyebrow } from '@/content/hero'
@@ -12,9 +13,6 @@ const TEXT = 'col-span-12 sm:col-span-7'
 
 /** What the photo is drawn at, for `srcset`: a third of a phone, then the box it bleeds into. */
 const PHOTO_SIZES = '(min-width: 1024px) min(50vw, 760px), (min-width: 640px) 56vw, 34vw'
-
-/** Comp B's 50 px button: a 1 px border, 16 px of padding and a 16 px line. */
-const BUTTON = 'press inline-flex items-center rounded-md border px-6 py-4 type-button transition-colors duration-quick'
 
 /** Segments are space-joined, except one that opens with punctuation. */
 function needsLeadingSpace(text: string): boolean {
@@ -80,15 +78,12 @@ export function HeroSection() {
         {(content.primaryLabel || content.secondaryLabel) && (
           <div className={`${TEXT} mt-8 flex flex-wrap gap-3`}>
             {content.primaryLabel && content.primaryHref && (
-              <SiteLink href={content.primaryHref} className={`${BUTTON} border-transparent bg-primary-500 text-primary-fg hover:bg-primary-400`}>
+              <SiteLink href={content.primaryHref} className={BUTTON_PRIMARY}>
                 {content.primaryLabel}
               </SiteLink>
             )}
             {content.secondaryLabel && content.secondaryHref && (
-              <SiteLink
-                href={content.secondaryHref}
-                className={`${BUTTON} border-tertiary-ink/40 text-tertiary-ink hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06]`}
-              >
+              <SiteLink href={content.secondaryHref} className={BUTTON_OUTLINE}>
                 {content.secondaryLabel}
               </SiteLink>
             )}

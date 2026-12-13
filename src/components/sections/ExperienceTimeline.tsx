@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { useAnchorPages, useBlock, useCollection, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { careerAxis, usesTool } from '@/content/career'
@@ -22,7 +24,7 @@ function rolesShown<T>(roles: T[], limit: unknown): T[] {
 /** The stack under a role, with the chosen tool picked out. */
 function StackLine({ stack, tool }: { stack: ExperienceRow['stack']; tool: string | undefined }) {
   return (
-    <p className="mt-4 text-caption text-tertiary-ink/55">
+    <p className="mt-4 font-mono text-caption text-tertiary-muted">
       {stack.map((tech, index) => (
         <Fragment key={`${index} ${tech.name}`}>
           {index > 0 && ' · '}
@@ -40,9 +42,9 @@ function StackLine({ stack, tool }: { stack: ExperienceRow['stack']; tool: strin
 }
 
 /**
- * The roles, newest first, as a ruled list: the dates in their own column so
- * the eye can run down them, and the work beside them. Above it, the same
- * roles on one time axis, once the published rows carry their dates.
+ * The roles, newest first, as comp B sets a role (D5, S30): the company large, the role and its
+ * period under it, and the work beside them from 1024 px, with air between roles rather than
+ * rules. Above them, the same roles on one time axis, once the published rows carry their dates.
  *
  * Compact is the home page's version, comp B's columns (`RoleColumns`): a few
  * roles and a link to the rest. The full one, on About, adds every approved
@@ -79,41 +81,30 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
   const using = tool ? new Set(roles.filter(({ data }) => usesTool(data.stack, tool)).map(({ id }) => id)) : undefined
 
   return (
-    <section className="relative px-gutter-x py-20 md:py-28">
-      <div className="w-full max-w-content mx-auto">
-        <div className="max-w-3xl">
-          {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
-          <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3">{content.title}</h2>
-          {content.description && (
-            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em]">{content.description}</p>
-          )}
-        </div>
+    <section className="pb-section-y">
+      <PageGrid>
+        <h2 className={SECTION_HEADING}>{content.title}</h2>
+        {content.description && <p className={SECTION_INTRO}>{content.description}</p>}
 
         {axis && <TimeAxis axis={axis} using={using} />}
 
-        <ol className="mt-10 border-t border-tertiary-ink/15">
+        <ol className="mt-12 grid gap-16">
           {roles.map(({ id, data: role }) => {
             const uses = using?.has(id) === true
             return (
-              <li
-                key={id}
-                data-uses={uses || undefined}
-                className="relative grid gap-2 border-b border-tertiary-ink/15 py-6 md:grid-cols-12 md:gap-8 md:py-7"
-              >
-                {uses && <span aria-hidden="true" className="absolute -left-3 inset-y-6 w-0.5 bg-primary-400 md:inset-y-7" />}
-                <div className="md:col-span-3">
-                  <p className="font-mono text-body-small text-tertiary-ink/70 tabular-nums">{role.period}</p>
-                  {role.type && <p className="mt-1 text-caption text-tertiary-ink/55">{role.type}</p>}
+              <li key={id} data-uses={uses || undefined} className="relative grid gap-6 lg:grid-cols-12 lg:gap-8">
+                {uses && <span aria-hidden="true" className="absolute -left-3 top-0 bottom-0 w-0.5 bg-primary-400" />}
+                <div className="lg:col-span-4">
+                  <h3 className="font-display text-heading-company uppercase text-tertiary-ink break-words">{role.company}</h3>
+                  <p className="mt-2 text-body-large font-semibold text-tertiary-ink">{role.role}</p>
+                  <p className="mt-1 font-mono text-caption tabular-nums text-tertiary-muted">
+                    {role.period}
+                    {role.type && ` · ${role.type}`}
+                  </p>
                 </div>
-                <div className="md:col-span-9">
-                  <h3 className="text-body-large font-semibold text-tertiary-ink">
-                    {role.company}
-                    <span className="font-normal text-tertiary-ink/70"> · {role.role}</span>
-                  </h3>
+                <div className="lg:col-span-8">
                   {role.description && (
-                    <p className="mt-2 text-body-regular text-tertiary-ink/70 max-w-[35.96em] leading-relaxed">
-                      {role.description}
-                    </p>
+                    <p className="max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted">{role.description}</p>
                   )}
                   {role.achievements.length > 0 && (
                     <ul className="mt-4 space-y-2 max-w-[35.96em]">
@@ -131,7 +122,7 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
             )
           })}
         </ol>
-      </div>
+      </PageGrid>
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { PageGrid } from '@/components/layout/PageGrid'
+import { SECTION_INTRO } from '@/components/layout/section'
 import { Arrow } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
 import { hrefFor } from '@/content/routing'
@@ -50,9 +51,7 @@ export function WorkTiles({ content, cards, first }: WorkTilesProps) {
     <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'pb-section-y'}>
       <PageGrid>
         <Heading className={listHeading(first)}>{content.title}</Heading>
-        {content.intro && (
-          <p className="-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{content.intro}</p>
-        )}
+        {content.intro && <p className={SECTION_INTRO}>{content.intro}</p>}
         {drawsSchematics ? (
           // The packet runs for a mouse or keyboard focus, so a touch screen, a reader who
           // asked for less motion and one saving data never fetch it.

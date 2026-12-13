@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PageGrid } from '@/components/layout/PageGrid'
+import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
+import { heroPhoto } from '@/content/hero'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -41,10 +44,18 @@ function CopyAddress({ address }: { address: string }) {
   )
 }
 
+/** What the photo is drawn at, for `srcset`: four columns of a phone, then of the page from 640 px. */
+const PHOTO_SIZES = '(min-width: 1440px) 26rem, (min-width: 640px) 30vw, 28vw'
+
 /**
- * Who I am, with the photo beside it. The name is the page's H1, and the photo
- * is what LCP waits for on a phone, so it is sized for its box and asked for at
- * once rather than lazily.
+ * Who I am, as comp B sets a title card (D5, S30): the name large as the page's H1, the role and
+ * whether I'm open to work under it, and the portrait beside them with no frame, standing in the
+ * page's own ground and fading into it at its foot. Then the bio, the facts, and every way to
+ * reach me: the CV, the address itself, and the profiles.
+ *
+ * The portrait asks at low priority, with the hero's copy for a phone (`heroPhoto`). On a phone
+ * it is four columns beside the name, smaller than the bio, so the page's largest first paint is
+ * words, which paint with the page; from 1024 px the portrait is the largest, as on the home page.
  */
 export function AboutHero({ blockId }: BlockComponentProps) {
   const block = useBlock<AboutContent, AboutSettings>('about', blockId)
@@ -54,56 +65,54 @@ export function AboutHero({ blockId }: BlockComponentProps) {
   const email = content.socials.find((link) => link.href.startsWith('mailto:'))
   const elsewhere = content.socials.filter((link) => link !== email)
   const address = email?.href.replace(/^mailto:/, '') ?? ''
+  const photo = heroPhoto(settings.photo)
 
   return (
-    <section className="relative px-gutter-x pt-36 pb-20 md:pt-44 md:pb-28">
-      <div className="w-full max-w-content mx-auto grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-4">
-          <div className="relative overflow-hidden rounded-2xl border border-tertiary-ink/10 aspect-[3/4] max-w-[340px]">
-            <img
-              src={settings.photo}
-              alt={profile.name}
-              width={680}
-              height={902}
-              decoding="async"
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            {settings.showStatusBadge && content.statusLabel && (
-              <p className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-tertiary-bg/85 px-3 py-1.5 text-caption text-tertiary-ink">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-status-success" />
-                {content.statusLabel}
-              </p>
-            )}
-          </div>
+    <section className="pt-36 pb-section-y md:pt-44">
+      <PageGrid columns>
+        <div className="col-span-8 grid content-start gap-3 sm:col-span-7">
+          <h1 className="font-display text-heading-xlarge font-black uppercase text-balance text-tertiary-ink">{content.name}</h1>
+          <p className="mt-2 text-body-large font-semibold text-tertiary-ink">{content.role}</p>
+          {settings.showStatusBadge && content.statusLabel && (
+            <p className="flex items-center gap-2.5 text-body-small text-tertiary-muted">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-secondary-500" />
+              {content.statusLabel}
+            </p>
+          )}
         </div>
 
-        <div className="lg:col-span-8 max-w-3xl">
-          {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
-          <h1 className="font-display text-heading-xlarge font-black text-tertiary-ink mt-3">{content.name}</h1>
-          <p className="mt-3 text-body-large text-tertiary-ink/70">{content.role}</p>
+        <div data-about-photo="" className="about-photo">
+          <img
+            src={photo.src}
+            srcSet={photo.srcSet}
+            sizes={photo.srcSet ? PHOTO_SIZES : undefined}
+            alt={content.name || profile.name}
+            decoding="async"
+            fetchPriority="low"
+          />
+        </div>
 
-          <div className="mt-8 space-y-5 text-body-large text-tertiary-ink/80 leading-relaxed max-w-[35.96em]">
-            <p className="text-tertiary-ink">
-              {content.bio.lead.map((run, index) => (
-                <Fragment key={index}>
-                  {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
-                  <span className={toneOf(run.accent) === 'highlight' ? 'text-primary-400' : undefined}>{run.text}</span>
-                </Fragment>
-              ))}
-            </p>
-            {content.bio.paragraphs.map((paragraph, index) => (
-              <p key={index} className="text-body-regular text-tertiary-ink/70">
-                {paragraph.text}
-              </p>
+        <div className="col-span-12 mt-stack sm:col-span-7">
+          <p className="max-w-[26.68em] text-body-large font-medium text-pretty text-tertiary-ink">
+            {content.bio.lead.map((run, index) => (
+              <Fragment key={index}>
+                {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
+                {/* The quieter ink, not the accent: coral is for actions (D5). */}
+                {toneOf(run.accent) === 'highlight' ? <span className="text-tertiary-muted">{run.text}</span> : run.text}
+              </Fragment>
             ))}
-          </div>
+          </p>
+          {content.bio.paragraphs.map((paragraph, index) => (
+            <p key={index} className="mt-5 max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted">
+              {paragraph.text}
+            </p>
+          ))}
 
           {content.facts.length > 0 && (
-            <dl className="mt-10 grid grid-cols-1 gap-x-8 border-t border-tertiary-ink/15 sm:grid-cols-2">
+            <dl className="mt-10 grid gap-6 sm:grid-cols-2">
               {content.facts.map((fact) => (
-                <div key={fact.label} className="border-b border-tertiary-ink/15 py-4">
-                  <dt className="text-caption text-tertiary-ink/55">{fact.label}</dt>
+                <div key={fact.label}>
+                  <dt className="font-mono text-caption text-tertiary-muted">{fact.label}</dt>
                   <dd className="mt-1 text-body-regular text-tertiary-ink">{fact.value}</dd>
                 </div>
               ))}
@@ -111,18 +120,15 @@ export function AboutHero({ blockId }: BlockComponentProps) {
           )}
 
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-            {content.cvLabel && (
-              <a
-                href={settings.cvHref}
-                className="press inline-flex items-center rounded-full bg-primary-500 px-6 py-3 text-body-small font-semibold text-primary-fg transition-colors duration-quick hover:bg-primary-600"
-              >
+            {content.cvLabel && settings.cvHref && (
+              <a href={settings.cvHref} className={BUTTON_PRIMARY}>
                 {content.cvLabel}
               </a>
             )}
             {email && (
               <a
                 href={email.href}
-                className="break-all text-body-small font-semibold text-tertiary-ink underline decoration-tertiary-ink/30 underline-offset-4 hover:decoration-tertiary-ink"
+                className="break-all text-body-regular font-semibold text-tertiary-ink underline decoration-tertiary-ink/30 underline-offset-4 hover:decoration-tertiary-ink"
               >
                 {address}
               </a>
@@ -131,14 +137,14 @@ export function AboutHero({ blockId }: BlockComponentProps) {
           </div>
 
           {elsewhere.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            <ul className="mt-6 flex flex-wrap gap-x-6">
               {elsewhere.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-body-small text-tertiary-ink/70 underline decoration-tertiary-ink/30 underline-offset-4 hover:text-tertiary-ink hover:decoration-tertiary-ink"
+                    className="inline-block py-2 type-button text-tertiary-ink underline-offset-4 hover:underline"
                   >
                     {link.label}
                   </a>
@@ -147,7 +153,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
             </ul>
           )}
         </div>
-      </div>
+      </PageGrid>
     </section>
   )
 }
