@@ -17,5 +17,7 @@
   "writing.minutes": "{{count}} min read",
   "writing.englishOnly": "This post is in English; a Russian version is not written yet.",
   "contact.copy": "Copy address",
-  "contact.copied": "Copied"
+  "contact.copied": "Copied",
+  "demo.failed": "The live demo didn't load.",
+  "demo.reload": "Reload"
 }

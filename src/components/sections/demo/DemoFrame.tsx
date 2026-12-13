@@ -1,4 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useBlock } from '@/content/ContentProvider'
 import { withoutNumber } from '@/content/case-studies'
 import { whenInView } from '@/motion/schedule'
@@ -37,6 +38,22 @@ class KeepBlueprint extends Component<{ onFail: () => void; children: ReactNode 
   }
 }
 
+/**
+ * Over the blueprint of a demo that didn't load or broke, so the reader knows the drawing
+ * isn't the demo: the page is fine, and a reload fetches the demo's code again.
+ */
+function DemoFailed() {
+  const { t } = useTranslation('common')
+  return (
+    <p role="status" style={CELL} className="relative z-10 self-start justify-self-center mt-4 case-study-pill flex items-center gap-3 font-mono text-caption text-tertiary-ink/70">
+      {t('demo.failed')}
+      <button type="button" onClick={() => location.reload()} className="text-primary-400 underline underline-offset-4 hover:text-tertiary-ink transition-colors duration-quick">
+        {t('demo.reload')}
+      </button>
+    </p>
+  )
+}
+
 /** Where the demo goes: its blueprint until the demo has arrived, and the demo once it's near. */
 function Stage({ type, first, Section, Blueprint }: { type: string; first?: boolean; Section: ComponentType<DemoProps>; Blueprint: ComponentType }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -45,6 +62,7 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
   const inBrowser = useSyncExternalStore(neverChanges, () => true, () => false)
   const [near, setNear] = useState(false)
   const [arrived, setArrived] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (first) return
@@ -62,12 +80,18 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
         </div>
       )}
       {inBrowser && (first || near) && (
-        <KeepBlueprint onFail={() => setArrived(false)}>
+        <KeepBlueprint
+          onFail={() => {
+            setArrived(false)
+            setFailed(true)
+          }}
+        >
           <Suspense fallback={null}>
             <Section onArrive={setArrived} />
           </Suspense>
         </KeepBlueprint>
       )}
+      {failed && <DemoFailed />}
     </div>
   )
 }

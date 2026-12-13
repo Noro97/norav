@@ -2,6 +2,7 @@ import { lazy, useEffect, useState, type ComponentType } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBlockDefinition } from '@norav/content-schema'
+import '@/i18n'
 import { demoBlock, type DemoProps } from '../demo/DemoFrame'
 
 const useBlock = vi.hoisted(() => vi.fn())
@@ -137,6 +138,29 @@ describe("when a demo's code fails", () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Proof App' })).toBeInTheDocument()
   })
 
+  it('says the demo did not load, over its blueprint, and offers to reload the page', async () => {
+    const Section = lazy(() => Promise.reject(new Error('chunk failed')))
+    const Block = demoBlock('proof', Section, Blueprint)
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<Block first />)
+    await act(async () => {})
+    quiet.mockRestore()
+    const message = screen.getByRole('status')
+    expect(message).toHaveTextContent("The live demo didn't load.")
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveAttribute('type', 'button')
+    expect(message.closest('[aria-hidden]')).toBeNull()
+  })
+
+  it('says nothing while the demo loads or once it works', async () => {
+    const { Section, load, arrive } = deferredDemo()
+    const Block = demoBlock('proof', Section, Blueprint)
+    render(<Block first />)
+    expect(screen.queryByRole('status')).toBeNull()
+    await load()
+    await arrive()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
   it('brings the blueprint back if the demo breaks after it arrived', async () => {
     let arrive: DemoProps['onArrive']
     let breakIt!: () => void
@@ -159,6 +183,7 @@ describe("when a demo's code fails", () => {
     quiet.mockRestore()
     expect(screen.getByTestId('blueprint')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent("The live demo didn't load.")
   })
 })
 
