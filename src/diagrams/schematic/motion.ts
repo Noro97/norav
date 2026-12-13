@@ -26,7 +26,8 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     const spec = specFor(svg.dataset.schematic)
     const scenario = spec && mainRun(spec)
     const packet = svg.querySelector('[data-packet]')
-    if (!spec || !scenario || !packet || running.has(svg)) return
+    // A work card holds a drawing for each width, and the page hides one of them.
+    if (!spec || !scenario || !packet || running.has(svg) || svg.checkVisibility?.() === false) return
     running.add(svg)
     const { frames, visits, total } = schedule(spec, 'wide', scenario, schematicPace(scenario))
     const travel = packet.animate(frames, { duration: total })

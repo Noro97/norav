@@ -463,6 +463,20 @@ html { position: relative; }
   .hero-photo { width: min(50vw, 760px); }
 }
 
+/* The case-study cards, comp B (S28): a raised panel over the lower edge of a wide band of the
+   work. The band sits under the panel inside the card's own stacking context, so the panel needs
+   no position of its own and the title's link, stretched over the card, covers the band too. A
+   diagram's plate leaves room at its foot for the panel, which would otherwise cover its steps. */
+.work-card { position: relative; isolation: isolate; }
+.work-card-band { position: relative; z-index: -1; }
+.work-card-plate { padding: var(--spacing-card-padding) var(--spacing-card-padding) clamp(4rem, 11vw, 9.5rem); }
+.work-card-panel {
+  width: min(35rem, 92%);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+}
+/* Only a band lifts the panel: a card with nothing to show would slide over what is above it. */
+.work-card-band + .work-card-panel { margin: clamp(-7.5rem, -9vw, -3rem) 0 0 clamp(1rem, 3vw, 3rem); }
+
 /* The case study's measure: the column keeps the site's left edge, the lines stay readable. 68ch of
    Sofia Sans, in em so the column keeps its width while the fallback face stands in. */
 .post-body {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { figureFrame } from '../figure-frame'
+import { cardFrame, figureFrame } from '../figure-frame'
 
 const still = { image: '/assets/x.webp', portrait: false }
 const sizes = { '/assets/x.webp': { width: 1600, height: 1000 } }
@@ -44,5 +44,41 @@ describe('the frame a figure holds before its file arrives', () => {
     expect(figureFrame({ image: '/unknown.webp', portrait: false, width: 1600 }, sizes)).toEqual({
       aspectRatio: 'auto 16 / 9',
     })
+  })
+})
+
+describe("the band a work card's picture holds before its file arrives (S28)", () => {
+  it('is the size published with the picture, at its own ratio, which never changes once the file loads', () => {
+    expect(cardFrame({ src: 'https://blob.example/x.webp', width: 1600, height: 900 }, sizes)).toEqual({
+      width: 1600,
+      height: 900,
+      aspectRatio: '1600 / 900',
+      fit: 'cover',
+    })
+  })
+
+  it("is the size of the site's own file, found by its path", () => {
+    expect(cardFrame({ src: '/assets/x.webp' }, sizes)).toEqual({ width: 1600, height: 1000, aspectRatio: '1600 / 1000', fit: 'cover' })
+  })
+
+  it('reads the committed sizes unless told otherwise', () => {
+    expect(cardFrame({ src: '/assets/case-studies/nova-prism/landing-v1.webp' })).toMatchObject({ width: 1600, height: 889 })
+  })
+
+  it('holds a 16:10 band for a file nothing measured, and fits the file inside it rather than crop the work', () => {
+    expect(cardFrame({ src: '/assets/unmeasured.webp' }, sizes)).toEqual({ aspectRatio: '16 / 10', fit: 'contain' })
+  })
+
+  it('holds the same band for an upright picture, which at its own ratio would run a screen tall', () => {
+    expect(cardFrame({ src: 'https://blob.example/phone.webp', width: 1080, height: 1920 }, sizes)).toEqual({
+      width: 1080,
+      height: 1920,
+      aspectRatio: '16 / 10',
+      fit: 'contain',
+    })
+  })
+
+  it("doesn't take a property of every object for a measured file", () => {
+    expect(cardFrame({ src: 'constructor' }, sizes)).toEqual({ aspectRatio: '16 / 10', fit: 'contain' })
   })
 })

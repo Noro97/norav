@@ -2,6 +2,13 @@ import { z } from 'zod'
 import type { FormField } from '../define-block'
 
 /**
+ * A file in the site's own folder. One leading slash, not two: `//host/x` and `/\host/x` name a
+ * host of their own, since a browser reads a backslash as a slash. And no whitespace or backslash
+ * anywhere: a browser drops tabs and line breaks before it reads a URL, so `/<tab>/host/x` is `//host/x`.
+ */
+export const SITE_PATH = /^\/(?!\/)[^\\\s]*$/
+
+/**
  * How an inline run of text is painted. Two tones, and only two: the tone the
  * paragraph is set in, and the accent. A third — a brighter white — used to sit
  * between them, which meant a sentence could carry three greys and read as an

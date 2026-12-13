@@ -612,6 +612,28 @@ box. The rows gain no words.
   the header. A new take gets a new version in its file names, in
   `src/components/sections/workClips.ts`.
 
+A work list whose `layout` setting is `cards` (the home page's, from S28)
+draws comp B's case cards instead of rows (`WorkCards.tsx`): each page a band
+at the content's width, then the raised panel over the band's lower-left edge
+with the title, the description, the stack and the list's "read" line, coral.
+The heading is the only words above the cards: no eyebrow, and no label on each
+card.
+
+- The band is the item's own picture, chosen in the CMS, else the first figure
+  of the page's case study, else its diagram, else the demo's first frame. The
+  demo's clip doesn't play on a card.
+- A picture's box has its ratio before the file comes: the size the media
+  library gave at publish, else `src/content/image-sizes.json`. An upright or
+  unmeasured picture sits whole in a 16:10 band. Only the cards' chunk reads
+  `image-sizes.json`, so the entry never carries it.
+- A diagram draws labelled from 768 px, at most 44rem wide, on the page's own
+  ground, and runs the row's hover packet. Below 768 px its words would be too
+  small to read, so a phone gets the wordless schematic.
+- The whole card is one link, named by its title. The "read" line is
+  `aria-hidden`, and the focus ring goes round the card.
+- The li makes its own stacking context and the band sits under it at
+  `z-index: -1`, so the title link's box covers the band as well as the panel.
+
 ### Proof and time
 
 - **A number's proof.** An impact stat with an `href` links to the page that

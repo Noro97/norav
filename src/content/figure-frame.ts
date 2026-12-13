@@ -46,3 +46,41 @@ export function figureFrame(
   if (!size) return { aspectRatio: figure.portrait ? PORTRAIT : LANDSCAPE }
   return { ...size, aspectRatio: `auto ${size.width} / ${size.height}` }
 }
+
+/** A work card's picture: where it is, and its size when publish measured it. */
+interface CardPicture {
+  src: string
+  width?: number
+  height?: number
+}
+
+export interface CardFrame {
+  width?: number
+  height?: number
+  /** The band's ratio, set before the file arrives and kept after. */
+  aspectRatio: string
+  /** How the file sits in the band: filling its own frame, or whole inside a band it doesn't match. */
+  fit: 'cover' | 'contain'
+}
+
+/** The band a picture with no usable size keeps: a screenshot's usual shape. */
+const CARD_BAND = '16 / 10'
+
+/**
+ * The band a work card's picture holds from the first paint (S28), sized as a figure is:
+ * the size published with it, else the site's own file's. A wide picture sets the band to
+ * its own ratio, with no `auto`, so the band can't change once the file loads. One nothing
+ * measured, or an upright one, which at its own ratio would run a screen tall, keeps a
+ * 16:10 band and sits whole inside it.
+ */
+export function cardFrame(
+  picture: CardPicture,
+  sizes: Readonly<Record<string, PixelSize>> = IMAGE_SIZES,
+): CardFrame {
+  const measured = Object.prototype.hasOwnProperty.call(sizes, picture.src) ? sizes[picture.src] : undefined
+  const published = isSide(picture.width) && isSide(picture.height)
+  const size = published ? { width: picture.width as number, height: picture.height as number } : measured
+  if (!size) return { aspectRatio: CARD_BAND, fit: 'contain' }
+  if (size.height > size.width) return { ...size, aspectRatio: CARD_BAND, fit: 'contain' }
+  return { ...size, aspectRatio: `${size.width} / ${size.height}`, fit: 'cover' }
+}

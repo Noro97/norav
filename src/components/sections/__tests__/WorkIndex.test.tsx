@@ -148,4 +148,116 @@ describe('WorkIndex', () => {
     const { container } = renderList()
     expect(container).toBeEmptyDOMElement()
   })
+
+  describe('as cards (S28)', () => {
+    const LANDING = '/assets/case-studies/nova-prism/landing-v1.webp'
+    const withFigures = (slug: string, title: string, diagram: string, figures: unknown[]) => {
+      const page = study(slug, title, diagram)
+      const [top, how] = page.blocks
+      return { ...page, blocks: [top!, { ...how!, content: { ...how!.content, figures } }] }
+    }
+    const cards = (items: Record<string, unknown>[], extra: Record<string, unknown> = {}) => ({
+      anchorId: 'case-studies',
+      settings: { layout: 'cards' },
+      content: {
+        sectionLabel: 'Case studies',
+        title: 'Products I built, end to end.',
+        intro: '',
+        cardLabel: 'Case study',
+        ctaLabel: 'Read the case study',
+        items,
+        ...extra,
+      },
+    })
+
+    beforeEach(() => {
+      useContent.mockReturnValue({
+        locale: 'en',
+        snapshot: {
+          pages: [
+            study('work/proof', 'Proof App', 'judging-queue'),
+            withFigures('work/nova-prism', 'Nova Prism', 'api-contract', [{ image: LANDING, alt: 'The landing page' }]),
+            study('work/later', 'Later', 'drawn-next-year'),
+          ],
+        },
+      })
+    })
+
+    it('draws rows for a list saved before the setting, or with a layout the site does not know', () => {
+      for (const settings of [{}, { layout: 'carousel' }]) {
+        useBlock.mockReturnValue({ ...list(['work/proof']), settings })
+        const { container, unmount } = renderList()
+        expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'rows')
+        unmount()
+      }
+    })
+
+    it("leads each card with its page's first figure, at the file's own ratio, in the HTML", () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/nova-prism' }]))
+      const { container } = renderList()
+      expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'cards')
+      const shot = container.querySelector('[data-work-band] img')!
+      expect(shot).toHaveAttribute('src', LANDING)
+      // The title names the link; the figure is described on the case study itself.
+      expect(shot).toHaveAttribute('alt', '')
+      expect(shot).toHaveAttribute('width', '1600')
+      expect(shot).toHaveAttribute('height', '889')
+      expect(shot).toHaveAttribute('loading', 'lazy')
+      expect(container.querySelector<HTMLElement>('[data-work-band]')!.style.aspectRatio).toBe('1600 / 889')
+    })
+
+    it("loads the first card's picture at once when the list opens the page, and the rest when they come near", () => {
+      useBlock.mockReturnValue(
+        cards([{ page: 'work/nova-prism' }, { page: 'work/proof', image: 'https://store.test/card.webp', width: 1200, height: 800 }]),
+      )
+      const { container } = renderList(true)
+      const [lead, next] = container.querySelectorAll('[data-work-band] img')
+      expect(lead).toHaveAttribute('loading', 'eager')
+      expect(lead).toHaveAttribute('fetchpriority', 'high')
+      expect(next).toHaveAttribute('loading', 'lazy')
+      expect(next).not.toHaveAttribute('fetchpriority')
+    })
+
+    it("shows the picture the list names, at the size publish gave it", () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/nova-prism', image: 'https://store.test/card.webp', width: 1200, height: 800 }]))
+      const { container } = renderList()
+      const shot = container.querySelector('[data-work-band] img')!
+      expect(shot).toHaveAttribute('src', 'https://store.test/card.webp')
+      expect(shot).toHaveAttribute('width', '1200')
+    })
+
+    it('draws the diagram, with its words, for a case study with no screenshot, and the schematic for a phone', () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/proof' }]))
+      const { container } = renderList()
+      const band = container.querySelector('[data-work-band]')!
+      const drawing = band.querySelector('svg[data-drawing="judging-queue"]')
+      expect(drawing).toHaveAttribute('data-schematic', 'judging-queue')
+      expect(drawing).toHaveAttribute('aria-hidden', 'true')
+      expect(drawing?.textContent).toContain('Before')
+      expect(band.querySelector('svg[data-schematic]:not([data-drawing])')).not.toBeNull()
+      expect(band.querySelector('button')).toBeNull()
+    })
+
+    it('names each link by its title alone, and adds no words: no eyebrow, no label on a card', () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/proof' }, { page: 'work/nova-prism' }, { page: 'work/later' }]))
+      renderList()
+      expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+        ['Proof App', '/work/proof'],
+        ['Nova Prism', '/work/nova-prism'],
+        ['Later', '/work/later'],
+      ])
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Products I built, end to end.')
+      expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Proof App', 'Nova Prism', 'Later'])
+      expect(screen.queryByText('Case studies')).toBeNull()
+      expect(screen.queryByText('Case study')).toBeNull()
+      expect(screen.getAllByText('Read the case study')[0]!.closest('[aria-hidden]')).not.toBeNull()
+    })
+
+    it('leaves a card whose page has no picture and no diagram it can draw without an empty band', () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/later' }]))
+      const { container } = renderList()
+      expect(container.querySelector('[data-work-band]')).toBeNull()
+      expect(screen.getByRole('link')).toHaveTextContent('Later')
+    })
+  })
 })

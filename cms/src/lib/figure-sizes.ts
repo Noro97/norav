@@ -6,11 +6,13 @@ export interface PixelSize {
   height: number
 }
 
-const CASE_STUDY = 'case_study'
+/** The list in each block type whose rows name a picture in `image`: a case study's figures, a work list's cards. */
+const SIZED_LISTS: Readonly<Record<string, string>> = { case_study: 'figures', work_index: 'items' }
 
 /**
- * Gives each case-study figure whose image is a library file the size the library
- * measured, so the site can hold the figure's real frame before the file arrives.
+ * Gives each case-study figure, and each work-list card, whose image is a library file
+ * the size the library measured, so the site can hold its real frame before the file
+ * arrives.
  *
  * It runs before references become URLs, while a figure still names its file by id.
  * The library is the only source. A size stored with a figure is dropped and, for a
@@ -23,8 +25,10 @@ export function withFigureSizes(
   content: Record<string, unknown>,
   sizes: ReadonlyMap<string, PixelSize>,
 ): Record<string, unknown> {
-  if (type !== CASE_STUDY || !Array.isArray(content.figures)) return content
-  return { ...content, figures: content.figures.map((figure: unknown) => sized(figure, sizes)) }
+  const list = Object.prototype.hasOwnProperty.call(SIZED_LISTS, type) ? SIZED_LISTS[type]! : undefined
+  const rows = list ? content[list] : undefined
+  if (!list || !Array.isArray(rows)) return content
+  return { ...content, [list]: rows.map((row: unknown) => sized(row, sizes)) }
 }
 
 function sized(figure: unknown, sizes: ReadonlyMap<string, PixelSize>): unknown {

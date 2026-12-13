@@ -11,8 +11,10 @@ You're finishing the home page: the four numbers, the three latest roles and con
 
 ## 2. Where we are
 
-- The home page places `work_index` twice: the case studies and the live demos. `/work` already lists both.
+- The home page places `work_index` twice: the case studies, as cards since S28's version 44, and the live demos. `/work` already lists both, as rows, under the same two anchors, `case-studies` and `demos`. So a migration that takes the demos off the home page joins `pages.slug = 'home'`, as 0052 does, and its test checks that `/work`'s list is left as it was.
 - The home page's `experience` lists every role.
+- Publish validates a block's content and passes its settings through as saved, so a new setting reaches the site even when it's missing or wrong. Read it with a fallback, as the site draws `work_index` as rows for any `layout` but `cards`.
+- After S28, the entry has about 800 bytes of gzip left on CI and the stylesheet about 560.
 
 ## 3. Goal and principles
 
