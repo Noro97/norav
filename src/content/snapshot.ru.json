@@ -626,21 +626,6 @@
           }
         },
         {
-          "id": "2d4d3d4d-d929-4a3e-88b5-0c12bf074c64",
-          "type": "lab_teaser",
-          "content": {
-            "title": "Эксперименты, на которых я учусь.",
-            "linkLabel": "Открыть Lab",
-            "description": "Симуляции, 3D и игры, которые работают в браузере. Они живут в отдельном приложении, поэтому их код не загружается, пока вы не откроете одно из них. Lab — на английском.",
-            "sectionLabel": "Lab"
-          },
-          "anchorId": "lab",
-          "settings": {
-            "count": 3,
-            "linkHref": "/lab/"
-          }
-        },
-        {
           "id": "67369beb-80ad-4f29-a9ab-7b7603e5aa73",
           "type": "contact_cta",
           "content": {
@@ -719,6 +704,21 @@
           "settings": {
             "email": "noroavetisyan@gmail.com",
             "cvHref": "/cv"
+          }
+        },
+        {
+          "id": "2d4d3d4d-d929-4a3e-88b5-0c12bf074c64",
+          "type": "lab_teaser",
+          "content": {
+            "title": "Эксперименты, на которых я учусь.",
+            "linkLabel": "Открыть Lab",
+            "description": "Симуляции, 3D и игры, которые работают в браузере. Они живут в отдельном приложении, поэтому их код не загружается, пока вы не откроете одно из них. Lab — на английском.",
+            "sectionLabel": "Lab"
+          },
+          "anchorId": "lab",
+          "settings": {
+            "count": 3,
+            "linkHref": "/lab/"
           }
         },
         {
@@ -1192,8 +1192,8 @@
     }
   ],
   "locale": "ru",
-  "version": 41,
-  "checksum": "fc45d5bb2f6264c84ee08c36bb67c3957fc79f292a9ee50241f7e4a91464a783",
+  "version": 42,
+  "checksum": "7393e19bee8592d25b130586acd2ef0ddde511edaad195f2dea915b778328bb8",
   "settings": {
     "site": {},
     "theme": {
@@ -1930,5 +1930,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T12:48:20.330Z"
+  "publishedAt": "2026-12-13T14:57:26.286Z"
 }

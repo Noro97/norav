@@ -186,6 +186,7 @@ Every prompt inherits these.
 
 - Open the PR with `gh pr create --label merge-when-green`, then turn Auto-fix on with `set_monitor`. The `Merge when green` job in `ci.yml` waits for every check, Vercel included, comments on the PR, and merges it two minutes later, pinned to that commit.
 - End your turn after that. Don't watch CI. The comment and any failure both reach you through Auto-fix. If the comment says every check passed, you can merge straight away with the command below and carry on.
+- A label runs no workflow: `ci.yml` listens to `pull_request` with its default types, and `labeled` isn't one. If a check of your own still has to finish before the merge, open the PR without the label, and once it's done add the label and rerun the merge job at once: `gh run rerun <run> --job <Merge when green job>`. Waiting after the label does nothing (S18, S26).
 - Merging deploys. If the change only works after a production step, leave the label off. At that point in the order, read the checks and merge yourself: `gh pr merge --merge --match-head-commit <full sha>`.
 - `main` is protected, admins included, so a merge past a red check is refused. Required: `ci`, `CMS and schema`, `Vercel – norav` and `Vercel – norav-cms`. No review is required, and a branch doesn't have to be up to date with `main`. Force-pushing or deleting `main` is refused too.
 

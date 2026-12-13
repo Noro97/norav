@@ -41,12 +41,25 @@ describe('the app at /site', () => {
       expect(html, path).toMatch(/<footer hidden=""[^>]*><\/footer>/)
     }
   })
+})
 
-  it('ends a real page with the one footer landmark, holding the chrome', async () => {
+describe('the footer, since migration 0051', () => {
+  it('ends a real page with the one footer landmark: its links, then the Lab, then the terminal', async () => {
     const { renderRoute } = await import('@/entry-server')
     const html = await renderRoute('/work')
     expect(html.match(/<footer\b/g)).toHaveLength(1)
     expect(html).not.toMatch(/<footer hidden/)
-    expect(html).toMatch(/<footer[^>]*>[\s\S]*Open the Lab|<footer[^>]*>[\s\S]*aria-controls="terminal"/)
+    const footer = html.slice(html.indexOf('<footer'))
+    const lab = footer.indexOf('Open the Lab')
+    expect(lab).toBeGreaterThan(footer.indexOf('href="/contact"'))
+    expect(footer.indexOf('aria-controls="terminal"')).toBeGreaterThan(lab)
+  })
+
+  it('ends the home page with the contact block, the Lab having moved into the footer', async () => {
+    const { renderRoute } = await import('@/entry-server')
+    const html = await renderRoute('/')
+    const main = html.slice(0, html.indexOf('<footer'))
+    expect(main).not.toContain('Open the Lab')
+    expect(html.slice(html.indexOf('<footer'))).toContain('Open the Lab')
   })
 })
