@@ -6,9 +6,11 @@
    docs/DESIGN_SYSTEM.md; the tokens' README says how to read them from code. */
 @import "@norav/design-tokens/tokens.css";
 
-/* Notes and plans name classes in prose; only code should make CSS. */
+/* Notes and plans name classes in prose; only code should make CSS. The CMS is another app
+   with its own styles: its class names made the site's sheet 1.8 KB heavier once #214 landed. */
 @source not "../.tasks";
 @source not "../docs";
+@source not "../cms";
 
 /* ===== THE PAGE =====
    The body paints the published background and foreground — `--color-background`
