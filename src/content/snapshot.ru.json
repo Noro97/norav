@@ -581,7 +581,9 @@
             "sectionLabel": "Кейсы"
           },
           "anchorId": "case-studies",
-          "settings": {}
+          "settings": {
+            "layout": "cards"
+          }
         },
         {
           "id": "1a3f6616-a856-480d-86ff-9e5e6d9f3515",
@@ -1193,8 +1195,8 @@
     }
   ],
   "locale": "ru",
-  "version": 43,
-  "checksum": "4de724dccc7b3f5e745ab39d0daeabd7d9a72cdae70739f724ad7e2cd9c30b58",
+  "version": 44,
+  "checksum": "34cd74a4eb72f15939fec35a99f5e2e751c747b81c52090cf54621d89c747e0a",
   "settings": {
     "site": {},
     "theme": {
@@ -1931,5 +1933,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T16:51:37.645Z"
+  "publishedAt": "2026-12-13T17:50:21.072Z"
 }
