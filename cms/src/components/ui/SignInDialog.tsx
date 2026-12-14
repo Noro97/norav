@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { setReauthenticate } from '@/lib/api-client'
+import { signInWithCode, signInWithPassword } from '@/lib/sign-in-client'
+import { CodeField } from '../admin/CodeField'
 import { Dialog } from './Dialog'
 import { Notice } from './feedback'
 
@@ -15,24 +17,35 @@ export function SignInDialog({ email: knownEmail, onDone }: { email: string; onD
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Two-factor sign-in: after the password, a code.
+  const [needsCode, setNeedsCode] = useState(false)
+  const [code, setCode] = useState('')
+  const [recovery, setRecovery] = useState(false)
 
   async function submit() {
     setBusy(true)
     setError(null)
-    // Plain fetch: a wrong password is a 401 too, and must not reopen this.
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    }).catch(() => null)
+    // Plain fetch inside: a wrong password is a 401 too, and must not reopen this.
+    const result = needsCode ? await signInWithCode(code, recovery) : await signInWithPassword(email, password)
     setBusy(false)
-    if (response?.ok) {
+    if (result.kind === 'done') {
       onDone(true)
       return
     }
-    const body = await response?.json().catch(() => null)
-    setError(body?.error?.message ?? (response ? 'Sign-in failed.' : 'The server did not answer.'))
+    if (result.kind === 'code') {
+      setPassword('')
+      setNeedsCode(true)
+      return
+    }
+    setError(result.message)
+    if (result.restart) {
+      setNeedsCode(false)
+      setPassword('')
+      setCode('')
+      setRecovery(false)
+    }
   }
+  const ready = needsCode ? Boolean(code.trim()) : Boolean(email && password)
 
   return (
     <Dialog
@@ -45,8 +58,8 @@ export function SignInDialog({ email: knownEmail, onDone }: { email: string; onD
           <button type="button" className="btn btn-ghost" onClick={() => onDone(false)} disabled={busy}>
             Not now
           </button>
-          <button type="submit" form="sign-in-again" className="btn btn-primary" disabled={busy || !email || !password}>
-            {busy ? 'Signing in…' : 'Sign in'}
+          <button type="submit" form="sign-in-again" className="btn btn-primary" disabled={busy || !ready}>
+            {busy ? 'Signing in…' : needsCode ? 'Verify' : 'Sign in'}
           </button>
         </>
       }
@@ -56,11 +69,23 @@ export function SignInDialog({ email: knownEmail, onDone }: { email: string; onD
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (email && password) void submit()
+          if (ready) void submit()
         }}
       >
         {error && <Notice kind="err">{error}</Notice>}
-        <div className="field">
+        {needsCode && (
+          <CodeField
+            id="sign-in-code"
+            value={code}
+            recovery={recovery}
+            onChange={setCode}
+            onToggle={() => {
+              setRecovery(!recovery)
+              setCode('')
+            }}
+          />
+        )}
+        <div className="field" hidden={needsCode}>
           <label className="field-label" htmlFor="sign-in-email">
             Email
           </label>
@@ -75,7 +100,7 @@ export function SignInDialog({ email: knownEmail, onDone }: { email: string; onD
             required
           />
         </div>
-        <div className="field">
+        <div className="field" hidden={needsCode}>
           <label className="field-label" htmlFor="sign-in-password">
             Password
           </label>
@@ -87,7 +112,7 @@ export function SignInDialog({ email: knownEmail, onDone }: { email: string; onD
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             data-autofocus
-            required
+            required={!needsCode}
           />
         </div>
       </form>
