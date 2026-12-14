@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-14: Vercel's daily limit stops every merge while its checks are required
+
+On the Hobby plan Vercel refuses a preview after 100 deployments a day and marks its status failed with "Deployment rate limited". `main`'s branch protection listed "Vercel – norav" and "Vercel – norav-cms" as required, and protection applies to admins, so no PR could merge, `merge-when-green` included, until the limit reset. `merge-when-green` now leaves out a status whose description says "rate limited", reading it from the commit's statuses because the rollup has no descriptions. With the owner's yes, the two Vercel checks were taken off the required list; `ci` and "CMS and schema" still guard `main`. When the limit hits, check the status description before reading the failure as the change's.
+
 ### 2026-12-14: One run in fifteen read a text LCP as a later paint
 
 CI's Lighthouse failed LCP on single runs of 2.5–3.0 s, with the FCP steady at about 0.82 s and nothing in the breakdown, requests or long tasks to explain it. Two CMS-only PRs stopped on it. Lighthouse 13.6 used the FCP's graph for a text LCP only when the trace's two timestamps were equal. Chrome sometimes stamps the FCP 1 µs early, and then the simulation counted every request that finished before the paint, which on localhost is all of them. The four slow runs among 60 were exactly the four with that gap. Moving one trace event by 1 µs reproduced 3004 ms, and Lighthouse 13.8 fixed it upstream. When one run of three jumps while its FCP holds, compare `observedFirstContentfulPaintTs` with `observedLargestContentfulPaintTs` and read the Lantern branch they select. Before working around a pinned tool, read its changelog since the pin.
