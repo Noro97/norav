@@ -3,7 +3,7 @@ import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { fail, notFound, ok } from '@/lib/http'
 import { findUsage } from '@/lib/content-references'
-import { purgeIfUnpublished } from '@/lib/media-retention'
+import { purgeOrRecord } from '@/lib/media-retention'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -42,7 +42,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   }
 
   await query(`update media set deleted_at = now() where id = $1`, [id])
-  const purged = await purgeIfUnpublished(media)
+  const purged = await purgeOrRecord(media, 'delete')
 
   await audit({
     actorId: auth.user.id,

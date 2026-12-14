@@ -12,6 +12,8 @@ export interface DriftPlace {
 /** A block, collection entry or search listing with places like that. */
 export interface DriftUnit {
   locale: Locale
+  /** `block:<id>`, `entry:<collection>:<id>` or `seo:<page slug>`: the same unit in any publication. */
+  key: string
   /** `page/block type`, `(collection)/slug` or `page/(search listing)`. */
   where: string
   places: DriftPlace[]
@@ -133,7 +135,7 @@ export function translationDrift(live: unknown, next: unknown): DriftUnit[] {
           translation !== english
         return behind ? [{ path, before: was, after: english, translation }] : []
       })
-      if (places.length > 0) found.push({ locale, where: unit.where, places })
+      if (places.length > 0) found.push({ locale, key, where: unit.where, places })
     }
     return found
   })

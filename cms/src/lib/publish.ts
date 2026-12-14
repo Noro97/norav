@@ -15,7 +15,7 @@ import {
   themeSchema,
   type SnapshotPage,
 } from '@norav/content-schema'
-import { query } from './db'
+import { query, queryOne, type Queries } from './db'
 import { withFigureSizes, type PixelSize } from './figure-sizes'
 import { resolveMediaRefs } from './media-refs'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
@@ -83,12 +83,16 @@ export function canonical(value: unknown): string {
   return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`).join(',')}}`
 }
 
-export async function buildPublication(): Promise<PublishResult> {
-  const pages = await query<{ id: string; slug: string; seo: Record<string, unknown> }>(
+/**
+ * `db` is the connection to read through: a publish passes its transaction, so
+ * the drafts it builds are the ones it checks and writes under the lock.
+ */
+export async function buildPublication(db: Queries = { query, queryOne }): Promise<PublishResult> {
+  const pages = await db.query<{ id: string; slug: string; seo: Record<string, unknown> }>(
     `select id, slug, seo from pages where status = 'published' order by slug`,
   )
 
-  const blocks = await query<BlockRow>(
+  const blocks = await db.query<BlockRow>(
     `select b.id, b.type, b.anchor_id, b.settings, p.slug as page_slug,
             coalesce(jsonb_object_agg(t.locale, t.content) filter (where t.locale is not null), '{}'::jsonb) as translations
        from blocks b
@@ -99,7 +103,7 @@ export async function buildPublication(): Promise<PublishResult> {
       order by p.slug, b.position`,
   )
 
-  const entries = await query<EntryRow>(
+  const entries = await db.query<EntryRow>(
     `select e.id, e.collection, e.slug, e.data,
             coalesce(jsonb_object_agg(t.locale, t.data) filter (where t.locale is not null), '{}'::jsonb) as translations
        from entries e
@@ -111,7 +115,7 @@ export async function buildPublication(): Promise<PublishResult> {
 
   // Content names library files by id; the site gets the URL each has now.
   // Only live rows: a reference to a deleted file is a hole, not a URL.
-  const media = await query<{ id: string; url: string; width: number | null; height: number | null }>(
+  const media = await db.query<{ id: string; url: string; width: number | null; height: number | null }>(
     `select id, url, width, height from media where deleted_at is null`,
   )
   const mediaUrls = new Map(media.map((row) => [row.id, row.url]))
@@ -139,7 +143,7 @@ export async function buildPublication(): Promise<PublishResult> {
 
   // Only posts whose date has come: a later date is how a post is scheduled,
   // and it goes out with the first publish after that moment.
-  const posts = await query<PostRow>(
+  const posts = await db.query<PostRow>(
     `select p.id, p.slug, p.published_at, p.cover, p.tags,
             coalesce(
               jsonb_object_agg(
@@ -155,7 +159,7 @@ export async function buildPublication(): Promise<PublishResult> {
       order by p.published_at desc`,
   )
 
-  const settingsRows = await query<{ key: string; value: unknown }>(`select key, value from settings`)
+  const settingsRows = await db.query<{ key: string; value: unknown }>(`select key, value from settings`)
   const settings = Object.fromEntries(
     settingsRows.map((row) => [
       row.key,

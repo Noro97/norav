@@ -15,6 +15,23 @@ interface Publication {
   checksum: string
   restoredFrom: number | null
   author: string | null
+  /** What the deploy hook answered after it. Null before the CMS kept that. */
+  deployHook: 'triggered' | 'failed' | 'not_configured' | null
+}
+
+/** The deploy hook's answer, as History shows it beside a version. */
+const DEPLOY_HOOK: Record<NonNullable<Publication['deployHook']>, { label: string; className: string; title: string }> = {
+  triggered: { label: 'site rebuilt', className: 'badge', title: 'The deploy hook started a rebuild of the site.' },
+  failed: {
+    label: 'rebuild failed',
+    className: 'badge badge-danger',
+    title: 'The deploy hook answered with an error or not at all. The site caught up at its next deploy.',
+  },
+  not_configured: {
+    label: 'no deploy hook',
+    className: 'badge badge-warn',
+    title: 'No deploy hook was set, so the site caught up at its next deploy.',
+  },
 }
 
 type Drafts = 'match' | 'differ' | 'blocked'
@@ -99,6 +116,14 @@ export function HistoryScreen() {
                     )}
                     {publication.restoredFrom !== null && (
                       <span className="badge">restore of v{publication.restoredFrom}</span>
+                    )}
+                    {publication.deployHook && (
+                      <span
+                        className={DEPLOY_HOOK[publication.deployHook].className}
+                        title={DEPLOY_HOOK[publication.deployHook].title}
+                      >
+                        {DEPLOY_HOOK[publication.deployHook].label}
+                      </span>
                     )}
                   </div>
                   <p className="m-0 muted" style={{ fontSize: '0.9375rem' }}>

@@ -282,6 +282,73 @@
     color: var(--color-tertiary-fg);
   }
 
+  /* ===== Publish checks =====
+     The content budget per language, and translations behind English. */
+  .budget {
+    display: grid;
+    gap: 10px;
+  }
+  .budget-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 16px;
+  }
+  .budget-bar {
+    display: grid;
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+  .budget-track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent);
+  }
+  .budget-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-secondary-500);
+    transform: scaleX(var(--share));
+    transform-origin: left;
+  }
+  .budget-bar[data-level='warn'] .budget-fill {
+    background: var(--color-status-warning);
+  }
+  .budget-bar[data-level='over'] .budget-fill {
+    background: var(--color-status-danger);
+  }
+  .translation-warnings > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .translation-warnings > summary::-webkit-details-marker {
+    display: none;
+  }
+  .translation-warnings[open] > summary {
+    margin-bottom: 12px;
+  }
+  .translation-warnings > .changes {
+    margin-top: 12px;
+  }
+  @media (max-width: 599px) {
+    .budget {
+      gap: 22px;
+    }
+    .budget-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      row-gap: 12px;
+    }
+    .budget-row > .budget-bar:last-child {
+      grid-column: 2;
+    }
+  }
+
   /* ===== Media ===== */
   .media-grid {
     display: grid;

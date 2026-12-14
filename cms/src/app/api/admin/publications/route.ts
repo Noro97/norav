@@ -2,6 +2,7 @@ import { query } from '@/lib/db'
 import { requireUser } from '@/lib/auth'
 import { ok } from '@/lib/http'
 import { buildPublication } from '@/lib/publish'
+import type { Rebuild } from '@/lib/publish-run'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,9 +26,10 @@ export async function GET(request: Request) {
     checksum: string
     restoredFrom: string | null
     author: string | null
+    deployHook: Rebuild | null
   }>(
     `select p.version::text, p.published_at as "publishedAt", p.note, p.checksum,
-            p.restored_from::text as "restoredFrom", u.email as author
+            p.restored_from::text as "restoredFrom", u.email as author, p.deploy_hook as "deployHook"
        from publications p
        left join admin_users u on u.id = p.author_id
       order by p.version desc

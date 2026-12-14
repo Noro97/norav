@@ -29,6 +29,7 @@ describe('translationDrift', () => {
     expect(translationDrift(live, next)).toEqual([
       {
         locale: 'ru',
+        key: 'block:b1',
         where: 'home/hero',
         places: [{ path: 'title', before: 'Old line', after: 'New line', translation: 'Старая строка' }],
       },

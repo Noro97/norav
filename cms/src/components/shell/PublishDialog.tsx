@@ -7,6 +7,13 @@ import { ChangeList, Skeleton } from '../ui/screen'
 import { fetchPublishPlan, publishNow, REBUILD_NOTE, type PublishResult } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
 import { dateTime, timeAgo } from '@/lib/format'
+import { useAdmin } from './admin-context'
+import { announcePublished } from '../admin/LiveStatus'
+import { BudgetMeter, TranslationWarnings } from '../admin/PublishChecks'
+
+/** What the dialog says when the save before the publish fails: the screen behind has the reason. */
+const PREPARE_FAILED =
+  'The post couldn’t be saved as published, so nothing was published. Close this to see why on the post’s screen, then publish again.'
 
 /**
  * The one way the site changes: what publishing would put live, shown before
@@ -32,6 +39,7 @@ export function PublishDialog({
   const [replaceRestore, setReplaceRestore] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<PublishResult | null>(null)
+  const { go } = useAdmin()
 
   useEffect(() => {
     let cancelled = false
@@ -48,14 +56,26 @@ export function PublishDialog({
   async function publish() {
     setBusy(true)
     setResult(null)
-    if (prepare && !(await prepare())) {
-      setBusy(false)
-      return
+    if (prepare) {
+      const saved = await prepare().catch((error: unknown) => (error instanceof Error ? error.message : false))
+      if (saved !== true) {
+        setBusy(false)
+        setResult({
+          ok: false,
+          code: 'failed',
+          message: PREPARE_FAILED,
+          details: typeof saved === 'string' && saved ? [saved] : undefined,
+        })
+        return
+      }
     }
     const outcome = await publishNow({ note, replaceRestore })
     setBusy(false)
     setResult(outcome)
-    if (outcome.ok) onPublished()
+    if (outcome.ok) {
+      onPublished()
+      if (!outcome.unchanged) announcePublished()
+    }
   }
 
   if (result?.ok) {
@@ -129,7 +149,8 @@ export function PublishDialog({
 
       {plan && plan.problems.length > 0 && (
         <Notice kind="err" details={plan.problems.map((problem) => `${problem.path} — ${problem.message}`)}>
-          Some content is incomplete, and would put a broken page on the site. Fix these, save, and publish again.
+          This publish is held back: it would put a broken page on the site, or go past its size limit. Fix these, save,
+          and publish again.
         </Notice>
       )}
 
@@ -150,35 +171,46 @@ export function PublishDialog({
         </Notice>
       )}
 
-      {plan && plan.problems.length === 0 && (
-        <>
-          {plan.unchanged ? (
-            <p className="muted m-0">
-              {prepare
-                ? 'Everything else already matches the live site.'
-                : `Nothing to publish. The drafts match version ${plan.live?.version ?? ''} exactly.`}
-            </p>
-          ) : (
-            <section className="grid gap-3" aria-label="What changes">
-              <h3 className="label-mono m-0">What changes</h3>
-              <ChangeList areas={plan.areas} firstPublish={!plan.live} />
-            </section>
-          )}
+      {plan &&
+        plan.problems.length === 0 &&
+        (plan.unchanged ? (
+          <p className="muted m-0">
+            {prepare
+              ? 'Everything else already matches the live site.'
+              : `Nothing to publish. The drafts match version ${plan.live?.version ?? ''} exactly.`}
+          </p>
+        ) : (
+          <section className="grid gap-3" aria-label="What changes">
+            <h3 className="label-mono m-0">What changes</h3>
+            <ChangeList areas={plan.areas} firstPublish={!plan.live} />
+          </section>
+        ))}
 
-          {!nothingToDo && (
-            <label className="field">
-              <span className="field-label">Note</span>
-              <input
-                className="input"
-                value={note}
-                maxLength={200}
-                placeholder="What this version is, for History. Optional."
-                onChange={(event) => setNote(event.target.value)}
-                disabled={busy}
-              />
-            </label>
-          )}
-        </>
+      {plan && !plan.unchanged && (
+        <TranslationWarnings
+          warnings={plan.translations}
+          liveVersion={plan.live?.version ?? null}
+          onOpen={(view) => {
+            onClose()
+            go(view)
+          }}
+        />
+      )}
+
+      {plan?.budget && !plan.unchanged && <BudgetMeter budget={plan.budget} />}
+
+      {plan && plan.problems.length === 0 && !nothingToDo && (
+        <label className="field">
+          <span className="field-label">Note</span>
+          <input
+            className="input"
+            value={note}
+            maxLength={200}
+            placeholder="What this version is, for History. Optional."
+            onChange={(event) => setNote(event.target.value)}
+            disabled={busy}
+          />
+        </label>
       )}
     </Dialog>
   )

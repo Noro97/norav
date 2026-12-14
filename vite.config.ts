@@ -1,8 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { CHUNK_GRAPH, chunkPrefix, describeChunks, moduleName } from './scripts/chunk-graph.mjs'
+import { CONTENT_VERSION_FILE, contentVersion } from './scripts/content-version.mjs'
 import { inlineStylesheet } from './scripts/inline-stylesheet.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
 import { profilePlugin } from './vite-profile-plugin'
@@ -55,6 +56,31 @@ function inlineStylesheetPlugin(): Plugin {
 }
 
 /**
+ * Puts /content-version.json beside the pages: the version and checksum of the snapshot
+ * this build bakes, which the CMS reads from the live site to tell whether a publish has
+ * reached its first paint yet (scripts/content-version.mjs). Served in development too,
+ * from the committed snapshot.
+ */
+function contentVersionPlugin(): Plugin {
+  const body = () =>
+    `${JSON.stringify(contentVersion(JSON.parse(readFileSync(path.join(__dirname, 'src/content/snapshot.en.json'), 'utf8'))))}\n`
+  return {
+    name: 'norav:content-version',
+    apply: (_config, env) => !env.isSsrBuild,
+    configureServer(server) {
+      server.middlewares.use(`/${CONTENT_VERSION_FILE}`, (_request, response) => {
+        response.setHeader('Content-Type', 'application/json')
+        response.setHeader('Cache-Control', 'no-store')
+        response.end(body())
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: CONTENT_VERSION_FILE, source: body() })
+    },
+  }
+}
+
+/**
  * Writes every module of every chunk to node_modules/.cache/chunks.json, for
  * scripts/check-chunks.mjs. The browser build only: the server build's chunks never
  * reach a reader.
@@ -87,6 +113,7 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
     preloadSnapshotPlugin(),
     inlineStylesheetPlugin(),
     chunkGraphPlugin(),
+    contentVersionPlugin(),
   ],
   resolve: {
     alias: [

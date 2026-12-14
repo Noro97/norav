@@ -7,6 +7,7 @@ import { problemLines } from '@/lib/form-errors'
 import { Dialog } from '../ui/Dialog'
 import { FeedbackNotice, Notice, type Feedback } from '../ui/feedback'
 import { ChangeList, Skeleton } from '../ui/screen'
+import { announcePublished } from '../admin/LiveStatus'
 
 interface Plan {
   version: number
@@ -70,6 +71,7 @@ export function RestoreDialog({
       await onRestored(`The site already shows version ${version}’s content. Nothing was published.`)
       return
     }
+    announcePublished()
     const rebuild = REBUILD_NOTE[body.data.rebuild as keyof typeof REBUILD_NOTE] ?? ''
     await onRestored(`Version ${version} is live again, as version ${body.data.version}. ${rebuild}`.trim())
   }

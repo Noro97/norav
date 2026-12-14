@@ -19,6 +19,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { CONTENT_BUDGET } from '../packages/content-schema/src/content-budget.ts'
 import { isDisabled } from './inline-stylesheet.mjs'
 
 /**
@@ -43,15 +44,9 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * raw and 103.0 KB gzip.
  *
  * `content` is one locale's snapshot, which is all a page loads, checked for English on
- * `/` and for Russian on `/ru`. Version 32 was 43.0 KB raw and 14.1 KB gzip, under a
- * limit of 64 and 20. Russian (S12) is the larger: Cyrillic takes two bytes a letter in
- * UTF-8, and version 34 is 70.2 KB raw and 22.7 KB gzip in Russian, 54.8 and 18.7 in
- * English. The limit rose to 76 and 25, the same headroom as before. Past it, a post's
- * body should load with its page rather than with every page.
- *
- * Raised to 92 KB raw and 28.5 KB gzip on 2026-12-14 (S33): the owner asked for fuller
- * pages, and version 47 adds 17 sections in both languages. Russian is 86.1 KB raw and
- * 26.0 KB gzip, English 67.0 and 21.5; the limit keeps about the same headroom again.
+ * `/` and for Russian on `/ru`. Its limit lives in packages/content-schema/src/content-budget.ts,
+ * with its history, because the CMS's publish dialog measures the next publication against
+ * the same numbers. Raise it there.
  *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
@@ -64,7 +59,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
 export const LIMITS = {
   js: { raw: 322_500, gzip: 104_600 },
   css: { raw: 127_000, gzip: 17_500 },
-  content: { raw: 92_000, gzip: 28_500 },
+  content: CONTENT_BUDGET,
 }
 
 const KINDS = ['js', 'css', 'content']
@@ -219,7 +214,7 @@ function main() {
     for (const { kind, measure, size, limit } of over) {
       console.error(`[size] ${kind} ${measure} is ${size} bytes, past its limit of ${limit}.`)
     }
-    console.error('[size] Load it later, or raise the limit in scripts/check-bundle-size.mjs and say why in the PR.')
+    console.error('[size] Load it later, or raise the limit and say why in the PR: scripts/check-bundle-size.mjs for code and styles, packages/content-schema/src/content-budget.ts for content.')
     process.exit(1)
   }
 }

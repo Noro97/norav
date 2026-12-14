@@ -2807,6 +2807,41 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0056: a publication keeps its deploy hook's result
+// ---------------------------------------------------------------------------
+{
+  const { rows: [{ unknown }] } = await db.query(
+    `select count(*)::int as unknown from publications where deploy_hook is null`,
+  )
+  const { rows: [{ total }] } = await db.query(`select count(*)::int as total from publications`)
+  check('a publication from before keeps no deploy hook result', unknown === total && total > 0, `${unknown} of ${total}`)
+
+  const { rows: [row] } = await db.query(
+    `insert into publications (payload, locales, checksum)
+     values ('{"pages":[]}'::jsonb, array['en'], 'sha256:deploy-hook')
+     returning version`,
+  )
+  const outcomes = []
+  for (const outcome of ['triggered', 'failed', 'not_configured']) {
+    const { rows: [updated] } = await db.query(
+      `update publications set deploy_hook = $2 where version = $1 returning deploy_hook`,
+      [row.version, outcome],
+    )
+    outcomes.push(updated.deploy_hook)
+  }
+  check(
+    'a publication records whether its deploy hook was triggered, failed or not configured',
+    outcomes.join(',') === 'triggered,failed,not_configured',
+    outcomes.join(','),
+  )
+  await expectError(
+    'a deploy hook result is one of the three',
+    () => db.query(`update publications set deploy_hook = 'maybe' where version = $1`, [row.version]),
+    /check constraint/,
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
