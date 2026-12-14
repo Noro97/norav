@@ -6,10 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 /** A case-study figure's size, from the media library to the published snapshot. */
 const pg = vi.hoisted(() => ({ db: null as PGlite | null }))
 
-vi.mock('@/lib/db', () => {
-  const query = async (sql: string, params?: unknown[]) => (await pg.db!.query(sql, params)).rows
-  return { query, queryOne: async (sql: string, params?: unknown[]) => (await query(sql, params))[0] }
-})
+vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => pg.db!))
 
 const MIGRATIONS = join(process.cwd(), '..', 'db', 'migrations')
 const { buildPublication } = await import('../publish')

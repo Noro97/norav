@@ -9,12 +9,22 @@ import { join } from 'node:path'
  * database under `cms/.pglite`, applying `db/migrations` on first boot. Same
  * SQL, same placeholders, no Docker and no cloud account to get started.
  */
-interface QueryResult<T> {
-  rows: T[]
+type Run = (sql: string, params?: unknown[]) => Promise<unknown[]>
+
+/** What code queries through: the shared connection, or one transaction's. */
+export interface Queries {
+  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>
+  queryOne<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T | undefined>
 }
 
-interface Db {
-  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<QueryResult<T>>
+export interface Db {
+  run: Run
+  /**
+   * Runs `fn` in one transaction: committed when it resolves, rolled back when
+   * it throws. Every statement inside must go through `tx`. On PGlite a plain
+   * `query` waits for the transaction to end, so calling one inside deadlocks.
+   */
+  transaction<T>(fn: (tx: Queries) => Promise<T>): Promise<T>
   /**
    * Flush and release the connection. PGlite writes its data directory here —
    * a process that exits without calling this can leave the directory in a
@@ -23,19 +33,55 @@ interface Db {
   close(): Promise<void>
 }
 
+function queriesOver(run: Run): Queries {
+  return {
+    query: async <T>(sql: string, params?: unknown[]) => (await run(sql, params)) as T[],
+    queryOne: async <T>(sql: string, params?: unknown[]) => ((await run(sql, params)) as T[])[0],
+  }
+}
+
 const MIGRATIONS_DIR = join(process.cwd(), '..', 'db', 'migrations')
 
 async function createPgClient(connectionString: string): Promise<Db> {
   const { default: pg } = await import('pg')
   const pool = new pg.Pool({ connectionString, max: 5 })
   return {
-    async query(sql, params) {
-      const result = await pool.query(sql, params as unknown[])
-      return { rows: result.rows }
+    run: async (sql, params) => (await pool.query(sql, params)).rows,
+    async transaction(fn) {
+      // A transaction lives on one connection, so it takes one from the pool
+      // for its whole length rather than letting each statement pick its own.
+      const client = await pool.connect()
+      let broken: Error | undefined
+      try {
+        await client.query('begin')
+        const result = await fn(queriesOver(async (sql, params) => (await client.query(sql, params)).rows))
+        await client.query('commit')
+        return result
+      } catch (error) {
+        await client.query('rollback').catch((rollbackError: Error) => {
+          broken = rollbackError
+        })
+        throw error
+      } finally {
+        // A connection that couldn't roll back is in an unknown state: drop it.
+        client.release(broken)
+      }
     },
     async close() {
       await pool.end()
     },
+  }
+}
+
+type Pglite = import('@electric-sql/pglite').PGlite
+
+/** The query surface over one PGlite: the embedded database, and the in-memory one tests run on. */
+export function pgliteDb(db: Pick<Pglite, 'query' | 'transaction' | 'close'>): Db {
+  return {
+    run: async (sql, params) => (await db.query(sql, params)).rows,
+    transaction: (fn) =>
+      db.transaction((tx) => fn(queriesOver(async (sql, params) => (await tx.query(sql, params)).rows))),
+    close: () => db.close(),
   }
 }
 
@@ -65,15 +111,7 @@ async function createPgliteClient(): Promise<Db> {
     console.log(`[db] applied ${file}`)
   }
 
-  return {
-    async query(sql, params) {
-      const result = await db.query(sql, params as unknown[])
-      return { rows: result.rows as never[] }
-    },
-    async close() {
-      await db.close()
-    },
-  }
+  return pgliteDb(db)
 }
 
 // Next.js reloads modules on every edit in dev; without a global the PGlite
@@ -108,8 +146,20 @@ export async function query<T = Record<string, unknown>>(
   params?: unknown[],
 ): Promise<T[]> {
   const db = await getDb()
-  const result = await db.query<T>(sql, params)
-  return result.rows
+  return (await db.run(sql, params)) as T[]
+}
+
+/**
+ * Runs `fn` in one transaction, on `pg` and on the embedded PGlite alike:
+ * committed when it resolves, rolled back when it throws, which rethrows.
+ *
+ * Query only through `tx` inside it. A call to the module's own `query` there
+ * runs outside the transaction on `pg`, and deadlocks on PGlite, whose plain
+ * queries wait for the open transaction to finish.
+ */
+export async function withTransaction<T>(fn: (tx: Queries) => Promise<T>): Promise<T> {
+  const db = await getDb()
+  return db.transaction(fn)
 }
 
 /**

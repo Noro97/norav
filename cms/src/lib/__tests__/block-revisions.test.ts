@@ -7,10 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 const pg = vi.hoisted(() => ({ db: null as PGlite | null }))
 const requireUser = vi.hoisted(() => vi.fn())
 
-vi.mock('@/lib/db', () => {
-  const query = async (sql: string, params?: unknown[]) => (await pg.db!.query(sql, params)).rows
-  return { query, queryOne: async (sql: string, params?: unknown[]) => (await query(sql, params))[0] }
-})
+vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => pg.db!))
 vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 
 const MIGRATIONS = join(process.cwd(), '..', 'db', 'migrations')
