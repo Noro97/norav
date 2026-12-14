@@ -37,7 +37,7 @@ function fromParent(data: unknown, origin = CMS, source: unknown = parent) {
   })
 }
 
-const hello = { channel: PREVIEW_CHANNEL, type: 'hello', labels: { hero: 'Hero' }, editable: true, selected: null }
+const hello = { channel: PREVIEW_CHANNEL, type: 'hello', labels: { hero: 'Hero' }, editable: true, selected: null, scale: 1 }
 const lastShown = () => (setSnapshots.mock.calls[setSnapshots.mock.calls.length - 1]?.[0] as Record<string, Snapshot> | undefined)?.en
 
 function mount() {
@@ -154,6 +154,18 @@ describe('the framed preview', () => {
     const outside = new MouseEvent('click', { bubbles: true, cancelable: true })
     header.dispatchEvent(outside)
     expect(outside.defaultPrevented).toBe(true)
+  })
+
+  it('draws the outlines as much larger as the CMS shrinks the frame, so they keep their size on screen', async () => {
+    mount()
+    await screen.findByText(/DRAFT PREVIEW/)
+    fromParent({ ...hello, selected: 'b1', scale: 0.5 })
+    const width = () => [...document.querySelectorAll<HTMLElement>('div[aria-hidden="true"]')].map((mark) => mark.style.outlineOffset)
+    await waitFor(() => expect(width()).toEqual(['-2px', '-4px']))
+    fromParent({ channel: PREVIEW_CHANNEL, type: 'scale', scale: 0.25 })
+    expect(width()).toEqual(['-4px', '-8px'])
+    fromParent({ channel: PREVIEW_CHANNEL, type: 'scale', scale: 'huge' })
+    expect(width()).toEqual(['-1px', '-2px'])
   })
 
   it('tells the CMS when the draft is refused', async () => {

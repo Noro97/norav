@@ -34,21 +34,27 @@ export function typesReading(key: string): string[] {
     .map((definition) => definition.type)
 }
 
+/** A page, and the section on it the preview scrolls to. */
+export interface PanelPlace {
+  slug: string
+  block: string | null
+}
+
 /**
- * The page that shows a collection's rows: one of its own before the home
- * page and the chrome, which may list only a few (the home page's three
- * roles). A collection nothing lists, such as the menu in the header, opens
- * the home page.
+ * The page that shows a collection's rows, and the section that lists them:
+ * a page of its own before the home page and the chrome, which may list only
+ * a few (the home page's three roles). A collection nothing lists, such as the
+ * menu in the header, opens the home page at the top.
  */
-export async function collectionPage(key: string): Promise<string> {
+export async function collectionPage(key: string): Promise<PanelPlace> {
   const types = typesReading(key)
-  if (types.length === 0) return ROOT_SLUG
-  const row = await queryOne<{ slug: string }>(
-    `select p.slug from blocks b join pages p on p.id = b.page_id
+  if (types.length === 0) return { slug: ROOT_SLUG, block: null }
+  const row = await queryOne<{ slug: string; block: string }>(
+    `select p.slug, b.id as block from blocks b join pages p on p.id = b.page_id
       where b.deleted_at is null and b.type = any($1::text[])
       order by p.slug in ($2, $3), p.status <> 'published', p.slug, b.position
       limit 1`,
     [types, ROOT_SLUG, SITE_SLUG],
   )
-  return row?.slug ?? ROOT_SLUG
+  return row ?? { slug: ROOT_SLUG, block: null }
 }

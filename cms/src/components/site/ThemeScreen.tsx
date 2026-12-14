@@ -137,9 +137,9 @@ export function ThemeScreen() {
           {!theme ? (
             !loadError && <Skeleton lines={2} />
           ) : (
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               {conflict?.kind === 'reloaded' && (
-                <div className="lg:col-span-2">
+                <div className="@3xl:col-span-2">
                   <ConflictPanel
                     lines={conflictLines}
                     onUse={setting.bringBackMine}

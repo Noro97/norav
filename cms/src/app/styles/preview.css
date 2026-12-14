@@ -11,8 +11,15 @@
   /* The form keeps 420 px whatever width was remembered (PreviewSplit.tsx says the same). */
   grid-template-columns: minmax(0, 1fr) 0 min(var(--preview-width), calc(100% - 420px));
 }
+/* The work's own width, not the window's, decides its columns: the preview takes a share of it. */
 .preview-split-main {
   min-width: 0;
+  container: work / inline-size;
+}
+@container work (max-width: 760px) {
+  .posts-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .preview-split[data-dragging] {
   cursor: col-resize;
@@ -93,6 +100,21 @@
 }
 .preview-status[data-status='live'] {
   color: var(--color-tertiary-fg);
+}
+/* A phone has room for the controls, not the words: the dot stays, the words stay for screen readers. */
+@media (max-width: 479px) {
+  .preview-toolbar {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .preview-status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .preview-refusal {
   display: grid;

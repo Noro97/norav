@@ -70,11 +70,29 @@ describe('the panel’s key', () => {
     expect((await scopeOf())?.scope).toBeNull()
   })
 
-  it('opens the page that lists a collection, and the home page for one nothing lists', async () => {
+  it('opens the page that lists a collection at the section listing it, and the home page for one nothing lists', async () => {
     expect(typesReading('experience')).toContain('experience')
     expect(typesReading('navigation')).toEqual([])
-    await call.mint({ panel: true, collection: 'navigation' })
+    const menu = await call.mint({ panel: true, collection: 'navigation' })
     expect((await scopeOf())?.scope).toBe('home')
+    expect(menu.body.data.focus).toBeNull()
+
+    const page = async (slug: string) =>
+      (
+        await sql<{ id: string }>(
+          `insert into pages (slug, status) values ($1, 'published') on conflict (slug) do update set slug = excluded.slug returning id`,
+          [slug],
+        )
+      )[0]!
+    const home = await page('home')
+    const career = await page('experience')
+    await sql(`insert into blocks (page_id, type, position) values ($1, 'experience', 1)`, [home.id])
+    const [listing] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position) values ($1, 'experience', 2) returning id`,
+      [career.id],
+    )
+    const rows = await call.mint({ panel: true, collection: 'experience' })
+    expect(rows.body.data).toMatchObject({ scope: 'experience', path: '/experience', focus: listing!.id })
   })
 
   it('renews while the panel is open, for the person who opened it only, and is refused by the site once revoked', async () => {

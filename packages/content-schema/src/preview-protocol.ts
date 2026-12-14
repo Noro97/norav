@@ -36,8 +36,12 @@ export type AdminMessageBody =
       labels: Record<string, string>
       /** Whether a click picks a section (the page editor) or does nothing (every other screen). */
       editable: boolean
+      /** The section open in the form, or the one that lists a collection's rows. */
       selected: string | null
+      scale: number
     }
+  /** How far the panel shrinks the frame to fit: the outlines keep their size on screen. */
+  | { type: 'scale'; scale: number }
   /** The admin's selected section, outlined and scrolled to. */
   | { type: 'select'; id: string | null }
   /** The section being typed in, or null once it matches what was saved. */

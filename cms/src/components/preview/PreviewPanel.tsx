@@ -57,11 +57,14 @@ function useStageSize() {
   return { stage, size }
 }
 
-export function PreviewPanel({ ask, editable = false, selected = null, patchFor, saved, locale: formLocale, onPick, onClose }: PreviewPanelProps) {
+export function PreviewPanel({ ask, editable = false, selected: open = null, patchFor, saved, locale: formLocale, onPick, onClose }: PreviewPanelProps) {
   const { definitions, locales, sourceLocale } = useAdmin()
   const [settings, update] = usePreviewSettings()
   const [attempt, setAttempt] = useState(0)
+  const [tabError, setTabError] = useState<string | null>(null)
   const { key, error } = usePreviewKey(ask, attempt)
+  // The section open in the form, or for a collection the one that lists its rows.
+  const selected = open ?? key?.focus ?? null
 
   // The form's language leads; the panel's own switch can look at the other one meanwhile.
   const [locale, setLocale] = useState<Locale>(formLocale ?? sourceLocale)
@@ -92,11 +95,15 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
     [site],
   )
 
+  const { stage, size } = useStageSize()
+  const width = DEVICE_WIDTHS[settings.device]
+  const scale = size.width > 0 ? Math.min(1, size.width / width) : 1
+
   const labels = useMemo(() => Object.fromEntries(definitions.map((definition) => [definition.type, definition.label])), [definitions])
-  const latest = useRef({ labels, editable, selected, onPick })
+  const latest = useRef({ labels, editable, selected, onPick, scale })
   useEffect(() => {
-    latest.current = { labels, editable, selected, onPick }
-  }, [labels, editable, selected, onPick])
+    latest.current = { labels, editable, selected, onPick, scale }
+  }, [labels, editable, selected, onPick, scale])
 
   useEffect(() => {
     if (!site) return
@@ -105,7 +112,7 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
       const message = event.data as SiteMessage
       const now = latest.current
       if (message.type === 'ready') {
-        send({ type: 'hello', labels: now.labels, editable: now.editable, selected: now.selected })
+        send({ type: 'hello', labels: now.labels, editable: now.editable, selected: now.selected, scale: now.scale })
       } else if (message.type === 'shown') {
         setShown(true)
         setRefusal(null)
@@ -147,9 +154,9 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
     if (shown) send({ type: 'select', id: selected })
   }, [selected, shown, send])
 
-  const { stage, size } = useStageSize()
-  const width = DEVICE_WIDTHS[settings.device]
-  const scale = size.width > 0 ? Math.min(1, size.width / width) : 1
+  useEffect(() => {
+    if (shown) send({ type: 'scale', scale })
+  }, [scale, shown, send])
   const status = error ? 'error' : refusal ? 'refused' : shown ? 'live' : 'loading'
   const statusText = { error: 'Not open', refused: 'Draft not drawn', live: 'Live draft', loading: 'Opening…' }[status]
   const address = key ? `${locale === sourceLocale ? '' : `/${locale}`}${key.path || '/'}` : ''
@@ -180,7 +187,7 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
         </div>
         <span className="preview-status" data-status={status} role="status">
           <span className={status === 'live' ? 'dot' : status === 'loading' ? 'dot dot-off' : 'dot dot-warn'} aria-hidden="true" />
-          {statusText}
+          <span className="preview-status-text">{statusText}</span>
         </span>
         <span className="flex-1" />
         <button
@@ -189,7 +196,7 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
           aria-label="Open the whole draft in a new tab"
           title="Open the whole draft in a new tab"
           disabled={!key}
-          onClick={() => void openPreview(key?.scope, locale)}
+          onClick={async () => setTabError(await openPreview(key?.scope, locale))}
         >
           <ExternalIcon />
         </button>
@@ -198,6 +205,11 @@ export function PreviewPanel({ ask, editable = false, selected = null, patchFor,
         </button>
       </div>
 
+      {tabError && (
+        <div className="preview-refusal" role="alert">
+          {tabError}
+        </div>
+      )}
       {refusal && (
         <div className="preview-refusal" role="alert">
           <strong>The preview can’t draw this draft yet.</strong> It shows the last one that worked. {refusal.message}

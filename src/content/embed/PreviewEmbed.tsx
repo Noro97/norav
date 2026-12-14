@@ -36,6 +36,11 @@ const READY_TIMES = 20
  */
 const CLEAR_GRACE = 400
 
+/** The panel's scale, from a message: anything odd draws the outlines at their own size. */
+function fitted(scale: unknown): number {
+  return typeof scale === 'number' && scale >= 0.1 && scale <= 1 ? scale : 1
+}
+
 export interface PreviewEmbedProps {
   setSnapshots: Dispatch<SetStateAction<Record<Locale, Snapshot>>>
   setPreview: Dispatch<SetStateAction<boolean>>
@@ -50,6 +55,7 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
   const [patch, setPatch] = useState<SectionPatch | null>(null)
   const [hello, setHello] = useState<Hello | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [scale, setScale] = useState(1)
   const [refusal, setRefusal] = useState<PreviewRefusal | null>(null)
 
   const post = useCallback(
@@ -94,6 +100,9 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
       if (message.type === 'hello') {
         setHello(message)
         setSelected(message.selected)
+        setScale(fitted(message.scale))
+      } else if (message.type === 'scale') {
+        setScale(fitted(message.scale))
       } else if (message.type === 'select') {
         setSelected(message.id)
       } else if (message.type === 'patch') {
@@ -178,7 +187,7 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
   return (
     <>
       <HiddenSections />
-      {hello.editable && <SectionOutlines labels={hello.labels} places={places} selected={selected} />}
+      <SectionOutlines labels={hello.labels} places={places} selected={selected} scale={scale} editable={hello.editable} />
     </>
   )
 }

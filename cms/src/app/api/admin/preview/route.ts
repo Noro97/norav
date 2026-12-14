@@ -25,7 +25,8 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as PreviewAsk | null
   const panel = body?.panel === true
-  const scope = !panel ? null : typeof body?.collection === 'string' ? await collectionPage(body.collection) : panelScope(body?.page)
+  const place = !panel ? null : typeof body?.collection === 'string' ? await collectionPage(body.collection) : { slug: panelScope(body?.page), block: null }
+  const scope = place?.slug ?? null
   const { token, expiresAt } = await createPreviewToken(auth.user.id, scope)
 
   await audit({
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
     url: `${site}${path}/#preview=${token}`,
     expiresAt: expiresAt.toISOString(),
     // The panel frames the page in either language, and renews the key by itself.
-    ...(panel ? { token, site, path, scope } : {}),
+    // For a collection, `focus` is the section listing its rows: the preview scrolls there.
+    ...(panel ? { token, site, path, scope, focus: place?.block ?? null } : {}),
   })
 }
 

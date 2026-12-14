@@ -23,6 +23,8 @@ export interface PreviewKey {
   path: string
   /** The page the key is scoped to, for the new tab's own key. */
   scope: string
+  /** The section a collection's rows are listed in, for the preview to scroll to; null for a page. */
+  focus: string | null
 }
 
 export const RENEW_EVERY = 4 * 60_000
@@ -32,7 +34,8 @@ async function mint(ask: PreviewAsk): Promise<PreviewKey | string> {
     const response = await apiFetch('/api/admin/preview', jsonInit('POST', { ...ask, panel: true }))
     const body = await response.json().catch(() => null)
     if (!response.ok) return body?.error?.message ?? 'The preview could not be opened.'
-    return { token: body.data.token, site: body.data.site, path: body.data.path, scope: body.data.scope }
+    const { token, site, path, scope, focus } = body.data
+    return { token, site, path, scope, focus: typeof focus === 'string' ? focus : null }
   } catch {
     return 'The server could not be reached.'
   }
