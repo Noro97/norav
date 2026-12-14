@@ -10,6 +10,8 @@ import { dateTime, timeAgo } from '@/lib/format'
 import { useAdmin } from './admin-context'
 import { announcePublished } from '../admin/LiveStatus'
 import { AltWarnings, BudgetMeter, TranslationWarnings } from '../admin/PublishChecks'
+import { ScheduleDialog } from '../admin/ScheduleDialog'
+import { useToast } from '../ui/toast'
 
 /** What the dialog says when the save before the publish fails: the screen behind has the reason. */
 const PREPARE_FAILED =
@@ -39,7 +41,9 @@ export function PublishDialog({
   const [replaceRestore, setReplaceRestore] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<PublishResult | null>(null)
+  const [scheduling, setScheduling] = useState(false)
   const { go } = useAdmin()
+  const toast = useToast()
 
   useEffect(() => {
     let cancelled = false
@@ -103,6 +107,18 @@ export function PublishDialog({
     )
   }
 
+  if (scheduling) {
+    return (
+      <ScheduleDialog
+        onClose={() => setScheduling(false)}
+        onDone={(message) => {
+          toast.show({ message, kind: 'ok' })
+          onClose()
+        }}
+      />
+    )
+  }
+
   const restore = plan?.live?.restoredFrom != null ? plan.live : null
   const nothingToDo = Boolean(plan?.unchanged && !prepare)
   const blocked =
@@ -123,6 +139,12 @@ export function PublishDialog({
       dirty={Boolean(note.trim())}
       footer={
         <>
+          {!prepare && plan?.live && (
+            <button type="button" className="btn btn-outline" onClick={() => setScheduling(true)} disabled={busy}>
+              Schedule…
+            </button>
+          )}
+          <span className="spacer" />
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
             Cancel
           </button>

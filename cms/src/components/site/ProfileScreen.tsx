@@ -10,6 +10,8 @@ import { useConfirm } from '../ui/confirm'
 import { BlockForm } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
+import { HistoryButton } from '../admin/HistoryDrawer'
+import { dateTime } from '@/lib/format'
 
 /**
  * The facts about the owner: title, years, employers, numbers. One `settings`
@@ -99,6 +101,20 @@ export function ProfileScreen() {
       <div className="screen" style={{ maxWidth: 880 }}>
         <ScreenHead
           title="Profile"
+          aside={
+            profile && (
+              <HistoryButton
+                target={{ type: 'settings', key: 'profile' }}
+                label="Profile"
+                current={profile}
+                disabled={busy}
+                onUse={(value, replacedAt) => {
+                  setProfile(value)
+                  setFeedback({ kind: 'warn', message: `The form holds the profile from before ${dateTime(replacedAt)}. Save to keep it.` })
+                }}
+              />
+            )
+          }
           lede={
             <>
               The facts the page metadata, the structured data and the terminal read. Change{' '}

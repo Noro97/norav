@@ -141,12 +141,14 @@ export async function recordPublication(
     note?: string
     actorId: string | null
     restoredFrom?: number
+    /** What a publish of some pages took. Left out for the whole site. */
+    scope?: { pages: string[]; posts: string[] }
   },
   db: Queries,
 ): Promise<{ version: number; publishedAt: string | undefined }> {
   const row = await db.queryOne<{ version: string; published_at: string }>(
-    `insert into publications (payload, locales, checksum, note, author_id, restored_from)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into publications (payload, locales, checksum, note, author_id, restored_from, scope)
+     values ($1, $2, $3, $4, $5, $6, $7)
      returning version::text, published_at`,
     [
       JSON.stringify(options.payload),
@@ -155,6 +157,7 @@ export async function recordPublication(
       options.note ?? null,
       options.actorId,
       options.restoredFrom ?? null,
+      options.scope ? JSON.stringify(options.scope) : null,
     ],
   )
 

@@ -8,9 +8,10 @@ import { SITE_SLUG } from './routing'
  * Renders a page's sections in the order the CMS published it. The chrome page,
  * `site`, is rendered by the app after every page, outside <main>.
  *
- * Hidden sections never reach the snapshot, so they cost nothing here — not
- * even a chunk request. An unknown type is skipped with a warning instead of
- * throwing, so a CMS that is ahead of this deployment degrades to missing a
+ * Hidden sections never reach the published snapshot, so they cost nothing
+ * here — not even a chunk request. A preview has them, marked
+ * `data-preview="hidden"`. An unknown type is skipped with a warning instead
+ * of throwing, so a CMS that is ahead of this deployment degrades to missing a
  * section rather than a blank page.
  */
 export function BlockRenderer({ slug }: { slug: string }) {
@@ -60,7 +61,7 @@ export function BlockRenderer({ slug }: { slug: string }) {
  // contact block is the heading of /contact and a section further down
  // the home page. The chrome page opens nothing.
  return (
-          <div key={block.id} className="contents" data-section={block.anchorId ?? undefined}>
+          <div key={block.id} className="contents" data-section={block.anchorId ?? undefined} data-preview={block.preview}>
             {/* A loader in the footer's grid would be a half-screen box at the bottom of the page. */}
             <Suspense fallback={chrome ? null : <SectionLoader />}>
               <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />

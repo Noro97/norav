@@ -9,6 +9,8 @@ import { useConfirm } from '../ui/confirm'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
+import { HistoryButton } from '../admin/HistoryDrawer'
+import { dateTime } from '@/lib/format'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const STEPS = [300, 400, 500, 600, 700] as const
@@ -113,7 +115,24 @@ export function ThemeScreen() {
         )}
       </ScreenBar>
       <div className="screen">
-        <ScreenHead title="Theme" lede="Three colours. Both scales, the surfaces and the text tones are derived from them." />
+        <ScreenHead
+          title="Theme"
+          lede="Three colours. Both scales, the surfaces and the text tones are derived from them."
+          aside={
+            theme && (
+              <HistoryButton
+                target={{ type: 'settings', key: 'theme' }}
+                label="Theme"
+                current={theme}
+                disabled={busy}
+                onUse={(value, replacedAt) => {
+                  setTheme(value)
+                  setFeedback({ kind: 'warn', message: `The form holds the theme from before ${dateTime(replacedAt)}. Save to keep it.` })
+                }}
+              />
+            )
+          }
+        />
         <FeedbackNotice feedback={feedback ?? loadError} />
         {conflict?.kind === 'refused' && (
           <ConflictNotice what="palette" busy={setting.reloading} onReload={() => void reload()} />

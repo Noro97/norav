@@ -19,6 +19,7 @@ import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/Confli
 import { MediaField } from '../form/MediaField'
 import { PostBodyEditor } from './PostBodyEditor'
 import { dateLabel, toDraft, toLocalInput, toPatch, type PostDraft } from './post-draft'
+import { PostHistory } from '../admin/PostHistory'
 
 type Busy = 'save' | 'create' | 'delete' | 'reload'
 
@@ -399,6 +400,17 @@ export function PostsScreen() {
                   <>
                     <span className={`badge ${draft.status === 'published' ? 'badge-live' : ''}`}>{draft.status}</span>
                     {post.publishedAt && <span className="label-mono">{dateLabel(post)}</span>}
+                    <PostHistory
+                      postId={post.id}
+                      draft={draft}
+                      disabled={busy !== null}
+                      onUse={(part, replacedAt) => {
+                        setDraft((current) => (current ? { ...current, ...part } : current))
+                        setDirty(true)
+                        setBodyKey((key) => key + 1)
+                        setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. Save to keep it.` })
+                      }}
+                    />
                   </>
                 }
               />
