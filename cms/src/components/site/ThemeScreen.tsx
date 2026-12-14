@@ -4,7 +4,10 @@ import { useCallback, useMemo, useState } from 'react'
 import { deriveThemeTokens, type Theme } from '@norav/content-schema'
 import { fixReason } from '@/lib/save-outcome'
 import { useAdmin } from '../shell/admin-context'
-import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, SaveState, type Feedback } from '../ui/feedback'
+import { ROOT_SLUG } from '@/lib/pages'
+import { PreviewToggle } from '../preview/PreviewSplit'
+import { ScreenPreview } from '../preview/ScreenPreview'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
 import { RecoveryBanner } from '../ui/kept-drafts'
@@ -87,102 +90,104 @@ export function ThemeScreen() {
 
   return (
     <>
-      <ScreenBar crumbs={['Site', 'Theme']}>
-        {theme && (
-          <>
-            <SaveState status={autosave.status} />
-            <PreviewButton />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={saveAll}
-              disabled={autosave.status.saving || !dirty}
-              title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
-            >
-              Save
-            </button>
-          </>
-        )}
-      </ScreenBar>
-      <div className="screen">
-        <ScreenHead
-          title="Theme"
-          lede="Three colours. Both scales, the surfaces and the text tones are derived from them. Edits save on their own and go live with the next publish."
-          aside={
-            theme && (
-              <HistoryButton
-                target={{ type: 'settings', key: 'theme' }}
-                label="Theme"
-                current={theme}
-                disabled={autosave.status.saving}
-                onUse={(value, replacedAt) => {
-                  setTheme(value)
-                  setFeedback({ kind: 'warn', message: `The form holds the theme from before ${dateTime(replacedAt)}. It saves on its own.` })
-                }}
-              />
-            )
-          }
-        />
-        {recovery && (
-          <RecoveryBanner drafts={recovery.drafts} what="the palette" onRestore={recovery.restore} onDiscard={recovery.discard} />
-        )}
-        <FeedbackNotice feedback={feedback ?? loadError} />
-        {conflict?.kind === 'refused' && (
-          <ConflictNotice what="palette" busy={setting.reloading} onReload={() => void reload()} />
-        )}
-        {!theme ? (
-          !loadError && <Skeleton lines={2} />
-        ) : (
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            {conflict?.kind === 'reloaded' && (
-              <div className="lg:col-span-2">
-                <ConflictPanel
-                  lines={conflictLines}
-                  onUse={setting.bringBackMine}
-                  onDismiss={() => void dismissConflict()}
+      <ScreenPreview ask={{ page: ROOT_SLUG }} saved={setting.saved}>
+        <ScreenBar crumbs={['Site', 'Theme']}>
+          {theme && (
+            <>
+              <SaveState status={autosave.status} />
+              <PreviewToggle />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={saveAll}
+                disabled={autosave.status.saving || !dirty}
+                title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
+              >
+                Save
+              </button>
+            </>
+          )}
+        </ScreenBar>
+        <div className="screen">
+          <ScreenHead
+            title="Theme"
+            lede="Three colours. Both scales, the surfaces and the text tones are derived from them. Edits save on their own and go live with the next publish."
+            aside={
+              theme && (
+                <HistoryButton
+                  target={{ type: 'settings', key: 'theme' }}
+                  label="Theme"
+                  current={theme}
+                  disabled={autosave.status.saving}
+                  onUse={(value, replacedAt) => {
+                    setTheme(value)
+                    setFeedback({ kind: 'warn', message: `The form holds the theme from before ${dateTime(replacedAt)}. It saves on its own.` })
+                  }}
                 />
-              </div>
-            )}
-            <Panel title="Colours">
-              {COLOURS.map(({ key, label, help }) => {
-                const value = String(theme[key] ?? '')
-                const bad = !HEX.test(value)
-                return (
-                  <div key={key} className="field">
-                    <label className="field-label" htmlFor={`colour-${key}`}>
-                      {label}
-                    </label>
-                    <div className="flex items-center gap-3">
-                      <span className="swatch-input" style={{ background: bad ? 'transparent' : value }}>
+              )
+            }
+          />
+          {recovery && (
+            <RecoveryBanner drafts={recovery.drafts} what="the palette" onRestore={recovery.restore} onDiscard={recovery.discard} />
+          )}
+          <FeedbackNotice feedback={feedback ?? loadError} />
+          {conflict?.kind === 'refused' && (
+            <ConflictNotice what="palette" busy={setting.reloading} onReload={() => void reload()} />
+          )}
+          {!theme ? (
+            !loadError && <Skeleton lines={2} />
+          ) : (
+            <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+              {conflict?.kind === 'reloaded' && (
+                <div className="@3xl:col-span-2">
+                  <ConflictPanel
+                    lines={conflictLines}
+                    onUse={setting.bringBackMine}
+                    onDismiss={() => void dismissConflict()}
+                  />
+                </div>
+              )}
+              <Panel title="Colours">
+                {COLOURS.map(({ key, label, help }) => {
+                  const value = String(theme[key] ?? '')
+                  const bad = !HEX.test(value)
+                  return (
+                    <div key={key} className="field">
+                      <label className="field-label" htmlFor={`colour-${key}`}>
+                        {label}
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <span className="swatch-input" style={{ background: bad ? 'transparent' : value }}>
+                          <input
+                            type="color"
+                            aria-label={`${label}: pick`}
+                            value={bad ? '#000000' : value.toLowerCase()}
+                            disabled={setting.reloading}
+                            onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value.toUpperCase() }))}
+                          />
+                        </span>
                         <input
-                          type="color"
-                          aria-label={`${label}: pick`}
-                          value={bad ? '#000000' : value.toLowerCase()}
+                          id={`colour-${key}`}
+                          className="input input-mono max-w-[10em]"
+                          value={value}
+                          spellCheck={false}
                           disabled={setting.reloading}
-                          onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value.toUpperCase() }))}
+                          aria-invalid={bad || undefined}
+                          onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value }))}
                         />
-                      </span>
-                      <input
-                        id={`colour-${key}`}
-                        className="input input-mono max-w-[10em]"
-                        value={value}
-                        spellCheck={false}
-                        disabled={setting.reloading}
-                        aria-invalid={bad || undefined}
-                        onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value }))}
-                      />
+                      </div>
+                      <p className={bad ? 'field-error' : 'field-help'}>
+                        {bad ? 'A six-digit hex colour, like #FF6A4D.' : help}
+                      </p>
                     </div>
-                    <p className={bad ? 'field-error' : 'field-help'}>
-                      {bad ? 'A six-digit hex colour, like #FF6A4D.' : help}
-                    </p>
-                  </div>
-                )
-              })}
-            </Panel>
-            {tokens && <ThemePreview tokens={tokens} />}
-          </div>
-        )}
-      </div>
+                  )
+                })}
+              </Panel>
+              {tokens && <ThemePreview tokens={tokens} />}
+            </div>
+          )}
+        </div>
+      </ScreenPreview>
     </>
   )
 }

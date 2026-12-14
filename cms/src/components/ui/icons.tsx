@@ -213,3 +213,27 @@ export const LogIcon = (p: IconProps) => (
     <circle cx="4.5" cy="18" r="1" />
   </Icon>
 )
+export const PhoneIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="7" y="3" width="10" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </Icon>
+)
+export const TabletIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4.5" y="3" width="15" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </Icon>
+)
+export const DesktopIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+    <path d="M9 20h6M12 16v4" />
+  </Icon>
+)
+export const SplitIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M13 4v16" />
+  </Icon>
+)

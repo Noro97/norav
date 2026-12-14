@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
-import { isLocale, SOURCE_LOCALE } from '@norav/content-schema'
+import { isLocale, SOURCE_LOCALE, type Snapshot } from '@norav/content-schema'
+import { queryOne } from '@/lib/db'
 import { withCors } from '@/lib/http'
 import { buildPublication } from '@/lib/publish'
-import { isPreviewTokenValid } from '@/lib/preview'
+import { readPreviewToken } from '@/lib/preview'
+import { scopeSnapshot } from '@/lib/preview-scope'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -14,13 +16,15 @@ export const dynamic = 'force-dynamic'
  * shows and what a publish would produce cannot drift. It adds what a publish
  * leaves out, each piece flagged, and leaves out any of those that is broken.
  * Never cached: a draft that is one edit old is the one thing a preview must
- * not show.
+ * not show. A key from the panel beside the editor shows its own page's draft
+ * and the published site around it (`scopeSnapshot`).
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const token = url.searchParams.get('token')
 
-  if (!(await isPreviewTokenValid(token))) {
+  const access = await readPreviewToken(token)
+  if (!access.valid) {
     return withCors(
       NextResponse.json(
         { error: { code: 'preview_expired', message: 'This preview link is no longer valid.' } },
@@ -60,12 +64,22 @@ export async function GET(request: Request) {
     )
   }
 
+  const draft = built.payload.locales[locale]
+  const snapshot = access.scope === null ? draft : scopeSnapshot(draft, await publishedSnapshot(locale), access.scope)
   return withCors(
-    NextResponse.json(built.payload.locales[locale], {
+    NextResponse.json(snapshot, {
       headers: { 'Cache-Control': 'no-store' },
     }),
     request,
   )
+}
+
+async function publishedSnapshot(locale: string): Promise<Snapshot | null> {
+  const row = await queryOne<{ snapshot: Snapshot | null }>(
+    `select payload->'locales'->$1 as snapshot from publications order by version desc limit 1`,
+    [locale],
+  )
+  return row?.snapshot ?? null
 }
 
 export async function OPTIONS(request: Request) {

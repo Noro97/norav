@@ -17,7 +17,7 @@ export function shortcutList(mod: string): ShortcutHelp[] {
     { keys: ['J'], label: 'Next section' },
     { keys: ['K'], label: 'Previous section' },
     { keys: ['A'], label: 'Add a section' },
-    { keys: ['P'], label: 'Preview the page' },
+    { keys: ['P'], label: 'Show or hide the preview beside the form' },
     { keys: ['Shift', 'P'], label: 'Publish' },
     { keys: ['Alt', '↑'], label: 'Move the focused section or row up' },
     { keys: ['Alt', '↓'], label: 'Move the focused section or row down' },

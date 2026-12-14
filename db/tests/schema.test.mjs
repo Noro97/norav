@@ -3056,6 +3056,26 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0060: a preview key can belong to one page
+// ---------------------------------------------------------------------------
+{
+  const { rows: [whole] } = await db.query(
+    `insert into preview_tokens (token_hash, expires_at) values ('a4-whole', now() + interval '30 minutes') returning scope`,
+  )
+  check('a key from the Preview button has no scope', whole.scope === null)
+  const { rows: [scoped] } = await db.query(
+    `insert into preview_tokens (token_hash, expires_at, scope) values ('a4-post', now() + interval '10 minutes', 'writing/first-post') returning scope`,
+  )
+  check('a panel key names the page it shows', scoped.scope === 'writing/first-post')
+  await expectError(
+    'a scope is a page address, nothing else',
+    () => db.query(`insert into preview_tokens (token_hash, expires_at, scope) values ('a4-bad', now(), '/Home?x=1')`),
+    /check constraint/,
+  )
+  await db.query(`delete from preview_tokens where token_hash in ('a4-whole', 'a4-post')`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

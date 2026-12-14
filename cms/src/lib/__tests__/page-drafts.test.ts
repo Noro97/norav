@@ -10,6 +10,7 @@ import {
   editDraft,
   isDirty,
   languageList,
+  previewPatch,
   markDirty,
   markSaved,
   mergeReloaded,
@@ -196,5 +197,32 @@ describe('neighbourOf', () => {
     expect(neighbourOf(['a', 'b', 'c'], 'c')).toBe('b')
     expect(neighbourOf(['a'], 'a')).toBe('')
     expect(neighbourOf(['a', 'b'], 'zz')).toBe('a')
+  })
+})
+
+describe('previewPatch', () => {
+  const form: FormField[] = [
+    { field: 'title', label: 'Title', control: 'text' },
+    { field: 'url', label: 'Address', control: 'link', localized: false },
+    { field: 'layout', label: 'Layout', control: 'select', source: 'settings' },
+  ]
+  const draft = {
+    content: { en: { title: 'Hello', url: '/new' }, ru: { title: '' } } as Record<'en' | 'ru', Record<string, unknown>>,
+    settings: { layout: 'cards' },
+  }
+  const values = (patch: ReturnType<typeof previewPatch>) => Object.fromEntries((patch?.content ?? []).map((leaf) => [leaf.path, leaf.value]))
+
+  it('draws the source text where a translation is empty and a field that is not translated, as the site does', () => {
+    expect(values(previewPatch('b1', form, draft, { own: false, locales: ['ru'] }, 'ru', 'en'))).toEqual({ title: 'Hello', url: '/new' })
+  })
+
+  it('shows an edit in the source language in the other language too', () => {
+    expect(values(previewPatch('b1', form, draft, { own: false, locales: ['en'] }, 'ru', 'en'))).toEqual({ title: 'Hello', url: '/new' })
+  })
+
+  it('sends nothing for a language whose text is saved, or with nothing unsaved', () => {
+    expect(previewPatch('b1', form, draft, { own: false, locales: ['ru'] }, 'en', 'en')).toBeNull()
+    expect(previewPatch('b1', form, draft, undefined, 'en', 'en')).toBeNull()
+    expect(previewPatch('b1', form, draft, { own: true, locales: [] }, 'en', 'en')?.settings).toEqual([{ path: 'layout', value: 'cards' }])
   })
 })

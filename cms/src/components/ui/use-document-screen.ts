@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react'
 import { useScreenCommands, useUnsaved, type ScreenCommands } from '../shell/admin-context'
 import type { Autosave } from './autosave'
-import { openPreview } from './feedback'
+import { togglePreview } from '../preview/preview-settings'
 import { useSaveShortcut } from './screen'
 
 /**
@@ -15,14 +15,12 @@ export function useDocumentScreen({
   autosave,
   dirty,
   held,
-  previewSlug,
   extra,
 }: {
   autosave: Autosave
   dirty: boolean
   /** Text kept beside the form after a reload: leaving would lose what wasn't brought back. */
   held: boolean
-  previewSlug?: string
   extra?: ScreenCommands
 }) {
   const { saveNow } = autosave
@@ -33,8 +31,8 @@ export function useDocumentScreen({
   useSaveShortcut(saveAll, true)
 
   const commands = useMemo(
-    () => ({ saveAll, preview: () => void openPreview(previewSlug), ...extra }),
-    [saveAll, previewSlug, extra],
+    () => ({ saveAll, preview: togglePreview, ...extra }),
+    [saveAll, extra],
   )
   useScreenCommands(commands)
   return saveAll

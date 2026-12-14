@@ -4,7 +4,10 @@ import { useCallback, useState } from 'react'
 import { PROFILE_FORM, setAtPath, SOURCE_LOCALE, type Profile } from '@norav/content-schema'
 import { fieldLabel } from '@/lib/draft-diff'
 import { useAdmin } from '../shell/admin-context'
-import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, SaveState, type Feedback } from '../ui/feedback'
+import { ROOT_SLUG } from '@/lib/pages'
+import { PreviewToggle } from '../preview/PreviewSplit'
+import { ScreenPreview } from '../preview/ScreenPreview'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
 import { RecoveryBanner } from '../ui/kept-drafts'
@@ -63,72 +66,74 @@ export function ProfileScreen() {
 
   return (
     <>
-      <ScreenBar crumbs={['Site', 'Profile']}>
-        {profile && (
-          <>
-            <SaveState status={autosave.status} />
-            <PreviewButton />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={saveAll}
-              disabled={autosave.status.saving || !dirty}
-              title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
-            >
-              Save
-            </button>
-          </>
-        )}
-      </ScreenBar>
-      <div className="screen" style={{ maxWidth: 880 }}>
-        <ScreenHead
-          title="Profile"
-          aside={
-            profile && (
-              <HistoryButton
-                target={{ type: 'settings', key: 'profile' }}
-                label="Profile"
-                current={profile}
-                disabled={autosave.status.saving}
-                onUse={(value, replacedAt) => {
-                  setProfile(value)
-                  setFeedback({ kind: 'warn', message: `The form holds the profile from before ${dateTime(replacedAt)}. It saves on its own.` })
-                }}
-              />
-            )
-          }
-          lede={
+      <ScreenPreview ask={{ page: ROOT_SLUG }} saved={setting.saved}>
+        <ScreenBar crumbs={['Site', 'Profile']}>
+          {profile && (
             <>
-              The facts the page metadata, the structured data and the terminal read. Change{' '}
-              <span className="mono">docs/plan/facts.md</span> first: it is the review record.
+              <SaveState status={autosave.status} />
+              <PreviewToggle />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={saveAll}
+                disabled={autosave.status.saving || !dirty}
+                title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
+              >
+                Save
+              </button>
             </>
-          }
-        />
-        {recovery && (
-          <RecoveryBanner drafts={recovery.drafts} what="the profile" onRestore={recovery.restore} onDiscard={recovery.discard} />
-        )}
-        <FeedbackNotice feedback={feedback ?? loadError} />
-        {conflict?.kind === 'refused' && (
-          <ConflictNotice what="profile" busy={setting.reloading} onReload={() => void reload()} />
-        )}
-        {conflict?.kind === 'reloaded' && (
-          <ConflictPanel lines={conflictLines} onUse={setting.bringBackMine} onDismiss={() => void dismissConflict()} />
-        )}
-        {!profile ? (
-          !loadError && <Skeleton lines={3} />
-        ) : (
-          <BlockForm
-            fields={PROFILE_FORM}
-            content={profile as unknown as Record<string, unknown>}
-            settings={{}}
-            errors={errors}
-            disabled={setting.reloading}
-            locale={SOURCE_LOCALE}
-            sourceLocale={SOURCE_LOCALE}
-            onChange={(_source, path, value) => setProfile((current) => setAtPath(current, path, value))}
+          )}
+        </ScreenBar>
+        <div className="screen" style={{ maxWidth: 880 }}>
+          <ScreenHead
+            title="Profile"
+            aside={
+              profile && (
+                <HistoryButton
+                  target={{ type: 'settings', key: 'profile' }}
+                  label="Profile"
+                  current={profile}
+                  disabled={autosave.status.saving}
+                  onUse={(value, replacedAt) => {
+                    setProfile(value)
+                    setFeedback({ kind: 'warn', message: `The form holds the profile from before ${dateTime(replacedAt)}. It saves on its own.` })
+                  }}
+                />
+              )
+            }
+            lede={
+              <>
+                The facts the page metadata, the structured data and the terminal read. Change{' '}
+                <span className="mono">docs/plan/facts.md</span> first: it is the review record.
+              </>
+            }
           />
-        )}
-      </div>
+          {recovery && (
+            <RecoveryBanner drafts={recovery.drafts} what="the profile" onRestore={recovery.restore} onDiscard={recovery.discard} />
+          )}
+          <FeedbackNotice feedback={feedback ?? loadError} />
+          {conflict?.kind === 'refused' && (
+            <ConflictNotice what="profile" busy={setting.reloading} onReload={() => void reload()} />
+          )}
+          {conflict?.kind === 'reloaded' && (
+            <ConflictPanel lines={conflictLines} onUse={setting.bringBackMine} onDismiss={() => void dismissConflict()} />
+          )}
+          {!profile ? (
+            !loadError && <Skeleton lines={3} />
+          ) : (
+            <BlockForm
+              fields={PROFILE_FORM}
+              content={profile as unknown as Record<string, unknown>}
+              settings={{}}
+              errors={errors}
+              disabled={setting.reloading}
+              locale={SOURCE_LOCALE}
+              sourceLocale={SOURCE_LOCALE}
+              onChange={(_source, path, value) => setProfile((current) => setAtPath(current, path, value))}
+            />
+          )}
+        </div>
+      </ScreenPreview>
     </>
   )
 }

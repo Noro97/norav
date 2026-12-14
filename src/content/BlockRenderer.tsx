@@ -15,7 +15,7 @@ import { SITE_SLUG } from './routing'
  * section rather than a blank page.
  */
 export function BlockRenderer({ slug }: { slug: string }) {
- const { snapshot } = useContent()
+ const { snapshot, isPreview } = useContent()
  const page = snapshot.pages.find((candidate) => candidate.slug === slug)
  // A slug the CMS has not published. The caller decides what that looks like;
  // rendering nothing here would be a blank page with a working header, which
@@ -61,7 +61,14 @@ export function BlockRenderer({ slug }: { slug: string }) {
  // contact block is the heading of /contact and a section further down
  // the home page. The chrome page opens nothing.
  return (
-          <div key={block.id} className="contents" data-section={block.anchorId ?? undefined} data-preview={block.preview}>
+          <div
+            key={block.id}
+            className="contents"
+            data-section={block.anchorId ?? undefined}
+            data-preview={block.preview}
+            // A preview names each section, for click-to-edit beside the CMS's editor.
+            data-block={isPreview ? block.id : undefined}
+          >
             {/* A loader in the footer's grid would be a half-screen box at the bottom of the page. */}
             <Suspense fallback={chrome ? null : <SectionLoader />}>
               <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />

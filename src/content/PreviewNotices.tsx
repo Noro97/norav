@@ -51,6 +51,11 @@ function flagsFor(snapshot: Snapshot, slug: string): string[] {
   return flags
 }
 
+/** The hidden sections' look on its own, for the preview beside the CMS's editor, which shows no badge. */
+export function HiddenSections() {
+  return <style>{HIDDEN_SECTIONS}</style>
+}
+
 function PreviewBadge({ snapshot }: { snapshot: Snapshot }) {
   const { slug } = readPath(useLocation().pathname)
   const flags = flagsFor(snapshot, slug)

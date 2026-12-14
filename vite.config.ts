@@ -97,6 +97,13 @@ function chunkGraphPlugin(): Plugin {
   }
 }
 
+/**
+ * Who may frame the site on this machine: itself, and the CMS's `dev:local` beside its
+ * editor. vercel.json says the same for production with https://cms.norav.dev, and
+ * never names localhost.
+ */
+const LOCAL_FRAMING = { 'Content-Security-Policy': "frame-ancestors 'self' http://localhost:3300" }
+
 export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
   // Load .env so ANTHROPIC_API_KEY is available in process.env for the dev plugin
   const env = loadEnv(mode, process.cwd(), '')
@@ -115,6 +122,8 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
     chunkGraphPlugin(),
     contentVersionPlugin(),
   ],
+  server: { headers: LOCAL_FRAMING },
+  preview: { headers: LOCAL_FRAMING },
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(__dirname, './src') },
