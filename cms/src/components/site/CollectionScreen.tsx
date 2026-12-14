@@ -12,6 +12,7 @@ import {
   mergeReloaded,
   replaceDraft,
   withFieldCopied,
+  withCopiedKept,
   withFieldEdited,
   withoutKey,
   withSourceCopied,
@@ -36,6 +37,9 @@ import { EntryTable } from './EntryTable'
 import { useEntrySaving, type EntryConflict } from './use-entry-saving'
 import { useEntryStructure, type EntryBusy } from './use-entry-structure'
 import { EntryHistory } from '../admin/EntryHistory'
+import { ReviewBar } from '../translations/ReviewBar'
+import { useSideBySide } from '../translations/side-by-side'
+import { useReview } from '../translations/use-review'
 import { PreviewToggle } from '../preview/PreviewSplit'
 import { ScreenPreview } from '../preview/ScreenPreview'
 import { togglePreview } from '../preview/preview-settings'
@@ -177,6 +181,24 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
   const mark = openId ? dirty[openId] : undefined
   const conflict = openId ? conflicts[openId] : undefined
   const translating = locale !== sourceLocale
+  const [sideBySide, setSideBySide] = useSideBySide()
+  const openStatus = open?.translations[locale]?.status
+  const review = useReview(open ? { type: 'entry', id: open.id } : null, locale, sourceLocale, `${open?.version}:${openStatus ?? ''}`)
+  const compared = translating && sideBySide
+
+  function markedReviewed(id: string, reviewed: Locale) {
+    updateEntries(
+      (all) =>
+        all?.map((entry) => {
+          const existing = entry.translations[reviewed]
+          if (entry.id !== id || !existing) return entry
+          return { ...entry, translations: { ...entry.translations, [reviewed]: { ...existing, status: 'ready' } } }
+        }) ?? all,
+    )
+    updateWork((current) => withCopiedKept(current, id, reviewed))
+    void refreshPlan()
+  }
+
   const localIssues = useMemo(
     () => (draft ? entryIssues(definition.key, draft.content[locale] ?? {}, draft.data) : {}),
     [definition.key, draft, locale],
@@ -392,6 +414,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
       {open && draft && (
         <Dialog
           drawer
+          wide={compared}
           title={titleOf(open.id)}
           subtitle={definition.label}
           onClose={() => setOpenId('')}
@@ -480,6 +503,18 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
               </Notice>
             )}
             <LocalePanel id={PANEL_ID} locale={locale} className="grid gap-5">
+              {translating && (
+                <ReviewBar
+                  state={review}
+                  locale={locale}
+                  sourceLocale={sourceLocale}
+                  sideBySide={sideBySide}
+                  onSideBySide={setSideBySide}
+                  busy={busy !== null}
+                  flush={saveBeforeLeaving}
+                  onReviewed={() => markedReviewed(open.id, locale)}
+                />
+              )}
               {conflict?.kind === 'reloaded' && (
                 <ConflictPanel
                   lines={conflictLines}
@@ -503,6 +538,14 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
                 onCopyFromSource={copyField}
                 copied={draft.copied?.[locale]}
                 revealPath={revealPath}
+                compare={
+                  compared
+                    ? {
+                        content: draft.content[sourceLocale] ?? {},
+                        base: review.review?.cell.state === 'stale' ? review.review.base : null,
+                      }
+                    : undefined
+                }
               />
             </LocalePanel>
           </div>

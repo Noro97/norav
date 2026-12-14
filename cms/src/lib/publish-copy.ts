@@ -2,6 +2,8 @@ import {
   getBlockDefinition,
   getCollectionDefinition,
   LOCALES,
+  pickLocalized,
+  SOURCE_LOCALE,
   type Locale,
   type Snapshot,
   type SnapshotBlock,
@@ -18,12 +20,14 @@ import {
   draftSeo,
   draftSetting,
   libraryIndex,
+  translationOverlay,
   type LibraryIndex,
 } from './publication-drafts'
 import { pageLabel } from './publish-pages'
 import { lockPublications } from './publish-run'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
 import { keepRevision } from './revisions'
+import { TRANSLATED_SETTINGS } from './translation-state'
 
 /**
  * Copies an old version's content back into the drafts: the whole site, one
@@ -414,6 +418,36 @@ async function copySettings(ctx: Context): Promise<void> {
       [key, JSON.stringify(value)],
     )
     ctx.report.settings += 1
+  }
+  await copySettingTranslations(ctx)
+}
+
+/**
+ * A translated setting's words in each language, where they differ from the
+ * source's: a version from before setting translations has none, and copying
+ * it clears them, so the copy publishes as that version did.
+ */
+async function copySettingTranslations(ctx: Context): Promise<void> {
+  for (const key of Object.keys(TRANSLATED_SETTINGS)) {
+    const source = ctx.docs.en.settings[key]
+    if (source === undefined) continue
+    for (const locale of LOCALES) {
+      if (locale === SOURCE_LOCALE) continue
+      const published = ctx.docs[locale]?.settings[key]
+      const words = translationOverlay(pickLocalized(TRANSLATED_SETTINGS[key] ?? [], published), source)
+      const previous = await ctx.tx.queryOne<{ value: unknown }>(
+        `select value from setting_translations where key = $1 and locale = $2`,
+        [key, locale],
+      )
+      await keep(ctx, { type: 'settings', key, locale }, previous?.value, words)
+      if (previous || Object.keys(words as Record<string, unknown>).length > 0) {
+        await ctx.tx.query(
+          `insert into setting_translations (key, locale, value) values ($1, $2, $3)
+           on conflict (key, locale) do update set value = excluded.value`,
+          [key, locale, JSON.stringify(words)],
+        )
+      }
+    }
   }
 }
 

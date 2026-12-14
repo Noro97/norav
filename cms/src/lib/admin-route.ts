@@ -16,6 +16,8 @@ export type WorkspaceView =
   | { kind: 'trash' }
   /** Every change ever made, newest first. */
   | { kind: 'audit' }
+  /** What each translation needs: missing, behind English or ready. */
+  | { kind: 'translations' }
   /** The password, two-factor sign-in and the open sessions. */
   | { kind: 'account' }
   /** An address the admin never wrote: said so, rather than quietly showing Pages. */
@@ -76,6 +78,7 @@ export function hashToView(hash: string): WorkspaceView | null {
     case 'trash':
     case 'audit':
     case 'account':
+    case 'translations':
       return tail ? null : { kind: head }
     default:
       return null

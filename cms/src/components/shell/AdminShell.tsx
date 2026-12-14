@@ -13,6 +13,7 @@ import {
   type Boot,
   type PageSummary,
   type PublishOptions,
+  revealScreen,
   type RevealTarget,
   type ScreenCommands,
 } from './admin-context'
@@ -43,7 +44,9 @@ import {
   TrashIcon,
   LogIcon,
   ShieldIcon,
+  TranslateIcon,
 } from '../ui/icons'
+import { useNeedsWork } from '../translations/use-needs-work'
 
 const LEAVE = {
   title: 'Leave with edits not saved?',
@@ -147,9 +150,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
 
   const reveal = useCallback(
     (target: RevealTarget) => {
-      const screen: WorkspaceView =
-        target.kind === 'section' ? { kind: 'page', slug: target.slug } : { kind: 'collection', key: target.collection }
-      void navigate(screen).then((moved) => {
+      void navigate(revealScreen(target)).then((moved) => {
         if (moved) setRevealing(target)
       })
     },
@@ -390,8 +391,10 @@ interface NavigationProps {
 
 function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
   const { view, go, collections, plan, planError, refreshPlan, openPublish, userEmail, environment, signOut } = useAdmin()
+  // Read again whenever the plan is: a save, a publish or coming back to the tab.
+  const needsWork = useNeedsWork(plan)
 
-  const item = (target: WorkspaceView, label: string, icon: ReactNode, current: boolean) => (
+  const item = (target: WorkspaceView, label: string, icon: ReactNode, current: boolean, extra?: ReactNode) => (
     <button
       key={label}
       type="button"
@@ -401,6 +404,7 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
     >
       {icon}
       <span className="row-name">{label}</span>
+      {extra}
     </button>
   )
 
@@ -432,6 +436,18 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
           ),
         )}
         {item({ kind: 'media' }, 'Media', <MediaIcon />, view.kind === 'media')}
+        {item(
+          { kind: 'translations' },
+          'Translations',
+          <TranslateIcon />,
+          view.kind === 'translations',
+          needsWork ? (
+            <span className="nav-count" title={`${needsWork} ${needsWork === 1 ? 'translation needs' : 'translations need'} work`}>
+              {needsWork}
+              <span className="sr-only">{needsWork === 1 ? ' needs work' : ' need work'}</span>
+            </span>
+          ) : null,
+        )}
       </div>
 
       <div className="nav-group">

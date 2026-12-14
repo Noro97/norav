@@ -3312,6 +3312,114 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0062: a translation remembers what it was reviewed against
+// ---------------------------------------------------------------------------
+{
+  // Every migration ran before these rows existed, so the backfill runs again over them.
+  const file = readFileSync(join(root, 'migrations', '0062_translations_remember_what_they_were_reviewed_against.sql'), 'utf8')
+  const backfill = file.slice(file.indexOf('-- A translation marked ready'))
+  const {
+    rows: [reviewPage],
+  } = await db.query(
+    `insert into pages (slug, status, seo)
+     values ('a5-reviews', 'published', '{"en":{"title":"Work"},"ru":{"title":"Работа"}}'::jsonb)
+     returning id, updated_at`,
+  )
+  const section = async (ruStatus) => {
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into blocks (page_id, type, position) values ($1, 'hero', $2) returning id`,
+      [reviewPage.id, ruStatus === 'ready' ? 1000 : 2000],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status)
+       values ($1, 'en', '{"title":"Hello"}', 'ready'), ($1, 'ru', '{"title":"Привет"}', $2)`,
+      [row.id, ruStatus],
+    )
+    return row.id
+  }
+  const ready = await section('ready')
+  const stale = await section('stale')
+  const {
+    rows: [post],
+  } = await db.query(`insert into posts (slug) values ('a5-post') returning id`)
+  await db.query(
+    `insert into post_translations (post_id, locale, title, body_html)
+     values ($1, 'en', 'A post', '<p>Body</p>'), ($1, 'ru', 'Пост', '<p>Текст</p>')`,
+    [post.id],
+  )
+
+  await db.exec(backfill)
+  const reviews = async () =>
+    (await db.query(`select unit_type, unit_id, locale, status, source, reviewed_at from translation_reviews`)).rows
+  const after = await reviews()
+  const find = (type, id) => after.find((row) => row.unit_type === type && row.unit_id === String(id))
+
+  check(
+    'a ready section is taken as reviewed against the English beside it',
+    find('block', ready)?.source?.title === 'Hello' && find('block', ready).status === null && find('block', ready).reviewed_at === null,
+  )
+  check('a stale section has no review to compare against', find('block', stale) === undefined)
+  check(
+    "a post's Russian is ready against its English copy",
+    find('post', post.id)?.status === 'ready' && find('post', post.id).source.title === 'A post' && find('post', post.id).source.bodyHtml === '<p>Body</p>',
+  )
+  check(
+    "a page's Russian search listing is ready against the English listing",
+    find('seo', reviewPage.id)?.status === 'ready' && find('seo', reviewPage.id).source.title === 'Work',
+  )
+  const {
+    rows: [pageAfter],
+  } = await db.query(`select updated_at from pages where id = $1`, [reviewPage.id])
+  check(
+    'filling it in moves no page, so nothing reads as edited since the publish',
+    String(pageAfter.updated_at) === String(reviewPage.updated_at),
+  )
+
+  await db.exec(backfill)
+  check('a second run changes nothing', JSON.stringify(await reviews()) === JSON.stringify(after))
+
+  await expectError(
+    'a section keeps its status on its translation, not here',
+    () => db.query(`insert into translation_reviews (unit_type, unit_id, locale, status) values ('block', 'x', 'ru', 'ready')`),
+    /translation_reviews_status_where_none_is_kept/,
+  )
+  await expectError(
+    'a post, a listing or a setting has its status here',
+    () => db.query(`insert into translation_reviews (unit_type, unit_id, locale) values ('setting', 'profile', 'ru')`),
+    /translation_reviews_status_where_none_is_kept/,
+  )
+
+  await db.query(`insert into settings (key, value) values ('a5-setting', '{"name":"Norayr"}') on conflict do nothing`)
+  await db.query(`insert into setting_translations (key, locale, value) values ('a5-setting', 'ru', '{"name":"Норайр"}')`)
+  const {
+    rows: [first],
+  } = await db.query(`select updated_at::text as version from setting_translations where key = 'a5-setting'`)
+  // PGlite's clock can read the same instant for two writes a millisecond apart; a person's two saves never are.
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  await db.query(`update setting_translations set value = '{"name":"Норайр А."}' where key = 'a5-setting'`)
+  const {
+    rows: [second],
+  } = await db.query(`select updated_at::text as version from setting_translations where key = 'a5-setting'`)
+  check("a setting's translation moves its own version on every write", first.version !== second.version)
+  await expectError(
+    'a setting translates only a setting that exists',
+    () => db.query(`insert into setting_translations (key, locale, value) values ('a5-nothing', 'ru', '{}')`),
+    /foreign key/,
+  )
+  await db.query(`delete from settings where key = 'a5-setting'`)
+  const {
+    rows: [{ left }],
+  } = await db.query(`select count(*)::int as left from setting_translations where key = 'a5-setting'`)
+  check("a setting's translations go with it", left === 0)
+
+  await db.query(`delete from translation_reviews where unit_id in ($1, $2, $3, $4)`, [ready, stale, post.id, reviewPage.id])
+  await db.query(`delete from posts where id = $1`, [post.id])
+  await db.query(`delete from pages where id = $1`, [reviewPage.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

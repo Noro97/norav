@@ -5,6 +5,7 @@ import {
   getBlockDefinition,
   LOCALES,
   mergeLocale,
+  pickLocalized,
   profileSchema,
   SOURCE_LOCALE,
   validateBlockContent,
@@ -21,6 +22,7 @@ import { withMediaDetails, type FileDetails } from './media-details'
 import { resolveMediaRefs } from './media-refs'
 import { missingReferenceMessage, referenceLookup, referencePaths, resolveReferences } from './reference-fields'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
+import { TRANSLATED_SETTINGS } from './translation-state'
 
 /**
  * Turns the working tables into one immutable document per locale.
@@ -277,6 +279,21 @@ export async function assemblePublication(
 
   problems.push(...profileProblems(settings.profile))
 
+  // A setting's translation overlays its words, as a section's does. With none,
+  // a language reads the source's, as every version before these did.
+  const settingTranslations = await db.query<{ key: string; locale: Locale; value: unknown }>(
+    `select key, locale, value from setting_translations where locale <> $1`,
+    [SOURCE_LOCALE],
+  )
+  const settingsIn = (locale: Locale): Record<string, unknown> => {
+    const overlays = settingTranslations.filter((row) => row.locale === locale && TRANSLATED_SETTINGS[row.key] && row.key in settings)
+    if (overlays.length === 0) return settings
+    const translated = { ...settings }
+    for (const row of overlays) translated[row.key] = mergeLocale(settings[row.key], pickLocalized(TRANSLATED_SETTINGS[row.key] ?? [], row.value))
+    problems.push(...profileProblems(translated.profile, locale))
+    return translated
+  }
+
   // The palette is two decisions in the database and a full set of CSS
   // variables on the page. Deriving here means the site writes what it is told
   // and never computes a colour — and a malformed theme falls back to the
@@ -437,7 +454,7 @@ export async function assemblePublication(
       publishedAt,
       checksum: '',
       locale,
-      settings,
+      settings: locale === SOURCE_LOCALE ? settings : settingsIn(locale),
       pages: pageDocs,
       collections,
     }
@@ -482,13 +499,13 @@ export function checksumOf(payload: PublicationPayload): string {
  * The site's metadata and the terminal read the profile as it's published, and have
  * nothing to fall back on, so a bad or missing one is refused like a broken block.
  */
-export function profileProblems(profile: unknown): PublishProblem[] {
+export function profileProblems(profile: unknown, locale: Locale = SOURCE_LOCALE): PublishProblem[] {
   const parsed = profileSchema.safeParse(profile)
   if (parsed.success) return []
   return parsed.error.issues.map((issue) => ({
     page: '(site settings)',
     block: 'profile',
-    locale: SOURCE_LOCALE,
+    locale,
     path: issue.path.join('.'),
     message: issue.message,
   }))

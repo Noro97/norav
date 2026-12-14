@@ -9,6 +9,7 @@ import {
   type Locale,
 } from '@norav/content-schema'
 import type { Queries } from './db'
+import { plainText } from './plain-text'
 import { likePrefix } from './duplicate'
 import { pagePath } from './pages'
 import { oneLine, sectionHeading } from './trash'
@@ -113,18 +114,7 @@ export function textLeaves(
   return leaves
 }
 
-export function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+export { plainText }
 
 /**
  * How well a text matches: the whole of it beats its start, a word's start

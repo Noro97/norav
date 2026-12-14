@@ -17,6 +17,7 @@ import { MissingScreen } from '@/components/shell/MissingScreen'
 import { TrashScreen } from '@/components/trash/TrashScreen'
 import { AccountScreen } from '@/components/admin/AccountScreen'
 import { AuditScreen } from '@/components/admin/AuditScreen'
+import { TranslationsScreen } from '@/components/translations/TranslationsScreen'
 
 /**
  * The admin is an API client, not a server-rendered page.
@@ -116,6 +117,8 @@ function Screen() {
       return <AuditScreen />
     case 'account':
       return <AccountScreen />
+    case 'translations':
+      return <TranslationsScreen />
     case 'media':
       return <MediaScreen />
     case 'collection': {

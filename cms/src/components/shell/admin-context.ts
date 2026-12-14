@@ -36,10 +36,32 @@ export interface PublishOptions {
   notice?: ReactNode
 }
 
-/** Where a search hit or the palette sends the editor: a section or a row, and a field in it. */
+/**
+ * Where a search hit, the palette or the Translations screen sends the editor:
+ * a section or a row and a field in it, a post, a page's search listing or
+ * the profile, in a language.
+ */
 export type RevealTarget =
   | { kind: 'section'; slug: string; id: string; locale?: Locale; field?: string }
   | { kind: 'row'; collection: string; id: string; locale?: Locale; field?: string }
+  | { kind: 'post'; id: string; locale?: Locale }
+  | { kind: 'seo'; slug: string; locale?: Locale }
+  | { kind: 'profile'; locale?: Locale }
+
+/** The screen a reveal opens. */
+export function revealScreen(target: RevealTarget): WorkspaceView {
+  switch (target.kind) {
+    case 'section':
+    case 'seo':
+      return { kind: 'page', slug: target.slug }
+    case 'row':
+      return { kind: 'collection', key: target.collection }
+    case 'post':
+      return { kind: 'posts', id: target.id }
+    case 'profile':
+      return { kind: 'profile' }
+  }
+}
 
 /**
  * What the screen on show can do from a key or the palette. Each screen

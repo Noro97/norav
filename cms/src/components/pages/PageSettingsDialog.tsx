@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { Locale } from '@norav/content-schema'
+import { LOCALES, type Locale } from '@norav/content-schema'
 import { ROOT_SLUG, SLUG } from '@/lib/pages'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import { sameValue } from '@/lib/draft-diff'
@@ -11,10 +11,12 @@ import { Notice } from '../ui/feedback'
 import { LocalePanel, LocaleSwitch } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
 import { TrashIcon } from '../ui/icons'
-import { MediaField } from '../form/MediaField'
 import { HistoryButton } from '../admin/HistoryDrawer'
+import { ReviewBar } from '../translations/ReviewBar'
+import { useSideBySide } from '../translations/side-by-side'
+import { useReview } from '../translations/use-review'
+import { ListingFields, type Listing, type ListingWords } from './ListingFields'
 
-type Listing = PageSummary['seo'][string]
 type Seo = PageSummary['seo']
 
 const SEO_PANEL_ID = 'page-seo-fields'
@@ -35,11 +37,14 @@ const STATUSES = [
  */
 export function PageSettingsDialog({
   page,
+  initialLocale,
   onClose,
   onSaved,
   onDeleted,
 }: {
   page: PageSummary
+  /** The listing's language to open on: the Translations screen asks for one. */
+  initialLocale?: Locale
   onClose: () => void
   onSaved: (slug: string) => void
   onDeleted: () => void
@@ -49,9 +54,16 @@ export function PageSettingsDialog({
   const [slug, setSlug] = useState(page.slug)
   const [status, setStatus] = useState(page.status)
   const [seo, setSeo] = useState<Seo>(page.seo ?? {})
-  const [locale, setLocale] = useState<Locale>(sourceLocale)
+  const [locale, setLocale] = useState<Locale>(initialLocale ?? sourceLocale)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Per language, the listing's fields holding text copied from the source: saved as behind it.
+  const [copied, setCopied] = useState<Partial<Record<Locale, ListingWords[]>>>({})
+  const [sideBySide, setSideBySide] = useSideBySide()
+  const translating = locale !== sourceLocale
+  // Read for the translation even while the source is on screen: its tab marks one behind.
+  const reviewLocale = translating ? locale : (locales.find((code) => code !== sourceLocale) ?? sourceLocale)
+  const review = useReview({ type: 'seo', id: page.id }, reviewLocale, sourceLocale, JSON.stringify(page.seo ?? {}))
 
   const isRoot = page.slug === ROOT_SLUG
   const slugValid = SLUG.test(slug)
@@ -62,11 +74,19 @@ export function PageSettingsDialog({
 
   function setField(field: keyof Listing, value: string) {
     setSeo((prev) => ({ ...prev, [locale]: { ...prev[locale], [field]: value } }))
+    setCopied((marks) => ({ ...marks, [locale]: (marks[locale] ?? []).filter((mark) => mark !== field) }))
   }
 
-  async function save() {
+  function copyField(field: ListingWords) {
+    setSeo((prev) => ({ ...prev, [locale]: { ...prev[locale], [field]: prev[sourceLocale]?.[field] ?? '' } }))
+    setCopied((marks) => ({ ...marks, [locale]: [...(marks[locale] ?? []).filter((mark) => mark !== field), field] }))
+  }
+
+  /** Sends the form; the page's address after, or null when it was refused. */
+  async function persist(): Promise<string | null> {
     setBusy(true)
     setError(null)
+    const seoCopied = LOCALES.filter((code) => code !== sourceLocale && (copied[code]?.length ?? 0) > 0)
     const { response, body } = await send(() =>
       apiFetch(
         `/api/admin/pages/${page.slug}`,
@@ -74,6 +94,7 @@ export function PageSettingsDialog({
           ...(slug !== page.slug ? { slug } : {}),
           ...(status !== page.status ? { status } : {}),
           seo,
+          ...(seoCopied.length > 0 ? { seoCopied } : {}),
         }),
       ),
     )
@@ -81,11 +102,23 @@ export function PageSettingsDialog({
     if (!response?.ok) {
       const fields: { path: string; message: string }[] = body?.error?.fields ?? []
       setError(fields.length > 0 ? fields.map((field) => field.message).join(' ') : (body?.error?.message ?? 'That did not work.'))
-      return
+      return null
     }
     await reloadPages()
     void refreshPlan()
-    onSaved(String((body?.data?.page as { slug?: string } | undefined)?.slug ?? slug))
+    return String((body?.data?.page as { slug?: string } | undefined)?.slug ?? slug)
+  }
+
+  async function save() {
+    const saved = await persist()
+    if (saved !== null) onSaved(saved)
+  }
+
+  /** Before marking reviewed: the listing as typed, saved where the dialog stays open. A new address waits for Save. */
+  async function saveForReview(): Promise<boolean> {
+    if (!dirty) return true
+    if (slug !== page.slug) return false
+    return (await persist()) !== null
   }
 
   async function remove() {
@@ -121,6 +154,7 @@ export function PageSettingsDialog({
   return (
     <Dialog
       drawer
+      wide={translating && sideBySide}
       title="Page settings"
       subtitle={<span className="mono">{pagePath(page.slug)}</span>}
       onClose={onClose}
@@ -219,59 +253,42 @@ export function PageSettingsDialog({
           <legend>Search and sharing</legend>
           <div className="flex items-center justify-between gap-3">
             <p className="field-help">What a search result and a link preview show, per language.</p>
-            <LocaleSwitch locales={locales} locale={locale} panelId={SEO_PANEL_ID} onChange={setLocale} />
+            <LocaleSwitch
+              locales={locales}
+              locale={locale}
+              panelId={SEO_PANEL_ID}
+              stale={(code) => code === reviewLocale && review.review?.cell.state === 'stale'}
+              onChange={setLocale}
+            />
           </div>
           <LocalePanel id={SEO_PANEL_ID} locale={locale} className="grid gap-[18px]">
-          <div className="field">
-            <label className="field-label" htmlFor="seo-title">
-              Title
-            </label>
-            <input
-              id="seo-title"
-              className="input"
-              placeholder="The first section’s own title if left empty"
-              value={listing.title ?? ''}
-              onChange={(event) => setField('title', event.target.value)}
-              disabled={busy}
-            />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="seo-description">
-              Description
-            </label>
-            <textarea
-              id="seo-description"
-              className="input"
-              rows={3}
-              value={listing.description ?? ''}
-              onChange={(event) => setField('description', event.target.value)}
-              disabled={busy}
-            />
-          </div>
-          <MediaField
-            id={`share-image-${locale}`}
-            label="Share image"
-            help="A PNG or JPEG, 1200 × 630. Empty uses the site’s card."
-            value={listing.ogImage ?? ''}
-            disabled={busy}
-            onChange={(value) => setField('ogImage', value)}
-          />
-          {listing.ogImage && (
-            <div className="field">
-              <label className="field-label" htmlFor="seo-image-alt">
-                What the image shows
-              </label>
-              <input
-                id="seo-image-alt"
-                className="input"
-                placeholder="The title above if left empty"
-                maxLength={200}
-                value={listing.ogImageAlt ?? ''}
-                onChange={(event) => setField('ogImageAlt', event.target.value)}
-                disabled={busy}
+            {translating && (
+              <ReviewBar
+                state={review}
+                locale={locale}
+                sourceLocale={sourceLocale}
+                sideBySide={sideBySide}
+                onSideBySide={setSideBySide}
+                busy={busy}
+                flush={saveForReview}
+                onReviewed={() => {
+                  setCopied((marks) => ({ ...marks, [locale]: [] }))
+                  void refreshPlan()
+                }}
               />
-            </div>
-          )}
+            )}
+            <ListingFields
+              locale={locale}
+              sourceLocale={sourceLocale}
+              listing={listing}
+              source={seo[sourceLocale] ?? {}}
+              base={review.review?.cell.state === 'stale' ? ((review.review.base as Listing | null) ?? null) : null}
+              sideBySide={sideBySide}
+              copied={copied[locale] ?? []}
+              busy={busy}
+              onField={setField}
+              onCopy={copyField}
+            />
           </LocalePanel>
         </fieldset>
 

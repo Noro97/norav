@@ -52,8 +52,14 @@ interface TranslationRow {
   status?: string
 }
 
-const SEARCH_LISTING = 'Search listing'
-const SEO_FIELDS = ['title', 'description', 'ogImageAlt']
+export const SEARCH_LISTING = 'Search listing'
+/** The words of a page's search listing; its picture is the same in every language. */
+export const SEO_FIELDS = ['title', 'description', 'ogImageAlt'] as const
+
+/** A search listing's words, the part a translator owns. */
+export function seoCopy(seo: Record<string, unknown> | undefined): Record<string, unknown> {
+  return Object.fromEntries(SEO_FIELDS.map((field) => [field, seo?.[field]]))
+}
 const ADDRESS = /^(https?:|mailto:|tel:|\/|#)/
 const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const WORD = /\p{L}{2,}/u
@@ -116,6 +122,11 @@ export function copyOf(fields: FormField[], content: unknown, prefix = ''): unkn
 
 function merge(target: unknown, extra: unknown): unknown {
   return leaves(extra).reduce((result, [path, value]) => setAtPath(result, path, value), target)
+}
+
+/** How many of English's fields hold words a translator would translate. */
+export function wordedFields(source: unknown): number {
+  return leaves(source).filter(([, english]) => isWords(english)).length
 }
 
 /** How many of English's worded fields the translation leaves empty. */
@@ -200,9 +211,7 @@ export async function translationWarnings(live: unknown, next: unknown): Promise
       }
 
       const english = page.seo?.[SOURCE_LOCALE]
-      const pick = (seo: Record<string, unknown> | undefined) =>
-        Object.fromEntries(SEO_FIELDS.map((field) => [field, seo?.[field]]))
-      const missing = english ? untranslatedFields(pick(english), pick(page.seo?.[locale])) : 0
+      const missing = english ? untranslatedFields(seoCopy(english), seoCopy(page.seo?.[locale])) : 0
       if (missing > 0) {
         note(`seo:${page.slug}`, locale, { area: { kind: 'page', slug: page.slug }, label: SEARCH_LISTING }).untranslated =
           missing

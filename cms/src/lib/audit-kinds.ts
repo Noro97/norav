@@ -11,7 +11,7 @@ export type AuditKind = (typeof AUDIT_KINDS)[number]
  * later under a known prefix is filed without touching this list.
  */
 export const KIND_PATTERNS: Record<AuditKind, string[]> = {
-  content: ['block.%', 'entry.%', 'page.%', 'post.%', 'settings.%', 'drafts.%', 'publication.copy', 'preview.%'],
+  content: ['block.%', 'entry.%', 'page.%', 'post.%', 'settings.%', 'drafts.%', 'publication.copy', 'preview.%', 'translation.%'],
   publish: ['publish', 'publish.%', 'publication.restore', 'schedule.%'],
   media: ['media.%'],
   auth: ['auth.%'],
@@ -55,6 +55,7 @@ const VERBS: Record<string, string> = {
   'post.update': 'Saved a post',
   'post.delete': 'Deleted a post',
   'settings.update': 'Saved settings',
+  'translation.review': 'Marked a translation reviewed',
   'drafts.discard': 'Discarded drafts',
   'publication.copy': 'Copied an old version into the drafts',
   'preview.create': 'Opened a preview',

@@ -237,3 +237,14 @@ export const SplitIcon = (p: IconProps) => (
     <path d="M13 4v16" />
   </Icon>
 )
+export const CheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+)
+export const TranslateIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 5h9M8.5 3v2M6 5c.6 3.2 2.6 5.8 5.5 7.2M11 5c-.6 3.6-3 6.6-6.5 8" />
+    <path d="M13 21l3.5-9 3.5 9M14.2 18h4.6" />
+  </Icon>
+)

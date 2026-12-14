@@ -10,8 +10,14 @@ import type { FormField } from './define-block'
  * palette does. The page shell, the JSON-LD, the terminal's prompt and its commands
  * read them from there.
  *
- * Not a page and not a block: nothing here has a place on a page, and a fact isn't
- * translated by being edited in another language.
+ * Not a page and not a block: nothing here has a place on a page. The words a
+ * reader sees (a title, a city, a role) have a Russian version, kept as a
+ * translation of this setting and published into the Russian snapshot's copy of
+ * it, so the site reads the profile of the language on the page with nothing to
+ * merge. A field marked `localized: false` (an address, a code, a product's or a
+ * company's name, a list of tools) is the same in every language. A version
+ * published before the translation existed carries the English in both, which is
+ * also what an untranslated field falls back to.
  *
  * `docs/plan/facts.md` stays as the review record. Change that first.
  */
@@ -74,6 +80,9 @@ const text = (field: string, label: string, help?: string): FormField => ({
   ...(help ? { help } : {}),
 })
 
+/** A value that reads the same in every language: edited in English only. */
+const shared = (field: FormField): FormField => ({ ...field, localized: false })
+
 /** The editor's form, rendered by the same component as a block's. */
 export const PROFILE_FORM: FormField[] = [
   text('name', 'Name'),
@@ -88,8 +97,8 @@ export const PROFILE_FORM: FormField[] = [
     fields: [
       text('city', 'City'),
       text('country', 'Country'),
-      text('countryCode', 'Country code', 'Two letters, for JSON-LD.'),
-      text('timezone', 'Time zone'),
+      shared(text('countryCode', 'Country code', 'Two letters, for JSON-LD.')),
+      shared(text('timezone', 'Time zone')),
       text('workMode', 'How you work'),
     ],
   },
@@ -100,16 +109,16 @@ export const PROFILE_FORM: FormField[] = [
     fields: [text('summary', 'Summary'), text('since', 'Since')],
   },
   text('availability', 'Availability'),
-  text('email', 'Email'),
+  shared(text('email', 'Email')),
   {
     field: 'links',
     control: 'group',
     label: 'Links',
     fields: [
-      text('site', 'Site'),
-      text('github', 'GitHub'),
-      text('linkedin', 'LinkedIn'),
-      text('telegram', 'Telegram', 'Optional. Leave empty and it is not shown.'),
+      shared(text('site', 'Site')),
+      shared(text('github', 'GitHub')),
+      shared(text('linkedin', 'LinkedIn')),
+      shared(text('telegram', 'Telegram', 'Optional. Leave empty and it is not shown.')),
     ],
   },
   {
@@ -133,7 +142,7 @@ export const PROFILE_FORM: FormField[] = [
     itemLabel: 'name',
     max: 20,
     help: 'Read by search engines, through JSON-LD.',
-    fields: [text('name', 'Topic')],
+    fields: [shared(text('name', 'Topic'))],
   },
   {
     field: 'roles',
@@ -144,7 +153,7 @@ export const PROFILE_FORM: FormField[] = [
     help: 'The record the terminal answers from. The career timeline keeps its own copy, in the Experience collection.',
     fields: [
       text('role', 'Role'),
-      text('company', 'Company'),
+      shared(text('company', 'Company')),
       text('dates', 'Dates'),
       text('type', 'Arrangement'),
       {
@@ -163,7 +172,7 @@ export const PROFILE_FORM: FormField[] = [
     label: 'Projects',
     itemLabel: 'name',
     max: 12,
-    fields: [text('name', 'Name'), { field: 'summary', control: 'textarea', label: 'Summary' }],
+    fields: [shared(text('name', 'Name')), { field: 'summary', control: 'textarea', label: 'Summary' }],
   },
   {
     field: 'skills',
@@ -171,6 +180,6 @@ export const PROFILE_FORM: FormField[] = [
     label: 'Skills',
     itemLabel: 'group',
     max: 8,
-    fields: [text('group', 'Group'), { field: 'items', control: 'textarea', label: 'Skills' }],
+    fields: [text('group', 'Group'), shared({ field: 'items', control: 'textarea', label: 'Skills' })],
   },
 ]

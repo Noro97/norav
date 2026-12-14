@@ -1,11 +1,14 @@
 import { z } from 'zod'
-import { query, queryOne } from '@/lib/db'
+import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
+import { query, queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, fail, invalid, notFound, ok } from '@/lib/http'
 import { ROOT_SLUG, SLUG } from '@/lib/pages'
 import { mediaRefId } from '@/lib/media-refs'
 import { keepRevision } from '@/lib/revisions'
+import { copyChanged } from '@/lib/translation-state'
+import { reviewStatuses, sourceChanged, translationSaved } from '@/lib/translation-review'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -91,6 +94,8 @@ const patchSchema = z
     status: z.enum(['draft', 'published', 'archived']).optional(),
     /** Per locale: { en: { title, description }, ru: {...} }. */
     seo: seoSchema.optional(),
+    /** Languages whose listing holds words copied from the source, not translated yet. */
+    seoCopied: z.array(z.enum(LOCALES)).max(LOCALES.length).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Nothing to change')
 
@@ -139,13 +144,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
     if (taken) return conflict(`A page at "${body.slug}" already exists.`)
   }
 
-  // One statement, because these two writes are one change. The menu names
-  // pages by slug — that is what makes renaming safe — so a rename whose
-  // repoint does not land leaves the menu pointing at a page that no longer
-  // answers, which is the exact failure this design exists to prevent. There is
-  // no transaction helper in lib/db, and a CTE needs none.
-  const updated = await queryOne<{ id: string; slug: string; status: string; seo: unknown }>(
-    `with renamed as (
+  // One statement for the rename and the menu, because those two writes are
+  // one change: the menu names pages by slug, so a rename whose repoint does
+  // not land leaves the menu pointing at a page that no longer answers. The
+  // revision and the listing's translations land in the same transaction.
+  const updated = await withTransaction(async (tx) => {
+    const locked = await tx.queryOne<PageRow>(`select id, slug, status, seo from pages where id = $1 for update`, [page.id])
+    if (!locked) return undefined
+    const row = await tx.queryOne<PageRow>(
+      `with renamed as (
        update pages
           set slug   = coalesce($2, slug),
               status = coalesce($3, status),
@@ -165,22 +172,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
         returning 1
      )
      select id, slug, status, seo from renamed`,
-    [
-      page.id,
-      body.slug ?? null,
-      body.status ?? null,
-      body.seo ? JSON.stringify(body.seo) : null,
-      path,
-    ],
-  )
-  if (updated) {
-    const state = (row: typeof page) => ({ slug: row.slug, status: row.status, seo: row.seo })
-    await keepRevision({ query, queryOne }, { type: 'page', id: page.id }, {
-      before: state(page),
-      after: state(updated),
-      authorId: auth.user.id,
-    })
-  }
+      [locked.id, body.slug ?? null, body.status ?? null, body.seo ? JSON.stringify(body.seo) : null, locked.slug],
+    )
+    if (!row) return undefined
+    const state = (page: PageRow) => ({ slug: page.slug, status: page.status, seo: page.seo })
+    await keepRevision(tx, { type: 'page', id: locked.id }, { before: state(locked), after: state(row), authorId: auth.user.id })
+    if (body.seo) await listingSaved(tx, locked.id, locked.seo, row.seo, body.seoCopied ?? [], auth.user.id)
+    return row
+  })
 
   await audit({
     actorId: auth.user.id,
@@ -192,6 +191,45 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
   })
 
   return ok({ page: updated })
+}
+
+type Listings = Partial<Record<Locale, Record<string, unknown>>>
+
+interface PageRow {
+  id: string
+  slug: string
+  status: string
+  seo: unknown
+}
+
+/**
+ * A search listing's translations after a save: new words in the source put
+ * them behind it, and a translation whose words changed is ready or stays
+ * behind, as a section's does (`translation-review.ts`).
+ */
+async function listingSaved(
+  tx: Queries,
+  pageId: string,
+  before: unknown,
+  after: unknown,
+  copied: readonly Locale[],
+  authorId: string,
+) {
+  const old = (before ?? {}) as Listings
+  const now = (after ?? {}) as Listings
+  const unit = { type: 'seo' as const, id: pageId }
+  // Read before the source's change below, so a translation sent with new source words is measured against them.
+  const statusBefore = await reviewStatuses(tx, unit)
+  if (copyChanged('seo', 'seo', old[SOURCE_LOCALE], now[SOURCE_LOCALE])) await sourceChanged(tx, unit)
+  for (const locale of LOCALES) {
+    if (locale === SOURCE_LOCALE || !copyChanged('seo', 'seo', old[locale], now[locale])) continue
+    await translationSaved(tx, unit, locale, {
+      copied: copied.includes(locale),
+      source: now[SOURCE_LOCALE] ?? {},
+      authorId,
+      statusBefore: statusBefore.get(locale) ?? null,
+    })
+  }
 }
 
 /**
@@ -254,6 +292,12 @@ export async function DELETE(request: Request, context: { params: Promise<{ slug
         where $2::boolean
           and collection = 'navigation' and data ->> 'page' = $3 and deleted_at is null
         returning 1
+     ), reviews as (
+       -- Reviews name the page's listing and its sections by id, with no key to cascade on.
+       delete from translation_reviews
+        where (unit_type = 'seo' and unit_id = $1::uuid::text)
+           or (unit_type = 'block' and unit_id in (select id::text from blocks where page_id = $1::uuid))
+       returning 1
      ), removed as (
        delete from pages where id = $1 returning 1
      )
