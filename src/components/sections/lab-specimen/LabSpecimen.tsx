@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { focusStyle } from '@/content/focus'
 import { Enhance } from '@/motion/Enhance'
 import { canRunHeavy } from '@/motion/canRunHeavy'
 import { SpecimenPoster } from './SpecimenPoster'
@@ -9,6 +10,8 @@ const loadSpecimen = () => import('@/gl/lab-specimen')
 export interface PlateImage {
   src: string
   caption: string
+  /** Where the plate's subject is, as an `object-position`, for the crop its box makes. */
+  focus?: string
 }
 
 /**
@@ -20,7 +23,7 @@ export interface PlateImage {
  * before, or a page without script, shows it at once. One that fails says so,
  * and the drawn poster comes back.
  */
-function Plate({ src, caption, onFail }: PlateImage & { onFail: (src: string) => void }) {
+function Plate({ src, caption, focus, onFail }: PlateImage & { onFail: (src: string) => void }) {
   const image = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
@@ -47,7 +50,7 @@ function Plate({ src, caption, onFail }: PlateImage & { onFail: (src: string) =>
 
   return (
     <figure className="lab-plate">
-      <img ref={image} src={src} alt="" width={1600} height={686} loading="lazy" decoding="async" />
+      <img ref={image} src={src} alt="" width={1600} height={686} loading="lazy" decoding="async" style={focusStyle(focus)} />
       <figcaption className="text-caption text-tertiary-ink/55">{caption}</figcaption>
     </figure>
   )

@@ -4,12 +4,13 @@ import type { CSSProperties } from 'react'
 import type { Locale } from '@norav/content-schema'
 import type { WorkspaceView } from '@/lib/admin-route'
 import type { ContentBudget, LocaleSize } from '@/lib/content-budget'
+import type { AltWarning } from '@/lib/media-alt'
 import type { TranslationWarning, WarningArea } from '@/lib/translation-warnings'
 
 /**
  * What the publish dialog checks besides the content itself: how close each
- * language's snapshot is to the site's size limit, and where a translation is
- * behind English.
+ * language's snapshot is to the site's size limit, where a translation is
+ * behind English, and which pictures nobody has described.
  */
 
 const LANGUAGE: Record<Locale, string> = { en: 'English', ru: 'Russian' }
@@ -156,6 +157,49 @@ export function TranslationWarnings({
                 </li>
               ))}
             </ul>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/** Pictures the publication shows with no alt text in a language, each a way to its file. */
+export function AltWarnings({
+  warnings,
+  onOpen,
+}: {
+  warnings: AltWarning[]
+  onOpen: (view: WorkspaceView) => void
+}) {
+  if (warnings.length === 0) return null
+  return (
+    <details className="translation-warnings" open={warnings.length <= 4}>
+      <summary>
+        <span className="label-mono">Alt text</span>
+        <span className="badge badge-warn">
+          {warnings.length} {warnings.length === 1 ? 'picture' : 'pictures'} undescribed
+        </span>
+      </summary>
+      <p className="field-help m-0">
+        Nothing says what these show, for someone who can’t see them: neither the content beside them nor the file in
+        the library. This doesn’t stop the publish.
+      </p>
+      <ul className="changes">
+        {warnings.map((warning) => (
+          <li key={warning.id} className="change-area">
+            <div className="change-head">
+              <strong className="text-tertiary-fg" style={{ fontSize: '0.875rem' }}>
+                {warning.name || 'Untitled file'}
+              </strong>
+              <span className="mono faint">{warning.locales.map((locale) => locale.toUpperCase()).join(' ')}</span>
+              <button type="button" className="row-link" onClick={() => onOpen({ kind: 'media', id: warning.id })}>
+                Describe
+              </button>
+            </div>
+            <p className="mono faint m-0" style={{ fontSize: '0.75rem' }}>
+              {warning.places.join(', ')}
+            </p>
           </li>
         ))}
       </ul>

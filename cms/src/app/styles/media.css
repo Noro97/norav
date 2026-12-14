@@ -1,0 +1,340 @@
+/* The library's own parts: the toolbar and the ticks of bulk work, the upload
+   queue, tags, and the focal point picker. Tiles and frames are in
+   surfaces.css, which the picker and fields share. */
+@layer components {
+  /* ===== The screen ===== */
+  .media-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .media-select {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .media-select .input {
+    width: auto;
+    max-width: 100%;
+    padding-right: 28px;
+  }
+  .media-tabs {
+    justify-self: start;
+  }
+
+  /* Ticks sit on the tile's corner while selecting; the tile itself is the
+     control, so the mark only shows its state. */
+  .media-cell {
+    position: relative;
+    min-width: 0;
+  }
+  .media-tile {
+    position: relative;
+  }
+  /* The file open in the drawer. */
+  .media-tile[aria-current='true'] {
+    border-color: var(--color-tertiary-ink);
+    box-shadow: 0 0 0 1px var(--color-tertiary-ink);
+  }
+  .media-check {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid color-mix(in srgb, var(--color-tertiary-ink) 45%, transparent);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-tertiary-bg) 88%, transparent);
+    color: var(--color-tertiary-bg);
+    transition:
+      background-color var(--motion-duration-quick) ease,
+      border-color var(--motion-duration-quick) ease;
+  }
+  .media-check[data-ticked] {
+    border-color: var(--color-tertiary-ink);
+    background: var(--color-tertiary-ink);
+  }
+  .media-grid[data-selecting] .media-tile[aria-pressed='true'] .media-frame {
+    opacity: 0.86;
+  }
+  .media-kind {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-tertiary-bg) 86%, transparent);
+    color: var(--color-tertiary-fg);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* A picture nobody has described yet. */
+  .media-flag {
+    padding: 0 5px;
+    border: 1px solid color-mix(in srgb, var(--color-status-warning) 45%, transparent);
+    border-radius: var(--radius-sm);
+    color: var(--color-status-warning);
+    font-size: 0.625rem;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  /* What to do with the ticked files. It rides the bottom of the screen
+     while the grid scrolls under it. */
+  .bulk-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: min(760px, calc(100% - 32px));
+    margin: -72px auto 24px;
+    padding: 10px 10px 10px 16px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-card);
+    box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--color-tertiary-shade) 60%, transparent);
+  }
+
+  /* ===== Uploads ===== */
+  .upload-queue {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-card);
+  }
+  .upload-queue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
+  }
+  .upload-list {
+    display: grid;
+    gap: 10px;
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .upload-row {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: 0.875rem;
+  }
+  .upload-track {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--hairline);
+  }
+  .upload-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-tertiary-ink);
+    transform: scaleX(var(--share, 0));
+    transform-origin: left;
+    transition: transform var(--motion-duration-base) var(--motion-easing-arrive);
+  }
+  .upload-row[data-status='done'] .upload-fill {
+    background: var(--color-secondary-500);
+  }
+  .upload-row[data-status='failed'] .upload-fill {
+    background: var(--color-status-danger);
+  }
+
+  /* ===== Tags ===== */
+  .tag-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-tertiary-bg);
+    transition: border-color var(--motion-duration-quick) ease;
+  }
+  .tag-input:focus-within {
+    border-color: var(--color-tertiary-ink);
+  }
+  .tag-input[data-disabled] {
+    opacity: 0.6;
+  }
+  .tag-input-field {
+    flex: 1 1 96px;
+    min-width: 96px;
+    height: 26px;
+    padding: 0 4px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-tertiary-fg);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 5%, transparent);
+    color: var(--color-tertiary-fg);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .tag-chip button {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-tertiary-muted);
+    cursor: pointer;
+  }
+  .tag-chip button:hover {
+    background: color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent);
+    color: var(--color-tertiary-fg);
+  }
+  /* A tag the bulk dialog can take off: pressed means it goes. */
+  .tag-toggle {
+    padding-right: 10px;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .tag-toggle[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--color-status-danger) 50%, transparent);
+    background: color-mix(in srgb, var(--color-status-danger) 10%, transparent);
+    text-decoration: line-through;
+  }
+
+  /* ===== Focal point ===== */
+  .focal-frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--checker);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+  .focal-frame:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+  .focal-frame[aria-disabled] {
+    cursor: default;
+  }
+  .focal-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: 340px;
+    pointer-events: none;
+  }
+  .focal-mark {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.55),
+      inset 0 0 0 1px rgb(0 0 0 / 0.35);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition:
+      left var(--motion-duration-instant) linear,
+      top var(--motion-duration-instant) linear;
+  }
+  .focal-mark[data-set='false'] {
+    border-style: dashed;
+    opacity: 0.7;
+  }
+  .focal-crops {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .focal-crops li {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .focal-crop {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-sm);
+    background: var(--checker);
+  }
+  .focal-crop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ===== The drawer ===== */
+  .media-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .only-narrow {
+    display: none;
+  }
+
+  @media (max-width: 599px) {
+    .hide-narrow {
+      display: none;
+    }
+    .only-narrow {
+      display: inline;
+    }
+    .media-toolbar > label:first-child {
+      flex-basis: 100%;
+    }
+    /* At 375 px the count, "Tick all", three actions and close fit one row only at this gap. */
+    .bulk-bar {
+      width: calc(100% - 24px);
+      bottom: 12px;
+      padding-left: 12px;
+      gap: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .upload-fill,
+    .focal-mark {
+      transition: none;
+    }
+  }
+}

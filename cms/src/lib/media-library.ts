@@ -1,7 +1,8 @@
 import { extname } from 'node:path'
-import { query, queryOne } from './db'
+import { errorMessage, recordQuietFailure } from './audit'
+import { queryOne, withTransaction } from './db'
 import { repointReferences } from './content-references'
-import { purgeOrRecord } from './media-retention'
+import { getStorage } from './storage'
 import { inspectSvg } from './svg'
 
 /**
@@ -17,6 +18,8 @@ export interface StoredUpload {
   bytes: number
 }
 
+const LIVE_FILE_COLUMNS = `url, storage_key, mime, width, height, size_bytes::text, alt, caption, name, source, licence, tags`
+
 export interface LiveFile {
   url: string
   storage_key: string
@@ -25,6 +28,11 @@ export interface LiveFile {
   height: number | null
   size_bytes: string | null
   alt: Record<string, string>
+  caption: Record<string, string>
+  name: string
+  source: string
+  licence: string
+  tags: string[]
 }
 
 /**
@@ -55,24 +63,24 @@ export async function inspectFile(
   }
 }
 
-/** A readable default for the alt text: the file's name without its extension. */
-function basename(name: string): string {
-  return name.slice(0, name.length - extname(name).length).replace(/[-_]+/g, ' ').trim()
+/** A readable name for a new file: the one it was uploaded under, without its extension or dashes. */
+export function displayName(name: string): string {
+  return name
+    .slice(0, name.length - extname(name).length)
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .slice(0, 200)
 }
 
+/**
+ * A new file has a name and no alt text: a file name says nothing about what
+ * a picture shows, and an empty alt is what makes the library ask for one.
+ */
 export async function addFile(upload: StoredUpload, name: string): Promise<string | undefined> {
   const created = await queryOne<{ id: string }>(
-    `insert into media (storage_key, url, mime, width, height, size_bytes, alt)
+    `insert into media (storage_key, url, mime, width, height, size_bytes, name)
      values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-    [
-      upload.key,
-      upload.url,
-      upload.mime,
-      upload.width,
-      upload.height,
-      upload.bytes,
-      JSON.stringify({ en: basename(name) }),
-    ],
+    [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, displayName(name)],
   )
   return created?.id
 }
@@ -80,12 +88,27 @@ export async function addFile(upload: StoredUpload, name: string): Promise<strin
 export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
   return (
     (await queryOne<LiveFile>(
-      `select url, storage_key, mime, width, height, size_bytes::text, alt
-         from media where id = $1 and deleted_at is null`,
+      `select ${LIVE_FILE_COLUMNS} from media where id = $1 and deleted_at is null`,
       [id],
     )) ?? undefined
   )
 }
+
+/**
+ * Takes away the bytes a refused replace stored. A failure is recorded rather
+ * than thrown: the refusal is still the answer, and the bytes are only spare.
+ */
+export async function removeUnused(key: string): Promise<void> {
+  try {
+    await getStorage().remove(key)
+  } catch (error) {
+    console.warn('[media] could not remove the upload a refused replace left', key, error)
+    await recordQuietFailure('media.purge.failed', { storageKey: key, during: 'replace', error: errorMessage(error) })
+  }
+}
+
+/** Why a replace was refused, in words for the admin. */
+export type SwapRefusal = { code: 'not_found' | 'poster_in_use'; message: string }
 
 /**
  * Swap the bytes behind a library entry, and carry every reference across.
@@ -95,40 +118,69 @@ export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
  * to tell whether you got them all. This keeps the entry and repoints the
  * content in the same request, so a replacement is either complete or refused.
  *
+ * The entry is read and locked inside the transaction, so two replaces at once
+ * queue rather than each carrying the content from bytes the other retired.
+ * A picture some video shows as its poster stays a picture.
+ *
  * Returns how many places in the content now point at the new file.
  */
-export async function swapFile(id: string, existing: LiveFile, upload: StoredUpload): Promise<number> {
-  await query(
-    `update media set storage_key = $1, url = $2, mime = $3, width = $4, height = $5, size_bytes = $6
-      where id = $7`,
-    [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, id],
-  )
+export async function swapFile(id: string, upload: StoredUpload): Promise<{ repointed: number } | SwapRefusal> {
+  return withTransaction(async (tx) => {
+    const existing = await tx.queryOne<LiveFile>(`select ${LIVE_FILE_COLUMNS} from media where id = $1 and deleted_at is null for update`, [id])
+    if (!existing) return { code: 'not_found', message: 'That file is not in the library.' }
+    if (!upload.mime.startsWith('image/')) {
+      const video = await tx.queryOne<{ name: string }>(
+        `select coalesce(nullif(name, ''), regexp_replace(url, '^.*/', '')) as name
+           from media where poster_id = $1 and deleted_at is null limit 1`,
+        [id],
+      )
+      if (video) {
+        return {
+          code: 'poster_in_use',
+          message: `This picture is the poster of ${video.name}. Replace it with another picture, or choose a different poster there first.`,
+        }
+      }
+    }
 
-  const repointed = await repointReferences(existing.url, upload.url)
+    // A focal point was chosen on the old picture, and a new one may frame its
+    // subject anywhere, so it starts again from the centre. Only a video has a poster.
+    await tx.query(
+      `update media set storage_key = $1, url = $2, mime = $3, width = $4, height = $5, size_bytes = $6,
+                        focal_x = null, focal_y = null,
+                        poster_id = case when $3 like 'video/%' then poster_id end
+        where id = $7`,
+      [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, id],
+    )
 
-  // The old bytes outlive the drafts that named them: the live publication,
-  // and the snapshot baked into the site, still do until the next publish. So
-  // they become a retired row of their own — deleted, not yet purged — and go
-  // now only if nothing published names them; otherwise the publish sweep
-  // takes them. Only after the drafts are repointed, so a failure above leaves
-  // the old file in place and the entry pointing at it, which is a state you
-  // can retry from.
-  const retired = await queryOne<{ id: string }>(
-    `insert into media (storage_key, url, mime, width, height, size_bytes, alt, deleted_at)
-     values ($1, $2, $3, $4, $5, $6, $7, now()) returning id`,
-    [
-      existing.storage_key,
-      existing.url,
-      existing.mime,
-      existing.width,
-      existing.height,
-      existing.size_bytes,
-      JSON.stringify(existing.alt),
-    ],
-  )
-  if (retired) {
-    await purgeOrRecord({ id: retired.id, storage_key: existing.storage_key, url: existing.url }, 'replace')
-  }
+    const repointed = await repointReferences(existing.url, upload.url, tx)
 
-  return repointed
+    // The old bytes outlive the drafts that named them: the live publication,
+    // and the snapshot baked into the site, still do until the next publish. So
+    // they become a row of their own in the trash, an earlier version of this
+    // entry, restorable until the sweep after the trash window takes them. All
+    // in one transaction, so a failure leaves the entry and the content as they
+    // were.
+    await tx.query(
+      `insert into media (storage_key, url, mime, width, height, size_bytes, alt, caption, name, source, licence,
+                          tags, replaced_by, deleted_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, now())`,
+      [
+        existing.storage_key,
+        existing.url,
+        existing.mime,
+        existing.width,
+        existing.height,
+        existing.size_bytes,
+        JSON.stringify(existing.alt),
+        JSON.stringify(existing.caption),
+        existing.name,
+        existing.source,
+        existing.licence,
+        existing.tags,
+        id,
+      ],
+    )
+
+    return { repointed }
+  })
 }

@@ -73,6 +73,28 @@ describe('LabTeaser', () => {
     expect([...posters].every((img) => img.getAttribute('width') && img.getAttribute('height'))).toBe(true)
   })
 
+  it('crops a poster, and the clip over it, round the focal point published beside it', () => {
+    useCollection.mockReturnValue([
+      exhibit('thermal', { posterFocus: '20% 80%', clip: '/assets/lab/thermal-v1.mp4' }),
+      exhibit('globe', { posterFocus: 'centre' }),
+    ])
+    const { container } = render(<LabTeaser blockId="lab" />)
+    fireEvent.pointerEnter(container.querySelector('li')!, { pointerType: 'mouse' })
+    expect(container.querySelector('video')!.style.objectPosition).toBe('20% 80%')
+    expect([...container.querySelectorAll('img')].map((img) => img.style.objectPosition)).toEqual(['20% 80%', ''])
+  })
+
+  it('crops the generated plate round the focal point published beside it', () => {
+    useBlock.mockReturnValue({
+      ...teaser(),
+      content: { ...teaser().content, plateCaption: 'Generated.' },
+      settings: { count: 3, linkHref: '/lab/', plate: 'https://store.test/plate.webp', plateFocus: '90% 40%' },
+    })
+    useCollection.mockReturnValue([exhibit('thermal')])
+    const { container } = render(<LabTeaser blockId="lab" />)
+    expect(container.querySelector<HTMLImageElement>('.lab-plate img')!.style.objectPosition).toBe('90% 40%')
+  })
+
   it('respects the count it is given', () => {
     useBlock.mockReturnValue(teaser(1))
     useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])

@@ -10,12 +10,13 @@ const addFile = vi.hoisted(() => vi.fn())
 const swapFile = vi.hoisted(() => vi.fn())
 const findLiveFile = vi.hoisted(() => vi.fn())
 const inspectFile = vi.hoisted(() => vi.fn())
+const removeUnused = vi.hoisted(() => vi.fn())
 const head = vi.hoisted(() => vi.fn())
 const del = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 vi.mock('@/lib/audit', () => ({ audit: vi.fn() }))
-vi.mock('@/lib/media-library', () => ({ addFile, swapFile, findLiveFile, inspectFile }))
+vi.mock('@/lib/media-library', () => ({ addFile, swapFile, findLiveFile, inspectFile, removeUnused }))
 vi.mock('@vercel/blob', async (original) => ({ ...(await original<object>()), head, del }))
 
 const { POST: direct } = await import('@/app/api/admin/media/direct/route')
@@ -49,7 +50,7 @@ beforeEach(() => {
   vi.stubEnv('BLOB_READ_WRITE_TOKEN', TOKEN)
   requireUser.mockResolvedValue({ user: { id: 'owner' } })
   addFile.mockResolvedValue('new-id')
-  swapFile.mockResolvedValue(3)
+  swapFile.mockResolvedValue({ repointed: 3 })
   inspectFile.mockResolvedValue({ width: 800, height: 600 })
 })
 
@@ -156,9 +157,21 @@ describe('POST media/register', () => {
 
     const response = await register(json('/api/admin/media/register', { ...upload, replaces: UUID }))
 
-    expect(swapFile).toHaveBeenCalledWith(UUID, existing, expect.objectContaining({ key: `${UUID}.mp4` }))
+    expect(swapFile).toHaveBeenCalledWith(UUID, expect.objectContaining({ key: `${UUID}.mp4` }))
     expect((await response.json()).data.repointed).toBe(3)
     expect(addFile).not.toHaveBeenCalled()
+  })
+
+  it('takes the uploaded bytes away again when the replace is refused', async () => {
+    findLiveFile.mockResolvedValue({ url: `${STORE}/media/old.png`, storage_key: 'old.png' })
+    head.mockResolvedValue(blobAt(`media/${UUID}.mp4`, 'video/mp4', 1234))
+    swapFile.mockResolvedValue({ code: 'poster_in_use', message: 'This picture is the poster of Demo.' })
+
+    const response = await register(json('/api/admin/media/register', { ...upload, replaces: UUID }))
+
+    expect(response.status).toBe(409)
+    expect((await response.json()).error).toMatchObject({ code: 'poster_in_use' })
+    expect(removeUnused).toHaveBeenCalledWith(`${UUID}.mp4`)
   })
 
   it('says so when there is no blob store', async () => {

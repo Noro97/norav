@@ -104,6 +104,13 @@ describe('postCoverOf', () => {
     expect(postCoverOf({ ...post, lang: 'ru' }).src).toMatch(/^\/covers\/ru\/writing\/baked-content\./)
   })
 
+  it('carries the focal point published beside a cover, and drops one that is not well formed', () => {
+    const cover = 'https://cdn.example/cover.webp'
+    expect(postCoverOf({ ...post, cover, coverFocus: '50% 10%' })).toEqual({ src: cover, focus: '50% 10%' })
+    expect(postCoverOf({ ...post, cover, coverFocus: 'top' })).toEqual({ src: cover })
+    expect(postCoverOf({ ...post, coverFocus: '50% 10%' })).not.toHaveProperty('focus')
+  })
+
   it('shows a cover uploaded in the CMS as it is', () => {
     expect(postCoverOf({ ...post, cover: 'https://cdn.example/cover.webp' })).toEqual({ src: 'https://cdn.example/cover.webp' })
   })

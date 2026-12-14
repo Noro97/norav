@@ -1,10 +1,13 @@
 import type { Snapshot } from '@norav/content-schema'
+import { focusOf } from './focus'
 
 /** A picture a card shows, with its size in pixels when something measured it. */
 export interface WorkPicture {
   src: string
   width?: number
   height?: number
+  /** The focal point the library holds for the image, as an `object-position`, where a crop keeps it in view. */
+  focus?: string
 }
 
 export interface WorkCard {
@@ -22,6 +25,7 @@ export interface WorkCard {
 export interface WorkItem {
   page: string
   image?: unknown
+  imageFocus?: unknown
   width?: unknown
   height?: unknown
 }
@@ -36,11 +40,16 @@ const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 const isSide = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
 
-/** A picture from anything that names one, with its size only when both sides are whole pixels. */
-function pictureOf(source: { image?: unknown; width?: unknown; height?: unknown } | undefined): WorkPicture | undefined {
+/** A picture from anything that names one, with its size only when both sides are whole pixels and its focal point only when it is well formed. */
+function pictureOf(source: Omit<WorkItem, 'page'> | undefined): WorkPicture | undefined {
   const src = text(source?.image)
   if (!src) return undefined
-  return isSide(source?.width) && isSide(source?.height) ? { src, width: source.width, height: source.height } : { src }
+  const focus = focusOf(source?.imageFocus)
+  return {
+    src,
+    ...(isSide(source?.width) && isSide(source?.height) ? { width: source.width, height: source.height } : {}),
+    ...(focus ? { focus } : {}),
+  }
 }
 
 /**
@@ -71,7 +80,7 @@ export function workCards(snapshot: Snapshot, items: readonly WorkItem[]): WorkC
       .map((block) => (block.content ?? {}) as { diagram?: unknown; figures?: unknown })
     const diagram = studies.map((study) => text(study.diagram)).find(Boolean)
     const figure = studies
-      .flatMap((study) => (Array.isArray(study.figures) ? (study.figures as { image?: unknown }[]) : []))
+      .flatMap((study) => (Array.isArray(study.figures) ? (study.figures as { image?: unknown; imageFocus?: unknown }[]) : []))
       .map((entry) => pictureOf(entry))
       .find(Boolean)
     const picture = pictureOf(item) ?? figure

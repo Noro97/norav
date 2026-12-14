@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { fail, invalid, ok } from '@/lib/http'
-import { addFile, findLiveFile, inspectFile, swapFile } from '@/lib/media-library'
+import { addFile, findLiveFile, inspectFile, removeUnused, swapFile } from '@/lib/media-library'
 import { directUploadTarget, uploadProblem } from '@/lib/media-types'
 
 export const runtime = 'nodejs'
@@ -66,7 +66,12 @@ export async function POST(request: Request) {
   }
 
   if (replaces && existing) {
-    const repointed = await swapFile(replaces, existing, upload)
+    const swapped = await swapFile(replaces, upload)
+    if ('code' in swapped) {
+      await removeUnused(upload.key)
+      return fail(swapped.code === 'not_found' ? 404 : 409, swapped)
+    }
+    const { repointed } = swapped
     await audit({
       actorId: auth.user.id,
       action: 'media.replace',
