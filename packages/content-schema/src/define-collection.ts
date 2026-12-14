@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type { FormField } from './define-block'
+import { withSchemaRules } from './form-rules'
 
 /**
  * A repeatable entity — a job, a case study, an award. Collections exist for
@@ -22,6 +23,14 @@ export interface CollectionDefinition<
   /** Path within `content` used as the row title in listings. */
   titleField: string
   form: FormField[]
+  /**
+   * Which fields a card made from a row shows, when a reference points at it
+   * (`reference-fields.ts` in the CMS): a line under the title, where it leads
+   * and its picture. Paths into the row's data or content. Where it leads may
+   * name several, the first that holds something winning; a `page` field's
+   * slug becomes that page's address.
+   */
+  card?: { text?: string; href?: string | readonly string[]; image?: string }
 }
 
 export type CollectionDefinitionInput<
@@ -48,6 +57,7 @@ export interface SerializedCollectionDefinition {
 export function serializeCollectionDefinition(
   definition: CollectionDefinition,
 ): SerializedCollectionDefinition {
-  const { key, label, description, titleField, form, defaults } = definition
+  const { key, label, description, titleField, defaults } = definition
+  const form = withSchemaRules(definition.form, { content: definition.content, data: definition.data })
   return { key, label, description, titleField, form, defaults }
 }

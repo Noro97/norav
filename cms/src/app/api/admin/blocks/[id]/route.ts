@@ -22,7 +22,7 @@ const patchSchema = z.object({
   isVisible: z.boolean().optional(),
   /** Move the section to another page. It lands at the end of that one. */
   pageSlug: z.string().min(1).optional(),
-  anchorId: z.string().min(1).max(64).nullable().optional(),
+  anchorId: z.string().min(1).max(64).regex(/^[\w-]+$/, 'Letters, digits, hyphens and underscores only, such as case-studies.').nullable().optional(),
   settings: z.unknown().optional(),
   translations: z
     .array(z.object({ locale: z.enum(LOCALES), content: z.unknown() }))

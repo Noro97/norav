@@ -38,6 +38,7 @@ import { bentoGridBlock } from './bento-grid'
 import { projectsIntroBlock } from './projects-intro'
 import { kitFaqBlock } from './kit/extra'
 import { kitWritingBlock } from './kit/more'
+import { composerBlock } from './composer'
 
 /**
  * Every block the CMS can create. The database stores `blocks.type` as free
@@ -86,6 +87,9 @@ export const BLOCK_REGISTRY = {
   gallery: galleryBlock,
   bento_grid: bentoGridBlock,
   projects_intro: projectsIntroBlock,
+
+  // A section built in the CMS from typed parts, with no code (A2).
+  composer: composerBlock,
 } satisfies Record<string, BlockDefinition<z.ZodType, z.ZodType>>
 
 export type BlockType = keyof typeof BLOCK_REGISTRY
@@ -174,6 +178,7 @@ export type { TerminalFooterContent, TerminalFooterSettings } from './terminal-f
 export type { TestimonialsContent, TestimonialsSettings } from './testimonials'
 export type { LabTeaserContent, LabTeaserSettings } from './lab-teaser'
 export { KIT_GROUP } from './kit/shared'
+export { isLinkTarget, LINK_TARGET_MESSAGE, linkTarget, isPicture, optionalPicture, SITE_PATH } from './shared'
 export type { KitFaqContent } from './kit/extra'
 export type { KitWritingContent } from './kit/more'
 export type { CtaBannerContent, CtaBannerSettings } from './cta-banner'
@@ -188,3 +193,12 @@ export type { BentoGridContent, BentoGridSettings } from './bento-grid'
 export type { ProjectsIntroContent, ProjectsIntroSettings } from './projects-intro'
 export { CAPABILITY_ICONS } from './capabilities'
 export { BENTO_SIZES } from './bento-grid'
+export { composerBlock, COMPOSER_PART_KINDS, COMPOSER_PART_LABELS, fillPart } from './composer'
+export type {
+  ComposerCard,
+  ComposerContent,
+  ComposerInnerPart,
+  ComposerPart,
+  ComposerPartKind,
+  ComposerSettings,
+} from './composer'

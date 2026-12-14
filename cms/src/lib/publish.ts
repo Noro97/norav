@@ -18,6 +18,7 @@ import {
 import { query, queryOne, type Queries } from './db'
 import { withFigureSizes, type PixelSize } from './figure-sizes'
 import { resolveMediaRefs } from './media-refs'
+import { missingReferenceMessage, referenceLookup, resolveReferences } from './reference-fields'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
 
 /**
@@ -191,6 +192,8 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   )
 
   for (const locale of LOCALES) {
+    // A card names a page, a post or a row by id; each language gets what that item says in it.
+    const lookup = referenceLookup({ pages, posts, entries }, locale)
     const pageDocs: SnapshotPage[] = pages.map((page) => {
       const pageBlocks: SnapshotBlock[] = []
 
@@ -226,11 +229,16 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
 
         // Sizes first, while a figure still names its file by id.
         const sized = withFigureSizes(block.type, result.data as Record<string, unknown>, mediaSizes)
+        // Cards before files, so a card's picture is resolved with the rest.
+        const linked = resolveReferences(sized, lookup)
+        for (const miss of linked.missing) {
+          problems.push({ page: page.slug, block: block.type, locale, path: miss.path, message: missingReferenceMessage(miss.kind) })
+        }
         pageBlocks.push({
           id: block.id,
           type: block.type,
           anchorId: block.anchor_id,
-          content: withMedia(sized, { page: page.slug, block: block.type, locale }),
+          content: withMedia(linked.value as Record<string, unknown>, { page: page.slug, block: block.type, locale }),
           settings: withMedia(block.settings, { page: page.slug, block: block.type, locale }),
         })
       }

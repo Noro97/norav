@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import type { MediaAccept } from '@norav/content-schema'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
 import { SearchIcon, UploadIcon } from '../ui/icons'
@@ -17,7 +18,7 @@ export function MediaPicker({
   onSelect,
   onClose,
 }: {
-  accept?: 'video'
+  accept?: MediaAccept
   onSelect: (item: MediaItem) => void
   onClose: () => void
 }) {
@@ -29,14 +30,14 @@ export function MediaPicker({
     const needle = query.trim().toLowerCase()
     return (items ?? []).filter(
       (item) =>
-        (mediaKind(item) === 'video') === (accept === 'video') &&
+        (accept ? mediaKind(item) === accept : mediaKind(item) !== 'video') &&
         (!needle || mediaName(item).toLowerCase().includes(needle)),
     )
   }, [items, accept, query])
 
   return (
     <Dialog
-      title={accept === 'video' ? 'Choose a video' : 'Choose a file'}
+      title={accept === 'video' ? 'Choose a video' : accept === 'image' ? 'Choose a picture' : accept === 'document' ? 'Choose a document' : 'Choose a file'}
       subtitle="From the media library. Uploading here adds to it."
       wide
       onClose={onClose}
@@ -61,7 +62,7 @@ export function MediaPicker({
       <input
         ref={inputRef}
         type="file"
-        accept={accept === 'video' ? 'video/mp4,video/webm' : 'image/*,application/pdf'}
+        accept={accept === 'video' ? 'video/mp4,video/webm' : accept === 'image' ? 'image/*' : accept === 'document' ? 'application/pdf' : 'image/*,application/pdf'}
         multiple
         hidden
         onChange={(event) => {

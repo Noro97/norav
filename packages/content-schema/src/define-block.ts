@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { withSchemaRules } from './form-rules'
 import { getAtPath, setAtPath } from './paths'
 
 /**
@@ -15,15 +16,49 @@ export type BlockTier = 1 | 2 | 3
 export type FormControl =
   | 'text'
   | 'textarea'
+  /** Inline rich text: bold, italic, links and line breaks, stored as a small allowlisted markup (`rich-text.ts`). */
+  | 'richText'
   | 'number'
   | 'boolean'
   | 'select'
   | 'media'
+  /** Several library files, each with its own alt text and caption per language. */
+  | 'gallery'
+  /** A label and where it goes: `{ label, href }`, the href checked by `linkTarget`. */
+  | 'link'
+  /** A calendar date, `YYYY-MM-DD`. */
+  | 'date'
+  /** A colour as `#rrggbb`. */
+  | 'color'
+  /** Lower-case words joined by hyphens, as an address or an id uses them. */
+  | 'slug'
+  /** Several short words: free text, or picked from `options`. */
+  | 'tags'
+  /** A post, a page or a collection row, stored by id and resolved at publish (`reference-fields.ts`). */
+  | 'reference'
   | 'repeater'
   | 'group'
   | 'collection'
   /** A page in this site, chosen from the ones that exist. */
   | 'page'
+
+/** What a media field holds. Every file is one of these three. */
+export type MediaAccept = 'image' | 'video' | 'document'
+
+/** What a reference field may point at. `entry` takes the collection it reads from in `collection`. */
+export type ReferenceKind = 'page' | 'post' | 'entry'
+
+/**
+ * Shows a field only while another field has a given value. `field` names a
+ * sibling: a field at the same level, in the same row of a list, and in the same
+ * place (content or settings) unless `source` says otherwise.
+ */
+export interface FieldCondition {
+  field: string
+  /** One value, or any of several. */
+  is: string | boolean | number | readonly (string | boolean | number)[]
+  source?: 'content' | 'settings' | 'data'
+}
 
 /**
  * Declarative description of one editor control. The admin renders forms from
@@ -46,19 +81,36 @@ export interface FormField {
   localized?: boolean
   help?: string
   placeholder?: string
-  /** `select` only. */
+  /** `select` and `tags`: the choices. A `tags` field without them takes any words. */
   options?: { value: string; label: string }[]
   /** `group` and `repeater` children. */
   fields?: FormField[]
   /** `repeater` only — path within a row used as its collapsed title. */
   itemLabel?: string
-  /** `repeater` only. */
+  /**
+   * `repeater`, `gallery` and `tags`: the fewest and most items. `number`: the
+   * lowest and highest value. Read from the Zod schema where it states them.
+   */
   min?: number
   max?: number
-  /** `media` only — a field that holds a video. Every other media field lists the rest of the library. */
-  accept?: 'video'
-  /** `collection` only — which collection this block pulls its rows from. */
+  /** `number` only: the step between values; 1 for a whole number. */
+  step?: number
+  /** Whether the field must be filled. Read from the Zod schema where it says so. */
+  required?: boolean
+  /** The most characters a text field takes, counted as a reader sees them. Read from the Zod schema. */
+  maxLength?: number
+  /** `media`: what kind of file it holds. Unset lists images and documents, as before. */
+  accept?: MediaAccept
+  /** `collection`: the collection this block pulls its rows from. `reference` to an `entry`: the one it picks from. */
   collection?: string
+  /** `reference` only: what it may point at. */
+  to?: ReferenceKind[]
+  /** `slug` only: a sibling text field it can be made from. */
+  from?: string
+  /** Shown only while another field has a given value. */
+  when?: FieldCondition
+  /** `half` sets two such fields side by side on a wide screen. */
+  width?: 'half'
 }
 
 export interface BlockDefinition<
@@ -88,6 +140,12 @@ export interface BlockDefinition<
     settings: z.infer<SettingsSchema>
   }
   form: FormField[]
+  /**
+   * Paths the schema keeps that the form leaves out on purpose, each with the
+   * reason: a size publish copies from the library, a retired field kept so
+   * saved content stays valid. A schema test holds every other path to the form.
+   */
+  unedited?: Record<string, string>
 }
 
 export type BlockDefinitionInput<
@@ -123,6 +181,19 @@ export interface SerializedBlockDefinition {
 }
 
 /**
+ * Kinds whose value reads the same in every language unless a field says
+ * otherwise: a date, a colour, an address part, a pointer to another item.
+ * Every older kind keeps its old default, true, so no stored translation
+ * changes meaning.
+ */
+const SAME_IN_EVERY_LANGUAGE: ReadonlySet<FormControl> = new Set(['date', 'color', 'slug', 'reference'])
+
+/** Whether a field's value differs per language. */
+export function isLocalizedField(field: FormField): boolean {
+  return field.localized ?? !SAME_IN_EVERY_LANGUAGE.has(field.control)
+}
+
+/**
  * Every leaf path a translator owns, expanded over the actual content so that
  * repeater rows are addressed individually.
  */
@@ -131,7 +202,7 @@ function localizedLeafPaths(fields: FormField[], content: unknown, prefix = ''):
 
   for (const field of fields) {
     if ((field.source ?? 'content') !== 'content') continue
-    if (field.localized === false) continue
+    if (!isLocalizedField(field)) continue
 
     const path = prefix ? `${prefix}.${field.field}` : field.field
 
@@ -146,6 +217,21 @@ function localizedLeafPaths(fields: FormField[], content: unknown, prefix = ''):
       rows.forEach((_row, index) => {
         paths.push(...localizedLeafPaths(field.fields ?? [], content, `${path}.${index}`))
       })
+      continue
+    }
+
+    // A link's words are the translator's; where it goes is the same page in
+    // every language, kept once on the source.
+    if (field.control === 'link') {
+      paths.push(`${path}.label`)
+      continue
+    }
+
+    // A gallery's files are shared; what each shows is said per language.
+    if (field.control === 'gallery') {
+      const items = getAtPath(content, path)
+      if (!Array.isArray(items)) continue
+      items.forEach((_item, index) => paths.push(`${path}.${index}.alt`, `${path}.${index}.caption`))
       continue
     }
 
@@ -171,6 +257,7 @@ export function pickLocalized(fields: FormField[], content: unknown): unknown {
 }
 
 export function serializeBlockDefinition(definition: BlockDefinition): SerializedBlockDefinition {
-  const { type, label, tier, description, group, singleton, form, defaults } = definition
+  const { type, label, tier, description, group, singleton, defaults } = definition
+  const form = withSchemaRules(definition.form, { content: definition.content, settings: definition.settings })
   return { type, label, tier, description, group: group ?? HOUSE_GROUP, singleton, form, defaults }
 }

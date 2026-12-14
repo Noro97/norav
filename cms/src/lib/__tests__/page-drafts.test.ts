@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SerializedBlockDefinition } from '@norav/content-schema'
 import type { FormField } from '@norav/content-schema'
 import {
+  anchorProblem,
   blockPatch,
   buildDrafts,
   CLEAN,
@@ -166,6 +167,21 @@ describe('what a save sends', () => {
     expect(saved.version).toBe(4)
     expect(saved.translations.en).toEqual({ content: { title: 'New' }, status: 'ready' })
     expect(saved.translations.ru?.status).toBe('stale')
+  })
+
+  it('sends the anchor only when it changed, and an empty one as none', () => {
+    const base = draft('A', 7)
+    expect(blockPatch({ ...base, anchorId: 'work' }, { own: true, locales: [] }, form, 'en', 'work')).not.toHaveProperty('anchorId')
+    expect(blockPatch({ ...base, anchorId: ' cases ' }, { own: true, locales: [] }, form, 'en', 'work').anchorId).toBe('cases')
+    expect(blockPatch({ ...base, anchorId: '' }, { own: true, locales: [] }, form, 'en', 'work').anchorId).toBeNull()
+  })
+
+  it('says what is wrong with an anchor before the server is asked', () => {
+    expect(anchorProblem('', ['work'])).toBeNull()
+    expect(anchorProblem('case-studies', ['work', null])).toBeNull()
+    expect(anchorProblem('two words', [])).toMatch(/Letters, digits/)
+    expect(anchorProblem('x'.repeat(65), [])).toMatch(/64/)
+    expect(anchorProblem('work', ['work'])).toMatch(/Another section on this page is anchored at #work/)
   })
 
   it('names the languages it saved', () => {

@@ -2,6 +2,7 @@ import {
   getAtPath,
   getBlockDefinition,
   getCollectionDefinition,
+  isLocalizedField,
   LOCALES,
   setAtPath,
   SOURCE_LOCALE,
@@ -73,14 +74,15 @@ function leaves(value: unknown, path = ''): [string, string][] {
 }
 
 /**
- * The copy in `content`: the text and textarea fields a translator owns. A
- * select's value, a number or a file is the same in every language, even when
- * it reads like a word (`highlight`).
+ * The copy in `content`: the text, textarea and rich text fields a translator
+ * owns, a link's words and a gallery's alt text and captions. A select's
+ * value, a number or a file is the same in every language, even when it reads
+ * like a word (`highlight`).
  */
 export function copyOf(fields: FormField[], content: unknown, prefix = ''): unknown {
   let copy: unknown = {}
   for (const field of fields) {
-    if ((field.source ?? 'content') !== 'content' || field.localized === false) continue
+    if ((field.source ?? 'content') !== 'content' || !isLocalizedField(field)) continue
     const path = prefix ? `${prefix}.${field.field}` : field.field
     if (field.control === 'group') {
       copy = merge(copy, copyOf(field.fields ?? [], content, path))
@@ -90,9 +92,21 @@ export function copyOf(fields: FormField[], content: unknown, prefix = ''): unkn
       rows.forEach((_row, index) => {
         copy = merge(copy, copyOf(field.fields ?? [], content, `${path}.${index}`))
       })
-    } else if (field.control === 'text' || field.control === 'textarea') {
+    } else if (field.control === 'text' || field.control === 'textarea' || field.control === 'richText') {
       const value = getAtPath(content, path)
       if (typeof value === 'string') copy = setAtPath(copy, path, value)
+    } else if (field.control === 'link') {
+      const label = getAtPath(content, `${path}.label`)
+      if (typeof label === 'string') copy = setAtPath(copy, `${path}.label`, label)
+    } else if (field.control === 'gallery') {
+      const items = getAtPath(content, path)
+      if (!Array.isArray(items)) continue
+      items.forEach((_item, index) => {
+        for (const key of ['alt', 'caption']) {
+          const value = getAtPath(content, `${path}.${index}.${key}`)
+          if (typeof value === 'string') copy = setAtPath(copy, `${path}.${index}.${key}`, value)
+        }
+      })
     }
   }
   return copy

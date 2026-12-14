@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { MediaAccept } from '@norav/content-schema'
 import { mediaDisplaySrc, toMediaRef } from '@/lib/media-refs'
 import { MediaIcon } from '../ui/icons'
 import { MediaPicker } from '../media/MediaPicker'
@@ -20,13 +21,15 @@ export function MediaField({
   disabled,
   error,
   hideLabel,
+  required,
   onChange,
 }: {
   id: string
   label: string
   help?: string
-  accept?: 'video'
+  accept?: MediaAccept
   value: string
+  required?: boolean
   disabled?: boolean
   error?: string
   /** The panel around it already carries its name. */
@@ -40,6 +43,7 @@ export function MediaField({
     <div className="field">
       <label className={hideLabel ? 'sr-only' : 'field-label'} htmlFor={id}>
         {label}
+        {required && <span className="field-required">Required</span>}
       </label>
 
       <div className="media-field">
@@ -51,6 +55,10 @@ export function MediaField({
           <span className="media-frame">
             {accept === 'video' ? (
               <video src={mediaDisplaySrc(value)} preload="metadata" muted playsInline />
+            ) : accept === 'document' ? (
+              <span className="media-field-empty" aria-hidden="true">
+                PDF
+              </span>
             ) : (
               <img src={mediaDisplaySrc(value)} alt="" />
             )}
@@ -62,7 +70,8 @@ export function MediaField({
             type="text"
             className="input input-mono"
             value={value}
-            placeholder={accept === 'video' ? 'No video' : 'No image'}
+            placeholder={accept === 'video' ? 'No video' : accept === 'document' ? 'No document' : 'No image'}
+            aria-required={required || undefined}
             spellCheck={false}
             disabled={disabled}
             aria-invalid={error ? true : undefined}

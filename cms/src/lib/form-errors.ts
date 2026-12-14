@@ -1,4 +1,11 @@
-import type { Locale } from '@norav/content-schema'
+import {
+  validateBlockContent,
+  validateBlockSettings,
+  validateEntryContent,
+  validateEntryData,
+  type Locale,
+  type ValidationResult,
+} from '@norav/content-schema'
 
 export interface FieldProblem {
   path: string
@@ -28,4 +35,30 @@ export function toFormErrors(
 /** The refusal as lines a person can act on: where, then what. */
 export function problemLines(fields: FieldProblem[] | undefined): string[] | undefined {
   return fields?.map((field) => `${field.path}: ${field.message}`)
+}
+
+/** Each path's first problem: the one a person fixes first. */
+function collect(errors: Record<string, string>, result: ValidationResult<unknown>) {
+  if (result.ok) return
+  for (const issue of result.issues) errors[issue.path] ??= issue.message
+}
+
+/**
+ * What the registry would refuse in a section as it stands in the form, by
+ * field path, so a problem shows at its field while it is typed and not first
+ * in the publish dialog. The server checks again on save and at publish.
+ */
+export function blockIssues(type: string, content: unknown, settings: unknown): Record<string, string> {
+  const errors: Record<string, string> = {}
+  collect(errors, validateBlockContent(type, content))
+  collect(errors, validateBlockSettings(type, settings))
+  return errors
+}
+
+/** The same for a collection row: its translated content and its shared data. */
+export function entryIssues(collection: string, content: unknown, data: unknown): Record<string, string> {
+  const errors: Record<string, string> = {}
+  collect(errors, validateEntryContent(collection, content))
+  collect(errors, validateEntryData(collection, data))
+  return errors
 }

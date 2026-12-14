@@ -1,13 +1,21 @@
 'use client'
 
 import type { FormField, Locale } from '@norav/content-schema'
-import { getAtPath } from '@norav/content-schema'
+import { getAtPath, isLocalizedField, richTextToPlain, slugify } from '@norav/content-schema'
 import type { ReactNode } from 'react'
 import { useAdmin, pagePath } from '../shell/admin-context'
 import { RowsIcon } from '../ui/icons'
+import { ColorField } from './ColorField'
+import { FieldShell, noteId } from './FieldShell'
+import { GalleryField } from './GalleryField'
+import { LinkField } from './LinkField'
 import { MediaField } from './MediaField'
 import { NumberInput } from './NumberInput'
-import { RepeaterField, blankRow } from './RepeaterField'
+import { ReferenceField } from './ReferenceField'
+import { RepeaterField } from './RepeaterField'
+import { RichTextField } from './RichTextField'
+import { TagsField } from './TagsField'
+import { blankRow, drivesConditions, rowTitle, shownIn, withChangedField } from './form-values'
 
 /**
  * Renders the editor for one block from its form descriptor.
@@ -17,7 +25,8 @@ import { RepeaterField, blankRow } from './RepeaterField'
  *
  * Fields are laid out in panels: the plain fields that sit next to each other
  * share one, named for where they're stored, and every group and list gets its
- * own. Inside a panel a group is a ruled section, never a card in a card.
+ * own. Inside a panel a group is a ruled section, never a card in a card. Two
+ * fields marked `width: 'half'` share a line where the panel is wide enough.
  */
 
 export type FieldSource = 'content' | 'settings' | 'data'
@@ -28,7 +37,7 @@ export interface BlockFormProps {
   settings: Record<string, unknown>
   /** Non-localized row data. Collections only; blocks keep theirs in settings. */
   data?: Record<string, unknown>
-  /** Field paths (as returned by the API) that failed validation. */
+  /** What is wrong, by field path: the form's own check and the server's refusal. */
   errors?: Record<string, string>
   disabled?: boolean
   locale: Locale
@@ -56,7 +65,7 @@ export function sectionFields(fields: FormField[]): Section[] {
       sections.push({ kind: 'structured', field })
       continue
     }
-    const last = sections.at(-1)
+    const last = sections[sections.length - 1]
     if (last?.kind === 'plain' && last.source === source) last.fields.push(field)
     else sections.push({ kind: 'plain', source, fields: [field] })
   }
@@ -88,6 +97,18 @@ export function Panel({
   )
 }
 
+/** The fields of one panel, group or row, laid out two to a line where they ask and there is room. */
+function FieldList({ children }: { children: ReactNode }) {
+  return (
+    <div className="field-grid">
+      <div className="field-cells">{children}</div>
+    </div>
+  )
+}
+
+const rootOf = (form: BlockFormProps, source: FieldSource): Record<string, unknown> =>
+  source === 'settings' ? form.settings : source === 'data' ? (form.data ?? {}) : form.content
+
 export function BlockForm(props: BlockFormProps) {
   const sections = sectionFields(props.fields)
   const seen: Partial<Record<FieldSource, number>> = {}
@@ -100,6 +121,7 @@ export function BlockForm(props: BlockFormProps) {
             <Field
               key={`${section.field.source ?? 'content'}:${section.field.field}`}
               field={section.field}
+              siblings={props.fields}
               prefix=""
               depth={0}
               {...props}
@@ -109,10 +131,10 @@ export function BlockForm(props: BlockFormProps) {
         const [only] = section.fields
         // A lone field names its own panel; a run of them is named for where
         // it's kept, and a second run from the same place says so.
-        if (section.fields.length === 1 && only && only.control !== 'boolean') {
+        if (section.fields.length === 1 && only && only.control !== 'boolean' && !only.when) {
           return (
             <Panel key={`plain:${index}`} title={only.label}>
-              <Field field={only} prefix="" depth={0} bare {...props} />
+              <Field field={only} siblings={props.fields} prefix="" depth={0} bare {...props} />
             </Panel>
           )
         }
@@ -121,9 +143,18 @@ export function BlockForm(props: BlockFormProps) {
         const title = nth === 0 ? SOURCE_TITLE[section.source] : `More ${SOURCE_TITLE[section.source].toLowerCase()}`
         return (
           <Panel key={`plain:${index}`} title={title}>
-            {section.fields.map((field) => (
-              <Field key={`${field.source ?? 'content'}:${field.field}`} field={field} prefix="" depth={0} {...props} />
-            ))}
+            <FieldList>
+              {section.fields.map((field) => (
+                <Field
+                  key={`${field.source ?? 'content'}:${field.field}`}
+                  field={field}
+                  siblings={props.fields}
+                  prefix=""
+                  depth={0}
+                  {...props}
+                />
+              ))}
+            </FieldList>
           </Panel>
         )
       })}
@@ -133,6 +164,8 @@ export function BlockForm(props: BlockFormProps) {
 
 interface FieldProps extends BlockFormProps {
   field: FormField
+  /** The fields beside this one, for the conditions they set. */
+  siblings: FormField[]
   prefix: string
   /** 0 at the top of the form, where groups and lists are panels; deeper, they're ruled sections. */
   depth: number
@@ -140,30 +173,79 @@ interface FieldProps extends BlockFormProps {
   bare?: boolean
 }
 
-function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
+const COUNTED = new Set<FormField['control']>(['text', 'textarea', 'richText', 'slug'])
+
+/** A number field's bounds and step, as a line of help. */
+export function boundsNote({ min, max, step }: Pick<FormField, 'min' | 'max' | 'step'>): string | undefined {
+  const range =
+    min !== undefined && max !== undefined
+      ? `from ${min} to ${max}`
+      : min !== undefined
+        ? `at least ${min}`
+        : max !== undefined
+          ? `at most ${max}`
+          : ''
+  const steps = step === 1 ? 'whole numbers' : step ? `in steps of ${step}` : ''
+  const said = [range, steps].filter(Boolean).join(', ')
+  return said ? `${said.charAt(0).toUpperCase()}${said.slice(1)}. The arrow keys step it.` : undefined
+}
+
+function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
   const { pages } = useAdmin()
+  const referenceName = (value: string): string | undefined => {
+    const [kind, id] = value.split(':')
+    if (kind === 'post') return 'a post'
+    if (kind === 'entry') return 'a collection row'
+    const page = kind === 'page' ? pages.find((candidate) => candidate.id === id) : undefined
+    return page ? pagePath(page.slug) : undefined
+  }
   const source: FieldSource = field.source ?? 'content'
+  const root = rootOf(form, source)
+  const row = prefix ? getAtPath(root, prefix) : root
+
+  // A field that waits on another (a part's kind) shows only while that one has its value.
+  const conditionRow = field.when?.source && field.when.source !== source ? rootOf(form, field.when.source) : row
+  if (!shownIn(field, conditionRow)) return null
+
   const path = prefix ? `${prefix}.${field.field}` : field.field
-  const root = source === 'settings' ? form.settings : source === 'data' ? (form.data ?? {}) : form.content
   const value = getAtPath(root, path)
   const error = form.errors?.[path]
+  const errorAt = (sub: string) => form.errors?.[sub ? `${path}.${sub}` : path]
   const id = `${source}-${path}`
+  const notSource = form.locale !== form.sourceLocale
 
   // A value that is the same in every language is owned by the source locale.
   // Showing it as editable here would invite a change that is silently dropped
   // on save, so it is read-only with a note about where it lives.
-  const inherited = field.localized === false && form.locale !== form.sourceLocale
+  const inherited = !isLocalizedField(field) && notSource
+  const lockedNote = `Edited in ${form.sourceLocale.toUpperCase()}`
   const disabled = form.disabled || inherited
-  const help = inherited ? `Edited in ${form.sourceLocale.toUpperCase()}` : field.help
+  const help = inherited ? lockedNote : field.help
 
-  const child = (next: FormField, nextPrefix: string) => (
+  /** Changes this field. One that others wait on brings their blanks with it. */
+  const change = (next: unknown) => {
+    if (prefix && drivesConditions(siblings, field.field) && row && typeof row === 'object') {
+      form.onChange(source, prefix, withChangedField(siblings, row as Record<string, unknown>, field.field, next))
+      return
+    }
+    form.onChange(source, path, next)
+  }
+
+  const child = (next: FormField, nextPrefix: string, nextSiblings: FormField[]) => (
     <Field
       key={next.field}
       field={{ ...next, source }}
+      siblings={nextSiblings.map((sibling) => ({ ...sibling, source }))}
       prefix={nextPrefix}
       depth={depth + 1}
       {...form}
     />
+  )
+
+  const cell = (body: ReactNode) => (
+    <div className="field-cell" data-width={field.width}>
+      {body}
+    </div>
   )
 
   if (field.control === 'collection') {
@@ -184,28 +266,32 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         )}
       </div>
     )
-    return depth === 0 ? (
-      <Panel title={field.label}>{body}</Panel>
-    ) : (
-      <fieldset className="subgroup">
-        <legend>{field.label}</legend>
-        {body}
-      </fieldset>
+    return cell(
+      depth === 0 ? (
+        <Panel title={field.label}>{body}</Panel>
+      ) : (
+        <fieldset className="subgroup">
+          <legend>{field.label}</legend>
+          {body}
+        </fieldset>
+      ),
     )
   }
 
   if (field.control === 'group') {
-    const children = (field.fields ?? []).map((next) => child(next, path))
-    return depth === 0 ? (
-      <Panel title={field.label} help={help}>
-        {children}
-      </Panel>
-    ) : (
-      <fieldset className="subgroup">
-        <legend>{field.label}</legend>
-        {help && <p className="field-help">{help}</p>}
-        {children}
-      </fieldset>
+    const children = <FieldList>{(field.fields ?? []).map((next) => child(next, path, field.fields ?? []))}</FieldList>
+    return cell(
+      depth === 0 ? (
+        <Panel title={field.label} help={help}>
+          {children}
+        </Panel>
+      ) : (
+        <fieldset className="subgroup">
+          <legend>{field.label}</legend>
+          {help && <p className="field-help">{help}</p>}
+          {children}
+        </fieldset>
+      ),
     )
   }
 
@@ -217,55 +303,106 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         label={field.label}
         rows={rows}
         itemLabel={field.itemLabel}
-        mediaFields={children.filter((c) => c.control === 'media' && !c.accept).map((c) => c.field)}
+        titleOf={(row, index) => rowTitle(children, row, field.itemLabel, index, referenceName)}
+        invalidRow={(index) =>
+          Object.keys(form.errors ?? {}).some((key) => key === `${path}.${index}` || key.startsWith(`${path}.${index}.`))
+        }
+        mediaFields={(item) =>
+          children
+            .filter((c) => c.control === 'media' && (c.accept === undefined || c.accept === 'image') && shownIn(c, item))
+            .map((c) => c.field)
+        }
         disabled={disabled}
         canAdd={rows.length < (field.max ?? Infinity)}
         canRemove={rows.length > (field.min ?? 0)}
         onChange={(next) => form.onChange(source, path, next)}
         onAdd={() => form.onChange(source, path, [...rows, blankRow(children)])}
-        renderFields={(index) => children.map((next) => child(next, `${path}.${index}`))}
+        renderFields={(index) => <FieldList>{children.map((next) => child(next, `${path}.${index}`, children))}</FieldList>}
       />
     )
+    const limit = field.max !== undefined ? ` of ${field.max}` : ''
     const count = (
       <span className="label-mono flex-none">
-        {rows.length} {rows.length === 1 ? 'item' : 'items'}
+        {rows.length}
+        {limit} {rows.length === 1 && !limit ? 'item' : 'items'}
       </span>
     )
-    return depth === 0 ? (
-      <Panel title={field.label} help={help} aside={count}>
-        {list}
-        {error && <p className="field-error">{error}</p>}
-      </Panel>
-    ) : (
-      <fieldset className="subgroup">
-        <legend>
-          {field.label} <span className="faint mono">{rows.length}</span>
-        </legend>
-        {help && <p className="field-help">{help}</p>}
-        {list}
-        {error && <p className="field-error">{error}</p>}
-      </fieldset>
+    return cell(
+      depth === 0 ? (
+        <Panel title={field.label} help={help} aside={count}>
+          {list}
+          {error && <p className="field-error">{error}</p>}
+        </Panel>
+      ) : (
+        <fieldset className="subgroup">
+          <legend>
+            {field.label} <span className="faint mono">{rows.length}</span>
+          </legend>
+          {help && <p className="field-help">{help}</p>}
+          {list}
+          {error && <p className="field-error">{error}</p>}
+        </fieldset>
+      ),
     )
   }
 
   if (field.control === 'media') {
-    return (
+    return cell(
       <MediaField
         id={id}
         label={field.label}
         help={help}
         accept={field.accept}
+        required={field.required}
         value={typeof value === 'string' ? value : ''}
         disabled={disabled}
         error={error}
         hideLabel={bare}
-        onChange={(next) => form.onChange(source, path, next)}
-      />
+        onChange={change}
+      />,
+    )
+  }
+
+  if (field.control === 'link') {
+    return cell(
+      <LinkField
+        id={id}
+        label={field.label}
+        hideLabel={bare}
+        help={help}
+        required={field.required}
+        value={value}
+        disabled={disabled}
+        hrefLocked={notSource}
+        lockedNote={lockedNote}
+        errors={{ label: errorAt('label'), href: errorAt('href'), whole: error }}
+        onChange={change}
+      />,
+    )
+  }
+
+  if (field.control === 'gallery') {
+    return cell(
+      <GalleryField
+        id={id}
+        label={field.label}
+        hideLabel={bare}
+        help={help}
+        required={field.required}
+        value={value}
+        min={field.min}
+        max={field.max}
+        disabled={disabled}
+        structureLocked={notSource}
+        lockedNote={`Pictures are added and ordered in ${form.sourceLocale.toUpperCase()}.`}
+        errorAt={errorAt}
+        onChange={change}
+      />,
     )
   }
 
   if (field.control === 'boolean') {
-    return (
+    return cell(
       <div className="grid gap-1.5">
         <label className="switch" htmlFor={id}>
           <input
@@ -274,13 +411,13 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
             role="switch"
             checked={Boolean(value)}
             disabled={disabled}
-            onChange={(event) => form.onChange(source, path, event.target.checked)}
+            onChange={(event) => change(event.target.checked)}
           />
           {field.label}
         </label>
         {help && <p className="field-help">{help}</p>}
         {error && <p className="field-error">{error}</p>}
-      </div>
+      </div>,
     )
   }
 
@@ -299,12 +436,20 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
       ? `${pagePath(stored)} is not a page any more. Choose one.`
       : `“${stored}” is no longer one of the choices. Choose one.`
 
+  const numberBounds = field.control === 'number' ? boundsNote(field) : undefined
+  const fullHelp = [help, numberBounds].filter(Boolean).join(' ') || undefined
+  const hasNote = Boolean(fullHelp || error || missingNote)
   const common = {
     id,
     disabled,
     'aria-invalid': error || missing ? true : undefined,
-    'aria-describedby': help || error || missingNote ? `${id}-note` : undefined,
+    'aria-describedby': hasNote ? noteId(id) : undefined,
+    'aria-required': field.required || undefined,
   } as const
+
+  const text = typeof value === 'string' ? value : ''
+  const used = field.control === 'richText' ? richTextToPlain(text).length : text.length
+  const count = COUNTED.has(field.control) && field.maxLength ? { used, max: field.maxLength } : undefined
 
   let control: ReactNode
   if (isChoice) {
@@ -316,7 +461,7 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         {...common}
         className={field.control === 'page' ? 'input input-mono' : 'input'}
         value={missing ? '' : stored}
-        onChange={(event) => form.onChange(source, path, event.target.value)}
+        onChange={(event) => change(event.target.value)}
       >
         {(missing || stored === '') && <option value="" />}
         {choices.map((choice) => (
@@ -332,9 +477,23 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         {...common}
         className="input"
         rows={4}
-        value={String(value ?? '')}
+        value={text}
         placeholder={field.placeholder}
-        onChange={(event) => form.onChange(source, path, event.target.value)}
+        onChange={(event) => change(event.target.value)}
+      />
+    )
+  } else if (field.control === 'richText') {
+    control = (
+      <RichTextField
+        id={id}
+        value={text}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        describedBy={common['aria-describedby']}
+        labelledBy={`${id}-label`}
+        required={field.required}
+        placeholder={field.placeholder}
+        onChange={change}
       />
     )
   } else if (field.control === 'number') {
@@ -343,8 +502,90 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         {...common}
         className="input input-mono max-w-[12em]"
         value={value}
-        onCommit={(next) => form.onChange(source, path, next)}
+        min={field.min}
+        max={field.max}
+        step={field.step}
+        onCommit={change}
       />
+    )
+  } else if (field.control === 'date') {
+    control = (
+      <input
+        {...common}
+        className="input input-mono max-w-[14em]"
+        type="date"
+        value={text}
+        onChange={(event) => change(event.target.value)}
+      />
+    )
+  } else if (field.control === 'color') {
+    control = (
+      <ColorField
+        id={id}
+        value={text}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        describedBy={common['aria-describedby']}
+        onChange={change}
+      />
+    )
+  } else if (field.control === 'tags') {
+    control = (
+      <TagsField
+        id={id}
+        value={value}
+        options={field.options}
+        max={field.max}
+        labelledBy={`${id}-label`}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        describedBy={common['aria-describedby']}
+        onChange={change}
+      />
+    )
+  } else if (field.control === 'reference') {
+    control = (
+      <ReferenceField
+        id={id}
+        value={value}
+        to={field.to ?? ['page']}
+        collection={field.collection}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        describedBy={common['aria-describedby']}
+        onChange={change}
+      />
+    )
+  } else if (field.control === 'slug') {
+    const fromField = field.from ? siblings.find((sibling) => sibling.field === field.from) : undefined
+    // At the top of a form the field it is made from may be kept elsewhere: a row's title is
+    // words, its address is data.
+    const fromSource = fromField?.source ?? 'content'
+    const fromRow = fromField && !prefix && fromSource !== source ? rootOf(form, fromSource) : row
+    const fromValue = field.from && fromRow ? getAtPath(fromRow, field.from) : undefined
+    control = (
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          {...common}
+          className="input input-mono min-w-0 flex-1"
+          type="text"
+          value={text}
+          spellCheck={false}
+          placeholder={field.placeholder ?? 'proof-app'}
+          onChange={(event) => change(event.target.value.toLowerCase().replace(/\s+/g, '-'))}
+          onBlur={() => text && slugify(text) !== text && change(slugify(text))}
+        />
+        {fromField && (
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={disabled || typeof fromValue !== 'string' || !slugify(richTextToPlain(fromValue))}
+            onClick={() => typeof fromValue === 'string' && change(slugify(richTextToPlain(fromValue)))}
+          >
+            From the {fromField.label.toLowerCase()}
+          </button>
+        )}
+      </div>
     )
   } else {
     control = (
@@ -352,26 +593,24 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         {...common}
         className="input"
         type="text"
-        value={String(value ?? '')}
+        value={text}
         placeholder={field.placeholder}
-        onChange={(event) => form.onChange(source, path, event.target.value)}
+        onChange={(event) => change(event.target.value)}
       />
     )
   }
 
-  return (
-    <div className="field">
-      <label className={bare ? 'sr-only' : 'field-label'} htmlFor={id}>
-        {field.label}
-      </label>
+  return cell(
+    <FieldShell
+      id={id}
+      label={field.label}
+      hideLabel={bare}
+      required={field.required}
+      count={count}
+      help={fullHelp}
+      errors={[missingNote, error]}
+    >
       {control}
-      {(help || error || missingNote) && (
-        <div id={`${id}-note`} className="grid gap-1">
-          {help && <p className="field-help">{help}</p>}
-          {missingNote && <p className="field-error">{missingNote}</p>}
-          {error && <p className="field-error">{error}</p>}
-        </div>
-      )}
-    </div>
+    </FieldShell>,
   )
 }
