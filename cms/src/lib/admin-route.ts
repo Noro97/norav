@@ -5,7 +5,8 @@ export type WorkspaceView =
   | { kind: 'page'; slug: string }
   | { kind: 'collection'; key: string }
   | { kind: 'theme' }
-  | { kind: 'media' }
+  /** The library, and the file open in it, or its trash or unused files. */
+  | { kind: 'media'; id?: string; section?: MediaSection }
   | { kind: 'profile' }
   /** The writing: every post, and the one open in the editor if any. */
   | { kind: 'posts'; id?: string }
@@ -13,6 +14,10 @@ export type WorkspaceView =
   | { kind: 'history' }
   /** An address the admin never wrote: said so, rather than quietly showing Pages. */
   | { kind: 'missing'; hash: string }
+
+export type MediaSection = 'trash' | 'unused'
+const MEDIA_SECTIONS: readonly string[] = ['trash', 'unused'] satisfies MediaSection[]
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const HOME_VIEW: WorkspaceView = { kind: 'page', slug: ROOT_SLUG }
 
@@ -31,6 +36,8 @@ export function viewToHash(view: WorkspaceView): string {
       return `#/collections/${view.key}`
     case 'posts':
       return view.id ? `#/posts/${view.id}` : '#/posts'
+    case 'media':
+      return view.id ? `#/media/${view.id}` : view.section ? `#/media/${view.section}` : '#/media'
     case 'missing':
       return view.hash
     default:
@@ -54,6 +61,9 @@ export function hashToView(hash: string): WorkspaceView | null {
       if (!tail) return { kind: 'posts' }
       return KEY.test(tail) ? { kind: 'posts', id: tail } : null
     case 'media':
+      if (!tail) return { kind: 'media' }
+      if (MEDIA_SECTIONS.includes(tail)) return { kind: 'media', section: tail as MediaSection }
+      return UUID.test(tail) ? { kind: 'media', id: tail.toLowerCase() } : null
     case 'profile':
     case 'theme':
     case 'history':

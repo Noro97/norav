@@ -2842,6 +2842,85 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0057: the library describes its files
+// ---------------------------------------------------------------------------
+{
+  // The backfill reads rows written before it, so it runs on a database that
+  // stops at 0056, holds a file uploaded and one imported the old way, then
+  // takes 0057.
+  const before = new PGlite()
+  const upTo = files.filter((file) => file < '0057')
+  for (const file of upTo) await before.exec(readFileSync(join(root, 'migrations', file), 'utf8'))
+  await before.query(
+    `insert into media (storage_key, url, mime, alt) values
+       ('uploaded.png', 'https://blob.example/uploaded.png', 'image/png', '{"en": "bento filtergraph"}'),
+       ('imported.jpg', 'https://blob.example/imported.jpg', 'image/jpeg', '{"en": "my photo", "source": "/assets/img/my-photo.jpg"}')`,
+  )
+  await before.exec(readFileSync(join(root, 'migrations', '0057_the_library_describes_its_files.sql'), 'utf8'))
+  const { rows } = await before.query(`select storage_key, name, source, alt, caption, tags from media order by storage_key`)
+  const [imported, uploaded] = rows
+  check(
+    "a file's old alt, which was its file name, becomes its name",
+    uploaded?.name === 'bento filtergraph' && imported?.name === 'my photo',
+    JSON.stringify(rows.map((row) => row.name)),
+  )
+  check(
+    'an imported file keeps the path it came from as its source',
+    imported?.source === '/assets/img/my-photo.jpg' && uploaded?.source === '',
+    JSON.stringify(rows.map((row) => row.source)),
+  )
+  check(
+    'every alt is cleared, so nothing pretends a file name describes a picture',
+    rows.every((row) => JSON.stringify(row.alt) === '{}' && JSON.stringify(row.caption) === '{}' && row.tags.length === 0),
+    JSON.stringify(rows.map((row) => row.alt)),
+  )
+  await before.close()
+
+  const { rows: [image] } = await db.query(
+    `insert into media (storage_key, url, mime, name, tags, focal_x, focal_y)
+     values ('focal.png', 'https://blob.example/focal.png', 'image/png', 'A photo', array['portrait', 'about'], 0.3, 0.25)
+     returning id, tags, focal_x, focal_y`,
+  )
+  check(
+    'a file keeps its tags and its focal point',
+    image.tags.join(',') === 'portrait,about' && Math.abs(image.focal_x - 0.3) < 1e-6 && Math.abs(image.focal_y - 0.25) < 1e-6,
+    JSON.stringify(image),
+  )
+  await expectError(
+    'a focal point is both coordinates or neither',
+    () => db.query(`update media set focal_x = 0.5, focal_y = null where id = $1`, [image.id]),
+    /check constraint/,
+  )
+  await expectError(
+    'a focal point lies inside the picture',
+    () => db.query(`update media set focal_x = 1.2, focal_y = 0.5 where id = $1`, [image.id]),
+    /check constraint/,
+  )
+  await expectError(
+    'a file holds at most twenty tags',
+    () => db.query(`update media set tags = array(select 't' || g from generate_series(1, 21) g) where id = $1`, [image.id]),
+    /check constraint/,
+  )
+
+  const { rows: [video] } = await db.query(
+    `insert into media (storage_key, url, mime, poster_id)
+     values ('clip.mp4', 'https://blob.example/clip.mp4', 'video/mp4', $1)
+     returning id, poster_id`,
+    [image.id],
+  )
+  check('a video can name its poster in the library', video.poster_id === image.id)
+  await expectError(
+    'a file is not its own poster',
+    () => db.query(`update media set poster_id = id where id = $1`, [video.id]),
+    /check constraint/,
+  )
+  await db.query(`delete from media where id = $1`, [image.id])
+  const { rows: [orphan] } = await db.query(`select poster_id from media where id = $1`, [video.id])
+  check('a poster removed for good leaves its video without one', orphan.poster_id === null)
+  await db.query(`delete from media where id = $1`, [video.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

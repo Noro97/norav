@@ -197,6 +197,28 @@ describe('Gallery', () => {
     expect(screen.getByRole('img', { name: 'The budget screen' }).closest('figure')).not.toBeNull()
   })
 
+  it('crops round the focal point the library holds, and keeps its top edge where none was set', () => {
+    show(
+      <Gallery blockId="b" />,
+      {
+        title: '',
+        intro: '',
+        images: [
+          { image: '/a.png', imageFocus: '30% 20%', alt: 'Set', caption: '', href: '' },
+          { image: '/b.png', alt: 'Unset', caption: '', href: '' },
+          { image: '/c.png', imageFocus: 'top; color: red', alt: 'Malformed', caption: '', href: '' },
+        ],
+      },
+      { layout: 'mosaic' },
+    )
+    expect(screen.getByRole('img', { name: 'Set' }).style.objectPosition).toBe('30% 20%')
+    for (const name of ['Unset', 'Malformed']) {
+      const picture = screen.getByRole('img', { name })
+      expect(picture.style.objectPosition).toBe('')
+      expect(picture).toHaveClass('object-top')
+    }
+  })
+
   const many = (count: number) =>
     Array.from({ length: count }, (_, index) => ({ image: `/${index}.png`, alt: `Screen ${index}`, caption: '', href: '' }))
   const firstClass = () => screen.getAllByRole('listitem')[0]?.className ?? ''
@@ -234,7 +256,31 @@ describe('BentoGrid', () => {
   })
 })
 
+describe('BentoGrid, with a focal point', () => {
+  it('crops a tile’s picture round it, and only a well-formed one', () => {
+    const tile = (image: string, imageFocus?: unknown) => ({ size: 'wide', value: '', title: image, body: '', image, imageFocus, href: '', live: false })
+    const { container } = show(<BentoGrid blockId="b" />, {
+      title: '',
+      intro: '',
+      tiles: [tile('/a.png', '30% 20%'), tile('/b.png'), tile('/c.png', 30)],
+    })
+    expect([...container.querySelectorAll('img')].map((img) => img.style.objectPosition)).toEqual(['30% 20%', '', ''])
+  })
+})
+
 describe('ProjectsIntro', () => {
+  it('crops its picture round the focal point beside it, and keeps the top edge without one', () => {
+    show(<ProjectsIntro blockId="b" />, { title: 'T', body: '', imageAlt: 'Shot', linkLabel: '' }, { image: '/shot.png', imageFocus: '70% 10%', linkHref: '/work' })
+    expect(screen.getByRole('img', { name: 'Shot' }).style.objectPosition).toBe('70% 10%')
+  })
+
+  it('keeps the top edge of a picture with no focal point', () => {
+    show(<ProjectsIntro blockId="b" />, { title: 'T', body: '', imageAlt: 'Shot', linkLabel: '' }, { image: '/shot.png', linkHref: '/work' })
+    const picture = screen.getByRole('img', { name: 'Shot' })
+    expect(picture.style.objectPosition).toBe('')
+    expect(picture).toHaveClass('object-top')
+  })
+
   it('opens the page with the H1 and loads its picture at once', () => {
     show(
       <ProjectsIntro blockId="b" first />,

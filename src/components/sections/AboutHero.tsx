@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
+import { focusBeside, focusStyle } from '@/content/focus'
 import { heroPhoto } from '@/content/hero'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
@@ -89,6 +90,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
             alt={content.name || profile.name}
             decoding="async"
             fetchPriority="low"
+            style={focusStyle(focusBeside(settings, 'photo'))}
           />
         </div>
 

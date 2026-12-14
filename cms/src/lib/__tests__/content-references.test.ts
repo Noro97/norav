@@ -43,14 +43,17 @@ describe('replaceDeep', () => {
 })
 
 describe('REFERENCE_SITES', () => {
-  it('covers both the source rows and their translations', () => {
-    // A file can be named by a block's settings, an entry's data, or either
-    // one's translated copy. Missing one is a silent half-migration.
+  it('covers the source rows, their translations, the share images and the settings', () => {
+    // A file can be named by a block's settings, an entry's data, either
+    // one's translated copy, a page's share image or the profile. Missing one
+    // is a silent half-migration, or a delete that warns about nothing.
     expect(REFERENCE_SITES.map((site) => site.table)).toEqual([
       'blocks',
       'block_translations',
       'entries',
       'entry_translations',
+      'pages',
+      'settings',
     ])
     expect(REFERENCE_SITES.filter((site) => site.translated)).toHaveLength(2)
   })

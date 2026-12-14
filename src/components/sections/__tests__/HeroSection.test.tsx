@@ -99,6 +99,16 @@ describe('HeroSection', () => {
     expect(photo.parentElement).toHaveClass('hero-photo')
   })
 
+  it('crops the photo round the focal point published beside it, and keeps the stylesheet’s own crop without one', () => {
+    renderHero({ photo: '/assets/img/other.webp', photoFocus: '40% 5%' } as never)
+    expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('40% 5%')
+  })
+
+  it('leaves the stylesheet’s crop for a focal point that is not well formed', () => {
+    renderHero({ photo: '/assets/img/other.webp', photoFocus: 'left' } as never)
+    expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
+  })
+
   // On a phone the text is the LCP: a low-priority picture never counts toward it in
   // Lighthouse's simulation, and a lazy one would wait for layout on a desktop.
   it('asks for the photo at low priority and at once, after the words in reading order', () => {

@@ -105,5 +105,40 @@ describe('workCards', () => {
       const [card] = workCards(studyWith([figure(LANDING, { width: '1600', height: -4 })]), items('work/nova-prism'))
       expect(card?.picture).toEqual({ src: LANDING })
     })
+
+    describe('its focal point', () => {
+      it("is the item's own, beside its image", () => {
+        const own = { page: 'work/nova-prism', image: 'https://store.test/card.webp', imageFocus: '30% 20%' }
+        const [card] = workCards(studyWith([figure(LANDING)]), [own])
+        expect(card?.picture).toEqual({ src: 'https://store.test/card.webp', focus: '30% 20%' })
+      })
+
+      it("is the figure's own, when the card falls back to the page's first figure", () => {
+        const [card] = workCards(studyWith([figure(LANDING, { imageFocus: '10% 90%', width: 1600, height: 900 })]), items('work/nova-prism'))
+        expect(card?.picture).toEqual({ src: LANDING, width: 1600, height: 900, focus: '10% 90%' })
+      })
+
+      it("is not the figure's when the item names its own picture", () => {
+        const own = { page: 'work/nova-prism', image: 'https://store.test/card.webp' }
+        const [card] = workCards(studyWith([figure(LANDING, { imageFocus: '10% 90%' })]), [own])
+        expect(card?.picture).toEqual({ src: 'https://store.test/card.webp' })
+      })
+
+      it('is left out when the image has none, so the card crops as it did', () => {
+        const [card] = workCards(studyWith([figure(LANDING)]), items('work/nova-prism'))
+        expect(card?.picture).not.toHaveProperty('focus')
+      })
+
+      it.each(['center', '120% 50%', '50.5% 50%', 50, null, '50% 50%; x: y'])('drops %j, since the site does not validate the snapshot again', (bad) => {
+        const own = { page: 'work/nova-prism', image: 'https://store.test/card.webp', imageFocus: bad }
+        const [card] = workCards(studyWith([]), [own])
+        expect(card?.picture).toEqual({ src: 'https://store.test/card.webp' })
+      })
+
+      it('is not a picture on its own', () => {
+        const [card] = workCards(studyWith([]), [{ page: 'work/nova-prism', imageFocus: '30% 20%' }])
+        expect(card?.picture).toBeUndefined()
+      })
+    })
   })
 })

@@ -3,7 +3,7 @@ import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { fail, invalid, ok } from '@/lib/http'
 import { getStorage } from '@/lib/storage'
-import { findLiveFile, inspectFile, swapFile } from '@/lib/media-library'
+import { findLiveFile, inspectFile, removeUnused, swapFile } from '@/lib/media-library'
 import { MIME_EXTENSIONS, uploadProblem } from '@/lib/media-types'
 
 export const runtime = 'nodejs'
@@ -15,8 +15,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if ('response' in auth) return auth.response
 
   const { id } = await context.params
-  const existing = await findLiveFile(id)
-  if (!existing) return fail(404, { code: 'not_found', message: 'That file is not in the library.' })
+  // Checked again, locked, inside the swap; this saves an upload that can't land.
+  if (!(await findLiveFile(id))) return fail(404, { code: 'not_found', message: 'That file is not in the library.' })
 
   const form = await request.formData().catch(() => null)
   const file = form?.get('file')
@@ -30,7 +30,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (unsafe) return fail(422, { code: 'unsafe_svg', message: unsafe })
 
   const stored = await getStorage().put(`${randomUUID()}${MIME_EXTENSIONS[file.type]}`, bytes, file.type)
-  const repointed = await swapFile(id, existing, {
+  const swapped = await swapFile(id, {
     key: stored.key,
     url: stored.url,
     mime: file.type,
@@ -38,6 +38,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     height,
     bytes: bytes.byteLength,
   })
+  if ('code' in swapped) {
+    await removeUnused(stored.key)
+    return fail(swapped.code === 'not_found' ? 404 : 409, swapped)
+  }
+  const { repointed } = swapped
 
   await audit({
     actorId: auth.user.id,

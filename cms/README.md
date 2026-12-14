@@ -123,7 +123,7 @@ npm --prefix cms run import:media
 ```
 
 It forces the embedded database, like `db:reset`. Re-running is safe — a file
-already imported is recognised by the original path kept in its alt text.
+already imported is recognised by the original path kept as its source.
 
 Publish afterwards to put the new URLs on the site.
 

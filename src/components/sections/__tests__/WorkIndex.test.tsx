@@ -226,6 +226,29 @@ describe('WorkIndex', () => {
       expect(shot).toHaveAttribute('width', '1200')
     })
 
+    it('crops a wide picture round its focal point, and leaves the centre where there is none', () => {
+      useBlock.mockReturnValue(
+        cards([
+          { page: 'work/nova-prism', image: 'https://store.test/a.webp', imageFocus: '30% 20%', width: 1200, height: 800 },
+          { page: 'work/proof', image: 'https://store.test/b.webp', width: 1200, height: 800 },
+        ]),
+      )
+      const { container } = renderList()
+      const [focused, plain] = container.querySelectorAll<HTMLImageElement>('[data-work-band] img')
+      expect(focused!.style.objectPosition).toBe('30% 20%')
+      expect(plain!.style.objectPosition).toBe('')
+    })
+
+    it('does not crop a picture that sits whole in its band, so a focal point has nothing to move', () => {
+      useBlock.mockReturnValue(
+        cards([{ page: 'work/nova-prism', image: 'https://store.test/tall.webp', imageFocus: '30% 20%', width: 800, height: 1200 }]),
+      )
+      const { container } = renderList()
+      const shot = container.querySelector<HTMLImageElement>('[data-work-band] img')!
+      expect(shot).toHaveClass('object-contain')
+      expect(shot.style.objectPosition).toBe('')
+    })
+
     it('draws the diagram, with its words, for a case study with no screenshot, and the schematic for a phone', () => {
       useBlock.mockReturnValue(cards([{ page: 'work/proof' }]))
       const { container } = renderList()
@@ -294,6 +317,21 @@ describe('WorkIndex', () => {
         expect(poster).toHaveAttribute('loading', 'lazy')
       }
       expect(container.querySelector('video')).toBeNull()
+    })
+
+    it('crops a tile’s picture round its focal point', () => {
+      useBlock.mockReturnValue({
+        ...tiles(['work/proof', 'work/later']),
+        content: {
+          ...tiles([]).content,
+          items: [
+            { page: 'work/proof', image: 'https://store.test/a.webp', imageFocus: '10% 90%' },
+            { page: 'work/later', image: 'https://store.test/b.webp' },
+          ],
+        },
+      })
+      const { container } = renderList()
+      expect([...container.querySelectorAll<HTMLImageElement>('[data-work-band] img')].map((img) => img.style.objectPosition)).toEqual(['10% 90%', ''])
     })
 
     it('names each link by its title alone under the section heading, with no eyebrow and no label on a tile', () => {

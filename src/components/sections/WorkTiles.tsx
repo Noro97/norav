@@ -3,6 +3,7 @@ import { PageGrid } from '@/components/layout/PageGrid'
 import { SECTION_INTRO } from '@/components/layout/section'
 import { Arrow } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
+import { focusStyle } from '@/content/focus'
 import { hrefFor } from '@/content/routing'
 import type { WorkCard } from '@/content/work'
 import { Schematic } from '@/diagrams/schematic/Schematic'
@@ -122,6 +123,7 @@ function TileBand({ card, clip, hover }: { card: WorkCard; clip: WorkClip | unde
           height={card.picture.height}
           loading="lazy"
           decoding="async"
+          style={focusStyle(card.picture.focus)}
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>

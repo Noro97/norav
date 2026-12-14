@@ -9,8 +9,8 @@
 // row for each, and rewrites every reference in the content to the URL the
 // store handed back — so what the site renders is what the library holds.
 //
-// Idempotent: a file already imported (matched by its original path in the alt
-// text) is left alone, so re-running after adding assets does not duplicate.
+// Idempotent: a file already imported (matched by its original path, kept as
+// its source) is left alone, so re-running after adding assets does not duplicate.
 // =============================================================================
 import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
@@ -18,6 +18,7 @@ import { extname, join, relative } from 'node:path'
 import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
 import { getStorage } from '../src/lib/storage'
 import { repointReferences } from '../src/lib/content-references'
+import { displayName } from '../src/lib/media-library'
 
 const PUBLIC_DIR = join(process.cwd(), '..', 'public')
 
@@ -71,7 +72,7 @@ async function main() {
 
   if (!toProduction) await assertExclusiveLocalDb()
 
-  console.log(`[media] database: ${usingPostgres ? 'postgres' : 'embedded'}, storage: ${storage.kind}`)
+  console.log(`[media] database: ${toProduction ? 'postgres' : 'embedded'}, storage: ${storage.kind}`)
 
   const files = (await collect(PUBLIC_DIR)).sort()
   let imported = 0
@@ -83,7 +84,7 @@ async function main() {
     const mime = MIME[extname(file).toLowerCase()]!
 
     const existing = await queryOne<{ url: string }>(
-      `select url from media where alt->>'source' = $1 and deleted_at is null`,
+      `select url from media where (source = $1 or alt->>'source' = $1) and deleted_at is null`,
       [publicPath],
     )
     if (existing) {
@@ -97,17 +98,11 @@ async function main() {
     const stored = await storage.put(key, bytes, mime)
 
     await query(
-      `insert into media (storage_key, url, mime, size_bytes, alt)
-       values ($1, $2, $3, $4, $5)`,
-      [
-        stored.key,
-        stored.url,
-        mime,
-        bytes.byteLength,
-        // The original path is kept so a re-run recognises this file, and so a
-        // human reading the row can tell where it came from.
-        JSON.stringify({ en: describe(publicPath), source: publicPath }),
-      ],
+      `insert into media (storage_key, url, mime, size_bytes, name, source)
+       values ($1, $2, $3, $4, $5, $6)`,
+      // The original path is kept so a re-run recognises this file, and so a
+      // human reading the row can tell where it came from.
+      [stored.key, stored.url, mime, bytes.byteLength, displayName(publicPath.split('/').pop() ?? publicPath), publicPath],
     )
     imported++
 
@@ -122,11 +117,6 @@ async function main() {
   if (imported) console.log('[media] Publish in the CMS to put the new URLs on the site.')
 }
 
-/** A readable default alt: the file name, without extension or dashes. */
-function describe(publicPath: string): string {
-  const name = publicPath.split('/').pop() ?? publicPath
-  return name.replace(extname(name), '').replace(/[-_]+/g, ' ')
-}
 
 main()
   .catch((error) => {

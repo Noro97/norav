@@ -1,4 +1,6 @@
 import type { Locale, Snapshot } from '@norav/content-schema'
+import { focusOf } from './focus'
+import { hashOf } from './hash'
 import { shareCardPath, type ResolvedSeo } from './PageHead'
 import { DEFAULT_LOCALE } from './routing'
 
@@ -15,6 +17,8 @@ export interface Post {
   excerpt: string
   bodyHtml: string
   cover: string
+  /** Where the library says the cover's subject is, as an `object-position`: unchecked, as the rest of the copy. */
+  coverFocus?: unknown
   tags: string[]
   publishedAt: string
   readingMinutes: number
@@ -30,17 +34,14 @@ export const WRITING_SLUG = 'writing'
 export const COVER_WIDTH = 1200
 export const COVER_HEIGHT = 300
 
-/** FNV-1a: a short, stable hash of a string. */
-export function hashOf(text: string): number {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)
-  return hash >>> 0
-}
+export { hashOf }
 
 export interface PostCover {
   src: string
   width?: number
   height?: number
+  /** The cover's focal point, for a card that crops it. */
+  focus?: string
 }
 
 /**
@@ -51,7 +52,10 @@ export interface PostCover {
  * picture of the old text. In the post's own language, as its share card is.
  */
 export function postCoverOf(post: Post): PostCover {
-  if (post.cover) return { src: post.cover }
+  if (post.cover) {
+    const focus = focusOf(post.coverFocus)
+    return { src: post.cover, ...(focus ? { focus } : {}) }
+  }
   const prefix = post.lang === DEFAULT_LOCALE ? '' : `${post.lang}/`
   const hash = hashOf(post.bodyHtml).toString(16).padStart(8, '0')
   return { src: `/covers/${prefix}${WRITING_SLUG}/${post.slug}.${hash}.svg`, width: COVER_WIDTH, height: COVER_HEIGHT }

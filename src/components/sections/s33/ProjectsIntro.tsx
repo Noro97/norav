@@ -3,6 +3,7 @@ import { sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { BUTTON_OUTLINE } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
+import { focusBeside, focusStyle } from '@/content/focus'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useSettingLink } from '@/content/useSettingLink'
 import type { ProjectsIntroContent, ProjectsIntroSettings } from '@norav/content-schema'
@@ -42,6 +43,7 @@ export function ProjectsIntro({ blockId, first }: BlockComponentProps) {
                 loading={first ? 'eager' : 'lazy'}
                 fetchPriority={first ? 'high' : undefined}
                 decoding="async"
+                style={focusStyle(focusBeside(settings, 'image'))}
                 className="h-full w-full object-cover object-top"
               />
             </div>

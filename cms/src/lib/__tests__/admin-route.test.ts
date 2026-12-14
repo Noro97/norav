@@ -8,6 +8,9 @@ const VIEWS: WorkspaceView[] = [
   { kind: 'posts' },
   { kind: 'posts', id: '0b8f6a52-6b0e-4b2e-9a51-1d2c3e4f5a6b' },
   { kind: 'media' },
+  { kind: 'media', id: '0b8f6a52-6b0e-4b2e-9a51-1d2c3e4f5a6b' },
+  { kind: 'media', section: 'trash' },
+  { kind: 'media', section: 'unused' },
   { kind: 'profile' },
   { kind: 'theme' },
   { kind: 'history' },
@@ -32,6 +35,7 @@ describe('admin route', () => {
     expect(hashToView('#/pages/Work Proof')).toBeNull()
     expect(hashToView('#/pages/')).toBeNull()
     expect(hashToView('#/media/extra')).toBeNull()
+    expect(hashToView('#/media/0b8f6a52')).toBeNull()
     expect(hashToView('#/collections/../../etc')).toBeNull()
     expect(hashToView('#/settings')).toBeNull()
   })

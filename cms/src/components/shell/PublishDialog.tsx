@@ -9,7 +9,7 @@ import type { PublishPlan } from '@/lib/publish-plan'
 import { dateTime, timeAgo } from '@/lib/format'
 import { useAdmin } from './admin-context'
 import { announcePublished } from '../admin/LiveStatus'
-import { BudgetMeter, TranslationWarnings } from '../admin/PublishChecks'
+import { AltWarnings, BudgetMeter, TranslationWarnings } from '../admin/PublishChecks'
 
 /** What the dialog says when the save before the publish fails: the screen behind has the reason. */
 const PREPARE_FAILED =
@@ -191,6 +191,16 @@ export function PublishDialog({
         <TranslationWarnings
           warnings={plan.translations}
           liveVersion={plan.live?.version ?? null}
+          onOpen={(view) => {
+            onClose()
+            go(view)
+          }}
+        />
+      )}
+
+      {plan && !plan.unchanged && (
+        <AltWarnings
+          warnings={plan.alt ?? []}
           onOpen={(view) => {
             onClose()
             go(view)

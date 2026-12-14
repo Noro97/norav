@@ -21,6 +21,8 @@ export interface FilledRoute {
   language?: { snapshot: string; strings: string }
   /** A post's drawn cover: written at `src`, and shown on its share card. */
   cover?: { src: string; svg: string }
+  /** A page's own share image, to be cut round its focal point and written at `path`. */
+  crop?: { image: string; focus: string; path: string; url: string }
 }
 
 export type CardRoute = Omit<FilledRoute, 'body'>
@@ -30,6 +32,11 @@ export declare function fileFor(dist: string, path: string): string
 export declare function chunkStylesheets(dist: string, chunk: string): string[]
 export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined
 export declare function writeCovers(dist: string, routes: { path: string; cover?: { src: string; svg: string } }[]): void
+export declare function drawCrops<R extends CardRoute>(
+  dist: string,
+  routes: R[],
+  options?: { fetchImage?: (url: string) => Promise<Buffer> },
+): Promise<R[]>
 export declare function drawCards<R extends CardRoute>(
   dist: string,
   routes: R[],
