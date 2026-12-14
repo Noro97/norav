@@ -60,4 +60,7 @@ Ran through the runbook before the merge, after A3 confirmed that it had no prod
   - The audit queries join on `id::text`, which no index serves; fine at this size.
   - The sealed secret has a version but no key id, so a new key means turning two-factor off and on.
 - B3's leftovers are still open: each page's revision is written outside the update's transaction, and the cron route has no rate limit beyond its secret.
-- The CSP was checked in the browser, not on `cms.norav.dev`: after the deploy, open the admin and a post with the console open.
+- The editor under the CSP on `cms.norav.dev` waits for the owner's first sign-in, since sessions don't sign in to production: open a post with the console open.
+- The backup stays on the Desktop until that sign-in, then goes (runbook step 9).
+
+**After the merge.** #227 merged and Vercel deployed it. On `cms.norav.dev`, health shows 59 migrations and version 47, the admin is served with the nonce CSP and all 16 of its scripts carry the nonce, and the sign-in page loads with an empty console.
