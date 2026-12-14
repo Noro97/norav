@@ -6,9 +6,9 @@ How `norav.dev/lab` is built, the plan agreed with the owner on 2026-12-14, how 
 
 - **Its own repo and deployment (D7, D18).** The Lab is `Noro97/creative-lab`, a private pnpm and turbo monorepo. It deploys to `creative-lab-rho.vercel.app`, and Vite builds it with `base: "/lab/"` into `dist/lab`. This repo's `vercel.json` rewrites `/lab` and `/lab/(.*)` to that deployment. `src/content/__tests__/prerender.test.ts` asserts that these are the only rewrites. The site loads none of the Lab's code.
 - **Routing.** One page with hash routes (`/lab/#thermal`). The index is `/lab/`.
-- **What is public (D8).** Ten exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, 2048 and bomber. `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 20 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials.
+- **What is public (D8).** Eleven exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, qr-tree, 2048 and bomber. D8 said ten; the plan of 2026-12-14 adds each project as it passes its brief, and the Lab's checks now allow up to 15. `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 20 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials.
 - **English only (D8, D13).** `/ru/lab` redirects to `/lab/` in `vercel.json`, because no Russian Lab exists.
-- **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab". Its exhibits come from the CMS `lab` collection: nine exhibits with approved one-line descriptions, posters under `/assets/lab/` and three clips. Web3 has no row. The Russian snapshot links to `/lab/` too.
+- **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab". Its exhibits come from the CMS `lab` collection: nine exhibits with approved one-line descriptions, posters under `/assets/lab/` and three clips. Web3 and QR Tree have no row. The Russian snapshot links to `/lab/` too.
 - **Design.** The Lab copies the site rather than importing it, because the two deploy separately.
   - `packages/tokens/tokens.json` in the Lab holds this repo's values from `packages/design-tokens/tokens.json` and `docs/DESIGN_SYSTEM.md`. That covers the comp B colours, the three faces, the heading scale and the radii, with nothing that glows.
   - The header and logo copy `Navigation.tsx` and `packages/content-schema/src/brand.ts`.
@@ -70,7 +70,7 @@ At most three sessions run at once. Skills by stage:
 
 **Order.**
 
-1. Pilots: legal and QR Tree.
+1. Pilots: legal and QR Tree. Both merged on 2026-12-14 with the owner's yes on their copy: legal in creative-lab #9, QR Tree in #10. Legal is live. Vercel refused #10's deploy because the account had reached its deployment limit, so QR Tree reaches `norav.dev/lab` with the Lab's next deploy.
 2. The other Projects.
 3. The WebGL merges.
 4. Games.
