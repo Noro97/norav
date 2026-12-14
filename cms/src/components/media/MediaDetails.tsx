@@ -295,7 +295,8 @@ export function MediaDetails({
     <>
       <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void trash()}>
         <TrashIcon />
-        <span className="hide-narrow">Move to </span>trash
+        <span className="hide-narrow">Move to trash</span>
+        <span className="only-narrow">Trash</span>
       </button>
       <span className="spacer" />
       <button type="button" className="icon-btn" aria-label="Download" title="Download" onClick={() => void downloadFiles([item.id])}>

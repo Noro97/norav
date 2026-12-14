@@ -308,17 +308,26 @@
     border: 0;
   }
 
+  .only-narrow {
+    display: none;
+  }
+
   @media (max-width: 599px) {
     .hide-narrow {
       display: none;
     }
+    .only-narrow {
+      display: inline;
+    }
     .media-toolbar > label:first-child {
       flex-basis: 100%;
     }
+    /* At 375 px the count, "Tick all", three actions and close fit one row only at this gap. */
     .bulk-bar {
       width: calc(100% - 24px);
       bottom: 12px;
       padding-left: 12px;
+      gap: 4px;
     }
   }
 

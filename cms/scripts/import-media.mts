@@ -72,7 +72,7 @@ async function main() {
 
   if (!toProduction) await assertExclusiveLocalDb()
 
-  console.log(`[media] database: ${usingPostgres ? 'postgres' : 'embedded'}, storage: ${storage.kind}`)
+  console.log(`[media] database: ${toProduction ? 'postgres' : 'embedded'}, storage: ${storage.kind}`)
 
   const files = (await collect(PUBLIC_DIR)).sort()
   let imported = 0

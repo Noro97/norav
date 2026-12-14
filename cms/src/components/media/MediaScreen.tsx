@@ -180,17 +180,20 @@ export function MediaScreen() {
   }
 
   function onToggle(item: MediaItem, range: boolean) {
-    const next = new Set(selection)
     const shown = items ?? []
     const from = range && lastTicked ? shown.findIndex((candidate) => candidate.id === lastTicked) : -1
     const to = shown.findIndex((candidate) => candidate.id === item.id)
-    const ticking = !selection.has(item.id)
     const span = from >= 0 ? shown.slice(Math.min(from, to), Math.max(from, to) + 1) : [item]
-    for (const each of span) {
-      if (ticking) next.add(each.id)
-      else next.delete(each.id)
-    }
-    setSelection(next)
+    // From the latest selection, so ticks made before the next render all count.
+    setSelection((current) => {
+      const ticking = !current.has(item.id)
+      const next = new Set(current)
+      for (const each of span) {
+        if (ticking) next.add(each.id)
+        else next.delete(each.id)
+      }
+      return next
+    })
     setLastTicked(item.id)
   }
 
@@ -527,27 +530,28 @@ export function MediaScreen() {
                 <RestoreIcon />
                 Restore
               </button>
-              <button type="button" className="btn btn-danger btn-sm" disabled={busy || ticked.length === 0} onClick={() => void deleteForever(ticked.map((item) => item.id))}>
+              <button type="button" className="btn btn-danger btn-sm" aria-label="Delete for good" disabled={busy || ticked.length === 0} onClick={() => void deleteForever(ticked.map((item) => item.id))}>
                 <TrashIcon />
                 <span className="hide-narrow">Delete for good</span>
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="btn btn-outline btn-sm" disabled={busy || ticked.length === 0} onClick={() => setTagging(true)}>
+              <button type="button" className="btn btn-outline btn-sm" aria-label="Tag" disabled={busy || ticked.length === 0} onClick={() => setTagging(true)}>
                 <TagIcon />
                 <span className="hide-narrow">Tag</span>
               </button>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
+                aria-label="Download"
                 disabled={busy || ticked.length === 0}
                 onClick={() => void downloadFiles(ticked.map((item) => item.id))}
               >
                 <DownloadIcon />
                 <span className="hide-narrow">Download</span>
               </button>
-              <button type="button" className="btn btn-danger btn-sm" disabled={busy || ticked.length === 0} onClick={() => void trashIds(ticked.map((item) => item.id))}>
+              <button type="button" className="btn btn-danger btn-sm" aria-label="Trash" disabled={busy || ticked.length === 0} onClick={() => void trashIds(ticked.map((item) => item.id))}>
                 <TrashIcon />
                 <span className="hide-narrow">Trash</span>
               </button>
