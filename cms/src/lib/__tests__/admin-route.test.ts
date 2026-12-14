@@ -14,6 +14,8 @@ const VIEWS: WorkspaceView[] = [
   { kind: 'profile' },
   { kind: 'theme' },
   { kind: 'history' },
+  { kind: 'audit' },
+  { kind: 'account' },
 ]
 
 describe('admin route', () => {

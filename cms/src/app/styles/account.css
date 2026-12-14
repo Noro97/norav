@@ -1,0 +1,294 @@
+/* The account and the audit log (components/admin/AccountScreen.tsx,
+   AuditScreen.tsx): sessions, the two-factor setup and the timeline. Inside
+   Tailwind's components layer, as the other sheets are. */
+@layer components {
+  /* ===== The account, at the foot of the nav ===== */
+  .nav-account {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    height: 34px;
+    padding: 0 8px 0 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+    font: inherit;
+    font-size: 0.8125rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nav-account:hover,
+  .nav-account[aria-current='page'] {
+    color: var(--color-tertiary-fg);
+  }
+  .nav-account[aria-current='page'] svg {
+    color: var(--color-primary-500);
+  }
+
+  /* ===== Sessions ===== */
+  .session-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .session-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .session-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .session-meta {
+    margin: 3px 0 0;
+    color: var(--color-tertiary-muted);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* ===== Two-factor setup ===== */
+  .setup-steps {
+    display: grid;
+    gap: 22px;
+    margin: 0;
+    padding: 0 0 0 1.4em;
+  }
+  /* A list item keeps its number only while it stays display: list-item. */
+  .setup-steps > li > * + * {
+    margin-top: 14px;
+  }
+  .setup-steps > li::marker {
+    font-family: var(--font-mono);
+    color: var(--color-primary-500);
+  }
+  .setup-secret {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .qr-code {
+    display: block;
+    width: 200px;
+    height: auto;
+    max-width: 100%;
+    border-radius: var(--radius-md);
+  }
+  .secret-key {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-md);
+    background: var(--color-tertiary-bg);
+    color: var(--color-tertiary-fg);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .code-input {
+    max-width: 12rem;
+    letter-spacing: 0.2em;
+  }
+  .recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+    margin: 0;
+    padding: 16px 20px 16px 2.6em;
+    border: 1px dashed color-mix(in srgb, var(--color-tertiary-ink) 22%, transparent);
+    border-radius: var(--radius-md);
+    color: var(--color-tertiary-fg);
+    font-size: 0.9375rem;
+  }
+  .recovery-codes li::marker {
+    color: color-mix(in srgb, var(--color-tertiary-ink) 40%, transparent);
+  }
+  @media (max-width: 560px) {
+    .setup-secret {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+    .recovery-codes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ===== The audit log ===== */
+  .audit-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  /* Five kinds fit a phone's width once the buttons are a little tighter. */
+  @media (max-width: 480px) {
+    .audit-filters .segmented button {
+      padding: 0 7px;
+      letter-spacing: 0.02em;
+    }
+  }
+  .audit-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .audit-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .audit-date .input {
+    width: auto;
+    min-width: 0;
+  }
+  .audit-item-chip {
+    max-width: 100%;
+  }
+  .audit-day {
+    position: sticky;
+    top: var(--screen-bar-height, 56px);
+    z-index: 1;
+    margin: 0 0 4px;
+    padding: 8px 0;
+    background: var(--color-tertiary-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+  }
+  .audit-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .audit-row {
+    --mark: color-mix(in srgb, var(--color-tertiary-ink) 35%, transparent);
+    display: grid;
+    grid-template-columns: 3.25rem 14px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .audit-row[data-kind='content'] {
+    --mark: var(--color-tertiary-fg);
+  }
+  .audit-row[data-kind='publish'] {
+    --mark: var(--color-secondary-500);
+  }
+  .audit-row[data-kind='media'] {
+    --mark: var(--color-primary-500);
+  }
+  .audit-row[data-problem] {
+    --mark: var(--color-status-warning);
+  }
+  .audit-time {
+    padding-top: 2px;
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+  }
+  .audit-mark {
+    width: 8px;
+    height: 8px;
+    margin: 7px 0 0 3px;
+    border-radius: 50%;
+    background: var(--mark);
+  }
+  .audit-row[data-kind='auth'] .audit-mark {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--mark);
+  }
+  .audit-row[data-problem] .audit-mark {
+    background: var(--mark);
+  }
+  .audit-summary {
+    margin: 0;
+    color: var(--color-tertiary-fg);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .audit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    color: var(--color-tertiary-muted);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .audit-link,
+  .audit-only {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+  .audit-link {
+    color: var(--color-tertiary-fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-tertiary-ink) 30%, transparent);
+    text-underline-offset: 3px;
+  }
+  .audit-link:hover {
+    text-decoration-color: var(--color-primary-500);
+  }
+  .audit-only {
+    color: color-mix(in srgb, var(--color-tertiary-ink) 55%, transparent);
+  }
+  .audit-only:hover,
+  .audit-only[aria-expanded='true'] {
+    color: var(--color-tertiary-fg);
+  }
+  .audit-gone {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--color-tertiary-ink) 35%, transparent);
+  }
+  .audit-detail {
+    display: grid;
+    gap: 14px;
+    margin-top: 8px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 4%, transparent);
+    font-size: 0.8125rem;
+  }
+  .audit-detail .change-lines {
+    margin: 0;
+  }
+  .audit-record {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+  }
+  .audit-record > div {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .audit-record dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 560px) {
+    .audit-row {
+      grid-template-columns: 2.75rem 10px minmax(0, 1fr);
+      gap: 0 8px;
+    }
+    .audit-mark {
+      margin-left: 1px;
+    }
+  }
+}

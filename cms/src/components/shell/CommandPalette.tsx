@@ -238,6 +238,8 @@ function fixedEntries(admin: Admin, commands: ScreenCommands | null, onRun: Pale
     screen({ kind: 'theme' }, 'Theme', 'colours colors fonts'),
     screen({ kind: 'history' }, 'History', 'versions published restore'),
     screen({ kind: 'trash' }, 'Trash', 'deleted removed restore bin'),
+    screen({ kind: 'audit' }, 'Audit log', 'changes who when activity'),
+    screen({ kind: 'account' }, 'Account', 'password two-factor sessions sign in'),
   ]
 
   const pageEntries: Entry[] = pages.map((page) => ({
