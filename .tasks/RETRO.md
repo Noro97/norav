@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-14: One run in fifteen read a text LCP as a later paint
+
+CI's Lighthouse failed LCP on single runs of 2.5–3.0 s, with the FCP steady at about 0.82 s and nothing in the breakdown, requests or long tasks to explain it. Two CMS-only PRs stopped on it. Lighthouse 13.6 used the FCP's graph for a text LCP only when the trace's two timestamps were equal. Chrome sometimes stamps the FCP 1 µs early, and then the simulation counted every request that finished before the paint, which on localhost is all of them. The four slow runs among 60 were exactly the four with that gap. Moving one trace event by 1 µs reproduced 3004 ms, and Lighthouse 13.8 fixed it upstream. When one run of three jumps while its FCP holds, compare `observedFirstContentfulPaintTs` with `observedLargestContentfulPaintTs` and read the Lantern branch they select. Before working around a pinned tool, read its changelog since the pin.
+
 ### 2026-12-14: A worktree finds packages CI never installs
 
 A1's first jsdom component tests passed on the Mac and failed on CI: `zod` could not be resolved from `packages/content-schema/src`. The CMS links that package from `../packages`, and zod is only its peer. On the Mac the lookup climbed out of the worktree to the main checkout's `node_modules`, so hiding the worktree's own copy proved nothing. CI's CMS job installs only `db/` and `cms/`. `resolve.dedupe: ['zod']` in `cms/vitest.config.ts` fixed it. To check a change to how `cms/` resolves its packages, extract `git archive HEAD` into the scratchpad, run `npm ci` in its `cms/`, and run CI's commands there.
