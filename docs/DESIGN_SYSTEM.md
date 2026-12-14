@@ -888,6 +888,12 @@ depends on what the paint depended on, not on bytes alone.
   that needs no code, not a preload or a preconnect.
 - Compare two builds on one server, interleaved. The estimate moves in steps of
   one round trip, and identical files read 2853 and 3004 ms on two servers.
+- A text LCP painted in the first frame reads as the FCP only when the trace
+  puts both in the same frame. Lighthouse before 13.8 asked for equal
+  timestamps, and Chrome's FCP stamp could land 1 µs early, so about one run
+  in fifteen read 2.5–3 s with the FCP unchanged (2026-12-14). When one run
+  jumps and its FCP holds, compare `observedFirstContentfulPaintTs` with
+  `observedLargestContentfulPaintTs` in its `metrics` audit.
 
 ### Checking motion
 
@@ -927,7 +933,7 @@ depends on what the paint depended on, not on bytes alone.
    buffered `layout-shift` observer running.
 4. Look at the screenshots it writes, in both forms, and at a frame in the
    middle of the motion if it matters.
-5. Run Lighthouse, `npx -y @lhci/cli@0.16.0 collect`, on the same pages: the
+5. Run Lighthouse, `npx -y @lhci/cli@0.17.0 collect`, on the same pages: the
    mobile preset, three runs each, with `cms.norav.dev` blocked as in
    `lighthouserc.json`. That file starts its own server on the port
    `site-built` holds, so collect with a copy in a scratch folder that keeps
