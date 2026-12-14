@@ -36,7 +36,7 @@ All of this happens in the creative-lab repo. Its README, "Контракт эк
 5. **Check it.**
    - `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build:lab && pnpm check:lab`.
    - Look at the index and the exhibit in the preview at 1440 and 375 px, with an empty console.
-6. **Open a PR in creative-lab.** That repo has no `merge-when-green`: merging deploys `creative-lab-rho`, so merge when the change is ready to be live. Vercel posts a preview for the PR.
+6. **Open a PR in creative-lab.** That repo has no `merge-when-green`: merging deploys `creative-lab-rho`, so merge when the change is ready to be live. A session's branch (`claude/…`) gets no Vercel preview: the look is the local one above.
 7. **Check it live.** After the deploy, look at `norav.dev/lab/` on desktop and phone. The local preview has no rewrite, so this is the only place the path, favicon and OG card are tested.
 8. **The site's teaser lists exhibits from the CMS.** To feature a new exhibit there, add a row to the `lab` collection with its line and poster (the CMS track owns `cms/`).
 
