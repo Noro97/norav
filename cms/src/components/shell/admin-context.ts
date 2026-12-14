@@ -47,6 +47,8 @@ export interface Admin extends Omit<Boot, 'user'> {
   reloadPages: () => Promise<void>
   /** What publishing would do now. Null until it has been read. */
   plan: PublishPlan | null
+  /** The last read of the plan failed: what `plan` says may be out of date. */
+  planError: boolean
   refreshPlan: () => Promise<void>
   openPublish: (options?: PublishOptions) => void
   setUnsaved: (unsaved: boolean) => void

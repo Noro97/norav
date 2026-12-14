@@ -120,6 +120,7 @@ export function PublishDialog({
             : undefined
       }
       onClose={busy ? () => undefined : onClose}
+      dirty={Boolean(note.trim())}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>

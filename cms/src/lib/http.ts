@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { canonicalSiteOrigin, DEFAULT_SITE_ORIGIN, siteOrigins } from './site-origin'
+import { STALE_VERSION } from './error-codes'
 
 /**
  * One response shape for the whole API: `{ data }` on success, `{ error }` on
@@ -29,6 +30,22 @@ export const notFound = (what = 'Resource') =>
   fail(404, { code: 'not_found', message: `${what} not found.` })
 
 export const conflict = (message: string) => fail(409, { code: 'conflict', message })
+
+/**
+ * The editor read an older version than the one stored: someone saved first.
+ * Its own code, so the admin can offer to reload instead of showing a refusal.
+ */
+/**
+ * Postgres's unique_violation. A check inside a transaction can still race a
+ * concurrent one at READ COMMITTED: the index catches the second write, and
+ * the route answers with the conflict its check would have given.
+ */
+export function isUniqueViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505'
+}
+
+export const staleVersion = (what: string) =>
+  fail(409, { code: STALE_VERSION, message: `This ${what} was saved somewhere else after you opened it.` })
 
 export const invalid = (fields: { path: string; message: string }[]) =>
   fail(422, { code: 'invalid', message: 'Validation failed.', fields })

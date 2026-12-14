@@ -3,15 +3,20 @@
 import { useState } from 'react'
 import type { Locale } from '@norav/content-schema'
 import { ROOT_SLUG, SLUG } from '@/lib/pages'
+import { apiFetch, jsonInit, send } from '@/lib/api-client'
+import { sameValue } from '@/lib/draft-diff'
 import { pagePath, useAdmin, type PageSummary } from '../shell/admin-context'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
-import { LocaleSwitch } from '../ui/screen'
+import { LocalePanel, LocaleSwitch } from '../ui/screen'
+import { useConfirm } from '../ui/confirm'
 import { TrashIcon } from '../ui/icons'
 import { MediaField } from '../form/MediaField'
 
 type Listing = PageSummary['seo'][string]
 type Seo = PageSummary['seo']
+
+const SEO_PANEL_ID = 'page-seo-fields'
 
 const STATUSES = [
   { value: 'published', label: 'Published' },
@@ -39,6 +44,7 @@ export function PageSettingsDialog({
   onDeleted: () => void
 }) {
   const { locales, sourceLocale, reloadPages, refreshPlan } = useAdmin()
+  const confirm = useConfirm()
   const [slug, setSlug] = useState(page.slug)
   const [status, setStatus] = useState(page.status)
   const [seo, setSeo] = useState<Seo>(page.seo ?? {})
@@ -51,6 +57,7 @@ export function PageSettingsDialog({
   const listing: Listing = seo[locale] ?? {}
   const deleteBlocked = page.blocks > 0
   const menuLabel = `${page.menuItems} menu ${page.menuItems === 1 ? 'item' : 'items'}`
+  const dirty = slug !== page.slug || status !== page.status || !sameValue(seo, page.seo ?? {})
 
   function setField(field: keyof Listing, value: string) {
     setSeo((prev) => ({ ...prev, [locale]: { ...prev[locale], [field]: value } }))
@@ -59,45 +66,49 @@ export function PageSettingsDialog({
   async function save() {
     setBusy(true)
     setError(null)
-    const response = await fetch(`/api/admin/pages/${page.slug}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(slug !== page.slug ? { slug } : {}),
-        ...(status !== page.status ? { status } : {}),
-        seo,
-      }),
-    })
-    const body = await response.json().catch(() => null)
+    const { response, body } = await send(() =>
+      apiFetch(
+        `/api/admin/pages/${page.slug}`,
+        jsonInit('PATCH', {
+          ...(slug !== page.slug ? { slug } : {}),
+          ...(status !== page.status ? { status } : {}),
+          seo,
+        }),
+      ),
+    )
     setBusy(false)
-    if (!response.ok) {
+    if (!response?.ok) {
       const fields: { path: string; message: string }[] = body?.error?.fields ?? []
       setError(fields.length > 0 ? fields.map((field) => field.message).join(' ') : (body?.error?.message ?? 'That did not work.'))
       return
     }
     await reloadPages()
     void refreshPlan()
-    onSaved(body.data.page.slug)
+    onSaved(String((body?.data?.page as { slug?: string } | undefined)?.slug ?? slug))
   }
 
   async function remove() {
     // Sections are refused outright — losing them should take a step of its
     // own. Menu items are not: the only sensible thing to do with a link to a
     // page being deleted is remove it, so the dialog offers to, and asks.
-    const question =
-      page.menuItems > 0
-        ? `Delete ${pagePath(page.slug)} and remove the ${menuLabel} that link${page.menuItems === 1 ? 's' : ''} to it?`
-        : `Delete ${pagePath(page.slug)}?`
-    if (!window.confirm(question)) return
+    const yes = await confirm({
+      title: `Delete ${pagePath(page.slug)}?`,
+      body:
+        page.menuItems > 0
+          ? `The ${menuLabel} that link${page.menuItems === 1 ? 's' : ''} to it ${page.menuItems === 1 ? 'goes' : 'go'} too. The page leaves the site with the next publish.`
+          : 'It leaves the site with the next publish, and anyone following a link to it finds nothing there.',
+      confirmLabel: 'Delete page',
+      danger: true,
+    })
+    if (!yes) return
 
     setBusy(true)
     setError(null)
-    const response = await fetch(`/api/admin/pages/${page.slug}${page.menuItems > 0 ? '?unlink=1' : ''}`, {
-      method: 'DELETE',
-    })
-    const body = await response.json().catch(() => null)
+    const { response, body } = await send(() =>
+      apiFetch(`/api/admin/pages/${page.slug}${page.menuItems > 0 ? '?unlink=1' : ''}`, { method: 'DELETE' }),
+    )
     setBusy(false)
-    if (!response.ok) {
+    if (!response?.ok) {
       setError(body?.error?.message ?? 'That did not work.')
       return
     }
@@ -112,6 +123,7 @@ export function PageSettingsDialog({
       title="Page settings"
       subtitle={<span className="mono">{pagePath(page.slug)}</span>}
       onClose={onClose}
+      dirty={dirty}
       footer={
         <>
           {!isRoot && (
@@ -192,8 +204,9 @@ export function PageSettingsDialog({
           <legend>Search and sharing</legend>
           <div className="flex items-center justify-between gap-3">
             <p className="field-help">What a search result and a link preview show, per language.</p>
-            <LocaleSwitch locales={locales} locale={locale} onChange={setLocale} />
+            <LocaleSwitch locales={locales} locale={locale} panelId={SEO_PANEL_ID} onChange={setLocale} />
           </div>
+          <LocalePanel id={SEO_PANEL_ID} locale={locale} className="grid gap-[18px]">
           <div className="field">
             <label className="field-label" htmlFor="seo-title">
               Title
@@ -244,6 +257,7 @@ export function PageSettingsDialog({
               />
             </div>
           )}
+          </LocalePanel>
         </fieldset>
 
         {!isRoot && deleteBlocked && (

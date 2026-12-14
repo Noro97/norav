@@ -1,4 +1,5 @@
-import { mergeLocale, type Locale, type SerializedCollectionDefinition } from '@norav/content-schema'
+import { mergeLocale, type FormField, type Locale, type SerializedCollectionDefinition } from '@norav/content-schema'
+import { dirtyTranslations, type DirtyMark } from '@/lib/page-drafts'
 
 /** A collection row as `GET /api/admin/entries` returns it. */
 export interface CollectionEntry {
@@ -42,4 +43,40 @@ export function buildEntryDrafts(
     }
   }
   return drafts
+}
+
+/** The body of a row's save: its own fields and every dirty language. */
+export function entryPatch(draft: EntryDraft, mark: DirtyMark | undefined, form: FormField[], sourceLocale: Locale) {
+  return {
+    version: draft.version,
+    isVisible: draft.isVisible,
+    slug: draft.slug,
+    data: draft.data,
+    translations: dirtyTranslations(draft.content, mark, form, sourceLocale),
+  }
+}
+
+/** The row as the server now holds it after a save, so its stale marks are right without a reload. */
+export function withSavedEntry(
+  entry: CollectionEntry,
+  saved: { version: number; slug: string; isVisible: boolean; data: Record<string, unknown> },
+  translations: { locale: Locale; content: unknown }[],
+  statuses: Record<string, string> | undefined,
+): CollectionEntry {
+  const next = { ...entry.translations }
+  for (const { locale, content } of translations) {
+    next[locale] = { data: content as Record<string, unknown>, status: 'ready' }
+  }
+  for (const [locale, status] of Object.entries(statuses ?? {})) {
+    const existing = next[locale]
+    if (existing) next[locale] = { ...existing, status }
+  }
+  return {
+    ...entry,
+    version: saved.version,
+    slug: saved.slug,
+    is_visible: saved.isVisible,
+    data: saved.data,
+    translations: next,
+  }
 }

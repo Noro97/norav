@@ -13,6 +13,7 @@ import { ProfileScreen } from '@/components/site/ProfileScreen'
 import { HistoryScreen } from '@/components/site/HistoryScreen'
 import { MediaScreen } from '@/components/media/MediaScreen'
 import { PostsScreen } from '@/components/posts/PostsScreen'
+import { MissingScreen } from '@/components/shell/MissingScreen'
 
 /**
  * The admin is an API client, not a server-rendered page.
@@ -64,8 +65,10 @@ export default function AdminPage() {
   }, [router])
 
   const signOut = useCallback(async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
+    const response = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null)
+    if (!response?.ok) return false
     router.replace('/login')
+    return true
   }, [router])
 
   if (!boot) {
@@ -87,7 +90,7 @@ export default function AdminPage() {
   }
 
   return (
-    <AdminShell boot={boot} onSignOut={() => void signOut()}>
+    <AdminShell boot={boot} onSignOut={signOut}>
       <Screen />
     </AdminShell>
   )
@@ -109,8 +112,10 @@ function Screen() {
     case 'collection': {
       const definition = collections.find((candidate) => candidate.key === view.key)
       if (definition) return <CollectionScreen key={definition.key} definition={definition} />
-      return <PagesScreen />
+      return <MissingScreen what={`There is no collection called “${view.key}”.`} />
     }
+    case 'missing':
+      return <MissingScreen what={`Nothing in the admin lives at ${view.hash}.`} />
     default:
       return <PagesScreen />
   }

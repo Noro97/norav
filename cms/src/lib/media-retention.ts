@@ -13,7 +13,7 @@ import { getStorage, mayRemoveFiles } from './storage'
 export const RETAINED_PUBLICATIONS = 10
 
 /** Whether any recent publication still names this URL. */
-export async function isPublished(url: string): Promise<boolean> {
+async function isPublished(url: string): Promise<boolean> {
   const row = await queryOne<{ published: boolean }>(
     `select exists (
        select 1 from (

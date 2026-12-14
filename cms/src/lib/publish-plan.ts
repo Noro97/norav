@@ -27,7 +27,7 @@ export interface PublishPlan {
 }
 
 /** The same address for a problem the publish route gives it. */
-export function problemPath(problem: PublishProblem): string {
+function problemPath(problem: PublishProblem): string {
   return `${problem.page}/${problem.block}/${problem.locale}/${problem.path}`
 }
 

@@ -1,6 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import type { SerializedBlockDefinition } from '@norav/content-schema'
-import { buildDrafts, toFormErrors, type EditorBlock } from '../page-drafts'
+import type { FormField } from '@norav/content-schema'
+import {
+  blockPatch,
+  buildDrafts,
+  CLEAN,
+  dirtyTranslations,
+  editDraft,
+  isDirty,
+  languageList,
+  markDirty,
+  markSaved,
+  mergeReloaded,
+  neighbourOf,
+  replaceDraft,
+  toFormErrors,
+  withSavedTranslations,
+  type Draft,
+  type EditorBlock,
+  type Work,
+} from '../page-drafts'
 
 const definition = {
   type: 'hero',
@@ -64,5 +83,102 @@ describe('buildDrafts', () => {
   it('starts a block with no source text from the definition’s default content', () => {
     const drafts = buildDrafts([block({ translations: {} })], byType, ['en'], 'en')
     expect(drafts.b1?.content.en).toEqual({ title: 'Default' })
+  })
+})
+
+const draft = (title: string, version = 1): Draft => ({
+  version,
+  isVisible: true,
+  settings: {},
+  content: { en: { title, link: '/work' }, ru: { title: `${title} (ru)`, link: '/work' } },
+})
+
+const form: FormField[] = [
+  { field: 'title', label: 'Title', control: 'text' },
+  { field: 'link', label: 'Link', control: 'text', localized: false },
+]
+
+describe('dirty marks', () => {
+  it('records the languages touched and the section’s own fields apart', () => {
+    const mark = markDirty(markDirty(markDirty(undefined, 'ru'), 'ru'), 'own')
+    expect(mark).toEqual({ own: true, locales: ['ru'] })
+    expect(isDirty(mark)).toBe(true)
+    expect(isDirty(CLEAN)).toBe(false)
+    expect(isDirty(undefined)).toBe(false)
+  })
+})
+
+describe('work on a screen', () => {
+  const start: Work<Draft> = { drafts: { a: draft('A'), b: draft('B') }, dirty: {} }
+
+  it('marks the part an edit touched and leaves the others alone', () => {
+    const edited = editDraft(start, 'a', 'ru', (d) => ({ ...d, content: { ...d.content, ru: { title: 'А' } } }))
+    expect(edited.dirty).toEqual({ a: { own: false, locales: ['ru'] } })
+    expect(edited.drafts.b).toBe(start.drafts.b)
+    expect(start.dirty).toEqual({})
+    expect(editDraft(start, 'missing', 'en', (d) => d)).toBe(start)
+  })
+
+  it('keeps a dirty draft through a reload, its version too, and takes the server’s for the rest', () => {
+    const edited = editDraft(start, 'a', 'en', (d) => ({ ...d, content: { ...d.content, en: { title: 'Typed' } } }))
+    const merged = mergeReloaded(edited, { a: draft('Server A', 2), b: draft('Server B', 2), c: draft('New') })
+
+    expect(merged.drafts.a?.content.en.title).toBe('Typed')
+    expect(merged.drafts.a?.version).toBe(1)
+    expect(merged.dirty.a).toEqual({ own: false, locales: ['en'] })
+    expect(merged.drafts.b?.content.en.title).toBe('Server B')
+    expect(merged.drafts.c).toBeDefined()
+  })
+
+  it('drops drafts of rows that are gone, dirty or not', () => {
+    const edited = editDraft(start, 'b', 'en', (d) => d)
+    expect(mergeReloaded(edited, { a: draft('A') })).toEqual({ drafts: { a: draft('A') }, dirty: {} })
+  })
+
+  it('a save makes a draft clean, a reload of one replaces it', () => {
+    const edited = editDraft(start, 'a', 'en', (d) => d)
+    const saved = markSaved(edited, 'a', (d) => ({ ...d, version: 2 }))
+    expect(saved.dirty).toEqual({})
+    expect(saved.drafts.a?.version).toBe(2)
+
+    const replaced = replaceDraft(edited, 'a', draft('Fresh', 5))
+    expect(replaced.dirty).toEqual({})
+    expect(replaced.drafts.a?.version).toBe(5)
+  })
+})
+
+describe('what a save sends', () => {
+  it('sends every dirty language, the source first, and strips what a translation inherits', () => {
+    const sent = dirtyTranslations(draft('A').content, { own: false, locales: ['ru', 'en'] }, form, 'en')
+    expect(sent).toEqual([
+      { locale: 'en', content: { title: 'A', link: '/work' } },
+      { locale: 'ru', content: { title: 'A (ru)' } },
+    ])
+  })
+
+  it('sends the section’s own fields with no language when only those changed', () => {
+    const patch = blockPatch({ ...draft('A', 7), isVisible: false }, { own: true, locales: [] }, form, 'en')
+    expect(patch).toEqual({ version: 7, isVisible: false, settings: {}, translations: [] })
+  })
+
+  it('takes the saved languages and the server’s statuses back into the section', () => {
+    const saved = withSavedTranslations(block(), 4, [{ locale: 'en', content: { title: 'New' } }], { en: 'ready', ru: 'stale' })
+    expect(saved.version).toBe(4)
+    expect(saved.translations.en).toEqual({ content: { title: 'New' }, status: 'ready' })
+    expect(saved.translations.ru?.status).toBe('stale')
+  })
+
+  it('names the languages it saved', () => {
+    expect(languageList(['en', 'ru'])).toBe('EN and RU')
+    expect(languageList(['ru'])).toBe('RU')
+  })
+})
+
+describe('neighbourOf', () => {
+  it('picks the next section when one goes, else the one before', () => {
+    expect(neighbourOf(['a', 'b', 'c'], 'b')).toBe('c')
+    expect(neighbourOf(['a', 'b', 'c'], 'c')).toBe('b')
+    expect(neighbourOf(['a'], 'a')).toBe('')
+    expect(neighbourOf(['a', 'b'], 'zz')).toBe('a')
   })
 })

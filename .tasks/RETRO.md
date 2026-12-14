@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-14: A worktree finds packages CI never installs
+
+A1's first jsdom component tests passed on the Mac and failed on CI: `zod` could not be resolved from `packages/content-schema/src`. The CMS links that package from `../packages`, and zod is only its peer. On the Mac the lookup climbed out of the worktree to the main checkout's `node_modules`, so hiding the worktree's own copy proved nothing. CI's CMS job installs only `db/` and `cms/`. `resolve.dedupe: ['zod']` in `cms/vitest.config.ts` fixed it. To check a change to how `cms/` resolves its packages, extract `git archive HEAD` into the scratchpad, run `npm ci` in its `cms/`, and run CI's commands there.
+
 ### 2026-12-14: A row that breaks by the sum of its labels moves when the face lands
 
 S31 moved the demos' chips from mono into the text face, as D5 asks, and Lighthouse read a CLS of 0.014 on `/work/proof`, where it had read 0.0001. At 412 px the first three activity chips sum to 321 px in Sofia, exactly the row's width, and 334 px in the fallback face, so the third chip changed rows when Sofia arrived. Mono had hidden it: JetBrains Mono and the system monospace share one advance. Nothing in the session's own checks could see it. The blueprint measure compares held and live after the faces load, and `motion:check`'s default widths skip 412 and 640, where the rows broke. Laying each stage out with every `.woff2` refused, and again with the faces, found it, plus a second case in Russian at 640 px and a NexusRoute label 62 px wide in Sofia, 63 in the fallback, in a cell 62 px wide. A wrapping row whose breaks depend on its labels' widths, or a label in a box its own width, moves with the face by construction. Give it cells wider than the widest label in either face, or keep it on one line. When text leaves mono, lay it out in the fallback at the widths phones use. The rule is in `CLAUDE.md`, beside the font-swap one.

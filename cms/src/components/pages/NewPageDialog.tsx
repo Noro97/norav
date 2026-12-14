@@ -31,6 +31,7 @@ export function NewPageDialog({
       title="New page"
       subtitle="It starts empty. Add sections to it, or move them here from another page."
       onClose={onClose}
+      dirty={slug !== ''}
       footer={
         <>
           <span className="spacer" />

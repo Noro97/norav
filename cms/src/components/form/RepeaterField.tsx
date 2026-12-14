@@ -5,6 +5,7 @@ import { getAtPath } from '@norav/content-schema'
 import { useState, type ReactNode } from 'react'
 import { mediaThumbnailSrc } from '@/lib/media-refs'
 import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '../ui/icons'
+import { useConfirm } from '../ui/confirm'
 
 export function blankRow(fields: FormField[]): Record<string, unknown> {
   const row: Record<string, unknown> = {}
@@ -24,6 +25,43 @@ export function blankRow(fields: FormField[]): Record<string, unknown> {
               : ''
   }
   return row
+}
+
+let lastKey = 0
+const newKey = () => `row-${++lastKey}`
+
+/**
+ * A key per row that follows the row, not its position. Rows are plain data
+ * with no id of their own, and an index key hands one row's open state and
+ * focus to its neighbour when the list is reordered or shortened. The list's
+ * own moves keep the keys in step; rows replaced from outside — another
+ * language, a reload — keep theirs by position.
+ */
+export function useRowKeys(count: number) {
+  const [keys, setKeys] = useState<string[]>(() => Array.from({ length: count }, newKey))
+  let current = keys
+  if (keys.length !== count) {
+    current =
+      keys.length < count ? [...keys, ...Array.from({ length: count - keys.length }, newKey)] : keys.slice(0, count)
+    setKeys(current)
+  }
+  return {
+    keys: current,
+    /** Keys the row the list is about to grow by, and returns its key. */
+    add: () => {
+      const key = newKey()
+      setKeys((all) => [...all, key])
+      return key
+    },
+    remove: (index: number) => setKeys((all) => all.filter((_, i) => i !== index)),
+    move: (from: number, to: number) =>
+      setKeys((all) => {
+        const next = [...all]
+        const [moved] = next.splice(from, 1)
+        if (moved) next.splice(to, 0, moved)
+        return next
+      }),
+  }
 }
 
 /**
@@ -58,7 +96,9 @@ export function RepeaterField({
   onAdd: () => void
   renderFields: (index: number) => ReactNode
 }) {
-  const [open, setOpen] = useState<number | null>(null)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const rowKeys = useRowKeys(rows.length)
+  const confirm = useConfirm()
 
   /**
    * The first image in a row, if it has one. Read from the fields declared as
@@ -82,14 +122,19 @@ export function RepeaterField({
     const [moved] = next.splice(from, 1)
     if (moved) next.splice(to, 0, moved)
     onChange(next)
-    if (open === from) setOpen(to)
-    else if (open === to) setOpen(from)
+    rowKeys.move(from, to)
   }
 
-  function remove(index: number) {
-    if (!window.confirm(`Remove “${name(rows[index] ?? {}, index)}” from ${label}?`)) return
+  async function remove(index: number) {
+    const yes = await confirm({
+      title: `Remove “${name(rows[index] ?? {}, index)}”?`,
+      body: `It comes out of ${label}. Save to keep the change.`,
+      confirmLabel: 'Remove',
+      danger: true,
+    })
+    if (!yes) return
     onChange(rows.filter((_, i) => i !== index))
-    setOpen((current) => (current === index ? null : current !== null && current > index ? current - 1 : current))
+    rowKeys.remove(index)
   }
 
   const withThumbs = mediaFields.length > 0
@@ -98,18 +143,19 @@ export function RepeaterField({
     <div className="grid gap-2">
       {rows.length === 0 && <p className="field-help">Nothing in {label} yet.</p>}
       {rows.map((row, index) => {
-        const isOpen = open === index
+        const key = rowKeys.keys[index] ?? `row-at-${index}`
+        const isOpen = openKey === key
         const image = withThumbs ? thumbnail(row) : null
-        const bodyId = `${label}-${index}-fields`.replace(/\s+/g, '-')
+        const bodyId = `${key}-fields`
         return (
-          <div className="repeat-row" data-open={isOpen} key={index}>
+          <div className="repeat-row" data-open={isOpen} key={key}>
             <div className="repeat-head">
               <button
                 type="button"
                 className="repeat-toggle"
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
-                onClick={() => setOpen(isOpen ? null : index)}
+                onClick={() => setOpenKey(isOpen ? null : key)}
               >
                 <ChevronRightIcon className="chevron flex-none text-tertiary-muted" />
                 <span className="row-index">{String(index + 1).padStart(2, '0')}</span>
@@ -144,7 +190,7 @@ export function RepeaterField({
               <button
                 type="button"
                 className="icon-btn"
-                onClick={() => remove(index)}
+                onClick={() => void remove(index)}
                 disabled={disabled || !canRemove}
                 aria-label={`Remove ${name(row, index)}`}
                 title="Remove"
@@ -167,7 +213,7 @@ export function RepeaterField({
           disabled={disabled || !canAdd}
           onClick={() => {
             onAdd()
-            setOpen(rows.length)
+            setOpenKey(rowKeys.add())
           }}
         >
           <PlusIcon />
