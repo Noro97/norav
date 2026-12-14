@@ -52,7 +52,7 @@ export default function LoginPage() {
           <input
             id="email"
             className="input"
-            type="text"
+            type="email"
             autoComplete="username"
             value={email}
             onChange={(event) => setEmail(event.target.value)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashToView, sameView, viewToHash, type WorkspaceView } from '../admin-route'
+import { HOME_VIEW, hashToView, resolveHash, sameView, viewToHash, type WorkspaceView } from '../admin-route'
 
 const VIEWS: WorkspaceView[] = [
   { kind: 'page', slug: 'home' },
@@ -38,6 +38,14 @@ describe('admin route', () => {
     expect(hashToView('#/media/0b8f6a52')).toBeNull()
     expect(hashToView('#/collections/../../etc')).toBeNull()
     expect(hashToView('#/settings')).toBeNull()
+  })
+
+  it('opens the default for no address and says "missing" for one it never wrote', () => {
+    expect(resolveHash('')).toEqual(HOME_VIEW)
+    expect(resolveHash('#/')).toEqual(HOME_VIEW)
+    expect(resolveHash('#/theme')).toEqual({ kind: 'theme' })
+    expect(resolveHash('#/settings')).toEqual({ kind: 'missing', hash: '#/settings' })
+    expect(viewToHash(resolveHash('#/settings'))).toBe('#/settings')
   })
 
   it('compares views by where they lead', () => {

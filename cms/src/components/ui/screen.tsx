@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import type { Locale } from '@norav/content-schema'
 import type { ChangeArea } from '@/lib/publish-restore'
 
@@ -56,33 +56,102 @@ export function ScreenHead({
   )
 }
 
-/** The language being edited. A dot marks a translation the source has outrun. */
+/** The id of a language's tab, for the panel it controls to name. */
+export const localeTabId = (panelId: string, code: Locale) => `${panelId}-tab-${code}`
+
+/**
+ * The language being edited, as tabs: arrow keys, Home and End move between
+ * them. A dot marks a translation the source has outrun; a ring, a language
+ * with unsaved edits.
+ */
 export function LocaleSwitch({
   locales,
   locale,
+  panelId,
   stale,
+  unsaved,
   onChange,
 }: {
   locales: readonly Locale[]
   locale: Locale
+  /** The id of the `LocalePanel` the tabs control. */
+  panelId: string
   stale?: (code: Locale) => boolean
+  unsaved?: (code: Locale) => boolean
   onChange: (next: Locale) => void
 }) {
+  const tabs = useRef<Partial<Record<Locale, HTMLButtonElement | null>>>({})
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const index = locales.indexOf(locale)
+    const last = locales.length - 1
+    const step: Record<string, number> = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowDown: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowUp: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }
+    const target = step[event.key]
+    const code = target === undefined ? undefined : locales[target]
+    if (!code) return
+    event.preventDefault()
+    onChange(code)
+    tabs.current[code]?.focus()
+  }
+
   return (
-    <div className="segmented" role="tablist" aria-label="Language">
-      {locales.map((code) => (
-        <button
-          key={code}
-          role="tab"
-          type="button"
-          aria-selected={code === locale}
-          onClick={() => onChange(code)}
-          title={stale?.(code) ? 'The source changed since this was translated' : undefined}
-        >
-          {code.toUpperCase()}
-          {stale?.(code) && <span className="stale-mark" aria-label="needs an update" />}
-        </button>
-      ))}
+    <div className="segmented" role="tablist" aria-label="Language" onKeyDown={onKeyDown}>
+      {locales.map((code) => {
+        const selected = code === locale
+        const isStale = stale?.(code)
+        const isUnsaved = unsaved?.(code)
+        return (
+          <button
+            key={code}
+            ref={(element) => {
+              tabs.current[code] = element
+            }}
+            id={localeTabId(panelId, code)}
+            role="tab"
+            type="button"
+            aria-selected={selected}
+            aria-controls={panelId}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(code)}
+            title={isStale ? 'The source changed since this was translated' : isUnsaved ? 'Unsaved edits' : undefined}
+          >
+            {code.toUpperCase()}
+            {isStale && <span className="stale-mark" aria-hidden="true" />}
+            {isUnsaved && <span className="unsaved-mark" aria-hidden="true" />}
+            {(isStale || isUnsaved) && (
+              <span className="sr-only">
+                {[isStale && 'needs an update', isUnsaved && 'unsaved edits'].filter(Boolean).join(', ')}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** What the language tabs control: the fields in the language picked. */
+export function LocalePanel({
+  id,
+  locale,
+  className,
+  children,
+}: {
+  id: string
+  locale: Locale
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div role="tabpanel" id={id} aria-labelledby={localeTabId(id, locale)} className={className}>
+      {children}
     </div>
   )
 }

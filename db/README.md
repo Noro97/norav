@@ -25,6 +25,14 @@ Each file runs in its own transaction alongside its `schema_migrations` row, so 
 failure leaves the database on the last fully-applied version. Migrations are
 append-only: to change something, add a new file.
 
+## The embedded database
+
+`npm --prefix cms run dev:local` runs the CMS on PGlite, stored in `cms/.pglite`,
+without `migrate.mjs`: on start, `cms/src/lib/db.ts` applies each pending file with
+`db.exec`, as one script, and then records it in `schema_migrations`. The tests below
+apply files the same way, so a migration that passes them applies locally. To start
+from nothing, stop the server and delete `cms/.pglite`.
+
 ## Tests
 
 ```bash

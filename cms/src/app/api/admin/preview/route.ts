@@ -1,6 +1,7 @@
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { canonicalOrigin, ok } from '@/lib/http'
+import { ok } from '@/lib/http'
+import { previewSiteOrigin } from '@/lib/site-origin'
 import { createPreviewToken } from '@/lib/preview'
 import { describeEnvironment } from '@/lib/environment'
 import { previewPath } from '@/lib/pages'
@@ -34,10 +35,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { page?: unknown } | null
   const path = previewPath(body?.page)
 
-  const production = describeEnvironment().target === 'production'
-  // SITE_ORIGIN is an allowlist, so take the canonical entry: the raw value can
-  // name several origins, and a URL can only have one.
-  const site = production ? canonicalOrigin() : 'http://localhost:5173'
+  const site = previewSiteOrigin(process.env.SITE_ORIGIN, describeEnvironment().target === 'production')
   return ok({
     // In the fragment: a fragment never reaches a server, so the key stays out
     // of access logs and out of the Referer header of every link on the page.

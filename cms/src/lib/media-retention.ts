@@ -22,7 +22,7 @@ export const TRASH_DAYS = 30
 const TRASH_WINDOW = `interval '${TRASH_DAYS} days'`
 
 /** Whether any recent publication still names this URL. */
-export async function isPublished(url: string): Promise<boolean> {
+async function isPublished(url: string): Promise<boolean> {
   const row = await queryOne<{ published: boolean }>(
     `select exists (
        select 1 from (

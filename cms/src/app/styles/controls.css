@@ -336,6 +336,23 @@
     border-radius: 50%;
     background: var(--color-status-warning);
   }
+  /* Unsaved edits in that language: a ring, so it reads apart from stale. */
+  .segmented .unsaved-mark {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border: 1.5px solid var(--color-status-warning);
+    border-radius: 50%;
+  }
+  /* Amber is lost on the selected tab's light ground: draw the marks in its ink. */
+  .segmented button[aria-selected='true'] .unsaved-mark {
+    border-color: currentColor;
+  }
+  .segmented button[aria-selected='true'] .stale-mark {
+    background: currentColor;
+  }
 
   /* ===== State marks ===== */
   .dot {

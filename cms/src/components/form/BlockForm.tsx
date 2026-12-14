@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { useAdmin, pagePath } from '../shell/admin-context'
 import { RowsIcon } from '../ui/icons'
 import { MediaField } from './MediaField'
+import { NumberInput } from './NumberInput'
 import { RepeaterField, blankRow } from './RepeaterField'
 
 /**
@@ -283,43 +284,44 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
     )
   }
 
+  // A select or page field whose stored value is no longer a choice shows a
+  // blank, not the first option it would silently save, and says what went.
+  const stored = value === undefined || value === null ? '' : String(value)
+  const choices =
+    field.control === 'page'
+      ? pages.map((page) => ({ value: page.slug, label: pagePath(page.slug) }))
+      : (field.options ?? [])
+  const isChoice = field.control === 'select' || field.control === 'page'
+  const missing = isChoice && stored !== '' && !choices.some((choice) => choice.value === stored)
+  const missingNote = !missing
+    ? undefined
+    : field.control === 'page'
+      ? `${pagePath(stored)} is not a page any more. Choose one.`
+      : `“${stored}” is no longer one of the choices. Choose one.`
+
   const common = {
     id,
     disabled,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': help || error ? `${id}-note` : undefined,
+    'aria-invalid': error || missing ? true : undefined,
+    'aria-describedby': help || error || missingNote ? `${id}-note` : undefined,
   } as const
 
   let control: ReactNode
-  if (field.control === 'page') {
+  if (isChoice) {
     // The pages that exist, rather than a URL typed by hand. A menu item
     // stores the slug and the site derives the address, so this is the
     // whole of what makes renaming a page safe.
     control = (
       <select
         {...common}
-        className="input input-mono"
-        value={String(value ?? '')}
+        className={field.control === 'page' ? 'input input-mono' : 'input'}
+        value={missing ? '' : stored}
         onChange={(event) => form.onChange(source, path, event.target.value)}
       >
-        {pages.map((page) => (
-          <option key={page.slug} value={page.slug}>
-            {pagePath(page.slug)}
-          </option>
-        ))}
-      </select>
-    )
-  } else if (field.control === 'select') {
-    control = (
-      <select
-        {...common}
-        className="input"
-        value={String(value ?? '')}
-        onChange={(event) => form.onChange(source, path, event.target.value)}
-      >
-        {(field.options ?? []).map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
+        {(missing || stored === '') && <option value="" />}
+        {choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
           </option>
         ))}
       </select>
@@ -337,13 +339,11 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
     )
   } else if (field.control === 'number') {
     control = (
-      <input
+      <NumberInput
         {...common}
         className="input input-mono max-w-[12em]"
-        type="text"
-        inputMode="decimal"
-        value={String(value ?? '')}
-        onChange={(event) => form.onChange(source, path, Number(event.target.value))}
+        value={value}
+        onCommit={(next) => form.onChange(source, path, next)}
       />
     )
   } else {
@@ -365,9 +365,10 @@ function Field({ field, prefix, depth, bare, ...form }: FieldProps) {
         {field.label}
       </label>
       {control}
-      {(help || error) && (
+      {(help || error || missingNote) && (
         <div id={`${id}-note`} className="grid gap-1">
           {help && <p className="field-help">{help}</p>}
+          {missingNote && <p className="field-error">{missingNote}</p>}
           {error && <p className="field-error">{error}</p>}
         </div>
       )}

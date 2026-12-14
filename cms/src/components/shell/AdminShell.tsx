@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { hashToView, HOME_VIEW, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
+import { HOME_VIEW, resolveHash, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
+import { apiFetch } from '@/lib/api-client'
 import { fetchPublishPlan } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
 import { timeAgo } from '@/lib/format'
@@ -9,6 +10,9 @@ import { AdminContext, useAdmin, type Admin, type Boot, type PageSummary, type P
 import { PublishDialog } from './PublishDialog'
 import { LiveStatus } from '../admin/LiveStatus'
 import { Brand } from '../ui/Brand'
+import { ConfirmProvider, useConfirm } from '../ui/confirm'
+import { ToastProvider, useToast } from '../ui/toast'
+import { SessionGate } from '../ui/SignInDialog'
 import {
   ExternalIcon,
   HistoryIcon,
@@ -23,27 +27,46 @@ import {
   CloseIcon,
 } from '../ui/icons'
 
-const LEAVE = 'This screen has unsaved edits. Leave without saving them?'
+const LEAVE = {
+  title: 'Leave without saving?',
+  body: 'This screen has edits that are not saved. Leaving throws them away.',
+  confirmLabel: 'Leave',
+  cancelLabel: 'Stay',
+  danger: true,
+}
 const SITE = process.env.SITE_CANONICAL_ORIGIN
+
+interface ShellProps {
+  boot: Boot
+  /** Resolves false when the server did not sign out. */
+  onSignOut: () => Promise<boolean>
+  children: ReactNode
+}
 
 /**
  * The frame every screen sits in, and what they share: where you are, the
- * page list, whether the drafts differ from the site, and the publish dialog.
+ * page list, whether the drafts differ from the site, the publish dialog, and
+ * the admin's own confirm, toasts and sign-in.
  */
-export function AdminShell({
-  boot,
-  onSignOut,
-  children,
-}: {
-  boot: Boot
-  onSignOut: () => void
-  children: ReactNode
-}) {
+export function AdminShell(props: ShellProps) {
+  return (
+    <ConfirmProvider>
+      <ToastProvider>
+        <Frame {...props} />
+      </ToastProvider>
+    </ConfirmProvider>
+  )
+}
+
+function Frame({ boot, onSignOut, children }: ShellProps) {
+  const confirm = useConfirm()
+  const toast = useToast()
   const [view, setView] = useState<WorkspaceView>(() =>
-    typeof window === 'undefined' ? HOME_VIEW : (hashToView(window.location.hash) ?? HOME_VIEW),
+    typeof window === 'undefined' ? HOME_VIEW : resolveHash(window.location.hash),
   )
   const [pages, setPages] = useState<PageSummary[]>(boot.pages)
   const [plan, setPlan] = useState<PublishPlan | null>(null)
+  const [planError, setPlanError] = useState(false)
   const [publishing, setPublishing] = useState<PublishOptions | null>(null)
   const [navOpen, setNavOpen] = useState(false)
   const unsaved = useRef(false)
@@ -68,28 +91,31 @@ export function AdminShell({
     (next: WorkspaceView) => {
       setNavOpen(false)
       if (sameView(viewRef.current, next)) return
-      if (unsaved.current && !window.confirm(LEAVE)) return
-      window.history.pushState(null, '', viewToHash(next))
-      show(next)
+      void (async () => {
+        if (unsaved.current && !(await confirm(LEAVE))) return
+        window.history.pushState(null, '', viewToHash(next))
+        show(next)
+      })()
     },
-    [show],
+    [show, confirm],
   )
 
   // The address follows the screen, and Back follows the address.
   useEffect(() => {
     if (!window.location.hash) window.history.replaceState(null, '', viewToHash(viewRef.current))
-    function onPop() {
-      const next = hashToView(window.location.hash) ?? HOME_VIEW
+    async function onPop() {
+      const next = resolveHash(window.location.hash)
       if (sameView(viewRef.current, next)) return
-      if (unsaved.current && !window.confirm(LEAVE)) {
+      if (unsaved.current && !(await confirm(LEAVE))) {
         window.history.pushState(null, '', viewToHash(viewRef.current))
         return
       }
       show(next)
     }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [show])
+    const listener = () => void onPop()
+    window.addEventListener('popstate', listener)
+    return () => window.removeEventListener('popstate', listener)
+  }, [show, confirm])
 
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -101,6 +127,7 @@ export function AdminShell({
 
   const refreshPlan = useCallback(async () => {
     const next = await fetchPublishPlan()
+    setPlanError(!next)
     if (next) setPlan(next)
   }, [])
 
@@ -111,12 +138,43 @@ export function AdminShell({
     return () => window.removeEventListener('focus', onFocus)
   }, [refreshPlan])
 
+  // One failure notice at a time: a reload after every save would stack them.
+  const pagesFailure = useRef<number | null>(null)
   const reloadPages = useCallback(async () => {
-    const response = await fetch('/api/admin/pages')
-    if (!response.ok) return
-    const body = await response.json()
-    setPages(body.data.pages)
-  }, [])
+    const response = await apiFetch('/api/admin/pages').catch(() => null)
+    const body = response?.ok ? await response.json().catch(() => null) : null
+    if (body?.data?.pages) {
+      setPages(body.data.pages)
+      if (pagesFailure.current !== null) toast.dismiss(pagesFailure.current)
+      pagesFailure.current = null
+      return
+    }
+    if (pagesFailure.current !== null) return
+    pagesFailure.current = toast.show({
+      kind: 'err',
+      message: 'The list of pages did not refresh, so it may be out of date.',
+      action: {
+        label: 'Try again',
+        run: () => {
+          pagesFailure.current = null
+          return reloadPagesRef.current()
+        },
+      },
+    })
+  }, [toast])
+  const reloadPagesRef = useRef(reloadPages)
+  useEffect(() => {
+    reloadPagesRef.current = reloadPages
+  }, [reloadPages])
+
+  const signOut = useCallback(async () => {
+    if (await onSignOut()) return
+    toast.show({
+      kind: 'err',
+      message: 'Sign-out did not reach the server, so this browser is still signed in.',
+      action: { label: 'Try again', run: () => void onSignOut() },
+    })
+  }, [onSignOut, toast])
 
   const openPublish = useCallback((options?: PublishOptions) => setPublishing(options ?? {}), [])
 
@@ -128,18 +186,22 @@ export function AdminShell({
       environment: boot.user.environment,
       view,
       go,
-      signOut: onSignOut,
+      signOut: () => void signOut(),
       reloadPages,
       plan,
+      planError,
       refreshPlan,
       openPublish,
       setUnsaved,
     }),
-    [boot, pages, view, go, onSignOut, reloadPages, plan, refreshPlan, openPublish, setUnsaved],
+    [boot, pages, view, go, signOut, reloadPages, plan, planError, refreshPlan, openPublish, setUnsaved],
   )
 
   return (
     <AdminContext.Provider value={admin}>
+      <a className="skip-link" href="#main">
+        Skip to the editor
+      </a>
       <div className="app">
         <div className="app-bar">
           <button type="button" className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen(true)}>
@@ -154,10 +216,11 @@ export function AdminShell({
         {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
         <Navigation open={navOpen} onClose={() => setNavOpen(false)} />
 
-        <main className="app-main" id="main">
+        <main className="app-main" id="main" tabIndex={-1}>
           {children}
         </main>
       </div>
+      <SessionGate email={boot.user.email} />
 
       {publishing && (
         <PublishDialog
@@ -176,7 +239,7 @@ export function AdminShell({
 }
 
 function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { view, go, collections, plan, openPublish, userEmail, environment, signOut } = useAdmin()
+  const { view, go, collections, plan, planError, refreshPlan, openPublish, userEmail, environment, signOut } = useAdmin()
 
   const item = (target: WorkspaceView, label: string, icon: ReactNode, current: boolean) => (
     <button
@@ -235,7 +298,7 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
             the live site.
           </p>
         )}
-        <SiteStatus plan={plan} onPublish={() => openPublish()} />
+        <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan()} onPublish={() => openPublish()} />
         <div className="mt-3 flex items-center gap-2 pl-2.5">
           <span className="faint min-w-0 flex-1 truncate" style={{ fontSize: '0.8125rem' }} title={userEmail}>
             {userEmail}
@@ -250,7 +313,35 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 /** Is the site what the drafts say? Green for what is live, the button for what isn't yet. */
-function SiteStatus({ plan, onPublish }: { plan: PublishPlan | null; onPublish: () => void }) {
+function SiteStatus({
+  plan,
+  failed,
+  onRetry,
+  onPublish,
+}: {
+  plan: PublishPlan | null
+  failed: boolean
+  onRetry: () => void
+  onPublish: () => void
+}) {
+  if (failed) {
+    return (
+      <div className="site-status" role="alert">
+        <div className="flex items-center gap-2.5">
+          <span className="dot dot-danger" aria-hidden="true" />
+          <strong className="text-tertiary-fg" style={{ fontSize: '0.9375rem' }}>
+            Status unknown
+          </strong>
+        </div>
+        <p className="m-0 muted" style={{ fontSize: '0.8125rem', lineHeight: 1.45 }}>
+          The admin could not read what is live, so what it showed may be out of date.
+        </p>
+        <button type="button" className="btn btn-outline btn-block" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    )
+  }
   if (!plan) {
     return (
       <div className="site-status" aria-busy="true">

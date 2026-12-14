@@ -20,6 +20,26 @@
 .app-main {
   min-width: 0;
 }
+.app-main:focus {
+  outline: none;
+}
+/* The first stop for Tab: past the column of destinations to the work. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 80;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-tertiary-card);
+  color: var(--color-tertiary-fg);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: 0 0 0 2px var(--color-primary-500);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
 .app-bar {
   display: none;
 }

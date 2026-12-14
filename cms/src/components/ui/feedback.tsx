@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { apiFetch, jsonInit } from '@/lib/api-client'
 import { EyeIcon } from './icons'
 
 export interface Feedback {
@@ -85,11 +86,7 @@ export function PreviewButton({ slug, disabled }: { slug?: string; disabled?: bo
     // click; a tab opened from a promise is a popup, and gets blocked.
     const tab = window.open('', '_blank')
     try {
-      const response = await fetch('/api/admin/preview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ page: slug }),
-      })
+      const response = await apiFetch('/api/admin/preview', jsonInit('POST', { page: slug }))
       const body = await response.json().catch(() => null)
       if (!response.ok) {
         tab?.close()

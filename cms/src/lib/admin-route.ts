@@ -12,6 +12,8 @@ export type WorkspaceView =
   | { kind: 'posts'; id?: string }
   /** Every published version, and a way back to one. */
   | { kind: 'history' }
+  /** An address the admin never wrote: said so, rather than quietly showing Pages. */
+  | { kind: 'missing'; hash: string }
 
 export type MediaSection = 'trash' | 'unused'
 const MEDIA_SECTIONS: readonly string[] = ['trash', 'unused'] satisfies MediaSection[]
@@ -36,6 +38,8 @@ export function viewToHash(view: WorkspaceView): string {
       return view.id ? `#/posts/${view.id}` : '#/posts'
     case 'media':
       return view.id ? `#/media/${view.id}` : view.section ? `#/media/${view.section}` : '#/media'
+    case 'missing':
+      return view.hash
     default:
       return `#/${view.kind}`
   }
@@ -67,6 +71,15 @@ export function hashToView(hash: string): WorkspaceView | null {
     default:
       return null
   }
+}
+
+/**
+ * The screen an address opens: the default for no address, the view it names,
+ * or "missing" for one that names nothing.
+ */
+export function resolveHash(hash: string): WorkspaceView {
+  if (!hash.replace(/^#\/?/, '')) return HOME_VIEW
+  return hashToView(hash) ?? { kind: 'missing', hash }
 }
 
 export function sameView(a: WorkspaceView, b: WorkspaceView): boolean {

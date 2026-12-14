@@ -27,12 +27,6 @@ function Icon({ size = 16, className, children }: { size?: number; className?: s
 
 type IconProps = { size?: number; className?: string }
 
-export const HomeIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M3 10.5 12 3l9 7.5" />
-    <path d="M5 9.5V21h14V9.5" />
-  </Icon>
-)
 export const PageIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
@@ -44,12 +38,6 @@ export const PagesIcon = (p: IconProps) => (
     <rect x="4" y="3" width="13" height="16" rx="2" />
     <path d="M8 21h10a2 2 0 0 0 2-2V7" />
     <path d="M8 8h5M8 12h5" />
-  </Icon>
-)
-export const GlobeIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" />
   </Icon>
 )
 export const PlusIcon = (p: IconProps) => (
@@ -168,17 +156,6 @@ export const SignOutIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />
     <path d="M10 8l-4 4 4 4M6 12h10" />
-  </Icon>
-)
-export const CheckIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </Icon>
-)
-export const MoveIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M4 12h13M13 7l5 5-5 5" />
-    <path d="M4 5v14" />
   </Icon>
 )
 export const CopyIcon = (p: IconProps) => (

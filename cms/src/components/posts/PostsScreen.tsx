@@ -1,22 +1,48 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { slugify } from '@/lib/post-html'
 import { problemLines } from '@/lib/form-errors'
 import { dateTime } from '@/lib/format'
+import { apiFetch, isStaleVersion, jsonInit, send } from '@/lib/api-client'
+import { refusal, reloaded, sameValue, type HeldConflict } from '@/lib/draft-diff'
 import type { PostSummary } from '@/app/api/admin/posts/route'
 import type { PostDetail } from '@/app/api/admin/posts/[id]/route'
 import { useAdmin, useUnsaved } from '../shell/admin-context'
-import { FeedbackNotice, SaveState, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, Notice, SaveState, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
 import { ChevronLeftIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
+import { useConfirm } from '../ui/confirm'
 import { Panel } from '../form/BlockForm'
+import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { MediaField } from '../form/MediaField'
 import { PostBodyEditor } from './PostBodyEditor'
 import { dateLabel, toDraft, toLocalInput, toPatch, type PostDraft } from './post-draft'
 
-type Busy = 'save' | 'create' | 'delete'
+type Busy = 'save' | 'create' | 'delete' | 'reload'
+
+/** A save refused for a stale version: waiting for a reload, or reloaded with the person's draft kept beside it. */
+type Conflict = HeldConflict<PostDraft>
+
+const FIELD_LABELS: Record<keyof PostDraft, string> = {
+  title: 'Title',
+  excerpt: 'Excerpt',
+  bodyHtml: 'Body',
+  slug: 'Address',
+  status: 'Status',
+  date: 'Date',
+  tags: 'Tags',
+  cover: 'Cover',
+  seoTitle: 'Search title',
+  seoDescription: 'Search description',
+}
+
+async function fetchPost(id: string): Promise<{ post: PostDetail | null; message?: string }> {
+  const { response, body } = await send(() => apiFetch(`/api/admin/posts/${id}`))
+  const post = response?.ok ? ((body?.data?.post as PostDetail | undefined) ?? null) : null
+  return post ? { post } : { post: null, message: body?.error?.message ?? 'That post did not open.' }
+}
 
 const STATUSES: { value: PostDraft['status']; label: string }[] = [
   { value: 'draft', label: 'Draft' },
@@ -34,8 +60,10 @@ const STATUSES: { value: PostDraft['status']; label: string }[] = [
  */
 export function PostsScreen() {
   const { view, go, openPublish, refreshPlan } = useAdmin()
+  const confirm = useConfirm()
   const viewId = view.kind === 'posts' ? view.id : undefined
   const [posts, setPosts] = useState<PostSummary[] | null>(null)
+  const [listFailed, setListFailed] = useState(false)
   const [post, setPost] = useState<PostDetail | null>(null)
   const [draft, setDraft] = useState<PostDraft | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -44,13 +72,17 @@ export function PostsScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
   const [pane, setPane] = useState<'list' | 'editor'>(viewId ? 'editor' : 'list')
-  useUnsaved(dirty)
+  const [conflict, setConflict] = useState<Conflict | null>(null)
+  // The body editor reads its HTML once; a new key gives it the reloaded text.
+  const [bodyKey, setBodyKey] = useState(0)
+  useUnsaved(dirty || conflict?.kind === 'reloaded')
 
-  const loadList = useCallback(async () => {
-    const response = await fetch('/api/admin/posts').catch(() => null)
-    const body = await response?.json().catch(() => null)
-    const list = response?.ok ? (body.data.posts as PostSummary[]) : []
-    setPosts(list)
+  /** The list, or null when it did not load: an empty list would say "nothing written yet", which is not true. */
+  const loadList = useCallback(async (): Promise<PostSummary[] | null> => {
+    const { response, body } = await send(() => apiFetch('/api/admin/posts'))
+    const list = response?.ok ? ((body?.data?.posts as PostSummary[] | undefined) ?? null) : null
+    setListFailed(!list)
+    if (list) setPosts(list)
     return list
   }, [])
 
@@ -60,7 +92,7 @@ export function PostsScreen() {
     void (async () => {
       setLoading(true)
       const list = await loadList()
-      const id = viewId ?? list[0]?.id
+      const id = viewId ?? list?.[0]?.id
       if (!id) {
         if (!cancelled) {
           setPost(null)
@@ -69,16 +101,16 @@ export function PostsScreen() {
         }
         return
       }
-      const response = await fetch(`/api/admin/posts/${id}`).catch(() => null)
-      const body = await response?.json().catch(() => null)
+      const opened = await fetchPost(id)
       if (cancelled) return
-      if (response?.ok) {
-        setPost(body.data.post)
-        setDraft(toDraft(body.data.post))
+      if (opened.post) {
+        setPost(opened.post)
+        setDraft(toDraft(opened.post))
         setDirty(false)
+        setConflict(null)
         setFeedback(null)
       } else {
-        setFeedback({ kind: 'err', message: body?.error?.message ?? 'That post did not open.' })
+        setFeedback({ kind: 'err', message: opened.message ?? 'That post did not open.' })
       }
       setLoading(false)
     })()
@@ -99,14 +131,16 @@ export function PostsScreen() {
       if (!post || !draft) return false
       setBusy('save')
       setFeedback(null)
-      const response = await fetch(`/api/admin/posts/${post.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(toPatch(post, draft, status)),
-      }).catch(() => null)
-      const body = await response?.json().catch(() => null)
+      const { response, body } = await send(() =>
+        apiFetch(`/api/admin/posts/${post.id}`, jsonInit('PATCH', toPatch(post, draft, status))),
+      )
       setBusy(null)
-      if (!response?.ok) {
+      if (isStaleVersion(response, body)) {
+        setConflict((held) => refusal(held, draft))
+        return false
+      }
+      const saved = body?.data?.post as PostDetail | undefined
+      if (!response?.ok || !saved) {
         setFeedback({
           kind: 'err',
           message: body?.error?.message ?? 'Save failed.',
@@ -114,15 +148,15 @@ export function PostsScreen() {
         })
         return false
       }
-      setPost(body.data.post)
+      setPost(saved)
       // The body keeps what the editor holds; only the fields the server may
       // have settled — the date a publish filled in — are taken back.
       setDraft((current) =>
         current
           ? {
               ...current,
-              status: body.data.post.status,
-              date: body.data.post.publishedAt ? toLocalInput(body.data.post.publishedAt) : '',
+              status: saved.status,
+              date: saved.publishedAt ? toLocalInput(saved.publishedAt) : '',
             }
           : current,
       )
@@ -136,6 +170,54 @@ export function PostsScreen() {
   )
 
   useSaveShortcut(() => void save(), dirty && busy === null)
+
+  /** After a refused save: the saved post into the form, the person's draft kept beside it. */
+  async function reloadPost() {
+    if (!post || !draft) return
+    const mine = draft
+    setBusy('reload')
+    const opened = await fetchPost(post.id)
+    setBusy(null)
+    if (!opened.post) {
+      setFeedback({ kind: 'err', message: `${opened.message ?? 'The post did not load.'} Your edits are still in the form.` })
+      return
+    }
+    const fresh = toDraft(opened.post)
+    setPost(opened.post)
+    setDraft(fresh)
+    setBodyKey((key) => key + 1)
+    setDirty(false)
+    setConflict((held) => reloaded(held, mine, fresh))
+    setFeedback(null)
+  }
+
+  const conflictLines: ConflictLine[] = useMemo(() => {
+    if (conflict?.kind !== 'reloaded' || !draft) return []
+    const mine = conflict.mine
+    return (Object.keys(FIELD_LABELS) as (keyof PostDraft)[])
+      .filter((key) => !sameValue(mine[key], draft[key]))
+      .map((key) => ({ key, label: FIELD_LABELS[key], mine: mine[key] }))
+  }, [conflict, draft])
+
+  function bringBackMine(key: string) {
+    if (conflict?.kind !== 'reloaded' || !(key in FIELD_LABELS)) return
+    const field = key as keyof PostDraft
+    set(field, conflict.mine[field])
+    if (field === 'bodyHtml') setBodyKey((current) => current + 1)
+  }
+
+  async function dismissConflict() {
+    if (conflictLines.length > 0) {
+      const yes = await confirm({
+        title: 'Discard your text?',
+        body: 'What you had typed and not brought back into the form is thrown away.',
+        confirmLabel: 'Discard',
+        danger: true,
+      })
+      if (!yes) return
+    }
+    setConflict(null)
+  }
 
   /**
    * Publish, from a draft post, means this post. The site-wide publish alone
@@ -158,38 +240,45 @@ export function PostsScreen() {
 
   async function create(title: string) {
     setBusy('create')
-    const response = await fetch('/api/admin/posts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title }),
-    }).catch(() => null)
-    const body = await response?.json().catch(() => null)
+    const { response, body } = await send(() => apiFetch('/api/admin/posts', jsonInit('POST', { title })))
     setBusy(null)
-    if (!response?.ok) {
+    const id = body?.data?.id
+    if (!response?.ok || !id) {
       setFeedback({ kind: 'err', message: body?.error?.message ?? 'The post could not be started.' })
       return
     }
     setCreating(null)
     setPane('editor')
-    go({ kind: 'posts', id: body.data.id })
+    go({ kind: 'posts', id })
   }
 
   async function remove() {
-    if (!post || !window.confirm(`Delete “${draft?.title || post.slug}”? It leaves the site with the next publish.`)) return
+    if (!post) return
+    const yes = await confirm({
+      title: `Delete “${draft?.title || post.slug}”?`,
+      body: dirty
+        ? 'It leaves the site with the next publish, and its unsaved edits go with it.'
+        : 'It leaves the site with the next publish, and its address is free for a new post.',
+      confirmLabel: 'Delete post',
+      danger: true,
+    })
+    if (!yes) return
     setBusy('delete')
-    const response = await fetch(`/api/admin/posts/${post.id}`, { method: 'DELETE' }).catch(() => null)
+    const response = await apiFetch(`/api/admin/posts/${post.id}`, { method: 'DELETE' }).catch(() => null)
     setBusy(null)
     if (!response?.ok) {
       setFeedback({ kind: 'err', message: 'That post could not be deleted.' })
       return
     }
     setDirty(false)
+    setConflict(null)
     void refreshPlan()
     setPane('list')
     go({ kind: 'posts' })
   }
 
-  const disabled = busy !== null
+  // Also while another post opens: its text is about to replace the form's.
+  const disabled = busy !== null || loading
 
   return (
     <div className="pages-layout" data-pane={pane}>
@@ -201,8 +290,18 @@ export function PostsScreen() {
             New post
           </button>
         </div>
+        {listFailed && (
+          <div className="mx-2.5 mb-2">
+            <Notice kind="err">
+              <p className="m-0">The list of posts did not load.</p>
+              <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => void loadList()}>
+                Try again
+              </button>
+            </Notice>
+          </div>
+        )}
         {!posts ? (
-          <Skeleton lines={2} />
+          !listFailed && <Skeleton lines={2} />
         ) : posts.length === 0 ? (
           <p className="faint px-2.5" style={{ fontSize: '0.8125rem' }}>
             Nothing written yet.
@@ -270,6 +369,14 @@ export function PostsScreen() {
         <div className="screen">
           {loading && !draft ? (
             <Skeleton lines={3} />
+          ) : (!post || !draft) && listFailed ? (
+            <>
+              <ScreenHead title="Posts" />
+              <FeedbackNotice feedback={feedback} />
+              <Notice kind="err">
+                <p className="m-0">The posts did not load, so there is nothing to open yet.</p>
+              </Notice>
+            </>
           ) : !post || !draft ? (
             <>
               <ScreenHead title="Posts" />
@@ -296,6 +403,12 @@ export function PostsScreen() {
                 }
               />
               <FeedbackNotice feedback={feedback} />
+              {conflict?.kind === 'refused' && (
+                <ConflictNotice what="post" busy={busy === 'reload'} onReload={() => void reloadPost()} />
+              )}
+              {conflict?.kind === 'reloaded' && (
+                <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />
+              )}
 
               <div className="posts-layout">
                 <Panel title="Text">
@@ -327,7 +440,12 @@ export function PostsScreen() {
                   </div>
                   <div className="field">
                     <span className="field-label">Body</span>
-                    <PostBodyEditor key={post.id} initialHtml={draft.bodyHtml} onChange={(html) => set('bodyHtml', html)} />
+                    <PostBodyEditor
+                      key={`${post.id}:${bodyKey}`}
+                      initialHtml={draft.bodyHtml}
+                      onChange={(html) => set('bodyHtml', html)}
+                      disabled={disabled}
+                    />
                   </div>
                 </Panel>
 
@@ -343,6 +461,7 @@ export function PostsScreen() {
           title="New post"
           subtitle="It starts as a draft. The address comes from the title."
           onClose={() => setCreating(null)}
+          dirty={Boolean(creating.trim())}
           footer={
             <>
               <span className="spacer" />
@@ -449,7 +568,10 @@ function PostAside({
             className="input input-mono"
             value={draft.slug}
             onChange={(event) => set('slug', event.target.value)}
-            onBlur={() => set('slug', slugify(draft.slug) || draft.slug)}
+            onBlur={() => {
+              const tidy = slugify(draft.slug) || draft.slug
+              if (tidy !== draft.slug) set('slug', tidy)
+            }}
             spellCheck={false}
             disabled={disabled}
           />
