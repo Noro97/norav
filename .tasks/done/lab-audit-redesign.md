@@ -23,8 +23,14 @@
 - Here: the session's checks.
 
 **Left.**
-- The heading "How it's built" waits for the owner's yes (G3); the published "System Architecture Highlights" stays until then. After the Lab's deploy, check `norav.dev/lab/` on desktop and phone, the favicon and the OG card.
-- Web3 has no approved line in the CMS.
+- The owner approved the heading "How it's built" later the same day. After the Lab's deploy, check `norav.dev/lab/` on desktop and phone, the favicon and the OG card.
+- Web3 has no line in the CMS; the owner approved one later the same day.
 - One library warning stays in the console: `THREE.Clock` inside @react-three/fiber (thermal).
 
 **Follow-up, same day.** creative-lab PR [#5](https://github.com/Noro97/creative-lab/pull/5): legal's header and status line and axiom's controls fit from 375 to 1600 px (legal's Tokens and privacy buttons were off-screen up to 1023 px), axiom's deck keeps updating after a resize, and avatar, globe and tactile-glitch close without Pixi's BindGroup warnings. Checked with creative-lab's checks and in the public build at 375 to 1600 px.
+
+**Plan, same day.** A grilling session with the owner settled how each Lab project becomes finished and useful. The plan is in `docs/plan/lab.md`, "The plan"; the briefs, the status table and the inventory are in the Lab repo. Done along the way:
+- creative-lab #6 removed tactile-glitch's made-up studio from the live Lab.
+- norav #230 and creative-lab #7 stopped session branches from deploying to Vercel.
+
+Left: the owner opens the creative-lab folder in Claude Desktop so Lab sessions can run in parallel. The work pages (a Yerkir case, and screenshots and links for every case) went to their own session.
