@@ -5,6 +5,7 @@ import { audit } from '@/lib/audit'
 import { conflict, fail, invalid, notFound, ok } from '@/lib/http'
 import { ROOT_SLUG, SLUG } from '@/lib/pages'
 import { mediaRefId } from '@/lib/media-refs'
+import { keepRevision } from '@/lib/revisions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -106,7 +107,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
   }
   const body = parsed.data
 
-  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1`, [path])
+  const page = await queryOne<{ id: string; slug: string; status: string; seo: unknown }>(
+    `select id, slug, status, seo from pages where slug = $1`,
+    [path],
+  )
   if (!page) return notFound('Page')
 
   for (const [locale, listing] of Object.entries(body.seo ?? {})) {
@@ -169,6 +173,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
       path,
     ],
   )
+  if (updated) {
+    const state = (row: typeof page) => ({ slug: row.slug, status: row.status, seo: row.seo })
+    await keepRevision({ query, queryOne }, { type: 'page', id: page.id }, {
+      before: state(page),
+      after: state(updated),
+      authorId: auth.user.id,
+    })
+  }
 
   await audit({
     actorId: auth.user.id,

@@ -17,18 +17,24 @@ export const snapshotBlockSchema = z.object({
   anchorId: z.string().nullable(),
   content: z.record(z.string(), z.unknown()),
   settings: z.record(z.string(), z.unknown()),
+  /** Only in a preview: a section hidden in the CMS, shown so its author can see it. */
+  preview: z.literal('hidden').optional(),
 })
 
 export const snapshotEntrySchema = z.object({
   id: z.string(),
   slug: z.string(),
   data: z.record(z.string(), z.unknown()),
+  /** Only in a preview: a post that isn't out, as a draft or with a date to come. */
+  preview: z.enum(['draft', 'scheduled']).optional(),
 })
 
 export const snapshotPageSchema = z.object({
   slug: z.string(),
   seo: z.record(z.string(), z.unknown()),
   blocks: z.array(snapshotBlockSchema),
+  /** Only in a preview: a page that is a draft in the CMS. */
+  preview: z.literal('draft').optional(),
 })
 
 export const snapshotSchema = z.object({

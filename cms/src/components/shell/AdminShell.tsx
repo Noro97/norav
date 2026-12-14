@@ -9,6 +9,7 @@ import { timeAgo } from '@/lib/format'
 import { AdminContext, useAdmin, type Admin, type Boot, type PageSummary, type PublishOptions } from './admin-context'
 import { PublishDialog } from './PublishDialog'
 import { LiveStatus } from '../admin/LiveStatus'
+import { ScheduleStatus } from '../admin/ScheduleStatus'
 import { Brand } from '../ui/Brand'
 import { ConfirmProvider, useConfirm } from '../ui/confirm'
 import { ToastProvider, useToast } from '../ui/toast'
@@ -210,6 +211,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
           <Brand />
           <span className="flex-1" />
           <LiveStatus compact />
+          <ScheduleStatus compact />
           <PublishButton plan={plan} onOpen={() => openPublish()} compact />
         </div>
 
@@ -375,6 +377,7 @@ function SiteStatus({
               : `Unpublished changes in ${changes} ${changes === 1 ? 'place' : 'places'}.`}
       </p>
       <LiveStatus />
+      <ScheduleStatus />
       <PublishButton plan={plan} onOpen={onPublish} />
     </div>
   )

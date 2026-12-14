@@ -1,4 +1,4 @@
-import { createContext, startTransition, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, lazy, startTransition, Suspense, useContext, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { readPath } from './routing'
@@ -7,6 +7,7 @@ import type { Locale, Snapshot } from '@norav/content-schema'
 import { bakedSnapshots, findBlock, findBlockById } from './index'
 import { setCurrentSnapshots } from './current'
 import { applyTheme } from './theme'
+import type { PreviewNoticesProps } from './PreviewNotices'
 
 /**
  * Serves the published content to the tree, and quietly catches up with the CMS.
@@ -29,6 +30,15 @@ interface ContentValue {
 }
 
 const ContentContext = createContext<ContentValue | null>(null)
+
+/**
+ * The preview's badge and its refusal, fetched only when a preview is open. A
+ * chunk that fails to load (a tab older than the deploy) shows no badge rather
+ * than taking the page down with it.
+ */
+const PreviewNotices = lazy<ComponentType<PreviewNoticesProps>>(() =>
+  import('./PreviewNotices').catch(() => ({ default: () => null })),
+)
 
 /**
  * Where the published content comes from.
@@ -66,7 +76,7 @@ export function previewToken(): string | null {
 }
 
 /** What the CMS says when it will not render a draft. */
-interface PreviewRefusal {
+export interface PreviewRefusal {
  message: string
  fields: { page: string; block: string; locale: string; path: string; message: string }[]
 }
@@ -255,93 +265,13 @@ export function ContentProvider({
 
  return (
     <ContentContext.Provider value={value}>
-      {isPreview && <PreviewBadge />}
-      {refusal && <PreviewRefused refusal={refusal} />}
+      {(isPreview || refusal) && (
+        <Suspense fallback={null}>
+          <PreviewNotices snapshot={value.snapshot} preview={isPreview} refusal={refusal} />
+        </Suspense>
+      )}
       {children}
     </ContentContext.Provider>
-  )
-}
-
-/**
- * Says out loud that this is not the live site.
- *
- * A draft rendered by the real site is indistinguishable from the real thing,
- * which is the point of a preview and also its one hazard: a screenshot of one,
- * or a forwarded link, otherwise reads as what visitors see.
- */
-/**
- * The CMS refused to render the draft, and said why.
- *
- * Without this the site falls back to published content and the person who
- * pressed Preview is left looking at the live site — or at a 404 for a page
- * that is not published yet — with nothing to connect it to the empty field
- * that caused it.
- */
-function PreviewRefused({ refusal }: { refusal: PreviewRefusal }) {
- return (
-    <div
-      role="alert"
-      style={{
- position: 'fixed',
-        insetInlineStart: '50%',
-        insetBlockEnd: '16px',
- transform: 'translateX(-50%)',
-        zIndex: 9999,
-        maxWidth: 'min(90vw, 520px)',
- padding: '12px 16px',
-        borderRadius: '12px',
- border: '1px solid color-mix(in srgb, var(--color-danger) 45%, transparent)',
- background: 'color-mix(in srgb, var(--color-background) 92%, transparent)',
-        backdropFilter: 'blur(8px)',
- color: 'var(--color-danger)',
- font: '500 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace',
-      }}
-    >
-      <strong style={{ letterSpacing: '0.06em' }}>PREVIEW REFUSED</strong>
-      <div style={{ marginTop: 6, color: 'var(--color-muted-foreground)' }}>{refusal.message}</div>
-      {refusal.fields.slice(0, 4).map((field, index) => (
-        <div key={index} style={{ marginTop: 4, color: 'var(--color-muted-foreground)' }}>
-          /{field.page} · {field.block} · {field.locale} · {field.path} — {field.message}
-        </div>
-      ))}
-      <div style={{ marginTop: 8, color: 'var(--color-muted-foreground)' }}>
-        You are looking at published content instead.
-      </div>
-    </div>
-  )
-}
-
-function PreviewBadge() {
- return (
-    <div
-      role="status"
-      style={{
- position: 'fixed',
-        insetInlineStart: '50%',
-        insetBlockEnd: '16px',
- transform: 'translateX(-50%)',
-        zIndex: 9999,
- display: 'flex',
-        alignItems: 'center',
- gap: '10px',
- padding: '7px 14px',
-        borderRadius: '999px',
- border: '1px solid color-mix(in srgb, var(--color-warning) 45%, transparent)',
- background: 'color-mix(in srgb, var(--color-background) 88%, transparent)',
-        backdropFilter: 'blur(8px)',
- color: 'var(--color-warning)',
- font: '500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace',
-        letterSpacing: '0.06em',
-      }}
-    >
-      DRAFT PREVIEW — NOT PUBLISHED
-      <a
-        href={window.location.pathname}
-        style={{ color: 'inherit', opacity: 0.7, textDecoration: 'underline' }}
-      >
-        exit
-      </a>
-    </div>
   )
 }
 

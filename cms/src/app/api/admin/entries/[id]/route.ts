@@ -11,6 +11,7 @@ import { queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
+import { keepRevision } from '@/lib/revisions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -26,6 +27,15 @@ const patchSchema = z.object({
     .max(LOCALES.length)
     .optional(),
 })
+
+interface EntryRow {
+  data: unknown
+  is_visible: boolean
+  slug: string
+}
+
+/** A row's shared fields, kept under the key `data`: everything but its text. */
+const entryState = (row: EntryRow) => ({ data: row.data, isVisible: row.is_visible, slug: row.slug })
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await requireUser(request)
@@ -88,14 +98,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       if (taken) return { refused: conflict(`Another entry already uses the address "${patch.slug}".`) }
     }
 
-    const updated = await tx.queryOne<{ version: number; slug: string }>(
+    const before = await tx.queryOne<EntryRow>(`select data, is_visible, slug from entries where id = $1`, [id])
+    const updated = await tx.queryOne<{ version: number } & EntryRow>(
       `update entries
           set is_visible = coalesce($3, is_visible),
               slug       = coalesce($4, slug),
               data       = coalesce($5::jsonb, data),
               version    = version + 1
         where id = $1 and version = $2 and deleted_at is null
-        returning version, slug`,
+        returning version, slug, data, is_visible`,
       [
         id,
         patch.version,
@@ -105,6 +116,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       ],
     )
     if (!updated) return { refused: staleVersion('entry') }
+    await keepRevision(tx, { type: 'entry', id, key: 'data' }, {
+      before: before && entryState(before),
+      after: entryState(updated),
+      authorId: auth.user.id,
+    })
 
     for (const translation of patch.translations ?? []) {
       await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id)

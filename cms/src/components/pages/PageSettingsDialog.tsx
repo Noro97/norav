@@ -12,6 +12,7 @@ import { LocalePanel, LocaleSwitch } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
 import { TrashIcon } from '../ui/icons'
 import { MediaField } from '../form/MediaField'
+import { HistoryButton } from '../admin/HistoryDrawer'
 
 type Listing = PageSummary['seo'][string]
 type Seo = PageSummary['seo']
@@ -150,6 +151,20 @@ export function PageSettingsDialog({
     >
       <div className="grid gap-6">
         {error && <Notice kind="err">{error}</Notice>}
+        <div className="flex justify-end">
+          <HistoryButton
+            target={{ type: 'page', id: page.id }}
+            label={`${pagePath(page.slug)}: its address, status and search listing`}
+            current={{ slug, status, seo }}
+            toForm={(data) => data as { slug: string; status: string; seo: Seo }}
+            disabled={busy}
+            onUse={(value) => {
+              if (!isRoot) setSlug(value.slug)
+              setStatus(value.status)
+              setSeo(value.seo ?? {})
+            }}
+          />
+        </div>
 
         <div className="field">
           <label className="field-label" htmlFor="page-slug">

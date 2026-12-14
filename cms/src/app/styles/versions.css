@@ -1,0 +1,151 @@
+/* Versions and schedules: the editor's page menu, History's compare bar, a
+   version read in full, and the publishes set for later. Inside Tailwind's
+   components layer, as the other sheets are. */
+@layer components {
+  /* ===== A menu under a button (components/admin/PageVersionMenu.tsx) ===== */
+  .menu-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 40;
+    display: grid;
+    min-width: 248px;
+    max-width: calc(100vw - 32px);
+    padding: 6px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-card);
+    box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--color-tertiary-shade) 70%, transparent);
+  }
+  .menu-item {
+    padding: 9px 10px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-tertiary-fg);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background: color-mix(in srgb, var(--color-tertiary-ink) 7%, transparent);
+    outline: none;
+  }
+  .menu-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .menu-item:disabled:hover {
+    background: transparent;
+  }
+  .menu-note {
+    margin: 2px 4px 6px;
+    padding: 8px 8px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-status-warning) 12%, transparent);
+    color: var(--color-tertiary-fg);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .menu-item-danger {
+    color: color-mix(in srgb, var(--color-status-danger) 72%, var(--color-tertiary-ink));
+  }
+  .menu-rule {
+    margin: 4px 6px;
+    border: 0;
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+
+  /* ===== Publishes set for later ===== */
+  .schedules {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-bg);
+  }
+  .schedule-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 10px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .schedule-line > .dot {
+    align-self: center;
+  }
+  .schedule-actions {
+    display: inline-flex;
+    gap: 12px;
+  }
+
+  /* ===== History: compare, and the actions on each version ===== */
+  .compare-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .compare-bar .input {
+    width: auto;
+    height: 36px;
+    padding-block: 0;
+  }
+  .version-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0 0 -10px;
+  }
+  .compare-locale {
+    margin-left: 8px;
+    padding: 0 5px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    font-size: 0.625rem;
+  }
+  .compare-sections {
+    display: grid;
+    gap: 14px;
+    margin: 14px 0 0;
+    padding: 0 0 0 14px;
+    border-left: 2px solid var(--color-tertiary-line);
+    list-style: none;
+  }
+
+  /* ===== A version read in full (components/admin/VersionBrowser.tsx) ===== */
+  .browse-block {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-bg);
+  }
+  .browse-fields {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .browse-fields > div {
+    display: grid;
+    gap: 2px;
+  }
+  .browse-fields dd {
+    margin: 0;
+    color: var(--color-tertiary-fg);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

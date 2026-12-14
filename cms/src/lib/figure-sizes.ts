@@ -31,6 +31,15 @@ export function withFigureSizes(
   return { ...content, [list]: rows.map((row: unknown) => sized(row, sizes)) }
 }
 
+/**
+ * The other way, for content copied back from a publication: the sizes publish
+ * gave the rows go, since the next publish drops any stored size and asks the
+ * library again.
+ */
+export function withoutFigureSizes(type: string, content: Record<string, unknown>): Record<string, unknown> {
+  return withFigureSizes(type, content, new Map())
+}
+
 function sized(figure: unknown, sizes: ReadonlyMap<string, PixelSize>): unknown {
   if (!figure || typeof figure !== 'object') return figure
   const unsized = Object.fromEntries(

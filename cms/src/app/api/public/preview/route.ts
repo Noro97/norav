@@ -11,8 +11,10 @@ export const dynamic = 'force-dynamic'
  * The draft, as the site would render it.
  *
  * The same builder publishing runs, without the storing — so what a preview
- * shows and what a publish would produce cannot drift. Never cached: a draft
- * that is one edit old is the one thing a preview must not show.
+ * shows and what a publish would produce cannot drift. It adds what a publish
+ * leaves out, each piece flagged, and leaves out any of those that is broken.
+ * Never cached: a draft that is one edit old is the one thing a preview must
+ * not show.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -39,7 +41,9 @@ export async function GET(request: Request) {
     )
   }
 
-  const built = await buildPublication()
+  // Draft pages, hidden sections and posts not out yet come too, flagged, so
+  // the site can show what is not live and say so.
+  const built = await buildPublication(undefined, { preview: true })
   if (built.ok === false) {
     return withCors(
       NextResponse.json(

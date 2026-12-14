@@ -20,6 +20,7 @@ const COLOUR_UTILITY =
 const NOT_CLASSES = new Set([
   'stroke-dashoffset', // an SVG `attributeName` in OmniGrid's cache diagram
   'fill-opacity', // an SVG attribute in the cover a post's build draws (src/content/post-cover.ts)
+  'outline-offset', // a CSS property in the rule that marks a preview's hidden sections (src/content/PreviewNotices.tsx)
 ])
 
 const isSource = (file: string) =>

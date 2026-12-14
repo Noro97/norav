@@ -59,12 +59,30 @@ export type PublishResult =
   | { ok: true; payload: PublicationPayload; checksum: string; mediaUses: MediaUse[] }
   | { ok: false; problems: PublishProblem[] }
 
+/** The drafts as one document, and everything that stops it publishing. */
+export interface AssembledPublication {
+  payload: PublicationPayload
+  checksum: string
+  mediaUses: MediaUse[]
+  problems: PublishProblem[]
+}
+
+export interface BuildOptions {
+  /**
+   * What a preview shows: draft pages, hidden sections and posts that aren't
+   * out yet, each flagged. One of those that wouldn't pass a publish is left
+   * out rather than stopping the preview, since nothing publishes it.
+   */
+  preview?: boolean
+}
+
 interface BlockRow {
   id: string
   type: string
   anchor_id: string | null
   settings: Record<string, unknown>
   page_slug: string
+  is_visible: boolean
   translations: Record<string, Record<string, unknown>>
 }
 
@@ -74,6 +92,8 @@ interface PostRow {
   published_at: string
   cover: string
   tags: string[]
+  /** For a preview: 'draft' is not published, 'scheduled' has a date still to come. */
+  pending: 'draft' | 'scheduled' | null
   translations: Record<
     string,
     { title: string; excerpt: string; body_html: string; seo: Record<string, unknown> }
@@ -102,20 +122,44 @@ export function canonical(value: unknown): string {
  * `db` is the connection to read through: a publish passes its transaction, so
  * the drafts it builds are the ones it checks and writes under the lock.
  */
-export async function buildPublication(db: Queries = { query, queryOne }): Promise<PublishResult> {
-  const pages = await db.query<{ id: string; slug: string; seo: Record<string, unknown> }>(
-    `select id, slug, seo from pages where status = 'published' order by slug`,
+export async function buildPublication(
+  db: Queries = { query, queryOne },
+  options: BuildOptions = {},
+): Promise<PublishResult> {
+  const built = await assemblePublication(db, options)
+  if (built.problems.length > 0) return { ok: false, problems: built.problems }
+  return { ok: true, payload: built.payload, checksum: built.checksum, mediaUses: built.mediaUses }
+}
+
+/**
+ * The drafts as one document, problems and all. A publish of the whole site
+ * refuses on any problem (`buildPublication`); a publish of one page takes
+ * that page from here and needs only its problems to be none.
+ */
+export async function assemblePublication(
+  db: Queries = { query, queryOne },
+  options: BuildOptions = {},
+): Promise<AssembledPublication> {
+  const preview = options.preview === true
+  const pages = await db.query<{ id: string; slug: string; seo: Record<string, unknown>; status: string }>(
+    `select id, slug, seo, status from pages
+      where status = 'published' or ($1 and status = 'draft')
+      order by slug`,
+    [preview],
   )
 
   const blocks = await db.query<BlockRow>(
-    `select b.id, b.type, b.anchor_id, b.settings, p.slug as page_slug,
+    `select b.id, b.type, b.anchor_id, b.settings, b.is_visible, p.slug as page_slug,
             coalesce(jsonb_object_agg(t.locale, t.content) filter (where t.locale is not null), '{}'::jsonb) as translations
        from blocks b
        join pages p on p.id = b.page_id
        left join block_translations t on t.block_id = b.id
-      where b.deleted_at is null and b.is_visible and p.status = 'published'
+      where b.deleted_at is null
+        and (b.is_visible or $1)
+        and (p.status = 'published' or ($1 and p.status = 'draft'))
       group by b.id, p.slug, b.position
       order by p.slug, b.position`,
+    [preview],
   )
 
   const entries = await db.query<EntryRow>(
@@ -170,9 +214,15 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
    * Resolves a value's references, recording any that point at nothing, and
    * every file it names. `localized` is false for a value every locale reads
    * the same; one keyed by locale at its top, as a search listing is, says
-   * which locale each part belongs to.
+   * which locale each part belongs to. `sink` is where a problem goes: a
+   * preview collects a hidden section's apart, to leave the section out.
    */
-  const withMedia = <T>(value: T, where: Omit<PublishProblem, 'path' | 'message'>, localized = true): T => {
+  const withMedia = <T>(
+    value: T,
+    where: Omit<PublishProblem, 'path' | 'message'>,
+    localized = true,
+    sink: PublishProblem[] = problems,
+  ): T => {
     const localeAt = (path: string): Locale | null => {
       const head = path.split('.')[0] as Locale
       return localized ? where.locale : LOCALES.includes(head) ? head : null
@@ -185,7 +235,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     )
     const resolved = resolveMediaRefs(detailed, mediaUrls)
     for (const miss of resolved.missing) {
-      problems.push({
+      sink.push({
         ...where,
         path: miss.path,
         message: 'Points at a file that is no longer in the media library. Choose another.',
@@ -195,9 +245,12 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   }
 
   // Only posts whose date has come: a later date is how a post is scheduled,
-  // and it goes out with the first publish after that moment.
+  // and it goes out with the first publish after that moment. A preview shows
+  // the rest too, the newest first, a draft with no date at the top.
   const posts = await db.query<PostRow>(
-    `select p.id, p.slug, p.published_at, p.cover, p.tags,
+    `select p.id, p.slug, coalesce(p.published_at, p.updated_at) as published_at, p.cover, p.tags,
+            case when p.status <> 'published' then 'draft'
+                 when p.published_at > now() then 'scheduled' end as pending,
             coalesce(
               jsonb_object_agg(
                 t.locale,
@@ -207,9 +260,11 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
             ) as translations
        from posts p
        left join post_translations t on t.post_id = p.id
-      where p.deleted_at is null and p.status = 'published' and p.published_at <= now()
+      where p.deleted_at is null
+        and (($1 and p.status <> 'archived') or (p.status = 'published' and p.published_at <= now()))
       group by p.id
-      order by p.published_at desc`,
+      order by (p.published_at is null) desc, coalesce(p.published_at, p.updated_at) desc`,
+    [preview],
   )
 
   const settingsRows = await db.query<{ key: string; value: unknown }>(`select key, value from settings`)
@@ -239,7 +294,8 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   const seoOf = new Map(
     pages.map((page) => [
       page.slug,
-      withMedia(page.seo, { page: page.slug, block: '(search listing)', locale: SOURCE_LOCALE }, false),
+      // A draft page only reaches a preview, which leaves out what wouldn't publish.
+      withMedia(page.seo, { page: page.slug, block: '(search listing)', locale: SOURCE_LOCALE }, false, page.status === 'published' ? problems : []),
     ]),
   )
 
@@ -248,10 +304,16 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     const lookup = referenceLookup({ pages, posts, entries }, locale)
     const pageDocs: SnapshotPage[] = pages.map((page) => {
       const pageBlocks: SnapshotBlock[] = []
+      const draftPage = page.status !== 'published'
 
       for (const block of blocks.filter((b) => b.page_slug === page.slug)) {
+        // A preview's own extras report into a sink of their own: one that
+        // wouldn't publish is left out of the preview instead of refusing it.
+        const previewOnly = draftPage || !block.is_visible
+        const blockProblems: PublishProblem[] = []
         const definition = getBlockDefinition(block.type)
         if (!definition) {
+          if (previewOnly) continue
           problems.push({
             page: page.slug,
             block: block.type,
@@ -273,6 +335,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
 
         const result = validateBlockContent(block.type, content)
         if (!result.ok) {
+          if (previewOnly) continue
           for (const issue of result.issues) {
             problems.push({ page: page.slug, block: block.type, locale, ...issue })
           }
@@ -284,18 +347,23 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
         // Cards before files, so a card's picture is resolved with the rest.
         const linked = resolveReferences(sized, lookup, referencePaths(definition.form))
         for (const miss of linked.missing) {
-          problems.push({ page: page.slug, block: block.type, locale, path: miss.path, message: missingReferenceMessage(miss.kind) })
+          blockProblems.push({ page: page.slug, block: block.type, locale, path: miss.path, message: missingReferenceMessage(miss.kind) })
         }
-        pageBlocks.push({
+        const where = { page: page.slug, block: block.type, locale }
+        const snapshotBlock: SnapshotBlock = {
           id: block.id,
           type: block.type,
           anchorId: block.anchor_id,
-          content: withMedia(linked.value as Record<string, unknown>, { page: page.slug, block: block.type, locale }),
-          settings: withMedia(block.settings, { page: page.slug, block: block.type, locale }),
-        })
+          content: withMedia(linked.value as Record<string, unknown>, where, true, blockProblems),
+          settings: withMedia(block.settings, where, true, blockProblems),
+        }
+        if (previewOnly && blockProblems.length > 0) continue
+        problems.push(...blockProblems)
+        pageBlocks.push(block.is_visible ? snapshotBlock : { ...snapshotBlock, preview: 'hidden' })
       }
 
-      return { slug: page.slug, seo: seoOf.get(page.slug) ?? {}, blocks: pageBlocks }
+      const doc: SnapshotPage = { slug: page.slug, seo: seoOf.get(page.slug) ?? {}, blocks: pageBlocks }
+      return draftPage ? { ...doc, preview: 'draft' } : doc
     })
 
     const collections: Record<string, SnapshotEntry[]> = {}
@@ -323,20 +391,21 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
         ? post.translations[locale]
         : post.translations[SOURCE_LOCALE]
       const where = { page: '(posts)', block: post.slug, locale }
+      // A post nothing publishes yet only shows in a preview, and only if it could.
+      const postProblems: PublishProblem[] = []
       if (!copy?.title.trim() || !copy.body_html.trim()) {
-        problems.push({ ...where, path: 'body', message: 'A published post needs a title and a body.' })
+        if (!post.pending) problems.push({ ...where, path: 'body', message: 'A published post needs a title and a body.' })
         return []
       }
       const body = resolveHtmlMedia(copy.body_html, mediaUrls)
       for (const id of body.missing) {
-        problems.push({
+        postProblems.push({
           ...where,
           path: 'body',
           message: `An image in the text (${id}) is no longer in the media library.`,
         })
       }
-      return [
-        {
+      const entry: SnapshotEntry = {
           id: post.id,
           slug: post.slug,
           data: withMedia(
@@ -354,9 +423,13 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
               lang: post.translations[locale]?.title ? locale : SOURCE_LOCALE,
             },
             where,
+            true,
+            postProblems,
           ),
-        },
-      ]
+      }
+      if (post.pending && postProblems.length > 0) return []
+      problems.push(...postProblems)
+      return [post.pending ? { ...entry, preview: post.pending } : entry]
     })
 
     locales[locale] = {
@@ -370,8 +443,6 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     }
   }
 
-  if (problems.length > 0) return { ok: false, problems }
-
   const payload: PublicationPayload = { locales }
   const checksum = checksumOf(payload)
   for (const locale of LOCALES) {
@@ -379,7 +450,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     if (snapshot) snapshot.checksum = checksum
   }
 
-  return { ok: true, payload, checksum, mediaUses }
+  return { payload, checksum, mediaUses, problems }
 }
 
 /**

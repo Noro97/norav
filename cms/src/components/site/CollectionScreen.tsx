@@ -35,6 +35,8 @@ import { BlockForm, type FieldSource } from '../form/BlockForm'
 import { IssueNotice } from '../form/IssueNotice'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { buildEntryDrafts, entryPatch, withSavedEntry, type CollectionEntry, type EntryDraft } from './entry-drafts'
+import { EntryHistory } from '../admin/EntryHistory'
+import { dateTime } from '@/lib/format'
 
 type Busy = 'save' | 'add' | 'remove' | 'move' | 'reload'
 
@@ -423,6 +425,24 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
                 />
                 Shown on the site
               </label>
+              <EntryHistory
+                entryId={open.id}
+                label={draft.slug || definition.label}
+                locale={locale}
+                sourceLocale={sourceLocale}
+                own={{ data: draft.data, isVisible: draft.isVisible, slug: draft.slug }}
+                content={draft.content[locale] ?? {}}
+                source={draft.content[sourceLocale] ?? {}}
+                disabled={busy !== null}
+                onUseText={(content, replacedAt) => {
+                  edit(locale, (existing) => ({ ...existing, content: { ...existing.content, [locale]: content } }))
+                  setFeedback({ kind: 'warn', message: `The form holds the text from before ${dateTime(replacedAt)}. Save to keep it.` })
+                }}
+                onUseOwn={(own, replacedAt) => {
+                  edit('own', (existing) => ({ ...existing, ...own }))
+                  setFeedback({ kind: 'warn', message: `The form holds the row as it was before ${dateTime(replacedAt)}. Save to keep it.` })
+                }}
+              />
             </div>
             <div className="field">
               <label className="field-label" htmlFor="entry-slug">

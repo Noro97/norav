@@ -52,6 +52,8 @@ import { AddSectionDialog } from './AddSectionDialog'
 import { NewPageDialog } from './NewPageDialog'
 import { PageSettingsDialog } from './PageSettingsDialog'
 import { BlockHistoryDialog } from './BlockHistoryDialog'
+import { HistoryButton } from '../admin/HistoryDrawer'
+import { PageVersionMenu } from '../admin/PageVersionMenu'
 
 export type Pane = 'list' | 'editor'
 type Busy = 'save' | 'add' | 'remove' | 'move' | 'reload'
@@ -565,6 +567,18 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
                 <HistoryIcon />
                 Earlier versions
               </button>
+              <HistoryButton
+                target={{ type: 'block', id: selected.id, key: 'settings' }}
+                label={`${definition.label}: its settings, visibility and anchor`}
+                current={{ settings: draft.settings, isVisible: draft.isVisible, anchorId: draft.anchorId || null }}
+                disabled={busy !== null}
+                onUse={(value, replacedAt) => {
+                  edit('own', (existing) => ({ ...existing, ...value, anchorId: value.anchorId ?? '' }))
+                  setFeedback({ kind: 'warn', message: `The form holds the settings from before ${dateTime(replacedAt)}. Save to keep them.` })
+                }}
+              >
+                Earlier settings
+              </HistoryButton>
             </>
           }
         />
@@ -665,6 +679,13 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
             </button>
           }
         >
+          <PageVersionMenu
+            slug={slug}
+            section={selected && definition ? { id: selected.id, label: definition.label } : null}
+            disabled={busy !== null}
+            unsaved={hasUnsaved}
+            onChanged={() => void load()}
+          />
           {selected && (
             <>
               <SaveState dirty={selectedDirty} saving={busy === 'save'} />
