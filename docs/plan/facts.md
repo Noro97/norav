@@ -27,6 +27,7 @@ Phone numbers don't go on the site or in this repo.
 | Role | Company | Dates | Type |
 | --- | --- | --- | --- |
 | Frontend Engineer | Fendr (via TIRSoft LLC) | Sep 2026 – Present | Yerevan |
+| Full-stack and DevOps Engineer | Yerkir Real Estate | Dec 2024 – Present | Contract |
 | Founder & Fullstack Engineer | Proof App | Nov 2025 – Jun 2026 | Remote |
 | Lead Frontend Engineer (Fullstack Delivery) | Vizogen | Sep 2025 – Feb 2026 | Contract, remote |
 | Core Frontend Engineer / UI Architect | MTS Web Services | Feb 2024 – Jun 2025 | Remote |
@@ -39,6 +40,7 @@ Phone numbers don't go on the site or in this repo.
 | Where | Claim |
 | --- | --- |
 | Fendr | Two web apps in a Turborepo monorepo set up from scratch. Design system of 35 components and 24 patterns. Typed API clients generated from OpenAPI with Orval. 47 test files. No backend or CI/CD claims |
+| Yerkir Real Estate | Team work. Three connected products for a real-estate agency in Yerevan, in production, in Armenian, Russian and English: the public site at yerkir-real.com (Next.js 16, React 19), a staff CRM being ported from Create React App to Vite, React 19 and Tailwind 4, and a Django REST API with Celery, RabbitMQ and a Bitrix24 sync (deals every 2 minutes, estate changes every 15, an alert after an hour without a successful sync). A CI gate (flake8, ruff, mypy, Django's system check, a migration check, the tests) before the testing server; production deployed by hand from main; deploys that leave the servers without GitHub credentials; containers behind Cloudflare; nightly backups with an automatic restore check, 30 days kept, and email alerts. The owner led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port (owner, 2026-12-14). Backend on 2026-12-14: 619 tests in 68 files, 41 models, 32 migrations; the site gives 600+ tests. No commit counts, and no claim of off-site backups. Never on the site or in this repo: the server provider, firewall or SSH details, the deploy user, container, service or secret names, the storage endpoint, incident history, customer data, the client's commit messages |
 | Proof App | Built as the only engineer, taken to a closed beta. 40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions, 3 pgmq job queues. One Gemini 2.5 Flash pass judges reps, form and liveness. 20-level XP economy. Telegram Stars payments, TON wallet connection |
 | Vizogen | Multi-tenant AI SaaS module, 500+ enterprise users. Designed schemas, row-level security and REST contracts. LCP 4.1s to 1.3s. Integration defects down 80%. Unit-test coverage 22% to 78% in three months. Rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers |
 | MTS Web Services | Design system of 200+ components, used by 15+ teams in a 10M+ MAU ecosystem. Time-to-market down 25%. 3–5 fewer release blockers per sprint across 8 micro-frontend verticals. Visual regression bugs down 60% across 180+ components |

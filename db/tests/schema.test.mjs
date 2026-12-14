@@ -3076,6 +3076,242 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0061: the Yerkir case and the screens
+// ---------------------------------------------------------------------------
+{
+  // The pages as version 47 has them, set up here rather than taken from the replays above.
+  const file = readFileSync(join(root, 'migrations', '0061_the_yerkir_case_and_the_screens.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (
+      await db.query(
+        `insert into pages (slug, status) values ($1, 'published')
+         on conflict (slug) do update set status = 'published' returning id`,
+        [slug],
+      )
+    ).rows[0].id
+  const putBlock = async (slug, type, anchor, en, ru) => {
+    const page = await pageId(slug)
+    await db.query(
+      `update blocks set deleted_at = now()
+        where page_id = $1 and type = $2 and anchor_id is not distinct from $3 and deleted_at is null`,
+      [page, type, anchor],
+    )
+    const {
+      rows: [block],
+    } = await db.query(
+      `insert into blocks (page_id, type, position, anchor_id) values ($1, $2, 500, $3) returning id`,
+      [page, type, anchor],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status)
+       values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [block.id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return block.id
+  }
+  const still = (image) => ({ image, video: '', alt: 'A screen', caption: '', portrait: false, autoplay: false })
+
+  // A site with content has a hero; the tests above may have taken theirs off.
+  const { rows: heroes } = await db.query(`select 1 from blocks where type = 'hero' and deleted_at is null`)
+  if (heroes.length === 0) await putBlock('home', 'hero', 'hero', { subtitle: 'Engineer' }, {})
+  await db.query(`delete from pages where slug = 'work/yerkir'`)
+  await db.query(`update entries set deleted_at = now() where collection = 'experience' and slug = 'yerkir' and deleted_at is null`)
+  const lists = {
+    home: await putBlock(
+      'home',
+      'work_index',
+      'case-studies',
+      { title: 'Products I built, end to end.', items: [{ page: 'work/proof' }, { page: 'work/nova-prism' }, { page: 'work/norav' }] },
+      { title: 'Продукты, которые я сделал от начала до конца.' },
+    ),
+    work: await putBlock(
+      'work',
+      'work_index',
+      'case-studies',
+      { title: 'Products I built, end to end.', items: [{ page: 'work/proof' }, { page: 'work/nova-prism' }, { page: 'work/norav' }] },
+      { title: 'Продукты, которые я сделал от начала до конца.' },
+    ),
+  }
+  const intro = await putBlock(
+    'work',
+    'projects_intro',
+    'work-intro',
+    { title: 'Three products, four demos.', body: 'Old.' },
+    { title: 'Три продукта, четыре демо.', body: 'Старое.' },
+  )
+  const gallery = await putBlock(
+    'work',
+    'gallery',
+    'screens',
+    { title: 'Screens.', images: [1, 2, 3, 4].map((n) => ({ ...still(`/${n}.webp`), href: '/work/nova-prism' })) },
+    { title: 'Экраны.', images: [1, 2, 3, 4].map(() => ({ alt: 'Экран', caption: '' })) },
+  )
+  const norav = await putBlock(
+    'work/norav',
+    'case_study',
+    null,
+    {
+      title: 'norav.dev',
+      figures: [still('/assets/case-studies/norav/validation-v1.webp')],
+      links: [{ href: '/writing/baked-content', label: 'Writing' }],
+    },
+    { figures: [{ alt: 'Экран', caption: '' }], links: [{ label: 'Заметка' }] },
+  )
+  const nova = await putBlock(
+    'work/nova-prism',
+    'case_study',
+    null,
+    { title: 'Nova Prism', figures: ['landing-v1', 'trading-v1', 'positions-poster-v1'].map((name) => still(`/assets/case-studies/nova-prism/${name}.webp`)) },
+    { figures: [1, 2, 3].map(() => ({ alt: 'Экран', caption: '' })) },
+  )
+  const faq = await putBlock(
+    'about',
+    'kit_faq',
+    'questions',
+    {
+      items: [
+        { q: 'One', a: 'One.' },
+        { q: 'Two', a: 'Two.' },
+        { q: 'How much backend do you do?', a: 'Enough to own it. At Proof App I designed the Postgres backend.' },
+      ],
+    },
+    {
+      items: [
+        { q: 'Один', a: 'Один.' },
+        { q: 'Два', a: 'Два.' },
+        { q: 'Сколько бэкенда вы делаете?', a: 'Достаточно, чтобы за него отвечать. В Proof App я спроектировал бэкенд.' },
+      ],
+    },
+  )
+  await db.query(
+    `insert into settings (key, value) values ('profile', $1::jsonb)
+     on conflict (key) do update set value = settings.value || excluded.value`,
+    [
+      JSON.stringify({
+        roles: [
+          { role: 'Frontend Engineer', company: 'Fendr (via TIRSoft LLC)', dates: 'Sep 2026 – Present', type: 'Yerevan', highlights: [] },
+          { role: 'Founder & Fullstack Engineer', company: 'Proof App', dates: 'Nov 2025 – Jun 2026', type: 'Remote', highlights: [] },
+        ],
+        skills: [
+          { group: 'Frontend', items: 'React' },
+          {
+            group: 'Backend and data',
+            items:
+              'Node.js, NestJS, Fastify, Hono, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest',
+          },
+          { group: 'Infrastructure and testing', items: 'Docker, Vercel, Cloudflare Workers, GitHub Actions, Turborepo, Vitest, Playwright, MSW' },
+          { group: 'AI', items: 'Gemini API' },
+        ],
+      }),
+    ],
+  )
+
+  const state = async () => ({
+    blocks: (
+      await db.query(
+        `select b.id, b.version, b.position, t.locale, t.content from blocks b
+           join block_translations t on t.block_id = b.id where b.deleted_at is null order by b.id, t.locale`,
+      )
+    ).rows,
+    entries: (
+      await db.query(
+        `select e.id, e.position, e.data, t.locale, t.data as copy from entries e
+           join entry_translations t on t.entry_id = e.id where e.deleted_at is null order by e.id, t.locale`,
+      )
+    ).rows,
+    profile: (await db.query(`select value from settings where key = 'profile'`)).rows[0].value,
+    pages: (await db.query(`select slug, status, seo from pages order by slug`)).rows,
+  })
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  const words = (id, locale) => after.blocks.find((row) => row.id === id && row.locale === locale)?.content
+  const version = (rows, id) => rows.find((row) => row.id === id)?.version
+
+  const { rows: yerkir } = await db.query(
+    `select b.type, b.anchor_id, b.position, b.settings, en.content as en, ru.content as ru
+       from blocks b join pages p on p.id = b.page_id
+       join block_translations en on en.block_id = b.id and en.locale = 'en'
+       join block_translations ru on ru.block_id = b.id and ru.locale = 'ru'
+      where p.slug = 'work/yerkir' and p.status = 'published' and b.deleted_at is null
+      order by b.position`,
+  )
+  check(
+    '/work/yerkir is published with its case study, its release steps and the ask, in both languages',
+    yerkir.map((row) => `${row.type}#${row.anchor_id ?? ''}@${row.position}`).join(' ') ===
+      'case_study#@1000 process#release@2000 cta_banner#yerkir-cta@3000',
+    yerkir.map((row) => row.type).join(', '),
+  )
+  const story = yerkir[0]
+  check(
+    'its screens come in desktop and phone pairs, each with Russian words at the same place',
+    story?.en.figures.length === 6 &&
+      story.en.figures.every((figure, index) => figure.portrait === (index % 2 === 1)) &&
+      story.ru.figures.length === 6 &&
+      story.ru.figures.every((figure) => figure.alt && !('image' in figure)),
+  )
+  check(
+    'the Russian rows hold only what a translator owns',
+    yerkir.every((row) => !('techStack' in row.ru) && !(row.ru.metrics ?? []).some((metric) => 'value' in metric) && !(row.ru.links ?? []).some((link) => 'href' in link)),
+  )
+  const seo = after.pages.find((row) => row.slug === 'work/yerkir')?.seo
+  check('the page has a title and a description in both languages', Boolean(seo?.en?.title && seo?.en?.description && seo?.ru?.title && seo?.ru?.description))
+
+  check(
+    'both case-study lists start with Yerkir, and norav.dev shows its editor',
+    Object.values(lists).every((id) => {
+      const items = words(id, 'en').items
+      return (
+        items[0].page === 'work/yerkir' &&
+        items.length === 4 &&
+        items.find((item) => item.page === 'work/norav').image === '/assets/case-studies/norav/editor-desktop-v1.webp'
+      )
+    }) && Object.values(lists).every((id) => version(after.blocks, id) > version(before.blocks, id)),
+  )
+  check(
+    "/work's intro counts four products, in both languages",
+    words(intro, 'en').title === 'Four products, four demos.' && words(intro, 'ru').title === 'Четыре продукта, четыре демо.',
+  )
+  check(
+    "/work's gallery gains two Yerkir screens, and the Russian list still lines up",
+    words(gallery, 'en').images.length === 6 &&
+      words(gallery, 'ru').images.length === 6 &&
+      words(gallery, 'en').images.slice(4).every((image) => image.href === '/work/yerkir'),
+  )
+  check(
+    'norav.dev and Nova Prism show desktop and phone pairs, with Russian words for each',
+    words(norav, 'en').figures.length === 6 &&
+      words(norav, 'ru').figures.length === 6 &&
+      words(norav, 'en').links.some((link) => link.href === 'https://github.com/Noro97/norav') &&
+      words(norav, 'ru').links.length === words(norav, 'en').links.length &&
+      words(nova, 'en').figures.length === 8 &&
+      words(nova, 'ru').figures.length === 8 &&
+      words(nova, 'en').figures[1].portrait === true,
+  )
+  check(
+    'the backend answer names Yerkir in both languages',
+    /Yerkir/.test(words(faq, 'en').items[2].a) && /Yerkir/.test(words(faq, 'ru').items[2].a) && words(faq, 'en').items[0].a === 'One.',
+  )
+
+  const role = after.entries.filter((row) => row.data.start === '2024-12' && row.copy.company === 'Yerkir Real Estate')
+  check(
+    'the Yerkir role is second in the experience list, in both languages',
+    role.length === 2 && Number(role[0].position) === 500 && role.some((row) => row.locale === 'ru' && row.copy.period === 'дек 2024 — сейчас'),
+  )
+  check(
+    "the profile's roles put Yerkir second, and its skills grow",
+    after.profile.roles[1]?.company === 'Yerkir Real Estate' &&
+      after.profile.roles.length === before.profile.roles.length + 1 &&
+      after.profile.skills.some((skill) => skill.group === 'Infrastructure, DevOps and testing' && skill.items.includes('nginx')) &&
+      after.profile.skills.some((skill) => skill.group === 'Backend and data' && skill.items.includes('Django REST Framework')),
+  )
+
+  await db.exec(file)
+  const again = await state()
+  check('a second run changes nothing', JSON.stringify(again) === JSON.stringify(after))
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

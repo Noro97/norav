@@ -27,7 +27,12 @@ const BANNED: Record<string, RegExp[]> = {
   ],
   'TON payments, Web3 (TON), blockchain-integrated unlocks': [/\bTON payments/i, /\bweb3\b/i, /\bblockchain\b/i, /блокчейн/i],
   'Feb 2026 – Present for Proof App': [/Feb 2026\s*[–—-]\s*Present/i],
-  'Staff, in any title or target': [/\bstaff\b/i],
+  // The title, not the word: Yerkir's CRM is for the agency's staff.
+  'Staff, in any title or target': [
+    /\bstaff(?:\+|[- ](?:level|engineer|software|frontend|backend|fullstack|full-stack|developer|designer|architect|platform|product|data|ml|ui|ux|sre|devops|role|title|position)s?\b)/i,
+    /\b(?:senior|principal|lead)\s*(?:\/|or|and|,)\s*staff\b/i,
+    /\btarget(?:s|ing)?\s+staff\b/i,
+  ],
   'Frontend-focused fullstack engineer, Senior Frontend Engineer / UI Architect': [
     /frontend[- ]focused/i,
     /Senior Frontend Engineer \/ UI Architect/i,
