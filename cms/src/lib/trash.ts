@@ -1,0 +1,222 @@
+import {
+  getAtPath,
+  getBlockDefinition,
+  getCollectionDefinition,
+  SOURCE_LOCALE,
+  type FormField,
+} from '@norav/content-schema'
+import type { Queries } from './db'
+import { freeSlug, likePrefix } from './duplicate'
+import { pagePath } from './pages'
+
+export const TRASH_KINDS = ['section', 'row', 'post'] as const
+export type TrashKind = (typeof TRASH_KINDS)[number]
+
+export function isTrashKind(value: string): value is TrashKind {
+  return (TRASH_KINDS as readonly string[]).includes(value)
+}
+
+export interface TrashItem {
+  kind: TrashKind
+  id: string
+  /** What it says: a section's heading, a row's title, a post's title. */
+  title: string
+  /** What it is: "Hero", "Projects", "Post". */
+  type: string
+  /** Where it goes back to: a page's path, a collection, the posts. */
+  place: string
+  /** The page or collection it returns to, for opening it there. */
+  parent: string
+  deletedAt: string
+}
+
+export type RestoreOutcome =
+  | { kind: 'restored'; parent: string; note?: string }
+  | { kind: 'missing' }
+  | { kind: 'refused'; message: string }
+
+/** Fields whose text names a section, first match wins. */
+const HEADING_FIELDS = ['title', 'heading', 'name', 'eyebrow', 'label', 'text']
+
+/** The first line of text a section shows, for telling two of a kind apart. */
+export function sectionHeading(form: FormField[] | undefined, content: unknown): string {
+  for (const field of HEADING_FIELDS) {
+    const value = getAtPath(content, field)
+    if (typeof value === 'string' && value.trim()) return oneLine(value)
+  }
+  for (const field of form ?? []) {
+    if (field.control !== 'text' && field.control !== 'textarea') continue
+    const value = getAtPath(content, field.field)
+    if (typeof value === 'string' && value.trim()) return oneLine(value)
+  }
+  return ''
+}
+
+export function oneLine(text: string, max = 90): string {
+  const flat = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat
+}
+
+/** Everything removed and not yet deleted for good, the latest first. */
+export async function listTrash(db: Queries): Promise<TrashItem[]> {
+  const [blocks, entries, posts] = await Promise.all([
+    db.query<{ id: string; type: string; slug: string; content: unknown; deleted_at: string | Date }>(
+      `select b.id, b.type, p.slug, t.content, b.deleted_at
+         from blocks b
+         join pages p on p.id = b.page_id
+         left join block_translations t on t.block_id = b.id and t.locale = $1
+        where b.deleted_at is not null`,
+      [SOURCE_LOCALE],
+    ),
+    db.query<{ id: string; collection: string; slug: string; data: unknown; deleted_at: string | Date }>(
+      `select e.id, e.collection, e.slug, t.data, e.deleted_at
+         from entries e
+         left join entry_translations t on t.entry_id = e.id and t.locale = $1
+        where e.deleted_at is not null`,
+      [SOURCE_LOCALE],
+    ),
+    db.query<{ id: string; slug: string; title: string | null; deleted_at: string | Date }>(
+      `select p.id, p.slug, t.title, p.deleted_at
+         from posts p
+         left join post_translations t on t.post_id = p.id and t.locale = $1
+        where p.deleted_at is not null`,
+      [SOURCE_LOCALE],
+    ),
+  ])
+
+  const items: TrashItem[] = [
+    ...blocks.map((row): TrashItem => {
+      const definition = getBlockDefinition(row.type)
+      return {
+        kind: 'section',
+        id: row.id,
+        title: sectionHeading(definition?.form, row.content),
+        type: definition?.label ?? row.type,
+        place: pagePath(row.slug),
+        parent: row.slug,
+        deletedAt: new Date(row.deleted_at).toISOString(),
+      }
+    }),
+    ...entries.map((row): TrashItem => {
+      const definition = getCollectionDefinition(row.collection)
+      const title = definition ? getAtPath(row.data, definition.titleField) : undefined
+      return {
+        kind: 'row',
+        id: row.id,
+        title: typeof title === 'string' && title.trim() ? oneLine(title) : row.slug,
+        type: definition?.label ?? row.collection,
+        place: definition?.label ?? row.collection,
+        parent: row.collection,
+        deletedAt: new Date(row.deleted_at).toISOString(),
+      }
+    }),
+    ...posts.map((row): TrashItem => ({
+      kind: 'post',
+      id: row.id,
+      title: row.title?.trim() ? oneLine(row.title) : row.slug,
+      type: 'Post',
+      place: 'Posts',
+      parent: 'posts',
+      deletedAt: new Date(row.deleted_at).toISOString(),
+    })),
+  ]
+  return items.sort((a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt))
+}
+
+/**
+ * Puts a removed item back where it was. A section keeps its position, so it
+ * lands between the neighbours it had. What changed meanwhile is settled and
+ * said: an anchor or address another item took is given up or numbered.
+ */
+export async function restoreFromTrash(tx: Queries, kind: TrashKind, id: string): Promise<RestoreOutcome> {
+  if (kind === 'section') return restoreSection(tx, id)
+  if (kind === 'row') return restoreEntry(tx, id)
+  return restorePost(tx, id)
+}
+
+async function restoreSection(tx: Queries, id: string): Promise<RestoreOutcome> {
+  const block = await tx.queryOne<{ page_id: string; slug: string; type: string; anchor_id: string | null }>(
+    `select b.page_id, p.slug, b.type, b.anchor_id
+       from blocks b join pages p on p.id = b.page_id
+      where b.id = $1 and b.deleted_at is not null`,
+    [id],
+  )
+  if (!block) return { kind: 'missing' }
+  await tx.query(`select id from pages where id = $1 for update`, [block.page_id])
+
+  const definition = getBlockDefinition(block.type)
+  if (definition?.singleton) {
+    const other = await tx.queryOne(
+      `select id from blocks where page_id = $1 and type = $2 and deleted_at is null`,
+      [block.page_id, block.type],
+    )
+    if (other) {
+      return {
+        kind: 'refused',
+        message: `${pagePath(block.slug)} already has a “${definition.label}”, and it can only appear once. Remove that one first.`,
+      }
+    }
+  }
+
+  let note: string | undefined
+  let anchor = block.anchor_id
+  if (anchor) {
+    const taken = await tx.queryOne(
+      `select id from blocks where page_id = $1 and anchor_id = $2 and deleted_at is null`,
+      [block.page_id, anchor],
+    )
+    if (taken) {
+      note = `Another section on ${pagePath(block.slug)} took its anchor #${anchor}, so it came back without one.`
+      anchor = null
+    }
+  }
+
+  await tx.query(`update blocks set deleted_at = null, anchor_id = $2 where id = $1`, [id, anchor])
+  return { kind: 'restored', parent: block.slug, note }
+}
+
+async function restoreEntry(tx: Queries, id: string): Promise<RestoreOutcome> {
+  const entry = await tx.queryOne<{ collection: string; slug: string }>(
+    `select collection, slug from entries where id = $1 and deleted_at is not null`,
+    [id],
+  )
+  if (!entry) return { kind: 'missing' }
+  await tx.query(`select pg_advisory_xact_lock(hashtext($1))`, [`entries:${entry.collection}`])
+
+  const taken = await tx.query<{ slug: string }>(
+    `select slug from entries where collection = $1 and slug like $2 escape '\\' and deleted_at is null`,
+    [entry.collection, likePrefix(entry.slug)],
+  )
+  const slug = freeSlug(entry.slug, new Set(taken.map((row) => row.slug)))
+  await tx.query(`update entries set deleted_at = null, slug = $2 where id = $1`, [id, slug])
+  return {
+    kind: 'restored',
+    parent: entry.collection,
+    note: slug === entry.slug ? undefined : `Another row took its address “${entry.slug}”, so it came back as “${slug}”.`,
+  }
+}
+
+async function restorePost(tx: Queries, id: string): Promise<RestoreOutcome> {
+  const post = await tx.queryOne<{ slug: string }>(`select slug from posts where id = $1 and deleted_at is not null`, [id])
+  if (!post) return { kind: 'missing' }
+  await tx.query(`select pg_advisory_xact_lock(hashtext('posts'))`)
+
+  const taken = await tx.query<{ slug: string }>(
+    `select slug from posts where slug like $1 escape '\\' and deleted_at is null`,
+    [likePrefix(post.slug)],
+  )
+  const slug = freeSlug(post.slug, new Set(taken.map((row) => row.slug)))
+  await tx.query(`update posts set deleted_at = null, slug = $2 where id = $1`, [id, slug])
+  return {
+    kind: 'restored',
+    parent: 'posts',
+    note: slug === post.slug ? undefined : `Another post took its address “${post.slug}”, so it came back as “${slug}”.`,
+  }
+}
+
+/** Deletes a removed item and its translations for good. Only what is in the trash: never a live one. */
+export async function deleteForGood(tx: Queries, kind: TrashKind, id: string): Promise<boolean> {
+  const table = kind === 'section' ? 'blocks' : kind === 'row' ? 'entries' : 'posts'
+  const gone = await tx.queryOne(`delete from ${table} where id = $1 and deleted_at is not null returning id`, [id])
+  return gone !== undefined
+}

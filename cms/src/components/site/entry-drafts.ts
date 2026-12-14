@@ -17,6 +17,8 @@ export interface EntryDraft {
   slug: string
   data: Record<string, unknown>
   content: Record<Locale, Record<string, unknown>>
+  /** Per language, the fields copied from the source and not edited since: the translation is still behind. */
+  copied?: Partial<Record<Locale, string[]>>
 }
 
 export function buildEntryDrafts(
@@ -52,7 +54,7 @@ export function entryPatch(draft: EntryDraft, mark: DirtyMark | undefined, form:
     isVisible: draft.isVisible,
     slug: draft.slug,
     data: draft.data,
-    translations: dirtyTranslations(draft.content, mark, form, sourceLocale),
+    translations: dirtyTranslations(draft.content, mark, form, sourceLocale, draft.copied),
   }
 }
 

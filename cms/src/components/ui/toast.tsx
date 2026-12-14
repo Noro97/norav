@@ -10,6 +10,8 @@ export interface ToastOptions {
   action?: { label: string; run: () => void | Promise<void> }
   /** How long it stays, in ms. A failure stays until it is dismissed. */
   duration?: number
+  /** Runs once it goes, by time, by its close button or by its action. */
+  onDismiss?: () => void
 }
 
 interface Toast extends ToastOptions {
@@ -26,6 +28,9 @@ const ToastContext = createContext<Toaster | null>(null)
 /** Long enough to read a sentence and reach Undo; a failure waits for you. */
 const LIFETIME = { plain: 5000, withAction: 9000 }
 
+/** How long Undo stays on offer after a remove or a move. */
+export const UNDO_WINDOW = 8000
+
 /**
  * What just happened, at the edge of the screen, with one action. For news
  * that outlives the screen it came from — a move with its Undo, a failure in
@@ -34,10 +39,17 @@ const LIFETIME = { plain: 5000, withAction: 9000 }
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const nextId = useRef(1)
+  const goodbyes = useRef(new Map<number, () => void>())
 
-  const dismiss = useCallback((id: number) => setToasts((all) => all.filter((toast) => toast.id !== id)), [])
+  const dismiss = useCallback((id: number) => {
+    const goodbye = goodbyes.current.get(id)
+    goodbyes.current.delete(id)
+    setToasts((all) => all.filter((toast) => toast.id !== id))
+    goodbye?.()
+  }, [])
   const show = useCallback((options: ToastOptions) => {
     const id = nextId.current++
+    if (options.onDismiss) goodbyes.current.set(id, options.onDismiss)
     setToasts((all) => [...all, { ...options, id }])
     return id
   }, [])
@@ -102,6 +114,48 @@ function ToastItem({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
         <CloseIcon size={16} />
       </button>
     </div>
+  )
+}
+
+/**
+ * Undo for a run of moves: each move replaces the last one's toast, and Undo
+ * goes back to the order before the first of them. The toast goes when the
+ * component does, since its Undo acts on what that component shows.
+ */
+export function useMoveUndo() {
+  const toast = useToast()
+  const run = useRef<{ id: number; before: unknown } | null>(null)
+
+  useEffect(() => {
+    const { dismiss } = toast
+    return () => {
+      if (run.current) dismiss(run.current.id)
+    }
+  }, [toast])
+
+  return useCallback(
+    <T,>(message: string, before: T, undo: (before: T) => void) => {
+      const previous = run.current
+      const original = (previous ? previous.before : before) as T
+      run.current = null
+      if (previous) toast.dismiss(previous.id)
+      const id = toast.show({
+        message,
+        action: {
+          label: 'Undo',
+          run: () => {
+            run.current = null
+            undo(original)
+          },
+        },
+        duration: UNDO_WINDOW,
+        onDismiss: () => {
+          if (run.current?.id === id) run.current = null
+        },
+      })
+      run.current = { id, before: original }
+    },
+    [toast],
   )
 }
 

@@ -25,7 +25,8 @@ const patchSchema = z.object({
   anchorId: z.string().min(1).max(64).regex(/^[\w-]+$/, 'Letters, digits, hyphens and underscores only, such as case-studies.').nullable().optional(),
   settings: z.unknown().optional(),
   translations: z
-    .array(z.object({ locale: z.enum(LOCALES), content: z.unknown() }))
+    // `stale`: text copied from the source and not translated yet, kept as behind it.
+    .array(z.object({ locale: z.enum(LOCALES), content: z.unknown(), stale: z.boolean().optional() }))
     .max(LOCALES.length)
     .optional(),
 })
@@ -120,7 +121,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (!updated) return { refused: staleVersion('section') }
 
     for (const translation of patch.translations ?? []) {
-      await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id)
+      const stale = translation.stale === true && translation.locale !== SOURCE_LOCALE
+      await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id, stale)
     }
 
     const statuses = await tx.query<{ locale: string; status: string }>(
@@ -148,7 +150,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 }
 
 /** The text before this save becomes a revision; the new one is ready, and the others are now behind it. */
-async function saveTranslation(tx: Queries, id: string, locale: string, content: unknown, authorId: string) {
+async function saveTranslation(
+  tx: Queries,
+  id: string,
+  locale: string,
+  content: unknown,
+  authorId: string,
+  stale = false,
+) {
   const previous = await tx.queryOne<{ content: unknown }>(
     `select content from block_translations where block_id = $1 and locale = $2`,
     [id, locale],
@@ -163,9 +172,9 @@ async function saveTranslation(tx: Queries, id: string, locale: string, content:
 
   await tx.query(
     `insert into block_translations (block_id, locale, content, status)
-     values ($1, $2, $3, 'ready')
-     on conflict (block_id, locale) do update set content = excluded.content, status = 'ready'`,
-    [id, locale, JSON.stringify(content)],
+     values ($1, $2, $3, $4)
+     on conflict (block_id, locale) do update set content = excluded.content, status = excluded.status`,
+    [id, locale, JSON.stringify(content), stale ? 'stale' : 'ready'],
   )
 
   // Editing the source invalidates the others: they still say the old thing.

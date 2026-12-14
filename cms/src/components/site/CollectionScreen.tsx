@@ -1,45 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Locale, SerializedCollectionDefinition } from '@norav/content-schema'
 import { getAtPath, setAtPath } from '@norav/content-schema'
-import { apiFetch, isStaleVersion, jsonInit, send, type ApiBody } from '@/lib/api-client'
+import { apiFetch, type ApiBody } from '@/lib/api-client'
 import { entryIssues, toFormErrors, problemLines } from '@/lib/form-errors'
 import {
   editDraft,
   emptyWork,
   isDirty,
-  languageList,
-  markSaved,
   mergeReloaded,
   replaceDraft,
+  withFieldCopied,
+  withFieldEdited,
   withoutKey,
+  withSourceCopied,
   type Work,
 } from '@/lib/page-drafts'
-import {
-  fieldLabel,
-  leafDifferences,
-  otherLocalesWithDifferences,
-  refusal,
-  reloaded,
-  type HeldConflict,
-} from '@/lib/draft-diff'
-import { useAdmin, useUnsaved } from '../shell/admin-context'
+import { fieldLabel, leafDifferences, otherLocalesWithDifferences, reloaded } from '@/lib/draft-diff'
+import { useAdmin, useScreenCommands, useUnsaved } from '../shell/admin-context'
 import { FeedbackNotice, Notice, SaveState, type Feedback } from '../ui/feedback'
 import { LocalePanel, LocaleSwitch, ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../ui/icons'
+import { CopyIcon, PlusIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
-import { focusBack, focusIsLost, mainRegion } from '../ui/focus'
+import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { RecoveryBanner } from '../ui/kept-drafts'
+import { useStateRef } from '../ui/state-ref'
 import { BlockForm, type FieldSource } from '../form/BlockForm'
 import { IssueNotice } from '../form/IssueNotice'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
-import { buildEntryDrafts, entryPatch, withSavedEntry, type CollectionEntry, type EntryDraft } from './entry-drafts'
-
-type Busy = 'save' | 'add' | 'remove' | 'move' | 'reload'
-
-/** A save refused for a stale version: waiting for a reload, or reloaded with the person's draft kept beside it. */
-type Conflict = HeldConflict<EntryDraft>
+import { useRevealField } from '../pages/use-reveal-field'
+import { buildEntryDrafts, type CollectionEntry, type EntryDraft } from './entry-drafts'
+import { EntryTable } from './EntryTable'
+import { useEntrySaving, type EntryConflict } from './use-entry-saving'
+import { useEntryStructure, type EntryBusy } from './use-entry-structure'
 
 const PANEL_ID = 'entry-fields'
 
@@ -47,26 +42,83 @@ const PANEL_ID = 'entry-fields'
  * A collection: rows shared by every page that shows them, like the menu or
  * the projects. A table, because what matters about a row — shown or hidden,
  * a stale translation, unsaved — is compared across rows. A row is edited in
- * a drawer beside the table, which stays in view. Closing the drawer keeps
- * the row's edits: the table marks it, and Save is there when it opens again.
+ * a drawer beside the table, which stays in view. Edits save themselves once
+ * typing pauses; closing the drawer never loses them.
  */
 export function CollectionScreen({ definition }: { definition: SerializedCollectionDefinition }) {
-  const { locales, sourceLocale, refreshPlan } = useAdmin()
+  const { locales, sourceLocale, refreshPlan, revealing, revealed } = useAdmin()
   const confirm = useConfirm()
-  const [entries, setEntries] = useState<CollectionEntry[] | null>(null)
+  const toast = useToast()
+  const [entries, entriesRef, updateEntries] = useStateRef<CollectionEntry[] | null>(null)
+  const [work, workRef, updateWork] = useStateRef<Work<EntryDraft>>(emptyWork)
+  const [conflicts, conflictsRef, setConflicts] = useStateRef<Record<string, EntryConflict>>({})
+  const [openId, openIdRef, setOpenId] = useStateRef('')
   const [loadFailed, setLoadFailed] = useState(false)
-  const [work, setWork] = useState<Work<EntryDraft>>(emptyWork)
-  const [conflicts, setConflicts] = useState<Record<string, Conflict>>({})
-  const [openId, setOpenId] = useState('')
   const [locale, setLocale] = useState<Locale>(sourceLocale)
-  const [busy, setBusy] = useState<Busy | null>(null)
+  const [busy, setBusy] = useState<EntryBusy | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [refocus, setRefocus] = useState<{ element: Element | null } | null>(null)
+  const { request: requestReveal, path: revealPath } = useRevealField()
+  const keptChecked = useRef(false)
 
   const { drafts, dirty } = work
+
+  const titleOf = useCallback(
+    (id: string) => {
+      const entry = entriesRef.current?.find((candidate) => candidate.id === id)
+      const value = getAtPath(
+        workRef.current.drafts[id]?.content[sourceLocale] ?? entry?.translations[sourceLocale]?.data ?? {},
+        definition.titleField,
+      )
+      return String(value || 'Untitled')
+    },
+    [entriesRef, workRef, sourceLocale, definition.titleField],
+  )
+
+  const onRefused = useCallback(
+    (id: string, body: ApiBody | null) => {
+      if (id !== openIdRef.current) {
+        setFeedback({ kind: 'err', message: `“${titleOf(id)}” did not save: ${body?.error?.message ?? 'the server refused it'}.` })
+        return
+      }
+      setFieldErrors(toFormErrors(body?.error?.fields, locale, 'data'))
+      setFeedback({
+        kind: 'err',
+        message: body?.error?.message ?? 'Save failed. Your edits are still in the form.',
+        details: problemLines(body?.error?.fields),
+      })
+    },
+    [openIdRef, titleOf, locale],
+  )
+
+  const onSaved = useCallback(() => {
+    setFieldErrors({})
+    setFeedback((current) => (current?.kind === 'err' ? null : current))
+    void refreshPlan()
+  }, [refreshPlan])
+
+  const { autosave, saveEntry, checkKept, recovery } = useEntrySaving({
+    definition,
+    locales,
+    sourceLocale,
+    entries,
+    entriesRef,
+    updateEntries,
+    work,
+    workRef,
+    updateWork,
+    conflictsRef,
+    setConflicts,
+    onRefused,
+    onSaved,
+  })
+
   const hasUnsaved = Object.values(dirty).some(isDirty) || Object.values(conflicts).some((c) => c.kind === 'reloaded')
-  useUnsaved(hasUnsaved)
+  const saveBeforeLeaving = useCallback(async () => {
+    const outcome = await autosave.saveNow()
+    return outcome.kind === 'saved' && !Object.values(conflictsRef.current).some((c) => c.kind === 'reloaded')
+  }, [autosave, conflictsRef])
+  useUnsaved(hasUnsaved, saveBeforeLeaving)
 
   /** Reads the rows. A row with unsaved edits keeps them; every other row takes the server's. */
   const load = useCallback(
@@ -79,50 +131,78 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
         return false
       }
       setLoadFailed(false)
-      setEntries(next)
-      setWork((current) => mergeReloaded(current, buildEntryDrafts(next, definition, locales, sourceLocale)))
+      const fresh = buildEntryDrafts(next, definition, locales, sourceLocale)
+      updateEntries(() => next)
+      updateWork((current) => mergeReloaded(current, fresh))
       setConflicts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => next.some((e) => e.id === id))))
       // Nothing opens on its own: a drawer in front of the table on every load would hide it.
       setOpenId((current) => openAfter ?? (next.some((entry) => entry.id === current) ? current : ''))
+      if (!keptChecked.current) {
+        keptChecked.current = true
+        checkKept(fresh)
+      }
       return true
     },
-    [definition, locales, sourceLocale],
+    [definition, locales, sourceLocale, updateEntries, updateWork, setConflicts, setOpenId, checkKept],
   )
 
   useEffect(() => {
     void load()
   }, [load])
 
-  // The button that started a structural action was disabled while it ran,
-  // which drops focus to the page. Once the render has settled, put it back.
-  useEffect(() => {
-    if (!refocus) return
-    if (focusIsLost()) focusBack(refocus.element, mainRegion)
-    setRefocus(null)
-  }, [refocus])
+  const structure = useEntryStructure({
+    collection: definition.key,
+    entriesRef,
+    updateEntries,
+    workRef,
+    updateWork,
+    conflictsRef,
+    load,
+    idle: autosave.idle,
+    saveEntry,
+    title: titleOf,
+    setBusy,
+    setFeedback,
+    refreshPlan,
+    toast,
+  })
 
   const open = entries?.find((entry) => entry.id === openId)
   const draft = openId ? drafts[openId] : undefined
   const mark = openId ? dirty[openId] : undefined
   const conflict = openId ? conflicts[openId] : undefined
+  const translating = locale !== sourceLocale
   const localIssues = useMemo(
     () => (draft ? entryIssues(definition.key, draft.content[locale] ?? {}, draft.data) : {}),
     [definition.key, draft, locale],
   )
   const shownErrors = useMemo(() => ({ ...localIssues, ...fieldErrors }), [localIssues, fieldErrors])
 
-  /** Read from the draft, so a row relabels itself while it is typed. */
-  const title = (entry: CollectionEntry) => {
-    const value = getAtPath(
-      drafts[entry.id]?.content[sourceLocale] ?? entry.translations[sourceLocale]?.data ?? {},
-      definition.titleField,
-    )
-    return String(value || 'Untitled')
-  }
+  const openRow = useCallback(
+    (id: string) => {
+      setOpenId(id)
+      setFieldErrors({})
+      setFeedback(null)
+    },
+    [setOpenId],
+  )
+
+  // A search hit or the palette asked for a row here: open it, in its language, at its field.
+  useEffect(() => {
+    if (revealing?.kind !== 'row' || revealing.collection !== definition.key || !entries) return
+    if (entries.some((entry) => entry.id === revealing.id)) {
+      openRow(revealing.id)
+      if (revealing.locale) setLocale(revealing.locale)
+      if (revealing.field) requestReveal([`content-${revealing.field}`, `data-${revealing.field}`], revealing.field)
+    } else {
+      setFeedback({ kind: 'warn', message: 'That row is no longer in this collection.' })
+    }
+    revealed()
+  }, [revealing, definition.key, entries, openRow, revealed, requestReveal])
 
   function edit(part: Locale | 'own', update: (draft: EntryDraft) => EntryDraft) {
-    if (!openId) return
-    setWork((current) => editDraft(current, openId, part, update))
+    const id = openIdRef.current
+    if (id) updateWork((current) => editDraft(current, id, part, update))
   }
 
   function handleChange(source: FieldSource, path: string, value: unknown) {
@@ -130,129 +210,41 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
       edit('own', (existing) => ({ ...existing, data: setAtPath(existing.data, path, value) }))
       return
     }
-    edit(locale, (existing) => ({
-      ...existing,
-      content: { ...existing.content, [locale]: setAtPath(existing.content[locale] ?? {}, path, value) },
-    }))
+    edit(locale, (existing) => withFieldEdited(existing, locale, path, value))
   }
 
-  async function structural(
-    action: Exclude<Busy, 'save' | 'reload'>,
-    request: () => Promise<Response>,
-    done: string,
-    openAfter?: (body: ApiBody | null) => string | undefined,
-  ) {
-    const element = document.activeElement
-    setBusy(action)
-    setFeedback(null)
-    const { response, body } = await send(request)
-    if (!response?.ok) {
-      setBusy(null)
-      setFeedback({ kind: 'err', message: body?.error?.message ?? 'That did not work. Nothing changed.' })
-      setRefocus({ element })
-      return
-    }
-    const reloaded = await load(openAfter?.(body))
-    setBusy(null)
-    setFeedback(
-      reloaded
-        ? { kind: 'ok', message: done }
-        : { kind: 'warn', message: `${done} The rows did not refresh, so the table may be out of date. Reload the page to see it.` },
-    )
-    setRefocus({ element })
-    void refreshPlan()
-  }
-
-  function move(id: string, delta: number) {
-    if (!entries) return
-    const index = entries.findIndex((entry) => entry.id === id)
-    const target = index + delta
-    if (index === -1 || target < 0 || target >= entries.length) return
-    const order = entries.map((entry) => entry.id)
-    const [moved] = order.splice(index, 1)
-    if (moved) order.splice(target, 0, moved)
-    void structural(
-      'move',
-      () => apiFetch('/api/admin/entries/reorder', jsonInit('POST', { collection: definition.key, order })),
-      'Order changed. Publish to put it live.',
-    )
-  }
-
-  async function remove(entry: CollectionEntry) {
-    const name = title(entry)
-    const yes = await confirm({
-      title: `Remove “${name}”?`,
-      body: isDirty(dirty[entry.id]) || conflicts[entry.id]?.kind === 'reloaded'
-        ? `It leaves ${definition.label} with the next publish, and its unsaved edits go with it.`
-        : `It leaves ${definition.label} with the next publish. Its history is kept.`,
-      confirmLabel: 'Remove',
-      danger: true,
+  /** The whole row's source text into the language on screen, marked as not translated, with Undo. */
+  function copyAll() {
+    if (!draft || !translating) return
+    const before = { content: draft.content[locale], copied: draft.copied }
+    const into = locale
+    edit(into, (existing) => withSourceCopied(existing, into, sourceLocale, definition.form))
+    toast.show({
+      message: `The ${into.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
+      action: {
+        label: 'Undo',
+        run: () =>
+          edit(into, (existing) => ({ ...existing, content: { ...existing.content, [into]: before.content ?? {} }, copied: before.copied })),
+      },
+      duration: UNDO_WINDOW,
     })
-    if (!yes) return
-    void structural('remove', () => apiFetch(`/api/admin/entries/${entry.id}`, { method: 'DELETE' }), `Removed “${name}”.`)
   }
 
-  function add() {
-    void structural(
-      'add',
-      () => apiFetch('/api/admin/entries', jsonInit('POST', { collection: definition.key, afterId: null })),
-      'Added a row. Fill it in and save.',
-      (body) => body?.data?.id,
-    )
+  function copyField(path: string) {
+    if (translating) edit(locale, (existing) => withFieldCopied(existing, locale, sourceLocale, path))
   }
 
-  const save = useCallback(async () => {
-    if (!open || !draft || busy || !isDirty(mark)) return
-    const id = open.id
-    setBusy('save')
-    setFeedback(null)
-    setFieldErrors({})
-
-    const patch = entryPatch(draft, mark, definition.form, sourceLocale)
-    const { response, body } = await send(() => apiFetch(`/api/admin/entries/${id}`, jsonInit('PATCH', patch)))
-    setBusy(null)
-
-    if (isStaleVersion(response, body)) {
-      setConflicts((all) => ({ ...all, [id]: refusal(all[id], draft) }))
-      return
-    }
-    if (!response?.ok) {
-      setFieldErrors(toFormErrors(body?.error?.fields, locale, 'data'))
-      setFeedback({
-        kind: 'err',
-        message: body?.error?.message ?? 'Save failed. Your edits are still in the form.',
-        details: problemLines(body?.error?.fields),
-      })
-      return
-    }
-
-    const version = Number(body?.data?.version)
-    const slug = String(body?.data?.slug ?? patch.slug)
-    setWork((current) => markSaved(current, id, (existing) => ({ ...existing, version, slug })))
-    setEntries(
-      (all) =>
-        all?.map((entry) =>
-          entry.id === id
-            ? withSavedEntry(entry, { version, slug, isVisible: patch.isVisible, data: patch.data }, patch.translations, body?.data?.statuses)
-            : entry,
-        ) ?? all,
-    )
-    const saved = patch.translations.map((translation) => translation.locale)
-    setFeedback({
-      kind: 'ok',
-      message: `Saved${saved.length ? ` in ${languageList(saved)}` : ''}. It goes live with the next publish.`,
-    })
-    void refreshPlan()
-  }, [open, draft, busy, mark, definition.form, sourceLocale, locale, refreshPlan])
-
-  useSaveShortcut(() => void save(), isDirty(mark) && busy === null)
+  const saveAll = useCallback(() => void autosave.saveNow(), [autosave])
+  useSaveShortcut(saveAll, true)
+  const commands = useMemo(() => ({ saveAll }), [saveAll])
+  useScreenCommands(commands)
 
   /** After a refused save: the server's row into the form, the person's draft kept beside it. */
   async function reloadRow() {
     if (!open || !draft) return
     const id = open.id
     const mine = draft
-    const element = document.activeElement
+    await autosave.idle()
     setBusy('reload')
     const response = await apiFetch(`/api/admin/entries?collection=${definition.key}`).catch(() => null)
     const body = response?.ok ? await response.json().catch(() => null) : null
@@ -267,11 +259,10 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     }
     const freshDraft = buildEntryDrafts([fresh], definition, locales, sourceLocale)[id]
     if (!freshDraft) return
-    setEntries((all) => all?.map((entry) => (entry.id === id ? fresh : entry)) ?? all)
-    setWork((current) => replaceDraft(current, id, freshDraft))
+    updateEntries((all) => all?.map((entry) => (entry.id === id ? fresh : entry)) ?? all)
+    updateWork((current) => replaceDraft(current, id, freshDraft))
     setConflicts((all) => ({ ...all, [id]: reloaded(all[id], mine, freshDraft) }))
     setFeedback(null)
-    setRefocus({ element })
   }
 
   /** What the person had typed that the reloaded row doesn't hold, for the language on screen. */
@@ -305,10 +296,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
   }
 
   const conflictElsewhere = useMemo(
-    () =>
-      conflict?.kind === 'reloaded' && draft
-        ? otherLocalesWithDifferences(conflict.mine.content, draft.content, locale)
-        : [],
+    () => (conflict?.kind === 'reloaded' && draft ? otherLocalesWithDifferences(conflict.mine.content, draft.content, locale) : []),
     [conflict, draft, locale],
   )
 
@@ -326,19 +314,22 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     setConflicts((current) => withoutKey(current, openId))
   }
 
-  function openRow(id: string) {
-    setOpenId(id)
-    setFieldErrors({})
-    setFeedback(null)
-  }
+  const dirtyCount = Object.values(dirty).filter(isDirty).length
+  const saveAllButton = (
+    <button type="button" className="btn btn-primary" onClick={saveAll} disabled={autosave.status.saving || dirtyCount === 0}>
+      {dirtyCount > 1 ? `Save all (${dirtyCount})` : 'Save all'}
+    </button>
+  )
 
   return (
     <>
       <ScreenBar crumbs={['Content', definition.label]}>
-        <button type="button" className="btn btn-primary" onClick={add} disabled={busy !== null || !entries}>
+        {entries && <SaveState status={autosave.status} />}
+        <button type="button" className="btn btn-outline" onClick={() => void structure.add()} disabled={busy !== null || !entries}>
           <PlusIcon />
           Add a row
         </button>
+        {saveAllButton}
       </ScreenBar>
       <div className="screen">
         <ScreenHead
@@ -346,6 +337,9 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
           lede={definition.description}
           meta={entries && <span className="label-mono">{entries.length} {entries.length === 1 ? 'row' : 'rows'}</span>}
         />
+        {recovery && (
+          <RecoveryBanner drafts={recovery.drafts} what={recovery.what} onRestore={recovery.restore} onDiscard={recovery.discard} />
+        )}
         {!open && <FeedbackNotice feedback={feedback} />}
 
         {!entries ? (
@@ -363,7 +357,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
           <div className="empty">
             <h2>No rows yet</h2>
             <p>Add the first one. It appears wherever the site shows {definition.label.toLowerCase()}.</p>
-            <button type="button" className="btn btn-primary" onClick={add} disabled={busy !== null}>
+            <button type="button" className="btn btn-primary" onClick={() => void structure.add()} disabled={busy !== null}>
               <PlusIcon />
               Add a row
             </button>
@@ -376,10 +370,11 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
             locales={locales}
             label={definition.label}
             busy={busy !== null}
-            title={title}
+            title={(entry) => titleOf(entry.id)}
             onOpen={openRow}
-            onMove={move}
-            onRemove={(entry) => void remove(entry)}
+            onMove={structure.reorder}
+            onDuplicate={(id) => void structure.duplicate(id)}
+            onRemove={(id) => void structure.remove(id)}
           />
         )}
       </div>
@@ -387,16 +382,14 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
       {open && draft && (
         <Dialog
           drawer
-          title={title(open)}
+          title={titleOf(open.id)}
           subtitle={definition.label}
           onClose={() => setOpenId('')}
           footer={
             <>
-              <SaveState dirty={isDirty(mark)} saving={busy === 'save'} />
+              <SaveState status={{ ...autosave.status, dirty: isDirty(mark) }} />
               <span className="spacer" />
-              <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy !== null || !isDirty(mark)}>
-                {busy === 'save' ? 'Saving…' : 'Save'}
-              </button>
+              {saveAllButton}
             </>
           }
         >
@@ -423,6 +416,12 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
                 />
                 Shown on the site
               </label>
+              {translating && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={copyAll} disabled={busy !== null}>
+                  <CopyIcon />
+                  Copy all from {sourceLocale.toUpperCase()}
+                </button>
+              )}
             </div>
             <div className="field">
               <label className="field-label" htmlFor="entry-slug">
@@ -441,22 +440,29 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
             {conflict?.kind === 'refused' && (
               <ConflictNotice what="row" busy={busy === 'reload'} onReload={() => void reloadRow()} />
             )}
-            {locale !== sourceLocale && !open.translations[locale] && (
+            {translating && !open.translations[locale] && (
               <Notice kind="warn">
                 No {locale.toUpperCase()} text yet. The fields start from {sourceLocale.toUpperCase()}.
+              </Notice>
+            )}
+            {translating && (draft.copied?.[locale]?.length ?? 0) > 0 && (
+              <Notice kind="warn">
+                Some fields hold the {sourceLocale.toUpperCase()} text. They count as behind {sourceLocale.toUpperCase()} until
+                you translate them.
               </Notice>
             )}
             <LocalePanel id={PANEL_ID} locale={locale} className="grid gap-5">
               {conflict?.kind === 'reloaded' && (
                 <ConflictPanel
-              lines={conflictLines}
-              elsewhere={conflictElsewhere}
-              onUse={bringBackMine}
-              onDismiss={() => void dismissConflict()}
-            />
+                  lines={conflictLines}
+                  elsewhere={conflictElsewhere}
+                  onUse={bringBackMine}
+                  onDismiss={() => void dismissConflict()}
+                />
               )}
               <IssueNotice issues={localIssues} what="row" locale={locale} sourceLocale={sourceLocale} />
               <BlockForm
+                key={`${open.id}:${locale}`}
                 fields={definition.form}
                 content={draft.content[locale] ?? {}}
                 settings={{}}
@@ -466,105 +472,14 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
                 locale={locale}
                 sourceLocale={sourceLocale}
                 onChange={handleChange}
+                onCopyFromSource={copyField}
+                copied={draft.copied?.[locale]}
+                revealPath={revealPath}
               />
             </LocalePanel>
           </div>
         </Dialog>
       )}
     </>
-  )
-}
-
-function EntryTable({
-  entries,
-  drafts,
-  unsaved,
-  locales,
-  label,
-  busy,
-  title,
-  onOpen,
-  onMove,
-  onRemove,
-}: {
-  entries: CollectionEntry[]
-  drafts: Record<string, EntryDraft>
-  unsaved: (id: string) => boolean
-  locales: readonly Locale[]
-  label: string
-  busy: boolean
-  title: (entry: CollectionEntry) => string
-  onOpen: (id: string) => void
-  onMove: (id: string, delta: number) => void
-  onRemove: (entry: CollectionEntry) => void
-}) {
-  return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead>
-          <tr>
-            <th scope="col" className="w-12">#</th>
-            <th scope="col">{label}</th>
-            <th scope="col">Slug</th>
-            <th scope="col">On the site</th>
-            <th scope="col">Translations</th>
-            <th scope="col">
-              <span className="sr-only">Order and remove</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry, index) => {
-            const row = drafts[entry.id]
-            const stale = locales.filter((code) => entry.translations[code]?.status === 'stale')
-            const name = title(entry)
-            return (
-              <tr key={entry.id}>
-                <td className="mono faint">{String(index + 1).padStart(2, '0')}</td>
-                <td>
-                  <button type="button" className="row-link" onClick={() => onOpen(entry.id)}>
-                    {name}
-                  </button>
-                  {unsaved(entry.id) && (
-                    <span className="dot dot-warn ml-2" title="Unsaved edits">
-                      <span className="sr-only">Unsaved edits</span>
-                    </span>
-                  )}
-                </td>
-                <td className="mono muted">{row?.slug ?? entry.slug}</td>
-                <td>
-                  <span className="inline-flex items-center gap-2" style={{ fontSize: '0.875rem' }}>
-                    <span className={`dot ${row?.isVisible ? '' : 'dot-off'}`} aria-hidden="true" />
-                    {row?.isVisible ? 'Shown' : 'Hidden'}
-                  </span>
-                </td>
-                <td>
-                  {stale.length > 0 ? (
-                    <span className="badge badge-warn">{stale.join(', ').toUpperCase()} behind</span>
-                  ) : (
-                    <span className="faint" style={{ fontSize: '0.875rem' }}>
-                      Up to date
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <span className="flex justify-end gap-1">
-                    <button type="button" className="icon-btn" onClick={() => onMove(entry.id, -1)} disabled={busy || index === 0} aria-label={`Move ${name} up`}>
-                      <ArrowUpIcon />
-                    </button>
-                    <button type="button" className="icon-btn" onClick={() => onMove(entry.id, 1)} disabled={busy || index === entries.length - 1} aria-label={`Move ${name} down`}>
-                      <ArrowDownIcon />
-                    </button>
-                    <button type="button" className="icon-btn" onClick={() => onRemove(entry)} disabled={busy} aria-label={`Remove ${name}`}>
-                      <TrashIcon />
-                    </button>
-                  </span>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { apiFetch, jsonInit } from '@/lib/api-client'
+import { clockTime, failureReason } from '@/lib/save-outcome'
+import { shownFailure, type SaveStatus } from './autosave'
 import { EyeIcon } from './icons'
 
 export interface Feedback {
@@ -9,6 +11,8 @@ export interface Feedback {
   message: string
   /** Field-level reasons a save was refused. */
   details?: string[]
+  /** One thing to do about it, such as opening what just came back. */
+  action?: { label: string; run: () => void }
 }
 
 const DOT: Record<Feedback['kind'], string> = { ok: 'dot', warn: 'dot dot-warn', err: 'dot dot-danger' }
@@ -47,28 +51,67 @@ export function FeedbackNotice({ feedback }: { feedback: Feedback | null }) {
   return (
     <Notice kind={feedback.kind} details={feedback.details}>
       {feedback.message}
+      {feedback.action && (
+        <>
+          {' '}
+          <button type="button" className="row-link underline" onClick={feedback.action.run}>
+            {feedback.action.label}
+          </button>
+        </>
+      )}
     </Notice>
   )
 }
 
+/** The words for where the screen's saving stands. */
+export function saveLabel(status: SaveStatus): string {
+  const failure = shownFailure(status)
+  if (status.saving) return 'Saving…'
+  if (failure) return `Not saved: ${failureReason(failure)}`
+  if (status.dirty) return 'Unsaved'
+  return status.last.state === 'saved' ? `Saved ${clockTime(status.last.at)}` : 'Saved'
+}
+
 /**
- * Whether the form on screen is saved, in the bar beside Save. Always there,
- * so the state is read without looking for it.
+ * Whether the screen's edits are saved, in the bar beside Save all. Always
+ * there, so the state is read without looking for it, and announced politely
+ * as it changes.
  */
-export function SaveState({ dirty, saving }: { dirty: boolean; saving?: boolean }) {
-  const label = saving ? 'Saving…' : dirty ? 'Unsaved' : 'Saved'
+export function SaveState({ status }: { status: SaveStatus }) {
+  const failure = shownFailure(status)
+  const tone = failure ? 'badge-danger' : status.dirty && !status.saving ? 'badge-warn' : ''
+  const dot = failure ? 'dot-danger' : status.dirty || status.saving ? 'dot-warn' : ''
   return (
-    <span className={`badge ${dirty && !saving ? 'badge-warn' : ''}`} role="status" aria-live="polite">
-      <span className={`dot ${dirty || saving ? 'dot-warn' : ''}`} aria-hidden="true" />
-      {label}
+    <span className={`badge save-state ${tone}`} role="status" aria-live="polite">
+      <span className={`dot ${dot}`} aria-hidden="true" />
+      {saveLabel(status)}
     </span>
   )
 }
 
 /**
  * Opens the draft in the real site, in a new tab: the site renders it, so the
- * preview is the page, not an approximation of it.
+ * preview is the page, not an approximation of it. Resolves to what went
+ * wrong, or null. Called from a click or a key, so the tab it opens first
+ * counts as the person's and isn't blocked as a popup.
  */
+export async function openPreview(slug?: string): Promise<string | null> {
+  const tab = window.open('', '_blank')
+  try {
+    const response = await apiFetch('/api/admin/preview', jsonInit('POST', { page: slug }))
+    const body = await response.json().catch(() => null)
+    if (!response.ok) {
+      tab?.close()
+      return body?.error?.message ?? 'Could not open a preview.'
+    }
+    if (tab) tab.location.href = body.data.url
+    return null
+  } catch {
+    tab?.close()
+    return 'Could not reach the server.'
+  }
+}
+
 export function PreviewButton({ slug, disabled }: { slug?: string; disabled?: boolean }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -82,24 +125,8 @@ export function PreviewButton({ slug, disabled }: { slug?: string; disabled?: bo
   async function open() {
     setBusy(true)
     setError(null)
-    // Opened before the request so the browser attributes the tab to the
-    // click; a tab opened from a promise is a popup, and gets blocked.
-    const tab = window.open('', '_blank')
-    try {
-      const response = await apiFetch('/api/admin/preview', jsonInit('POST', { page: slug }))
-      const body = await response.json().catch(() => null)
-      if (!response.ok) {
-        tab?.close()
-        setError(body?.error?.message ?? 'Could not open a preview.')
-        return
-      }
-      if (tab) tab.location.href = body.data.url
-    } catch {
-      tab?.close()
-      setError('Could not reach the server.')
-    } finally {
-      setBusy(false)
-    }
+    setError(await openPreview(slug))
+    setBusy(false)
   }
 
   return (
@@ -109,7 +136,7 @@ export function PreviewButton({ slug, disabled }: { slug?: string; disabled?: bo
         className="btn btn-ghost"
         disabled={disabled || busy}
         onClick={() => void open()}
-        title="Open the saved draft on the site, in a new tab"
+        title="Open the saved draft on the site, in a new tab (P)"
       >
         <EyeIcon />
         {busy ? 'Opening…' : 'Preview'}

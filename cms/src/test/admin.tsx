@@ -42,6 +42,11 @@ export function fakeAdmin(overrides: Partial<Admin> = {}): Admin {
     refreshPlan: async () => undefined,
     openPublish: () => undefined,
     setUnsaved: () => undefined,
+    setFlush: () => undefined,
+    setCommands: () => undefined,
+    reveal: () => undefined,
+    revealing: null,
+    revealed: () => undefined,
     ...overrides,
   }
 }
@@ -83,4 +88,23 @@ export function fakeServer(handle: (call: Call) => { status?: number; body: unkn
     })
   }
   return { fetch, calls }
+}
+
+/**
+ * A `localStorage` that lives in memory. Newer Node versions put their own
+ * storage on the global, over jsdom's, and it is missing without a file, so a
+ * test that keeps drafts on the device stubs this in.
+ */
+export function memoryStorage(): Storage {
+  const items = new Map<string, string>()
+  return {
+    get length() {
+      return items.size
+    },
+    key: (index) => [...items.keys()][index] ?? null,
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => void items.set(key, String(value)),
+    removeItem: (key) => void items.delete(key),
+    clear: () => items.clear(),
+  }
 }

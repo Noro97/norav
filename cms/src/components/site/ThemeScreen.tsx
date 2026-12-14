@@ -2,10 +2,13 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { deriveThemeTokens, type Theme } from '@norav/content-schema'
-import { useAdmin, useUnsaved } from '../shell/admin-context'
+import { fixReason } from '@/lib/save-outcome'
+import { useAdmin } from '../shell/admin-context'
 import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
-import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
+import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
+import { RecoveryBanner } from '../ui/kept-drafts'
+import { useDocumentScreen } from '../ui/use-document-screen'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
@@ -19,6 +22,12 @@ const COLOURS: { key: keyof Theme; label: string; help: string }[] = [
   { key: 'background', label: 'Background', help: 'Cards and panels are lifted from it, so a tinted ground tints them too.' },
 ]
 
+/** A half-typed colour holds the save until it is a colour again. */
+function themeProblem(theme: Theme): string | null {
+  const bad = COLOURS.filter(({ key }) => !HEX.test(String(theme[key]))).length
+  return bad > 0 ? fixReason(bad) : null
+}
+
 /**
  * The palette, as the three decisions it is built from. Everything else is
  * derived, and the preview runs the same derivation the publish will, as you
@@ -27,17 +36,15 @@ const COLOURS: { key: keyof Theme; label: string; help: string }[] = [
 export function ThemeScreen() {
   const { refreshPlan } = useAdmin()
   const confirm = useConfirm()
-  const setting = useSetting<Theme>('theme')
-  const { value: theme, setValue: setTheme, saved, conflict, differences } = setting
-  const [busy, setBusy] = useState(false)
+  const onSaved = useCallback(() => void refreshPlan(), [refreshPlan])
+  const setting = useSetting<Theme>('theme', { problem: themeProblem, onSaved })
+  const { value: theme, edit: setTheme, saved, conflict, differences, dirty, autosave, recovery } = setting
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const loadError: Feedback | null = setting.loadFailed
     ? { kind: 'err', message: 'The palette did not load. Reload the page to try again.' }
     : null
 
-  const valid = Boolean(theme && COLOURS.every(({ key }) => HEX.test(String(theme[key]))))
-  const dirty = Boolean(theme && saved && COLOURS.some(({ key }) => theme[key] !== saved[key]))
-  useUnsaved(dirty || conflict?.kind === 'reloaded')
+  const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded' })
 
   // A half-typed hex falls back to the saved colour, so the preview never blanks.
   const tokens = useMemo(() => {
@@ -48,21 +55,6 @@ export function ThemeScreen() {
     }
     return deriveThemeTokens(safe)
   }, [theme, saved])
-
-  const { save: saveSetting } = setting
-  const save = useCallback(async () => {
-    if (!theme || !valid) return
-    setBusy(true)
-    setFeedback(null)
-    const outcome = await saveSetting()
-    setBusy(false)
-    if (outcome.ok) {
-      setFeedback({ kind: 'ok', message: 'Saved. The site repaints with the next publish.' })
-      void refreshPlan()
-    } else if (!('stale' in outcome)) {
-      setFeedback({ kind: 'err', message: outcome.message })
-    }
-  }, [theme, valid, saveSetting, refreshPlan])
 
   async function reload() {
     setFeedback(null)
@@ -91,29 +83,33 @@ export function ThemeScreen() {
     mine: difference.mine,
   }))
 
-  useSaveShortcut(() => void save(), dirty && valid && !busy)
-
   return (
     <>
       <ScreenBar crumbs={['Site', 'Theme']}>
         {theme && (
           <>
-            <SaveState dirty={dirty} saving={busy} />
-            <PreviewButton disabled={busy} />
+            <SaveState status={autosave.status} />
+            <PreviewButton />
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => void save()}
-              disabled={busy || !dirty || !valid}
-              title="Save (Ctrl/⌘ S)"
+              onClick={saveAll}
+              disabled={autosave.status.saving || !dirty}
+              title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
             >
-              {busy ? 'Saving…' : 'Save'}
+              Save
             </button>
           </>
         )}
       </ScreenBar>
       <div className="screen">
-        <ScreenHead title="Theme" lede="Three colours. Both scales, the surfaces and the text tones are derived from them." />
+        <ScreenHead
+          title="Theme"
+          lede="Three colours. Both scales, the surfaces and the text tones are derived from them. Edits save on their own and go live with the next publish."
+        />
+        {recovery && (
+          <RecoveryBanner drafts={recovery.drafts} what="the palette" onRestore={recovery.restore} onDiscard={recovery.discard} />
+        )}
         <FeedbackNotice feedback={feedback ?? loadError} />
         {conflict?.kind === 'refused' && (
           <ConflictNotice what="palette" busy={setting.reloading} onReload={() => void reload()} />
@@ -146,8 +142,8 @@ export function ThemeScreen() {
                           type="color"
                           aria-label={`${label}: pick`}
                           value={bad ? '#000000' : value.toLowerCase()}
-                          disabled={busy || setting.reloading}
-                          onChange={(event) => setTheme({ ...theme, [key]: event.target.value.toUpperCase() })}
+                          disabled={setting.reloading}
+                          onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value.toUpperCase() }))}
                         />
                       </span>
                       <input
@@ -155,9 +151,9 @@ export function ThemeScreen() {
                         className="input input-mono max-w-[10em]"
                         value={value}
                         spellCheck={false}
-                        disabled={busy || setting.reloading}
+                        disabled={setting.reloading}
                         aria-invalid={bad || undefined}
-                        onChange={(event) => setTheme({ ...theme, [key]: event.target.value })}
+                        onChange={(event) => setTheme((current) => ({ ...current, [key]: event.target.value }))}
                       />
                     </div>
                     <p className={bad ? 'field-error' : 'field-help'}>

@@ -12,6 +12,8 @@ export type WorkspaceView =
   | { kind: 'posts'; id?: string }
   /** Every published version, and a way back to one. */
   | { kind: 'history' }
+  /** Removed sections, rows and posts, each with a way back. */
+  | { kind: 'trash' }
   /** An address the admin never wrote: said so, rather than quietly showing Pages. */
   | { kind: 'missing'; hash: string }
 
@@ -67,6 +69,7 @@ export function hashToView(hash: string): WorkspaceView | null {
     case 'profile':
     case 'theme':
     case 'history':
+    case 'trash':
       return tail ? null : { kind: head }
     default:
       return null

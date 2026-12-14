@@ -6,8 +6,20 @@ import { apiFetch } from '@/lib/api-client'
 import { fetchPublishPlan } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
 import { timeAgo } from '@/lib/format'
-import { AdminContext, useAdmin, type Admin, type Boot, type PageSummary, type PublishOptions } from './admin-context'
+import {
+  AdminContext,
+  useAdmin,
+  type Admin,
+  type Boot,
+  type PageSummary,
+  type PublishOptions,
+  type RevealTarget,
+  type ScreenCommands,
+} from './admin-context'
 import { PublishDialog } from './PublishDialog'
+import { CommandPalette } from './CommandPalette'
+import { ShortcutsDialog } from './ShortcutsDialog'
+import { useShortcuts, type ShortcutName } from './shortcuts'
 import { LiveStatus } from '../admin/LiveStatus'
 import { Brand } from '../ui/Brand'
 import { ConfirmProvider, useConfirm } from '../ui/confirm'
@@ -16,6 +28,7 @@ import { SessionGate } from '../ui/SignInDialog'
 import {
   ExternalIcon,
   HistoryIcon,
+  KeyboardIcon,
   MediaIcon,
   MenuIcon,
   PagesIcon,
@@ -23,13 +36,15 @@ import {
   PenIcon,
   ProfileIcon,
   RowsIcon,
+  SearchIcon,
   SignOutIcon,
   CloseIcon,
+  TrashIcon,
 } from '../ui/icons'
 
 const LEAVE = {
-  title: 'Leave without saving?',
-  body: 'This screen has edits that are not saved. Leaving throws them away.',
+  title: 'Leave with edits not saved?',
+  body: 'Some edits did not reach the server. This device keeps them, and the screen offers them back when you return.',
   confirmLabel: 'Leave',
   cancelLabel: 'Stay',
   danger: true,
@@ -71,10 +86,29 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
   const [navOpen, setNavOpen] = useState(false)
   const unsaved = useRef(false)
   const [unsavedNow, setUnsavedNow] = useState(false)
+  const flushRef = useRef<(() => Promise<boolean>) | null>(null)
+  const commandsRef = useRef<ScreenCommands | null>(null)
+  /** A palette action for a screen that wasn't on show: it runs once that screen offers it. */
+  const pendingCommand = useRef<keyof ScreenCommands | null>(null)
+  const [revealing, setRevealing] = useState<RevealTarget | null>(null)
+  const [overlay, setOverlay] = useState<'palette' | 'shortcuts' | null>(null)
 
   const setUnsaved = useCallback((next: boolean) => {
     unsaved.current = next
     setUnsavedNow(next)
+  }, [])
+
+  const setFlush = useCallback((flush: (() => Promise<boolean>) | null) => {
+    flushRef.current = flush
+  }, [])
+
+  const setCommands = useCallback((commands: ScreenCommands | null) => {
+    commandsRef.current = commands
+    const pending = pendingCommand.current
+    const run = pending ? commands?.[pending] : undefined
+    if (!run) return
+    pendingCommand.current = null
+    window.setTimeout(run, 0)
   }, [])
 
   // Read synchronously by `go` and Back, so neither runs a side effect inside
@@ -87,17 +121,54 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     setView(next)
   }, [])
 
-  const go = useCallback(
-    (next: WorkspaceView) => {
+  // Leaving saves first; only what still didn't save is worth a question.
+  const mayLeave = useCallback(async () => {
+    if (!unsaved.current) return true
+    const flush = flushRef.current
+    if (flush && (await flush().catch(() => false))) return true
+    return confirm(LEAVE)
+  }, [confirm])
+
+  const navigate = useCallback(
+    async (next: WorkspaceView) => {
       setNavOpen(false)
-      if (sameView(viewRef.current, next)) return
-      void (async () => {
-        if (unsaved.current && !(await confirm(LEAVE))) return
-        window.history.pushState(null, '', viewToHash(next))
-        show(next)
-      })()
+      if (sameView(viewRef.current, next)) return true
+      if (!(await mayLeave())) return false
+      window.history.pushState(null, '', viewToHash(next))
+      show(next)
+      return true
     },
-    [show, confirm],
+    [show, mayLeave],
+  )
+  const go = useCallback((next: WorkspaceView) => void navigate(next), [navigate])
+
+  const reveal = useCallback(
+    (target: RevealTarget) => {
+      const screen: WorkspaceView =
+        target.kind === 'section' ? { kind: 'page', slug: target.slug } : { kind: 'collection', key: target.collection }
+      void navigate(screen).then((moved) => {
+        if (moved) setRevealing(target)
+      })
+    },
+    [navigate],
+  )
+  const revealed = useCallback(() => setRevealing(null), [])
+
+  /** Runs a screen's command, moving to the screen that has it first when this one doesn't. */
+  const runCommand = useCallback(
+    (name: keyof ScreenCommands, home?: WorkspaceView) => {
+      const run = commandsRef.current?.[name]
+      if (run) {
+        run()
+        return
+      }
+      if (!home) return
+      pendingCommand.current = name
+      void navigate(home).then((moved) => {
+        if (!moved) pendingCommand.current = null
+      })
+    },
+    [navigate],
   )
 
   // The address follows the screen, and Back follows the address.
@@ -106,7 +177,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     async function onPop() {
       const next = resolveHash(window.location.hash)
       if (sameView(viewRef.current, next)) return
-      if (unsaved.current && !(await confirm(LEAVE))) {
+      if (!(await mayLeave())) {
         window.history.pushState(null, '', viewToHash(viewRef.current))
         return
       }
@@ -115,7 +186,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     const listener = () => void onPop()
     window.addEventListener('popstate', listener)
     return () => window.removeEventListener('popstate', listener)
-  }, [show, confirm])
+  }, [show, mayLeave])
 
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -178,6 +249,26 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
 
   const openPublish = useCallback((options?: PublishOptions) => setPublishing(options ?? {}), [])
 
+  const onShortcut = useCallback(
+    (name: ShortcutName) => {
+      switch (name) {
+        case 'palette':
+          setOverlay('palette')
+          return
+        case 'help':
+          setOverlay('shortcuts')
+          return
+        case 'publish':
+          openPublish()
+          return
+        default:
+          runCommand(name)
+      }
+    },
+    [openPublish, runCommand],
+  )
+  useShortcuts(onShortcut, overlay === null && publishing === null)
+
   const admin = useMemo<Admin>(
     () => ({
       ...boot,
@@ -193,8 +284,30 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
       refreshPlan,
       openPublish,
       setUnsaved,
+      setFlush,
+      setCommands,
+      reveal,
+      revealing,
+      revealed,
     }),
-    [boot, pages, view, go, signOut, reloadPages, plan, planError, refreshPlan, openPublish, setUnsaved],
+    [
+      boot,
+      pages,
+      view,
+      go,
+      signOut,
+      reloadPages,
+      plan,
+      planError,
+      refreshPlan,
+      openPublish,
+      setUnsaved,
+      setFlush,
+      setCommands,
+      reveal,
+      revealing,
+      revealed,
+    ],
   )
 
   return (
@@ -209,18 +322,35 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
           </button>
           <Brand />
           <span className="flex-1" />
+          <button type="button" className="icon-btn" aria-label="Find or do (⌘K)" onClick={() => setOverlay('palette')}>
+            <SearchIcon size={18} />
+          </button>
           <LiveStatus compact />
           <PublishButton plan={plan} onOpen={() => openPublish()} compact />
         </div>
 
         {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
-        <Navigation open={navOpen} onClose={() => setNavOpen(false)} />
+        <Navigation
+          open={navOpen}
+          onClose={() => setNavOpen(false)}
+          onFind={() => setOverlay('palette')}
+          onShortcuts={() => setOverlay('shortcuts')}
+        />
 
         <main className="app-main" id="main" tabIndex={-1}>
           {children}
         </main>
       </div>
       <SessionGate email={boot.user.email} />
+
+      {overlay === 'palette' && (
+        <CommandPalette
+          commands={commandsRef.current}
+          onRun={(name, home) => runCommand(name, home)}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+      {overlay === 'shortcuts' && <ShortcutsDialog onClose={() => setOverlay(null)} />}
 
       {publishing && (
         <PublishDialog
@@ -238,7 +368,14 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
   )
 }
 
-function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
+interface NavigationProps {
+  open: boolean
+  onClose: () => void
+  onFind: () => void
+  onShortcuts: () => void
+}
+
+function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
   const { view, go, collections, plan, planError, refreshPlan, openPublish, userEmail, environment, signOut } = useAdmin()
 
   const item = (target: WorkspaceView, label: string, icon: ReactNode, current: boolean) => (
@@ -263,6 +400,12 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
         </button>
       </div>
 
+      <button type="button" className="nav-find" onClick={onFind}>
+        <SearchIcon />
+        <span className="row-name">Find or do</span>
+        <kbd className="kbd">⌘K</kbd>
+      </button>
+
       <div className="nav-group">
         <p className="nav-group-title label-mono">Content</p>
         {item(HOME_VIEW, 'Pages', <PagesIcon />, view.kind === 'page')}
@@ -283,6 +426,7 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
         {item({ kind: 'profile' }, 'Profile', <ProfileIcon />, view.kind === 'profile')}
         {item({ kind: 'theme' }, 'Theme', <PaletteIcon />, view.kind === 'theme')}
         {item({ kind: 'history' }, 'History', <HistoryIcon />, view.kind === 'history')}
+        {item({ kind: 'trash' }, 'Trash', <TrashIcon />, view.kind === 'trash')}
         {SITE && (
           <a className="nav-item" href={SITE} target="_blank" rel="noopener noreferrer">
             <ExternalIcon />
@@ -303,6 +447,9 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
           <span className="faint min-w-0 flex-1 truncate" style={{ fontSize: '0.8125rem' }} title={userEmail}>
             {userEmail}
           </span>
+          <button type="button" className="icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={onShortcuts}>
+            <KeyboardIcon />
+          </button>
           <button type="button" className="icon-btn" aria-label="Sign out" title="Sign out" onClick={signOut}>
             <SignOutIcon />
           </button>

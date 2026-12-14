@@ -3,10 +3,12 @@
 import { useCallback, useState } from 'react'
 import { PROFILE_FORM, setAtPath, SOURCE_LOCALE, type Profile } from '@norav/content-schema'
 import { fieldLabel } from '@/lib/draft-diff'
-import { useAdmin, useUnsaved } from '../shell/admin-context'
+import { useAdmin } from '../shell/admin-context'
 import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
-import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
+import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
+import { RecoveryBanner } from '../ui/kept-drafts'
+import { useDocumentScreen } from '../ui/use-document-screen'
 import { BlockForm } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
@@ -20,35 +22,15 @@ import { useSetting } from './use-setting'
 export function ProfileScreen() {
   const { refreshPlan } = useAdmin()
   const confirm = useConfirm()
-  const setting = useSetting<Profile>('profile')
-  const { value: profile, setValue: setProfile, saved, conflict, differences, save: saveSetting } = setting
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
+  const onSaved = useCallback(() => void refreshPlan(), [refreshPlan])
+  const setting = useSetting<Profile>('profile', { onSaved })
+  const { value: profile, edit: setProfile, conflict, differences, dirty, autosave, recovery, fields: errors } = setting
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const loadError: Feedback | null = setting.loadFailed
     ? { kind: 'err', message: 'The profile did not load. Reload the page to try again.' }
     : null
 
-  const dirty = Boolean(profile && saved && JSON.stringify(profile) !== JSON.stringify(saved))
-  useUnsaved(dirty || conflict?.kind === 'reloaded')
-
-  const save = useCallback(async () => {
-    if (!profile) return
-    setBusy(true)
-    setFeedback(null)
-    setErrors({})
-    const outcome = await saveSetting()
-    setBusy(false)
-    if (outcome.ok) {
-      setFeedback({ kind: 'ok', message: 'Saved. It goes live with the next publish.' })
-      void refreshPlan()
-    } else if (!('stale' in outcome)) {
-      setErrors(outcome.fields)
-      setFeedback({ kind: 'err', message: outcome.message })
-    }
-  }, [profile, saveSetting, refreshPlan])
-
-  useSaveShortcut(() => void save(), dirty && !busy)
+  const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded' })
 
   async function reload() {
     setFeedback(null)
@@ -82,16 +64,16 @@ export function ProfileScreen() {
       <ScreenBar crumbs={['Site', 'Profile']}>
         {profile && (
           <>
-            <SaveState dirty={dirty} saving={busy} />
-            <PreviewButton disabled={busy} />
+            <SaveState status={autosave.status} />
+            <PreviewButton />
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => void save()}
-              disabled={busy || !dirty}
-              title="Save (Ctrl/⌘ S)"
+              onClick={saveAll}
+              disabled={autosave.status.saving || !dirty}
+              title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
             >
-              {busy ? 'Saving…' : 'Save'}
+              Save
             </button>
           </>
         )}
@@ -106,6 +88,9 @@ export function ProfileScreen() {
             </>
           }
         />
+        {recovery && (
+          <RecoveryBanner drafts={recovery.drafts} what="the profile" onRestore={recovery.restore} onDiscard={recovery.discard} />
+        )}
         <FeedbackNotice feedback={feedback ?? loadError} />
         {conflict?.kind === 'refused' && (
           <ConflictNotice what="profile" busy={setting.reloading} onReload={() => void reload()} />
@@ -121,7 +106,7 @@ export function ProfileScreen() {
             content={profile as unknown as Record<string, unknown>}
             settings={{}}
             errors={errors}
-            disabled={busy || setting.reloading}
+            disabled={setting.reloading}
             locale={SOURCE_LOCALE}
             sourceLocale={SOURCE_LOCALE}
             onChange={(_source, path, value) => setProfile((current) => setAtPath(current, path, value))}
