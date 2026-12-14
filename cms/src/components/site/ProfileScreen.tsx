@@ -1,11 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { PROFILE_FORM, setAtPath, SOURCE_LOCALE, type Profile } from '@norav/content-schema'
+import { fieldLabel } from '@/lib/draft-diff'
 import { useAdmin, useUnsaved } from '../shell/admin-context'
 import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
+import { useConfirm } from '../ui/confirm'
 import { BlockForm } from '../form/BlockForm'
+import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
+import { useSetting } from './use-setting'
 
 /**
  * The facts about the owner: title, years, employers, numbers. One `settings`
@@ -15,53 +19,63 @@ import { BlockForm } from '../form/BlockForm'
  */
 export function ProfileScreen() {
   const { refreshPlan } = useAdmin()
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [saved, setSaved] = useState<Profile | null>(null)
+  const confirm = useConfirm()
+  const setting = useSetting<Profile>('profile')
+  const { value: profile, setValue: setProfile, saved, conflict, differences, save: saveSetting } = setting
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
-
-  useEffect(() => {
-    void (async () => {
-      const response = await fetch('/api/admin/settings/profile').catch(() => null)
-      if (!response?.ok) {
-        setFeedback({ kind: 'err', message: 'The profile did not load. Reload to try again.' })
-        return
-      }
-      const body = await response.json()
-      setProfile(body.data.value)
-      setSaved(body.data.value)
-    })()
-  }, [])
+  const loadError: Feedback | null = setting.loadFailed
+    ? { kind: 'err', message: 'The profile did not load. Reload the page to try again.' }
+    : null
 
   const dirty = Boolean(profile && saved && JSON.stringify(profile) !== JSON.stringify(saved))
-  useUnsaved(dirty)
+  useUnsaved(dirty || conflict?.kind === 'reloaded')
 
   const save = useCallback(async () => {
     if (!profile) return
     setBusy(true)
     setFeedback(null)
     setErrors({})
-    const response = await fetch('/api/admin/settings/profile', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(profile),
-    }).catch(() => null)
-    const body = await response?.json().catch(() => null)
+    const outcome = await saveSetting()
     setBusy(false)
-    if (!response?.ok) {
-      const fields: { path: string; message: string }[] = body?.error?.fields ?? []
-      setErrors(Object.fromEntries(fields.map((field) => [field.path, field.message])))
-      setFeedback({ kind: 'err', message: body?.error?.message ?? 'Save failed.' })
-      return
+    if (outcome.ok) {
+      setFeedback({ kind: 'ok', message: 'Saved. It goes live with the next publish.' })
+      void refreshPlan()
+    } else if (!('stale' in outcome)) {
+      setErrors(outcome.fields)
+      setFeedback({ kind: 'err', message: outcome.message })
     }
-    setSaved(body.data.value)
-    setProfile(body.data.value)
-    setFeedback({ kind: 'ok', message: 'Saved. It goes live with the next publish.' })
-    void refreshPlan()
-  }, [profile, refreshPlan])
+  }, [profile, saveSetting, refreshPlan])
 
   useSaveShortcut(() => void save(), dirty && !busy)
+
+  async function reload() {
+    setFeedback(null)
+    if (!(await setting.reload())) {
+      setFeedback({ kind: 'err', message: 'The saved profile did not load. Try again.' })
+    }
+  }
+
+  async function dismissConflict() {
+    if (differences.length > 0) {
+      const sure = await confirm({
+        title: 'Discard your text?',
+        body: 'What you had typed and not brought back is gone once this closes.',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep it',
+        danger: true,
+      })
+      if (!sure) return
+    }
+    setting.dismissConflict()
+  }
+
+  const conflictLines = differences.map((difference) => ({
+    key: difference.path,
+    label: fieldLabel(PROFILE_FORM, difference.path),
+    mine: difference.mine,
+  }))
 
   return (
     <>
@@ -92,16 +106,22 @@ export function ProfileScreen() {
             </>
           }
         />
-        <FeedbackNotice feedback={feedback} />
+        <FeedbackNotice feedback={feedback ?? loadError} />
+        {conflict?.kind === 'refused' && (
+          <ConflictNotice what="profile" busy={setting.reloading} onReload={() => void reload()} />
+        )}
+        {conflict?.kind === 'reloaded' && (
+          <ConflictPanel lines={conflictLines} onUse={setting.bringBackMine} onDismiss={() => void dismissConflict()} />
+        )}
         {!profile ? (
-          !feedback && <Skeleton lines={3} />
+          !loadError && <Skeleton lines={3} />
         ) : (
           <BlockForm
             fields={PROFILE_FORM}
             content={profile as unknown as Record<string, unknown>}
             settings={{}}
             errors={errors}
-            disabled={busy}
+            disabled={busy || setting.reloading}
             locale={SOURCE_LOCALE}
             sourceLocale={SOURCE_LOCALE}
             onChange={(_source, path, value) => setProfile((current) => setAtPath(current, path, value))}

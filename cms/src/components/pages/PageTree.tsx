@@ -1,7 +1,7 @@
 'use client'
 
 import type { SerializedBlockDefinition } from '@norav/content-schema'
-import type { Draft, EditorBlock } from '@/lib/page-drafts'
+import { isDirty, type DirtyMark, type Draft, type EditorBlock } from '@/lib/page-drafts'
 import { pagePath, useAdmin } from '../shell/admin-context'
 import { PageIcon, PlusIcon, SettingsIcon } from '../ui/icons'
 
@@ -26,7 +26,7 @@ export function PageTree({
   slug: string
   blocks: EditorBlock[] | null
   drafts: Record<string, Draft>
-  dirty: Record<string, boolean>
+  dirty: Record<string, DirtyMark>
   selectedId: string
   definitionsByType: Map<string, SerializedBlockDefinition>
   busy: boolean
@@ -103,7 +103,7 @@ export function PageTree({
                                 title={visible ? 'On the page' : 'Hidden'}
                               />
                               <span className="row-name">{label}</span>
-                              {dirty[block.id] && (
+                              {isDirty(dirty[block.id]) && (
                                 <span className="dot dot-warn" title="Unsaved edits" aria-label="unsaved" />
                               )}
                             </button>

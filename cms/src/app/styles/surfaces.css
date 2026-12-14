@@ -591,7 +591,84 @@
     opacity: 0;
     cursor: pointer;
   }
+
+  /* ===== Toasts =====
+     News that outlives its screen: a move and its Undo, a background failure. */
+  .toasts {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 70;
+    display: grid;
+    gap: 8px;
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-card);
+    box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--color-tertiary-shade) 70%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    pointer-events: auto;
+    transition:
+      opacity var(--motion-duration-base) var(--motion-easing-arrive),
+      transform var(--motion-duration-base) var(--motion-easing-arrive);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .toast-err {
+    border-color: color-mix(in srgb, var(--color-status-danger) 45%, transparent);
+  }
+  .toast-warn {
+    border-color: color-mix(in srgb, var(--color-status-warning) 36%, transparent);
+  }
+  .toast-message {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-tertiary-fg);
+  }
+
+  /* ===== A save that met someone else's =====
+     The person's own text, field by field, beside the form that now holds the
+     server's, each with a way to bring it back. */
+  .conflict-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .conflict-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-tertiary-bg);
+  }
+  .conflict-value {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--color-tertiary-fg);
+    user-select: text;
+  }
 }
+
 
 @keyframes skeleton {
   50% {

@@ -7,10 +7,10 @@ import {
   validateEntryContent,
   validateEntryData,
 } from '@norav/content-schema'
-import { query, queryOne } from '@/lib/db'
+import { queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { conflict, invalid, notFound, ok } from '@/lib/http'
+import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -38,14 +38,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const patch = parsed.data
 
-  const entry = await queryOne<{ id: string; collection: string; version: number }>(
-    `select id, collection, version from entries where id = $1 and deleted_at is null`,
+  const entry = await queryOne<{ id: string; collection: string }>(
+    `select id, collection from entries where id = $1 and deleted_at is null`,
     [id],
   )
   if (!entry) return notFound('Entry')
-  if (entry.version !== patch.version) {
-    return conflict('This entry changed in another tab. Reload before saving again.')
-  }
   if (!getCollectionDefinition(entry.collection)) {
     return invalid([{ path: 'collection', message: `Unknown collection "${entry.collection}".` }])
   }
@@ -56,17 +53,18 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (!result.ok) return invalid(result.issues.map((i) => ({ ...i, path: `data.${i.path}` })))
   }
 
-  const sourceRow = await queryOne<{ data: unknown }>(
-    `select data from entry_translations where entry_id = $1 and locale = $2`,
-    [id, SOURCE_LOCALE],
-  )
+  // A non-source translation is partial by design; what must be valid is the
+  // merge the site will render, on the new source text when the save carries it.
+  const sentSource = patch.translations?.find((t) => t.locale === SOURCE_LOCALE)
+  const storedSource = sentSource
+    ? undefined
+    : await queryOne<{ data: unknown }>(
+        `select data from entry_translations where entry_id = $1 and locale = $2`,
+        [id, SOURCE_LOCALE],
+      )
+  const source = sentSource ? sentSource.content : (storedSource?.data ?? {})
   for (const translation of patch.translations ?? []) {
-    // A non-source translation is partial by design; what must be valid is the
-    // merge the site will render.
-    const candidate =
-      translation.locale === SOURCE_LOCALE
-        ? translation.content
-        : mergeLocale(sourceRow?.data ?? {}, translation.content)
+    const candidate = translation.locale === SOURCE_LOCALE ? translation.content : mergeLocale(source, translation.content)
     const result = validateEntryContent(entry.collection, candidate)
     if (!result.ok) {
       return invalid(
@@ -75,50 +73,54 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
   }
 
-  for (const translation of patch.translations ?? []) {
-    const previous = await queryOne<{ data: unknown }>(
-      `select data from entry_translations where entry_id = $1 and locale = $2`,
-      [id, translation.locale],
-    )
-    if (previous) {
-      await query(
-        `insert into revisions (entity_type, entity_id, locale, data, author_id)
-         values ('entry', $1, $2, $3, $4)`,
-        [id, translation.locale, JSON.stringify(previous.data), auth.user.id],
+  // One transaction, version check first: a stale save stops before it writes.
+  type Outcome =
+    | { refused: Response }
+    | { updated: { version: number; slug: string }; statuses: Record<string, string> }
+  const outcome = await withTransaction<Outcome>(async (tx) => {
+    if (patch.slug) {
+      // The unique index would refuse it anyway, as a 500.
+      const taken = await tx.queryOne<{ id: string }>(
+        `select id from entries
+          where collection = $1 and slug = $2 and id <> $3 and deleted_at is null`,
+        [entry.collection, patch.slug, id],
       )
+      if (taken) return { refused: conflict(`Another entry already uses the address "${patch.slug}".`) }
     }
 
-    await query(
-      `insert into entry_translations (entry_id, locale, data, status)
-       values ($1, $2, $3, 'ready')
-       on conflict (entry_id, locale) do update set data = excluded.data, status = 'ready'`,
-      [id, translation.locale, JSON.stringify(translation.content)],
+    const updated = await tx.queryOne<{ version: number; slug: string }>(
+      `update entries
+          set is_visible = coalesce($3, is_visible),
+              slug       = coalesce($4, slug),
+              data       = coalesce($5::jsonb, data),
+              version    = version + 1
+        where id = $1 and version = $2 and deleted_at is null
+        returning version, slug`,
+      [
+        id,
+        patch.version,
+        patch.isVisible ?? null,
+        patch.slug ?? null,
+        patch.data === undefined ? null : JSON.stringify(patch.data),
+      ],
     )
+    if (!updated) return { refused: staleVersion('entry') }
 
-    if (translation.locale === SOURCE_LOCALE) {
-      await query(
-        `update entry_translations set status = 'stale'
-          where entry_id = $1 and locale <> $2 and status = 'ready'`,
-        [id, SOURCE_LOCALE],
-      )
+    for (const translation of patch.translations ?? []) {
+      await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id)
     }
-  }
 
-  const updated = await queryOne<{ version: number; slug: string }>(
-    `update entries
-        set is_visible = coalesce($2, is_visible),
-            slug       = coalesce($3, slug),
-            data       = coalesce($4::jsonb, data),
-            version    = version + 1
-      where id = $1
-      returning version, slug`,
-    [
-      id,
-      patch.isVisible ?? null,
-      patch.slug ?? null,
-      patch.data === undefined ? null : JSON.stringify(patch.data),
-    ],
-  )
+    const statuses = await tx.query<{ locale: string; status: string }>(
+      `select locale, status from entry_translations where entry_id = $1`,
+      [id],
+    )
+    return { updated, statuses: Object.fromEntries(statuses.map((row) => [row.locale, row.status])) }
+  }).catch((error: unknown) => {
+    if (isUniqueViolation(error)) return { refused: conflict(`Another entry took the address "${patch.slug}" just now.`) }
+    throw error
+  })
+  if ('refused' in outcome) return outcome.refused
+  const { updated, statuses } = outcome
 
   await audit({
     actorId: auth.user.id,
@@ -129,7 +131,37 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     diff: { locales: (patch.translations ?? []).map((t) => t.locale) },
   })
 
-  return ok({ id, version: updated?.version, slug: updated?.slug })
+  return ok({ id, version: updated.version, slug: updated.slug, statuses })
+}
+
+/** The text before this save becomes a revision; the new one is ready, and the others are now behind it. */
+async function saveTranslation(tx: Queries, id: string, locale: string, content: unknown, authorId: string) {
+  const previous = await tx.queryOne<{ data: unknown }>(
+    `select data from entry_translations where entry_id = $1 and locale = $2`,
+    [id, locale],
+  )
+  if (previous) {
+    await tx.query(
+      `insert into revisions (entity_type, entity_id, locale, data, author_id)
+       values ('entry', $1, $2, $3, $4)`,
+      [id, locale, JSON.stringify(previous.data), authorId],
+    )
+  }
+
+  await tx.query(
+    `insert into entry_translations (entry_id, locale, data, status)
+     values ($1, $2, $3, 'ready')
+     on conflict (entry_id, locale) do update set data = excluded.data, status = 'ready'`,
+    [id, locale, JSON.stringify(content)],
+  )
+
+  if (locale === SOURCE_LOCALE) {
+    await tx.query(
+      `update entry_translations set status = 'stale'
+        where entry_id = $1 and locale <> $2 and status = 'ready'`,
+      [id, SOURCE_LOCALE],
+    )
+  }
 }
 
 /** Soft delete — the row keeps its content and its revisions, and frees its slug. */
@@ -138,13 +170,12 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   if ('response' in auth) return auth.response
 
   const { id } = await context.params
-  const entry = await queryOne<{ id: string; collection: string; slug: string }>(
-    `select id, collection, slug from entries where id = $1 and deleted_at is null`,
+  // One statement: a second delete of the same row finds nothing to do.
+  const entry = await queryOne<{ collection: string; slug: string }>(
+    `update entries set deleted_at = now() where id = $1 and deleted_at is null returning collection, slug`,
     [id],
   )
   if (!entry) return notFound('Entry')
-
-  await query(`update entries set deleted_at = now() where id = $1`, [id])
 
   await audit({
     actorId: auth.user.id,

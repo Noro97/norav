@@ -1,11 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { deriveThemeTokens, type Theme } from '@norav/content-schema'
 import { useAdmin, useUnsaved } from '../shell/admin-context'
 import { FeedbackNotice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
+import { useConfirm } from '../ui/confirm'
 import { Panel } from '../form/BlockForm'
+import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
+import { useSetting } from './use-setting'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const STEPS = [300, 400, 500, 600, 700] as const
@@ -23,27 +26,18 @@ const COLOURS: { key: keyof Theme; label: string; help: string }[] = [
  */
 export function ThemeScreen() {
   const { refreshPlan } = useAdmin()
-  const [theme, setTheme] = useState<Theme | null>(null)
-  const [saved, setSaved] = useState<Theme | null>(null)
+  const confirm = useConfirm()
+  const setting = useSetting<Theme>('theme')
+  const { value: theme, setValue: setTheme, saved, conflict, differences } = setting
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
-
-  useEffect(() => {
-    void (async () => {
-      const response = await fetch('/api/admin/settings/theme').catch(() => null)
-      if (!response?.ok) {
-        setFeedback({ kind: 'err', message: 'The palette did not load. Reload to try again.' })
-        return
-      }
-      const body = await response.json()
-      setTheme(body.data.value)
-      setSaved(body.data.value)
-    })()
-  }, [])
+  const loadError: Feedback | null = setting.loadFailed
+    ? { kind: 'err', message: 'The palette did not load. Reload the page to try again.' }
+    : null
 
   const valid = Boolean(theme && COLOURS.every(({ key }) => HEX.test(String(theme[key]))))
   const dirty = Boolean(theme && saved && COLOURS.some(({ key }) => theme[key] !== saved[key]))
-  useUnsaved(dirty)
+  useUnsaved(dirty || conflict?.kind === 'reloaded')
 
   // A half-typed hex falls back to the saved colour, so the preview never blanks.
   const tokens = useMemo(() => {
@@ -55,25 +49,47 @@ export function ThemeScreen() {
     return deriveThemeTokens(safe)
   }, [theme, saved])
 
+  const { save: saveSetting } = setting
   const save = useCallback(async () => {
     if (!theme || !valid) return
     setBusy(true)
     setFeedback(null)
-    const response = await fetch('/api/admin/settings/theme', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(theme),
-    }).catch(() => null)
-    const body = await response?.json().catch(() => null)
+    const outcome = await saveSetting()
     setBusy(false)
-    if (!response?.ok) {
-      setFeedback({ kind: 'err', message: body?.error?.message ?? 'Save failed.' })
-      return
+    if (outcome.ok) {
+      setFeedback({ kind: 'ok', message: 'Saved. The site repaints with the next publish.' })
+      void refreshPlan()
+    } else if (!('stale' in outcome)) {
+      setFeedback({ kind: 'err', message: outcome.message })
     }
-    setSaved(body.data.value)
-    setFeedback({ kind: 'ok', message: 'Saved. The site repaints with the next publish.' })
-    void refreshPlan()
-  }, [theme, valid, refreshPlan])
+  }, [theme, valid, saveSetting, refreshPlan])
+
+  async function reload() {
+    setFeedback(null)
+    if (!(await setting.reload())) {
+      setFeedback({ kind: 'err', message: 'The saved palette did not load. Try again.' })
+    }
+  }
+
+  async function dismissConflict() {
+    if (differences.length > 0) {
+      const sure = await confirm({
+        title: 'Discard your colours?',
+        body: 'The colours you had typed and not brought back are gone once this closes.',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep them',
+        danger: true,
+      })
+      if (!sure) return
+    }
+    setting.dismissConflict()
+  }
+
+  const conflictLines = differences.map((difference) => ({
+    key: difference.path,
+    label: COLOURS.find((colour) => colour.key === difference.path)?.label ?? difference.path,
+    mine: difference.mine,
+  }))
 
   useSaveShortcut(() => void save(), dirty && valid && !busy)
 
@@ -98,11 +114,23 @@ export function ThemeScreen() {
       </ScreenBar>
       <div className="screen">
         <ScreenHead title="Theme" lede="Three colours. Both scales, the surfaces and the text tones are derived from them." />
-        <FeedbackNotice feedback={feedback} />
+        <FeedbackNotice feedback={feedback ?? loadError} />
+        {conflict?.kind === 'refused' && (
+          <ConflictNotice what="palette" busy={setting.reloading} onReload={() => void reload()} />
+        )}
         {!theme ? (
-          !feedback && <Skeleton lines={2} />
+          !loadError && <Skeleton lines={2} />
         ) : (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            {conflict?.kind === 'reloaded' && (
+              <div className="lg:col-span-2">
+                <ConflictPanel
+                  lines={conflictLines}
+                  onUse={setting.bringBackMine}
+                  onDismiss={() => void dismissConflict()}
+                />
+              </div>
+            )}
             <Panel title="Colours">
               {COLOURS.map(({ key, label, help }) => {
                 const value = String(theme[key] ?? '')
@@ -118,7 +146,7 @@ export function ThemeScreen() {
                           type="color"
                           aria-label={`${label}: pick`}
                           value={bad ? '#000000' : value.toLowerCase()}
-                          disabled={busy}
+                          disabled={busy || setting.reloading}
                           onChange={(event) => setTheme({ ...theme, [key]: event.target.value.toUpperCase() })}
                         />
                       </span>
@@ -127,7 +155,7 @@ export function ThemeScreen() {
                         className="input input-mono max-w-[10em]"
                         value={value}
                         spellCheck={false}
-                        disabled={busy}
+                        disabled={busy || setting.reloading}
                         aria-invalid={bad || undefined}
                         onChange={(event) => setTheme({ ...theme, [key]: event.target.value })}
                       />

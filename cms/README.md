@@ -220,8 +220,14 @@ What's accepted:
 
 Anything else is refused before it is stored. Dimensions are read on upload so the
 site can reserve layout space, except for video, which reserves its frame from the
-block's Portrait switch. Deleting removes the bytes and soft-deletes the row —
-nothing here knows which pages point at a file, so the history stays.
+block's Portrait switch.
+
+The library knows where each file is used: sections, collection rows and posts that
+name it, by its `media:<id>` reference or by its URL. A file's details list them,
+and deleting one that is still used is refused until you say you mean it
+(`?force=1`). Deleting soft-deletes the row; the bytes stay until none of the last
+ten publications names the file, because the site can still be painting from an
+older snapshot baked into its bundle.
 
 **Two ways in.** A Vercel function's request body stops at about 4.5 MB, and the
 platform answers past that before the route runs. So on the blob store, every video
@@ -269,7 +275,7 @@ Admin (session cookie, same-origin only):
 | GET | `/api/admin/publications/:version` | what restoring it would change, or why it can't |
 | POST | `/api/admin/publications/:version/restore` | publish it again as a new version |
 | GET | `/api/admin/blocks/:id/revisions?locale=` | a section's earlier texts |
-| GET/PUT | `/api/admin/settings/:key` | read or save `theme`, `site` or `profile` |
+| GET/PUT | `/api/admin/settings/:key` | read or save `theme` or `profile`; a save sends `{ version, value }`, the version from the read |
 | GET/POST | `/api/admin/media` | list the library / upload a file |
 | POST | `/api/admin/media/direct` | a token to send one file straight to the blob store |
 | POST | `/api/admin/media/register` | record a file sent that way, as new or as a replacement |

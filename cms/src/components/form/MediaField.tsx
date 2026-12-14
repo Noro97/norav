@@ -34,6 +34,7 @@ export function MediaField({
   onChange: (next: string) => void
 }) {
   const [picking, setPicking] = useState(false)
+  const describedBy = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
 
   return (
     <div className="field">
@@ -65,6 +66,7 @@ export function MediaField({
             spellCheck={false}
             disabled={disabled}
             aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             onChange={(event) => onChange(event.target.value)}
           />
           <div className="flex flex-wrap gap-2">
@@ -85,8 +87,16 @@ export function MediaField({
         </div>
       </div>
 
-      {help && <p className="field-help">{help}</p>}
-      {error && <p className="field-error">{error}</p>}
+      {help && (
+        <p id={`${id}-help`} className="field-help">
+          {help}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="field-error">
+          {error}
+        </p>
+      )}
 
       {picking && (
         <MediaPicker

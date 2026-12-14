@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { LOCALES } from '@norav/content-schema'
-import { query, queryOne } from '@/lib/db'
+import { queryOne, withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { conflict, invalid, notFound, ok } from '@/lib/http'
+import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { sanitizePostHtml } from '@/lib/sanitize-post'
 
 export const runtime = 'nodejs'
@@ -92,25 +92,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const patch = parsed.data
 
-  const current = await queryOne<{ version: number; status: string; published_at: string | null }>(
-    `select version, status, published_at from posts where id = $1 and deleted_at is null`,
+  const current = await queryOne<{ status: string; published_at: string | null }>(
+    `select status, published_at from posts where id = $1 and deleted_at is null`,
     [id],
   )
   if (!current) return notFound('Post')
-  if (current.version !== patch.version) {
-    return conflict('This post changed in another tab. Reload before saving again.')
-  }
-
-  if (patch.slug) {
-    const taken = await queryOne<{ id: string }>(
-      `select id from posts where slug = $1 and id <> $2 and deleted_at is null`,
-      [patch.slug, id],
-    )
-    if (taken) return conflict(`Another post already lives at /writing/${patch.slug}.`)
-  }
 
   // Publishing without a date means "now". A date already set is kept, so
-  // republishing an old post does not move it to the top.
+  // republishing an old post does not move it to the top. Read before the
+  // transaction, which is safe: the update only lands on the version this was
+  // read at.
   const status = patch.status ?? current.status
   let publishedAt = patch.publishedAt === undefined ? current.published_at : patch.publishedAt
   if (status === 'published' && !publishedAt) publishedAt = new Date().toISOString()
@@ -123,37 +114,55 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const body = patch.bodyHtml === undefined ? null : sanitizePostHtml(patch.bodyHtml)
 
-  await query(
-    `update posts
-        set slug = coalesce($2, slug),
-            status = $3,
-            published_at = $4,
-            cover = coalesce($5, cover),
-            tags = coalesce($6, tags),
-            version = version + 1
-      where id = $1`,
-    [id, patch.slug ?? null, status, publishedAt, patch.cover ?? null, patch.tags ?? null],
-  )
+  // The post's own fields and its copy land together, version check first.
+  const refused = await withTransaction(async (tx) => {
+    if (patch.slug) {
+      const taken = await tx.queryOne<{ id: string }>(
+        `select id from posts where slug = $1 and id <> $2 and deleted_at is null`,
+        [patch.slug, id],
+      )
+      if (taken) return conflict(`Another post already lives at /writing/${patch.slug}.`)
+    }
 
-  if (copyTouched) {
-    await query(
-      `insert into post_translations (post_id, locale, title, excerpt, body_html, seo)
-       values ($1, $2, coalesce($3, ''), coalesce($4, ''), coalesce($5, ''), coalesce($6::jsonb, '{}'))
-       on conflict (post_id, locale) do update
-          set title     = coalesce($3, post_translations.title),
-              excerpt   = coalesce($4, post_translations.excerpt),
-              body_html = coalesce($5, post_translations.body_html),
-              seo       = coalesce($6::jsonb, post_translations.seo)`,
-      [
-        id,
-        patch.locale,
-        patch.title ?? null,
-        patch.excerpt ?? null,
-        body,
-        patch.seo ? JSON.stringify(patch.seo) : null,
-      ],
+    const updated = await tx.queryOne<{ id: string }>(
+      `update posts
+          set slug = coalesce($3, slug),
+              status = $4,
+              published_at = $5,
+              cover = coalesce($6, cover),
+              tags = coalesce($7, tags),
+              version = version + 1
+        where id = $1 and version = $2 and deleted_at is null
+        returning id`,
+      [id, patch.version, patch.slug ?? null, status, publishedAt, patch.cover ?? null, patch.tags ?? null],
     )
-  }
+    if (!updated) return staleVersion('post')
+
+    if (copyTouched) {
+      await tx.query(
+        `insert into post_translations (post_id, locale, title, excerpt, body_html, seo)
+         values ($1, $2, coalesce($3, ''), coalesce($4, ''), coalesce($5, ''), coalesce($6::jsonb, '{}'))
+         on conflict (post_id, locale) do update
+            set title     = coalesce($3, post_translations.title),
+                excerpt   = coalesce($4, post_translations.excerpt),
+                body_html = coalesce($5, post_translations.body_html),
+                seo       = coalesce($6::jsonb, post_translations.seo)`,
+        [
+          id,
+          patch.locale,
+          patch.title ?? null,
+          patch.excerpt ?? null,
+          body,
+          patch.seo ? JSON.stringify(patch.seo) : null,
+        ],
+      )
+    }
+    return null
+  }).catch((error: unknown) => {
+    if (isUniqueViolation(error)) return conflict(`Another post took /writing/${patch.slug} just now.`)
+    throw error
+  })
+  if (refused) return refused
 
   await audit({
     actorId: auth.user.id,

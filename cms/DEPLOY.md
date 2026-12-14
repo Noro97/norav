@@ -91,10 +91,11 @@ publish itself still succeeded.
 `npm --prefix db run migrate`. Migrations are append-only; never edit one that
 has shipped.
 
-**Rolling back content**: revision restore isn't built yet (S10 in
-[the plan](../docs/plan/README.md)). Every publish is an immutable row in
-`publications`, and `/api/public/content?v=<n>` serves any of them, but nothing puts
-an older one back on the site. See "Roll back" in
+**Rolling back content**: every publish is an immutable row in `publications`, and
+an older one can be put back. **History** in the admin restores a version into the
+draft, after showing what it changes, and the next publish puts it live;
+`npm run release -- --restore <version>` does the same from a script. A section's
+earlier texts are restored from its own History. See "Roll back" in
 [the publish runbook](../docs/plan/runbook-publish.md).
 
 **Backups**: the content of record is the `publications` table. `pg_dump` of it

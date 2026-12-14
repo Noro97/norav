@@ -1,7 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { ConfirmContext } from './confirm-context'
+import { canTakeFocus, focusBack, focusIsLost, mainRegion } from './focus'
 import { CloseIcon } from './icons'
 
 /**
@@ -25,28 +27,54 @@ interface DialogProps {
   wide?: boolean
   /** Slides in from the right and keeps the screen beside it in view. */
   drawer?: boolean
+  /**
+   * It holds something typed that closing would throw away. Escape, the close
+   * button and a click outside then ask first; the footer's own Cancel doesn't,
+   * because pressing it is the answer.
+   */
+  dirty?: boolean
 }
 
 /**
  * A dialog that behaves like one: Escape closes it, Tab stays inside, focus
  * starts in the body and goes back where it came from. Rendered into the body
  * so no sticky bar or scroll box clips it.
+ *
+ * Focus starts on an element marked `data-autofocus`, else the body's first
+ * control: a dialog opens on the field you came to fill in.
  */
-export function Dialog({ title, subtitle, onClose, children, footer, wide, drawer }: DialogProps) {
+export function Dialog({ title, subtitle, onClose, children, footer, wide, drawer, dirty }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  // Read through a ref: callers pass `() => setX(null)`, and a new identity on
+  const confirm = useContext(ConfirmContext)
+  // Read through refs: callers pass `() => setX(null)`, and a new identity on
   // every render must not re-run the effect and steal focus back.
   const onCloseRef = useRef(onClose)
+  const dirtyRef = useRef(dirty)
   useEffect(() => {
     onCloseRef.current = onClose
-  }, [onClose])
+    dirtyRef.current = dirty
+  }, [onClose, dirty])
 
   const focusables = useCallback(
     () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
     [],
   )
+
+  const requestClose = useCallback(async () => {
+    if (dirtyRef.current && confirm) {
+      const discard = await confirm({
+        title: 'Discard what you typed?',
+        body: 'Closing this dialog throws it away.',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep editing',
+        danger: true,
+      })
+      if (!discard) return
+    }
+    onCloseRef.current()
+  }, [confirm])
 
   useEffect(() => {
     const token = Symbol('dialog')
@@ -56,16 +84,17 @@ export function Dialog({ title, subtitle, onClose, children, footer, wide, drawe
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
 
-    // The body's first control, not the close button: a dialog opens on the
-    // field you came to fill in.
-    const first = bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE) ?? focusables()[0]
+    const first =
+      panelRef.current?.querySelector<HTMLElement>('[data-autofocus]') ??
+      bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE) ??
+      focusables()[0]
     first?.focus()
 
     function onKeyDown(event: KeyboardEvent) {
       if (!isInnermost()) return
       if (event.key === 'Escape') {
         event.preventDefault()
-        onCloseRef.current()
+        void requestClose()
         return
       }
       if (event.key !== 'Tab') return
@@ -88,16 +117,25 @@ export function Dialog({ title, subtitle, onClose, children, footer, wide, drawe
       const at = open.indexOf(token)
       if (at !== -1) open.splice(at, 1)
       if (open.length === 0) document.body.style.overflow = overflow
-      returnFocusTo?.focus()
+      if (canTakeFocus(returnFocusTo)) {
+        returnFocusTo.focus({ preventScroll: true })
+        return
+      }
+      // The opener is disabled while the dialog's action runs, or gone with
+      // it. Look again once that render has settled, and don't take focus
+      // from anything that has it by then.
+      requestAnimationFrame(() => {
+        if (focusIsLost()) focusBack(returnFocusTo, mainRegion)
+      })
     }
-  }, [focusables])
+  }, [focusables, requestClose])
 
   return createPortal(
     <div
       className={`scrim${drawer ? ' scrim-drawer' : ''}`}
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) void requestClose()
       }}
     >
       <div
@@ -114,7 +152,7 @@ export function Dialog({ title, subtitle, onClose, children, footer, wide, drawe
             </h2>
             {subtitle && <p className="dialog-sub">{subtitle}</p>}
           </div>
-          <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+          <button type="button" className="icon-btn" aria-label="Close" onClick={() => void requestClose()}>
             <CloseIcon size={18} />
           </button>
         </div>

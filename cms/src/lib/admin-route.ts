@@ -11,6 +11,8 @@ export type WorkspaceView =
   | { kind: 'posts'; id?: string }
   /** Every published version, and a way back to one. */
   | { kind: 'history' }
+  /** An address the admin never wrote: said so, rather than quietly showing Pages. */
+  | { kind: 'missing'; hash: string }
 
 export const HOME_VIEW: WorkspaceView = { kind: 'page', slug: ROOT_SLUG }
 
@@ -29,6 +31,8 @@ export function viewToHash(view: WorkspaceView): string {
       return `#/collections/${view.key}`
     case 'posts':
       return view.id ? `#/posts/${view.id}` : '#/posts'
+    case 'missing':
+      return view.hash
     default:
       return `#/${view.kind}`
   }
@@ -57,6 +61,15 @@ export function hashToView(hash: string): WorkspaceView | null {
     default:
       return null
   }
+}
+
+/**
+ * The screen an address opens: the default for no address, the view it names,
+ * or "missing" for one that names nothing.
+ */
+export function resolveHash(hash: string): WorkspaceView {
+  if (!hash.replace(/^#\/?/, '')) return HOME_VIEW
+  return hashToView(hash) ?? { kind: 'missing', hash }
 }
 
 export function sameView(a: WorkspaceView, b: WorkspaceView): boolean {
