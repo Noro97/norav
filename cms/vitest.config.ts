@@ -14,6 +14,10 @@ export default defineConfig({
   resolve: {
     // The same `@/` the app uses, so a route can be tested as it is written.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // `@norav/content-schema` is linked from ../packages and leaves zod to its
+    // host. A component test resolves the package's imports from the package's
+    // own folder, where CI installs nothing, so zod comes from here.
+    dedupe: ['zod'],
   },
   // tsconfig says `preserve` for Next; the tests need the JSX compiled.
   oxc: { jsx: { runtime: 'automatic' } },
