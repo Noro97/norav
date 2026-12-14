@@ -235,7 +235,7 @@
                 "q": "Где вы и когда работаете?"
               },
               {
-                "a": "Достаточно, чтобы за него отвечать. В Proof App я спроектировал бэкенд на Postgres: 40+ таблиц с row-level security, 70+ миграций, 16 Edge Functions и 3 очереди задач на pgmq. В Vizogen я проектировал схемы, row-level security и REST-контракты. CMS этого сайта — Next.js на чистом PostgreSQL.",
+                "a": "Достаточно, чтобы за него отвечать. В Yerkir Real Estate я работаю над Django REST API с синхронизацией с Bitrix24 и над серверами, деплоями и бэкапами под ним. В Proof App я спроектировал бэкенд на Postgres: 40+ таблиц с row-level security, 70+ миграций, 16 Edge Functions и 3 очереди задач на pgmq. В Vizogen я проектировал схемы, row-level security и REST-контракты. CMS этого сайта — Next.js на чистом PostgreSQL.",
                 "q": "Сколько бэкенда вы делаете?"
               },
               {
@@ -758,16 +758,21 @@
             "intro": "",
             "items": [
               {
+                "page": "work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+              },
+              {
                 "page": "work/proof"
               },
               {
                 "page": "work/nova-prism"
               },
               {
-                "page": "work/norav"
+                "page": "work/norav",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
               }
             ],
-            "title": "Продукты, которые я сделал от начала до конца.",
+            "title": "Продукты: от экрана до сервера.",
             "ctaLabel": "Читать кейс",
             "linkHref": "/work#demos",
             "cardLabel": "Кейс",
@@ -1023,8 +1028,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "Кейсы — продукты, которые я сделал от начала до конца, с решениями и цифрами. Демо работают в вашем браузере, на тестовых данных.",
-            "title": "Три продукта, четыре демо.",
+            "body": "Кейсы — продукты, которые я сделал сам или вместе с командой, с решениями и цифрами. Демо работают в вашем браузере, на тестовых данных.",
+            "title": "Четыре продукта, четыре демо.",
             "imageAlt": "Торговый экран Nova Prism: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x.",
             "linkLabel": "Четыре демо, которые работают прямо в браузере"
           },
@@ -1041,16 +1046,21 @@
             "intro": "",
             "items": [
               {
+                "page": "work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+              },
+              {
                 "page": "work/proof"
               },
               {
                 "page": "work/nova-prism"
               },
               {
-                "page": "work/norav"
+                "page": "work/norav",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
               }
             ],
-            "title": "Продукты, которые я сделал от начала до конца.",
+            "title": "Продукты: от экрана до сервера.",
             "ctaLabel": "Читать кейс",
             "cardLabel": "Кейс",
             "sectionLabel": "Работы"
@@ -1090,6 +1100,18 @@
                 "href": "/work/norav",
                 "image": "/assets/case-studies/norav/validation-v1.webp",
                 "caption": "norav.dev: CMS отказывается сохранять решение без обоснования."
+              },
+              {
+                "alt": "Поиск на yerkir-real.com: фильтры слева и карточка у каждой квартиры с фото, ценой, районом и улицей.",
+                "href": "/work/yerkir",
+                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
+                "caption": "Yerkir Real Estate: поиск на публичном сайте."
+              },
+              {
+                "alt": "Страница объекта на yerkir-real.com: галерея фото, а рядом цена, тип дома, этаж, комнаты и площадь.",
+                "href": "/work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
+                "caption": "Yerkir Real Estate: у каждого объекта своя страница."
               }
             ]
           },
@@ -1259,6 +1281,14 @@
           "content": {
             "links": [
               {
+                "href": "https://norav.dev",
+                "label": "norav.dev"
+              },
+              {
+                "href": "https://github.com/Noro97/norav",
+                "label": "Код на GitHub"
+              },
+              {
                 "href": "/writing/baked-content",
                 "label": "Заметка: почему этот сайт запекает контент (англ.)"
               }
@@ -1269,12 +1299,52 @@
             "diagram": "publish-pipeline",
             "figures": [
               {
-                "alt": "Редактор CMS открыт на этом кейсе. Над формой «Validation failed» называет одно поле, translations.en.decisions.3.body, как слишком короткое.",
-                "image": "/assets/case-studies/norav/validation-v1.webp",
+                "alt": "Главная norav.dev на 1440 px: имя крупным шрифтом, заголовок и строка о поиске работы слева, портрет справа.",
+                "image": "/assets/case-studies/norav/home-desktop-v1.webp",
                 "video": "",
-                "caption": "CMS, запущенная локально, отказывается сохранять эту страницу: решение без обоснования и поле, в котором оно стоит.",
+                "caption": "Сайт: каждая страница заранее отрисована из опубликованного снапшота.",
                 "autoplay": false,
                 "portrait": false
+              },
+              {
+                "alt": "Та же главная на ширине телефона.",
+                "image": "/assets/case-studies/norav/home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Редактор CMS на этом кейсе: секции страницы слева и форма кейса с надзаголовком, заголовком и описанием, под вкладками EN и RU.",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp",
+                "video": "",
+                "caption": "CMS: каждая секция — форма, которую проверяет та же схема блока, по которой рисует сайт.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Форма кейса в CMS на ширине телефона.",
+                "image": "/assets/case-studies/norav/editor-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "История CMS сравнивает версию 46 с версией 47: порядок секций /about до и после и добавленные секции, на английском и на русском.",
+                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
+                "video": "",
+                "caption": "История: любые две опубликованные версии, сравнение по секциям.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Сравнение двух версий на ширине телефона.",
+                "image": "/assets/case-studies/norav/compare-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
               }
             ],
             "metrics": [
@@ -1471,17 +1541,57 @@
             "figures": [
               {
                 "alt": "Лендинг Nova Prism: заголовок «Five markets. One account.» рядом с панелью из пяти цен, над бегущей строкой котировок.",
-                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
+                "image": "/assets/case-studies/nova-prism/landing-desktop-v2.webp",
                 "video": "",
                 "caption": "Лендинг. Локальный запуск со смоделированными ценами.",
                 "autoplay": false,
                 "portrait": false
               },
               {
+                "alt": "Лендинг на ширине телефона: заголовок, две кнопки и три цены под ними.",
+                "image": "/assets/case-studies/nova-prism/landing-phone-v2.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
                 "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
-                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
                 "video": "",
                 "caption": "Торговый экран на тестовом счёте с заполненными данными.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Торговый экран на ширине телефона: показатели маржи, цена BTC/USD и кнопки Short и Long над панелью вкладок.",
+                "image": "/assets/case-studies/nova-prism/trading-phone-v2.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Дашборд клиента: баланс, пополнения и выводы, эквити, плавающий и закрытый P/L, кривая эквити и доля прибыльных сделок.",
+                "image": "/assets/case-studies/nova-prism/dashboard-desktop-v1.webp",
+                "video": "",
+                "caption": "Дашборд того же тестового счёта.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Дашборд на ширине телефона: баланс, эквити и открытые позиции с уровнем маржи.",
+                "image": "/assets/case-studies/nova-prism/dashboard-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Пятнадцать секунд в клиентском портале: с дашборда на торговый экран, где сумма ордера ставится на 25%, затем на 50% от максимума счёта, и дальше в портфель.",
+                "image": "/assets/case-studies/nova-prism/walkthrough-poster-v1.webp",
+                "video": "/assets/case-studies/nova-prism/walkthrough-v1.mp4",
+                "caption": "Прогулка по порталу, на смоделированных ценах.",
                 "autoplay": false,
                 "portrait": false
               },
@@ -1737,6 +1847,224 @@
     {
       "seo": {
         "en": {
+          "title": "Yerkir Real Estate — a site, a CRM and the API under them",
+          "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
+        },
+        "ru": {
+          "title": "Yerkir Real Estate — сайт, CRM и API под ними",
+          "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт, CRM для сотрудников и Django REST API с синхронизацией с Bitrix24, на трёх языках."
+        }
+      },
+      "slug": "work/yerkir",
+      "blocks": [
+        {
+          "id": "b06a4a53-f477-4b04-97d7-042af017205f",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "https://yerkir-real.com",
+                "label": "yerkir-real.com"
+              }
+            ],
+            "retro": "",
+            "title": "Yerkir Real Estate",
+            "context": "Yerkir — агентство недвижимости в Ереване: продаёт и сдаёт квартиры, дома, участки и коммерческие помещения. С декабря 2024 года я работаю с ним по контракту, full-stack и DevOps-инженером в небольшой команде. Продуктов три. Публичный сайт показывает объекты агентства на продажу и в аренду: поиск, карта и страница у каждого объекта. В CRM брокеры и менеджеры ведут объекты, покупателей и договоры; она только для сотрудников, за логином. Под обоими работает один Django REST API, который ещё и держит портал Bitrix24 в согласии с CRM. В команде я вёл синхронизацию с Bitrix24, тесты и проверки бэкенда, деплои, бэкапы и оповещения, переезд сайта на Next 16 и перенос CRM.",
+            "figures": [
+              {
+                "alt": "Главная страница yerkir-real.com на английском: меню агентства и один поиск по квартирам, коммерческим помещениям, участкам и домам, на продажу или в аренду.",
+                "image": "/assets/case-studies/yerkir/home-desktop-v1.webp",
+                "video": "",
+                "caption": "Главная: один поиск по любым объектам, на продажу или в аренду.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Та же главная на ширине телефона, с формой поиска первой.",
+                "image": "/assets/case-studies/yerkir/home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Квартиры на продажу: фильтры слева и карточки с фото, ценой, районом и улицей, типом дома, этажом и числом комнат.",
+                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
+                "video": "",
+                "caption": "Поиск: фильтры слева, карточка у каждого объекта.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Результаты поиска на ширине телефона: по одной карточке в ряд, под кнопкой, которая открывает фильтры.",
+                "image": "/assets/case-studies/yerkir/search-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Страница объекта: двухкомнатная квартира на продажу в Арабкире, галерея фото, а рядом цена, тип дома, этаж, комнаты и площадь.",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
+                "video": "",
+                "caption": "Страница объекта: фото, факты и кнопка, чтобы записаться на показ.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Та же страница объекта на ширине телефона: сначала галерея, под ней факты.",
+                "image": "/assets/case-studies/yerkir/estate-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              }
+            ],
+            "metrics": [
+              {
+                "label": "продукта на одном API",
+                "value": "3"
+              },
+              {
+                "label": "языка: армянский, русский, английский",
+                "value": "3"
+              },
+              {
+                "label": "тестов бэкенда",
+                "value": "600+"
+              },
+              {
+                "label": "минуты между синхронизациями сделок",
+                "value": "2"
+              }
+            ],
+            "outcome": "Все три продукта в продакшене, рядом с ним — тестовый сервер. Сайт и API работают в контейнерах за Cloudflare: API со своими воркерами и планировщиком, PostgreSQL, RabbitMQ и nginx. CRM раздаётся с Cloudflare Pages. На 14 декабря 2026 года в бэкенде было 619 тестов в 68 файлах, на 41 модель и 32 миграции. Новая CRM на тестовом сервере и заменит старую, когда покроет всё, чем пользуются сотрудники.",
+            "problem": "Объекты живут в CRM, а сделки и покупатели — в Bitrix24, так что эти две системы должны сходиться за минуты, в обе стороны, без ручного копирования. Три продукта на трёх языках делает небольшая команда, на серверах, которые она обслуживает сама, а не на платформе, которая деплоит за неё. Поэтому деплой должен быть рутиной, сломанный — останавливаться до продакшена, а плохая ночь, упавший бэкап или вставшая синхронизация, — замечаться к утру.",
+            "decisions": [
+              {
+                "body": "Ничего не попадает на тестовый сервер, пока не пройдут проверки: flake8, ruff и mypy, системная проверка Django, проверка, что ни одно изменение модели не осталось без миграции, и весь набор тестов. Продакшен — отдельный деплой, который запускают вручную и только из main, так что там работает только то, что уже работало на тестовом.",
+                "title": "Проверки перед каждым деплоем"
+              },
+              {
+                "body": "CI упаковывает проверенный код и копирует его на сервер, где пересобираются контейнеры. На серверах нет доступа к GitHub, так что на них нет ключа, которым можно прочитать репозиторий или записать в него.",
+                "title": "Серверы никогда не ходят в GitHub"
+              },
+              {
+                "body": "Каждую ночь базу выгружают, считают строки и контрольную сумму файла. Потом дамп восстанавливают в одноразовый контейнер и сравнивают: каждая таблица должна быть на месте, со своими строками. Хранятся тридцать дней. Сбой отправляет письмо, и тишина тоже: сутки без отчёта о бэкапе — это тоже тревога.",
+                "title": "Бэкапы, которые доказывают, что восстанавливаются"
+              },
+              {
+                "body": "Воркеры Celery на RabbitMQ забирают новые сделки из Bitrix24 каждые две минуты и отправляют изменения объектов каждые пятнадцать. Если за час не прошло ни одной успешной синхронизации, админам приходит письмо, как и при ошибках сервера и упавших задачах.",
+                "title": "Синхронизация с Bitrix24 через очередь, с тревогой"
+              },
+              {
+                "body": "Тестовый сервер работает на копии продакшена, поэтому одна команда заменяет в ней людей — сотрудников, клиентов, заявки и контакты владельцев — на выдуманные имена, телефоны и почты, выведенные из id строки. Цены, адреса и связи остаются, так что CRM ведёт себя как на продакшене. Команда отказывается работать на продакшене, а скрипт, который копирует тестовую базу на ноутбук, отказывается брать копию, которая через неё не прошла.",
+                "title": "Настоящие данные остаются на серверах"
+              },
+              {
+                "body": "Сайт переехал на Next.js 16 и React 19, не уходя из продакшена. CRM на Create React App с Redux пересобирается рядом со старой, на Vite, React 19, Tailwind 4 и TanStack Router и Query. Новая работает на тестовом сервере, пока старая обслуживает сотрудников.",
+                "title": "Переносить приложение, не останавливая его"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "Django"
+              },
+              {
+                "name": "Django REST Framework"
+              },
+              {
+                "name": "PostgreSQL"
+              },
+              {
+                "name": "Celery"
+              },
+              {
+                "name": "RabbitMQ"
+              },
+              {
+                "name": "Bitrix24 API"
+              },
+              {
+                "name": "Next.js"
+              },
+              {
+                "name": "React"
+              },
+              {
+                "name": "Vite"
+              },
+              {
+                "name": "Tailwind CSS"
+              },
+              {
+                "name": "Docker"
+              },
+              {
+                "name": "Cloudflare"
+              }
+            ],
+            "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт yerkir-real.com, CRM для сотрудников агентства и Django REST API под ними, с синхронизацией с Bitrix24. На армянском, русском и английском, и в продакшене.",
+            "sectionLabel": "Кейс",
+            "diagramCaption": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "02686ddc-266a-4389-81b8-9934e7eac682",
+          "type": "process",
+          "content": {
+            "intro": "",
+            "steps": [
+              {
+                "body": "Линтеры, проверка типов, системная проверка Django, проверка миграций и весь набор тестов — на каждый пуш в testing.",
+                "title": "Проверки"
+              },
+              {
+                "body": "Деплоит только зелёный прогон — на тестовый сервер, который работает на обезличенной копии продакшена.",
+                "title": "Тестовый сервер"
+              },
+              {
+                "body": "Запускается вручную, только из main, после того как изменение поработало на тестовом.",
+                "title": "Продакшен"
+              },
+              {
+                "body": "Каждую ночь — дамп базы, с числом строк и контрольной суммой.",
+                "title": "Бэкап"
+              },
+              {
+                "body": "Дамп восстанавливают в одноразовый контейнер и сравнивают. Если не вышло или бэкап не пришёл, уходит письмо.",
+                "title": "Проверка восстановления"
+              }
+            ],
+            "title": "Как изменение доходит до продакшена."
+          },
+          "anchorId": "release",
+          "settings": {}
+        },
+        {
+          "id": "53fd24cb-74e9-4076-aedf-de2a407b4058",
+          "type": "cta_banner",
+          "content": {
+            "body": "Напишите пару строк о команде и задаче. Быстрее всего я отвечаю на почту.",
+            "title": "Ищете senior fullstack-инженера?",
+            "backdrop": "Привет",
+            "primaryLabel": "Написать мне",
+            "secondaryLabel": "Скачать CV (PDF, на английском)"
+          },
+          "anchorId": "yerkir-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Writing — Norayr Avetisyan",
           "description": "Notes on the decisions behind software I've shipped, starting with how this site publishes its content."
         },
@@ -1776,8 +2104,8 @@
     }
   ],
   "locale": "ru",
-  "version": 47,
-  "checksum": "317a013f246955b7a60aa71f07601dcb61585aca0c60e77e94614b60094baf5f",
+  "version": 48,
+  "checksum": "42cf9cdacd1241eb719c91693ad31c6564010c79cef9dd6b45bc931414adb86c",
   "settings": {
     "site": {},
     "theme": {
@@ -1854,6 +2182,29 @@
             },
             {
               "text": "47 test files"
+            }
+          ]
+        },
+        {
+          "role": "Full-stack and DevOps Engineer",
+          "type": "Contract",
+          "dates": "Dec 2024 – Present",
+          "company": "Yerkir Real Estate",
+          "highlights": [
+            {
+              "text": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in Armenian, Russian and English"
+            },
+            {
+              "text": "A CI gate before every deploy, with 600+ backend tests, and production deployed by hand from main"
+            },
+            {
+              "text": "Deploys that leave the servers without GitHub credentials, and containers behind Cloudflare"
+            },
+            {
+              "text": "Nightly backups with an automatic restore check, and an alarm when the Bitrix24 sync stops"
+            },
+            {
+              "text": "The site moved to Next.js 16 and React 19; the CRM being ported to Vite, React 19 and Tailwind 4"
             }
           ]
         },
@@ -1978,11 +2329,11 @@
         },
         {
           "group": "Backend and data",
-          "items": "Node.js, NestJS, Fastify, Hono, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest"
+          "items": "Node.js, NestJS, Fastify, Hono, Python, Django, Django REST Framework, Celery, RabbitMQ, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest, Bitrix24 API"
         },
         {
-          "group": "Infrastructure and testing",
-          "items": "Docker, Vercel, Cloudflare Workers, GitHub Actions, Turborepo, Vitest, Playwright, MSW"
+          "group": "Infrastructure, DevOps and testing",
+          "items": "Docker, nginx, Cloudflare (Pages, R2, proxy), Cloudflare Workers, Vercel, GitHub Actions, Linux servers with systemd, backups with restore checks, Turborepo, Vitest, Playwright, MSW"
         },
         {
           "group": "AI",
@@ -2223,6 +2574,62 @@
           ]
         },
         "slug": "fendr"
+      },
+      {
+        "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
+        "data": {
+          "role": "Full-stack и DevOps-инженер",
+          "type": "Контракт",
+          "image": "",
+          "stack": [
+            {
+              "name": "Python"
+            },
+            {
+              "name": "Django"
+            },
+            {
+              "name": "PostgreSQL"
+            },
+            {
+              "name": "Celery"
+            },
+            {
+              "name": "RabbitMQ"
+            },
+            {
+              "name": "Next.js"
+            },
+            {
+              "name": "React"
+            },
+            {
+              "name": "Docker"
+            },
+            {
+              "name": "Cloudflare"
+            }
+          ],
+          "start": "2024-12",
+          "period": "дек 2024 — сейчас",
+          "company": "Yerkir Real Estate",
+          "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт, CRM для сотрудников и Django REST API с синхронизацией с Bitrix24.",
+          "achievements": [
+            {
+              "text": "Проверки в CI перед каждым деплоем, 600+ тестов бэкенда, продакшен деплоится вручную из main"
+            },
+            {
+              "text": "Деплои, после которых на серверах не остаётся доступа к GitHub, и контейнеры за Cloudflare"
+            },
+            {
+              "text": "Ночные бэкапы с автоматической проверкой восстановления и тревога, когда встаёт синхронизация с Bitrix24"
+            },
+            {
+              "text": "Сайт переехал на Next.js 16 и React 19; CRM переносится на Vite, React 19 и Tailwind 4"
+            }
+          ]
+        },
+        "slug": "yerkir"
       },
       {
         "id": "999dfae3-70ff-4baf-a22d-396343a0886a",
@@ -2514,5 +2921,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-14T02:44:45.375Z"
+  "publishedAt": "2026-12-14T18:53:36.821Z"
 }

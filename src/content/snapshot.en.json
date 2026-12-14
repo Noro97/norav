@@ -235,7 +235,7 @@
                 "q": "Where are you, and when do you work?"
               },
               {
-                "a": "Enough to own it. At Proof App I designed the Postgres backend: 40+ tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues. At Vizogen I designed schemas, row-level security and REST contracts. This site's CMS is Next.js on raw PostgreSQL.",
+                "a": "Enough to own it. At Yerkir Real Estate I work on a Django REST API with a Bitrix24 sync, and on the servers, deploys and backups under it. At Proof App I designed the Postgres backend: 40+ tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues. At Vizogen I designed schemas, row-level security and REST contracts. This site's CMS is Next.js on raw PostgreSQL.",
                 "q": "How much backend do you do?"
               },
               {
@@ -758,16 +758,21 @@
             "intro": "",
             "items": [
               {
+                "page": "work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+              },
+              {
                 "page": "work/proof"
               },
               {
                 "page": "work/nova-prism"
               },
               {
-                "page": "work/norav"
+                "page": "work/norav",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
               }
             ],
-            "title": "Products I built, end to end.",
+            "title": "Products, from the screen to the server.",
             "ctaLabel": "Read the case study",
             "linkHref": "/work#demos",
             "cardLabel": "Case study",
@@ -1023,8 +1028,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "The case studies are products I built end to end, with their decisions and numbers. The demos run in your browser, on sample data.",
-            "title": "Three products, four demos.",
+            "body": "The case studies are products I built or helped build, with their decisions and numbers. The demos run in your browser, on sample data.",
+            "title": "Four products, four demos.",
             "imageAlt": "Nova Prism's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage.",
             "linkLabel": "Four demos you can run in the browser"
           },
@@ -1041,16 +1046,21 @@
             "intro": "",
             "items": [
               {
+                "page": "work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+              },
+              {
                 "page": "work/proof"
               },
               {
                 "page": "work/nova-prism"
               },
               {
-                "page": "work/norav"
+                "page": "work/norav",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
               }
             ],
-            "title": "Products I built, end to end.",
+            "title": "Products, from the screen to the server.",
             "ctaLabel": "Read the case study",
             "cardLabel": "Case study",
             "sectionLabel": "Work"
@@ -1090,6 +1100,18 @@
                 "href": "/work/norav",
                 "image": "/assets/case-studies/norav/validation-v1.webp",
                 "caption": "norav.dev: the CMS refusing to save a decision with no reasoning."
+              },
+              {
+                "alt": "yerkir-real.com's search: filters on the left, and a card for each apartment with its photo, price, district and street.",
+                "href": "/work/yerkir",
+                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
+                "caption": "Yerkir Real Estate: the public site's search."
+              },
+              {
+                "alt": "An estate's page on yerkir-real.com: a photo gallery, with the price, building type, floor, rooms and area beside it.",
+                "href": "/work/yerkir",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
+                "caption": "Yerkir Real Estate: a page for each estate."
               }
             ]
           },
@@ -1259,6 +1281,14 @@
           "content": {
             "links": [
               {
+                "href": "https://norav.dev",
+                "label": "norav.dev"
+              },
+              {
+                "href": "https://github.com/Noro97/norav",
+                "label": "The code on GitHub"
+              },
+              {
                 "href": "/writing/baked-content",
                 "label": "Writing: why this site bakes its content into the build"
               }
@@ -1269,12 +1299,52 @@
             "diagram": "publish-pipeline",
             "figures": [
               {
-                "alt": "The CMS editor open on this case study. Above the form, \"Validation failed\" names one field, translations.en.decisions.3.body, as too short.",
-                "image": "/assets/case-studies/norav/validation-v1.webp",
+                "alt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, the portrait on the right.",
+                "image": "/assets/case-studies/norav/home-desktop-v1.webp",
                 "video": "",
-                "caption": "The CMS, running locally, refusing to save this page: a decision with no reasoning, and the field it's in.",
+                "caption": "The site: every route prerendered from the published snapshot.",
                 "autoplay": false,
                 "portrait": false
+              },
+              {
+                "alt": "The same home page at phone width.",
+                "image": "/assets/case-studies/norav/home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "The CMS editor on this case study: the page's sections on the left, and the case study's form with its eyebrow, heading and summary, under English and Russian tabs.",
+                "image": "/assets/case-studies/norav/editor-desktop-v1.webp",
+                "video": "",
+                "caption": "The CMS: each section is a form, checked against the block schema the site renders.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The case study's form in the CMS at phone width.",
+                "image": "/assets/case-studies/norav/editor-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "The CMS history comparing version 46 with version 47: /about's order of sections before and after, and the sections added, in English and in Russian.",
+                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
+                "video": "",
+                "caption": "History: any two published versions, compared section by section.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The comparison of two versions at phone width.",
+                "image": "/assets/case-studies/norav/compare-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
               }
             ],
             "metrics": [
@@ -1471,17 +1541,57 @@
             "figures": [
               {
                 "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
-                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
+                "image": "/assets/case-studies/nova-prism/landing-desktop-v2.webp",
                 "video": "",
                 "caption": "The landing site. A local run, with simulated prices.",
                 "autoplay": false,
                 "portrait": false
               },
               {
+                "alt": "The landing page at phone width: the headline, the two buttons, and three of the prices under them.",
+                "image": "/assets/case-studies/nova-prism/landing-phone-v2.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
                 "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
-                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
                 "video": "",
                 "caption": "The trading screen, on a seeded sample account.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The trading screen at phone width: the margin figures, the BTC/USD price, and Short and Long buttons over the tab bar.",
+                "image": "/assets/case-studies/nova-prism/trading-phone-v2.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "The client dashboard: balance, deposits and withdrawals, equity, floating and closed P/L, an equity curve and the win rate of closed trades.",
+                "image": "/assets/case-studies/nova-prism/dashboard-desktop-v1.webp",
+                "video": "",
+                "caption": "The dashboard of the same sample account.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The dashboard at phone width: the balance, equity, and the open positions with the margin level.",
+                "image": "/assets/case-studies/nova-prism/dashboard-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Fifteen seconds in the client portal: from the dashboard to the trading screen, where the order amount is set to 25% and then 50% of the most the account can open, and on to the portfolio.",
+                "image": "/assets/case-studies/nova-prism/walkthrough-poster-v1.webp",
+                "video": "/assets/case-studies/nova-prism/walkthrough-v1.mp4",
+                "caption": "A walk through the portal, on simulated prices.",
                 "autoplay": false,
                 "portrait": false
               },
@@ -1737,6 +1847,224 @@
     {
       "seo": {
         "en": {
+          "title": "Yerkir Real Estate — a site, a CRM and the API under them",
+          "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
+        },
+        "ru": {
+          "title": "Yerkir Real Estate — сайт, CRM и API под ними",
+          "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт, CRM для сотрудников и Django REST API с синхронизацией с Bitrix24, на трёх языках."
+        }
+      },
+      "slug": "work/yerkir",
+      "blocks": [
+        {
+          "id": "b06a4a53-f477-4b04-97d7-042af017205f",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "https://yerkir-real.com",
+                "label": "yerkir-real.com"
+              }
+            ],
+            "retro": "",
+            "title": "Yerkir Real Estate",
+            "context": "Yerkir is a real-estate agency in Yerevan that sells and rents out apartments, houses, land and commercial property. Since December 2024 I've worked with it on contract, as a full-stack and DevOps engineer in a small team. There are three products. The public site lists the agency's estates for sale and for rent, with a search, a map and a page for each. The CRM is where brokers and managers keep estates, buyers and contracts; it is for staff only, behind a login. Under both runs one Django REST API, which also keeps the agency's Bitrix24 portal in step. In the team, I led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port.",
+            "figures": [
+              {
+                "alt": "yerkir-real.com's home page in English: the agency's menu, and one search across apartments, commercial property, land and houses, for sale or for rent.",
+                "image": "/assets/case-studies/yerkir/home-desktop-v1.webp",
+                "video": "",
+                "caption": "The home page: one search for every kind of estate, for sale or for rent.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The same home page at phone width, with the search form first.",
+                "image": "/assets/case-studies/yerkir/home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Apartments for sale: filters on the left, and cards with a photo, the price, the district and street, the building type, the floor and the rooms.",
+                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
+                "video": "",
+                "caption": "Search, with the filters on the left and a card for each estate.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The search results at phone width: one estate card to a row, under a button that opens the filters.",
+                "image": "/assets/case-studies/yerkir/search-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "An estate's page: a two-room apartment for sale in Arabkir, with a photo gallery, and the price, building type, floor, rooms and area beside it.",
+                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
+                "video": "",
+                "caption": "An estate's page: its photos, its facts and a button to request a showing.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The same estate page at phone width: the gallery first, the facts under it.",
+                "image": "/assets/case-studies/yerkir/estate-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              }
+            ],
+            "metrics": [
+              {
+                "label": "products on one API",
+                "value": "3"
+              },
+              {
+                "label": "languages: Armenian, Russian, English",
+                "value": "3"
+              },
+              {
+                "label": "backend tests",
+                "value": "600+"
+              },
+              {
+                "label": "minutes between Bitrix24 deal syncs",
+                "value": "2"
+              }
+            ],
+            "outcome": "All three products are in production, with a testing server beside it. The site and the API run in containers behind Cloudflare: the API with its workers and scheduler, PostgreSQL, RabbitMQ and nginx. The CRM is served from Cloudflare Pages. On 14 December 2026 the backend had 619 tests in 68 files, over 41 models and 32 migrations. The new CRM is on the testing server, and replaces the old one once it covers what the staff use.",
+            "problem": "The CRM holds the estates and Bitrix24 holds the deals and the buyers, so the two have to agree within minutes, both ways, with nobody copying by hand. Three products in three languages come from a small team, on servers the team runs itself rather than on a platform that deploys for it. So a deploy has to be routine, a broken one has to stop before production, and a bad night, a failed backup or a sync that stopped, has to be noticed by morning.",
+            "decisions": [
+              {
+                "body": "Nothing reaches the testing server until the checks pass: flake8, ruff and mypy, Django's own system check, a check that no model change is missing its migration, and the whole test suite. Production is a separate deploy, started by hand and only from main, so what runs there has run on testing first.",
+                "title": "A gate before every deploy"
+              },
+              {
+                "body": "CI packs the code it checked and copies it to the server, where the containers are rebuilt. The servers hold no GitHub credentials, so there is no key on them that could read the repository or write to it.",
+                "title": "The servers never pull from GitHub"
+              },
+              {
+                "body": "Every night the database is dumped, its rows counted and the file checksummed. Then the dump is restored into a throwaway container and compared: every table has to be there, with its rows. Thirty days are kept. A failure sends an email, and so does silence: a day without a backup reporting in is an alert too.",
+                "title": "Backups that prove they restore"
+              },
+              {
+                "body": "Celery workers on RabbitMQ pull new deals from Bitrix24 every two minutes and push estate changes every fifteen. If an hour goes by without a successful sync, the admins get an email, as they do for server errors and failed tasks.",
+                "title": "Bitrix24 sync on a queue, with an alarm"
+              },
+              {
+                "body": "The testing server runs on a copy of production, so one command replaces the people in it, staff, customers, leads and owners' contacts, with fake names, phones and emails derived from each row's id. Prices, addresses and relations stay, so the CRM behaves as it does in production. The command refuses to run against production, and the script that copies the testing database to a laptop refuses a copy that hasn't been through it.",
+                "title": "Real data stays on the servers"
+              },
+              {
+                "body": "The site moved to Next.js 16 and React 19 while it stayed live. The CRM, a Create React App with Redux, is being rebuilt beside the old one on Vite, React 19, Tailwind 4 and TanStack Router and Query. The new one runs on the testing server while the old one serves the staff.",
+                "title": "Port each app, don't stop it"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "Django"
+              },
+              {
+                "name": "Django REST Framework"
+              },
+              {
+                "name": "PostgreSQL"
+              },
+              {
+                "name": "Celery"
+              },
+              {
+                "name": "RabbitMQ"
+              },
+              {
+                "name": "Bitrix24 API"
+              },
+              {
+                "name": "Next.js"
+              },
+              {
+                "name": "React"
+              },
+              {
+                "name": "Vite"
+              },
+              {
+                "name": "Tailwind CSS"
+              },
+              {
+                "name": "Docker"
+              },
+              {
+                "name": "Cloudflare"
+              }
+            ],
+            "description": "Three connected products for a real-estate agency in Yerevan: the public site at yerkir-real.com, a CRM for the agency's staff, and the Django REST API under both, with a sync to Bitrix24. In Armenian, Russian and English, and in production.",
+            "sectionLabel": "Case study",
+            "diagramCaption": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "02686ddc-266a-4389-81b8-9934e7eac682",
+          "type": "process",
+          "content": {
+            "intro": "",
+            "steps": [
+              {
+                "body": "Linters, type checks, Django's system check, the migration check and the whole test suite run on every push to testing.",
+                "title": "Checks"
+              },
+              {
+                "body": "Only a green run deploys, to the testing server, which runs on an anonymized copy of production.",
+                "title": "Testing"
+              },
+              {
+                "body": "Started by hand, from main only, once the change has run on testing.",
+                "title": "Production"
+              },
+              {
+                "body": "Every night a dump of the database, with its row counts and a checksum.",
+                "title": "Backup"
+              },
+              {
+                "body": "The dump is restored into a throwaway container and compared. An email goes out if it fails, or if no backup arrives.",
+                "title": "Restore check"
+              }
+            ],
+            "title": "How a change reaches production."
+          },
+          "anchorId": "release",
+          "settings": {}
+        },
+        {
+          "id": "53fd24cb-74e9-4076-aedf-de2a407b4058",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "yerkir-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Writing — Norayr Avetisyan",
           "description": "Notes on the decisions behind software I've shipped, starting with how this site publishes its content."
         },
@@ -1776,8 +2104,8 @@
     }
   ],
   "locale": "en",
-  "version": 47,
-  "checksum": "317a013f246955b7a60aa71f07601dcb61585aca0c60e77e94614b60094baf5f",
+  "version": 48,
+  "checksum": "42cf9cdacd1241eb719c91693ad31c6564010c79cef9dd6b45bc931414adb86c",
   "settings": {
     "site": {},
     "theme": {
@@ -1854,6 +2182,29 @@
             },
             {
               "text": "47 test files"
+            }
+          ]
+        },
+        {
+          "role": "Full-stack and DevOps Engineer",
+          "type": "Contract",
+          "dates": "Dec 2024 – Present",
+          "company": "Yerkir Real Estate",
+          "highlights": [
+            {
+              "text": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in Armenian, Russian and English"
+            },
+            {
+              "text": "A CI gate before every deploy, with 600+ backend tests, and production deployed by hand from main"
+            },
+            {
+              "text": "Deploys that leave the servers without GitHub credentials, and containers behind Cloudflare"
+            },
+            {
+              "text": "Nightly backups with an automatic restore check, and an alarm when the Bitrix24 sync stops"
+            },
+            {
+              "text": "The site moved to Next.js 16 and React 19; the CRM being ported to Vite, React 19 and Tailwind 4"
             }
           ]
         },
@@ -1978,11 +2329,11 @@
         },
         {
           "group": "Backend and data",
-          "items": "Node.js, NestJS, Fastify, Hono, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest"
+          "items": "Node.js, NestJS, Fastify, Hono, Python, Django, Django REST Framework, Celery, RabbitMQ, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest, Bitrix24 API"
         },
         {
-          "group": "Infrastructure and testing",
-          "items": "Docker, Vercel, Cloudflare Workers, GitHub Actions, Turborepo, Vitest, Playwright, MSW"
+          "group": "Infrastructure, DevOps and testing",
+          "items": "Docker, nginx, Cloudflare (Pages, R2, proxy), Cloudflare Workers, Vercel, GitHub Actions, Linux servers with systemd, backups with restore checks, Turborepo, Vitest, Playwright, MSW"
         },
         {
           "group": "AI",
@@ -2223,6 +2574,62 @@
           ]
         },
         "slug": "fendr"
+      },
+      {
+        "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
+        "data": {
+          "role": "Full-stack and DevOps Engineer",
+          "type": "Contract",
+          "image": "",
+          "stack": [
+            {
+              "name": "Python"
+            },
+            {
+              "name": "Django"
+            },
+            {
+              "name": "PostgreSQL"
+            },
+            {
+              "name": "Celery"
+            },
+            {
+              "name": "RabbitMQ"
+            },
+            {
+              "name": "Next.js"
+            },
+            {
+              "name": "React"
+            },
+            {
+              "name": "Docker"
+            },
+            {
+              "name": "Cloudflare"
+            }
+          ],
+          "start": "2024-12",
+          "period": "Dec 2024 — Present",
+          "company": "Yerkir Real Estate",
+          "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync.",
+          "achievements": [
+            {
+              "text": "A CI gate before every deploy, with 600+ backend tests, and production deployed by hand from main"
+            },
+            {
+              "text": "Deploys that leave the servers without GitHub credentials, and containers behind Cloudflare"
+            },
+            {
+              "text": "Nightly backups with an automatic restore check, and an alarm when the Bitrix24 sync stops"
+            },
+            {
+              "text": "The site moved to Next.js 16 and React 19; the CRM being ported to Vite, React 19 and Tailwind 4"
+            }
+          ]
+        },
+        "slug": "yerkir"
       },
       {
         "id": "999dfae3-70ff-4baf-a22d-396343a0886a",
@@ -2514,5 +2921,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-14T02:44:45.375Z"
+  "publishedAt": "2026-12-14T18:53:36.821Z"
 }
