@@ -83,6 +83,10 @@ export const workIndexBlock = defineBlock({
     },
     settings: { layout: 'rows' },
   },
+  unedited: {
+    'items.*.width': 'Publish copies the size from the library, so the frame holds before the file arrives.',
+    'items.*.height': 'Publish copies the size from the library, so the frame holds before the file arrives.',
+  },
   form: [
     { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
     { field: 'title', control: 'text', label: 'Title', help: 'The page\'s H1 when this list opens the page.' },

@@ -100,6 +100,10 @@ export const caseStudyBlock = defineBlock({
     },
     settings: {},
   },
+  unedited: {
+    'figures.*.width': 'Publish copies the size from the library, so the frame holds before the file arrives.',
+    'figures.*.height': 'Publish copies the size from the library, so the frame holds before the file arrives.',
+  },
   form: [
     {
       field: 'sectionLabel',

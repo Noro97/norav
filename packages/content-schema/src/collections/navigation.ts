@@ -47,6 +47,7 @@ export const navigationCollection = defineCollection({
   label: 'Navigation',
   description: 'The menu. Items point at pages, not at addresses.',
   titleField: 'label',
+  card: { href: ['external', 'page'] },
   data,
   content,
   defaults: {

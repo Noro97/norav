@@ -23,6 +23,8 @@ export interface EditorBlock {
 export interface Draft {
   version: number
   isVisible: boolean
+  /** Where links land on this section (`/work#demos`); empty for none. */
+  anchorId?: string
   settings: Record<string, unknown>
   content: Record<Locale, Record<string, unknown>>
 }
@@ -54,6 +56,7 @@ export function buildDrafts(
     drafts[block.id] = {
       version: block.version,
       isVisible: block.is_visible,
+      anchorId: block.anchor_id ?? '',
       settings: { ...(definition?.defaults.settings as object), ...block.settings },
       content,
     }
@@ -162,19 +165,42 @@ export function dirtyTranslations(
   }))
 }
 
-/** The body of a section's save: its own fields and every dirty language. */
+/**
+ * The body of a section's save: its own fields and every dirty language. The
+ * anchor goes only when it changed from `storedAnchor`, so a save never
+ * re-checks an anchor nobody touched.
+ */
 export function blockPatch(
   draft: Draft,
   mark: DirtyMark | undefined,
   form: FormField[] | undefined,
   sourceLocale: Locale,
+  storedAnchor?: string | null,
 ) {
+  const anchor = (draft.anchorId ?? '').trim()
+  const anchorChanged = draft.anchorId !== undefined && anchor !== (storedAnchor ?? '')
   return {
     version: draft.version,
     isVisible: draft.isVisible,
     settings: draft.settings,
+    ...(anchorChanged ? { anchorId: anchor || null } : {}),
     translations: dirtyTranslations(draft.content, mark, form, sourceLocale),
   }
+}
+
+export const ANCHOR_ID = /^[\w-]+$/
+
+/**
+ * What is wrong with a section's anchor, before the server is asked: its
+ * shape, and whether another section on the page already has it.
+ */
+export function anchorProblem(anchor: string, others: readonly (string | null | undefined)[]): string | null {
+  const name = anchor.trim()
+  if (!name) return null
+  if (name.length > 64) return 'Keep it to 64 characters.'
+  if (!ANCHOR_ID.test(name)) return 'Letters, digits, hyphens and underscores only, such as case-studies.'
+  if (others.some((other) => other?.trim() === name)) return `Another section on this page is anchored at #${name}. Choose another name.`
+  return null
 }
 
 /**

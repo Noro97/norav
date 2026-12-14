@@ -83,6 +83,8 @@ export const LAZY_ONLY = [
   { what: 'canvas-confetti', module: /^node_modules\/canvas-confetti\// },
   // Only an address nobody published draws it, and main.tsx fetches it before drawing 404.html.
   { what: 'the not-found page and its map', module: /^src\/(components\/NotFound\.tsx|content\/site-map\.ts)$/ },
+  // Fetched the first time someone opens a Composer gallery's picture.
+  { what: "the Composer gallery's lightbox", module: /^src\/components\/sections\/composer\/Lightbox\.tsx$/ },
 ]
 
 /** Every module the page's first chunks hold that belongs in a lazy one. */

@@ -105,6 +105,9 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   gallery: named(() => import('@/components/sections/s33/Gallery'), 'Gallery'),
   bento_grid: named(() => import('@/components/sections/s33/BentoGrid'), 'BentoGrid'),
   projects_intro: named(() => import('@/components/sections/s33/ProjectsIntro'), 'ProjectsIntro'),
+
+  // Built in the CMS from parts (A2). Its gallery's lightbox is a chunk of its own again.
+  composer: named(() => import('@/components/sections/composer/Composer'), 'Composer'),
 }
 
 /**

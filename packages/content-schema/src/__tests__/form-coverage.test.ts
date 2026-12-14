@@ -1,0 +1,84 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { z } from 'zod'
+import { BLOCK_REGISTRY, validateBlockContent } from '../blocks'
+import { COLLECTION_REGISTRY } from '../collections'
+import type { FormField } from '../define-block'
+import { formPaths, schemaLeafPaths, schemasAt } from '../form-rules'
+
+/**
+ * The form and the schema describe the same document. A form path the schema
+ * doesn't have is a field whose value is thrown away on save; a schema path the
+ * form doesn't have is a value nobody can edit. Either is a bug, so every block
+ * and collection is held to both directions, except the paths a definition
+ * lists as `unedited`, each with its reason.
+ */
+function mismatches(form: FormField[], schemas: Record<string, z.ZodType>, unedited: Record<string, string> = {}): string[] {
+  const paths = formPaths(form)
+  const problems: string[] = []
+  for (const { path, source } of paths) {
+    const root = schemas[source]
+    if (!root) problems.push(`the form edits ${source}:${path}, and there is no ${source} schema`)
+    else if (schemasAt(root, path).length === 0) problems.push(`the form edits ${source}:${path}, which the schema does not have`)
+  }
+  for (const [source, root] of Object.entries(schemas)) {
+    for (const leaf of schemaLeafPaths(root)) {
+      if (leaf === '' || (source === 'content' && leaf in unedited)) continue
+      const covered = paths.some(
+        (each) => each.source === source && (each.path === leaf || (each.subtree && leaf.startsWith(`${each.path}.`))),
+      )
+      if (!covered) problems.push(`the schema stores ${source}:${leaf}, which no field edits`)
+    }
+  }
+  return problems
+}
+
+describe('every form matches its schema, both ways', () => {
+  for (const [type, definition] of Object.entries(BLOCK_REGISTRY)) {
+    it(`block ${type}`, () => {
+      const unedited = 'unedited' in definition ? (definition.unedited as Record<string, string>) : undefined
+      expect(mismatches(definition.form, { content: definition.content, settings: definition.settings }, unedited)).toEqual([])
+      for (const reason of Object.values(unedited ?? {})) expect(reason.length).toBeGreaterThan(10)
+    })
+  }
+  for (const [key, definition] of Object.entries(COLLECTION_REGISTRY)) {
+    it(`collection ${key}`, () => {
+      expect(mismatches(definition.form, { content: definition.content, data: definition.data })).toEqual([])
+    })
+  }
+
+  it('catches a field the schema does not have, and a value no field edits', () => {
+    const { content, settings } = BLOCK_REGISTRY.cta_banner
+    const form: FormField[] = [
+      ...BLOCK_REGISTRY.cta_banner.form.filter((field) => field.field !== 'body'),
+      { field: 'subtitle', control: 'text', label: 'Subtitle' },
+    ]
+    expect(mismatches(form, { content, settings })).toEqual([
+      'the form edits content:subtitle, which the schema does not have',
+      'the schema stores content:body, which no field edits',
+    ])
+  })
+})
+
+describe('what is published now still validates', () => {
+  // Version 47, as the site bakes it. Its content is what publish parsed, so
+  // a schema change that rejects it would also refuse a restore of it.
+  for (const locale of ['en', 'ru']) {
+    it(`every block of the baked ${locale} snapshot`, () => {
+      const file = join(__dirname, '../../../../src/content', `snapshot.${locale}.json`)
+      const snapshot = JSON.parse(readFileSync(file, 'utf8')) as {
+        version: number
+        pages: { slug: string; blocks: { type: string; content: unknown }[] }[]
+      }
+      expect(snapshot.version).toBeGreaterThanOrEqual(47)
+      const refused = snapshot.pages.flatMap((page) =>
+        page.blocks.flatMap((block) => {
+          const result = validateBlockContent(block.type, block.content)
+          return result.ok ? [] : [`${page.slug} ${block.type}: ${JSON.stringify(result.issues)}`]
+        }),
+      )
+      expect(refused).toEqual([])
+    })
+  }
+})

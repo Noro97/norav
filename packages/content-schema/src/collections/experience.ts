@@ -40,6 +40,7 @@ export const experienceCollection = defineCollection({
   label: 'Experience',
   description: 'Roles in the career timeline, newest first.',
   titleField: 'company',
+  card: { text: 'role' },
   data,
   content,
   defaults: {

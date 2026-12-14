@@ -39,6 +39,7 @@ export const labCollection = defineCollection({
   label: 'Lab',
   description: 'Exhibits in Creative-Lab, in the order the teaser shows them.',
   titleField: 'title',
+  card: { text: 'line', href: 'href', image: 'poster' },
   data,
   content,
   defaults: {

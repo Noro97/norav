@@ -1,31 +1,10 @@
 'use client'
 
-import type { FormField } from '@norav/content-schema'
 import { getAtPath } from '@norav/content-schema'
 import { useState, type ReactNode } from 'react'
 import { mediaThumbnailSrc } from '@/lib/media-refs'
 import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { useConfirm } from '../ui/confirm'
-
-export function blankRow(fields: FormField[]): Record<string, unknown> {
-  const row: Record<string, unknown> = {}
-  for (const field of fields) {
-    row[field.field] =
-      field.control === 'boolean'
-        ? false
-        : field.control === 'select'
-          ? (field.options?.[0]?.value ?? '')
-          : // A nested list starts empty, not as an empty string: `''` renders
-            // no rows either way, but it is the wrong type, so the row fails
-            // validation on save until someone adds a child to it.
-            field.control === 'repeater'
-            ? []
-            : field.control === 'group'
-              ? blankRow(field.fields ?? [])
-              : ''
-  }
-  return row
-}
 
 let lastKey = 0
 const newKey = () => `row-${++lastKey}`
@@ -76,6 +55,8 @@ export function RepeaterField({
   label,
   rows,
   itemLabel,
+  titleOf,
+  invalidRow,
   mediaFields,
   disabled,
   canAdd,
@@ -87,8 +68,15 @@ export function RepeaterField({
   label: string
   rows: Record<string, unknown>[]
   itemLabel?: string
-  /** The row's image fields. Only these make a thumbnail — a link is a URL too. */
-  mediaFields: string[]
+  /** What a closed row is called. Without it, the row's `itemLabel` field, else its number. */
+  titleOf?: (row: Record<string, unknown>, index: number) => string
+  /** Whether something in a row needs fixing, so a closed row says so. */
+  invalidRow?: (index: number) => boolean
+  /**
+   * The row's image fields. Only these make a thumbnail — a link is a URL too. A row with
+   * none, such as a Composer part of a kind without a picture, gets no thumbnail at all.
+   */
+  mediaFields: string[] | ((row: Record<string, unknown>) => string[])
   disabled?: boolean
   canAdd: boolean
   canRemove: boolean
@@ -105,8 +93,9 @@ export function RepeaterField({
    * media, not from any string that looks like a URL: that guess drew a social
    * link's profile address as a broken image.
    */
+  const imageFields = (row: Record<string, unknown>) => (typeof mediaFields === 'function' ? mediaFields(row) : mediaFields)
   const thumbnail = (row: Record<string, unknown>): string | null => {
-    for (const field of mediaFields) {
+    for (const field of imageFields(row)) {
       const src = mediaThumbnailSrc(row[field])
       if (src) return src
     }
@@ -114,7 +103,7 @@ export function RepeaterField({
   }
 
   const name = (row: Record<string, unknown>, index: number) =>
-    (itemLabel ? String(getAtPath(row, itemLabel) ?? '') : '') || `Item ${index + 1}`
+    titleOf?.(row, index) ?? ((itemLabel ? String(getAtPath(row, itemLabel) ?? '') : '') || `Item ${index + 1}`)
 
   function move(from: number, to: number) {
     if (to < 0 || to >= rows.length) return
@@ -137,18 +126,18 @@ export function RepeaterField({
     rowKeys.remove(index)
   }
 
-  const withThumbs = mediaFields.length > 0
-
   return (
     <div className="grid gap-2">
       {rows.length === 0 && <p className="field-help">Nothing in {label} yet.</p>}
       {rows.map((row, index) => {
         const key = rowKeys.keys[index] ?? `row-at-${index}`
         const isOpen = openKey === key
+        const withThumbs = imageFields(row).length > 0
         const image = withThumbs ? thumbnail(row) : null
         const bodyId = `${key}-fields`
+        const invalid = invalidRow?.(index) ?? false
         return (
-          <div className="repeat-row" data-open={isOpen} key={key}>
+          <div className="repeat-row" data-open={isOpen} data-invalid={invalid || undefined} key={key}>
             <div className="repeat-head">
               <button
                 type="button"
@@ -166,6 +155,7 @@ export function RepeaterField({
                     <span className="repeat-thumb" aria-hidden="true" />
                   ))}
                 <span className="min-w-0 truncate">{name(row, index)}</span>
+                {invalid && <span className="repeat-flag">Needs a fix</span>}
               </button>
               <button
                 type="button"

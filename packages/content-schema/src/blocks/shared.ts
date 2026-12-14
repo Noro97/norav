@@ -1,12 +1,8 @@
 import { z } from 'zod'
 import type { FormField } from '../define-block'
+import { isLinkTarget, LINK_TARGET_MESSAGE, SITE_PATH } from '../link-target'
 
-/**
- * A file in the site's own folder. One leading slash, not two: `//host/x` and `/\host/x` name a
- * host of their own, since a browser reads a backslash as a slash. And no whitespace or backslash
- * anywhere: a browser drops tabs and line breaks before it reads a URL, so `/<tab>/host/x` is `//host/x`.
- */
-export const SITE_PATH = /^\/(?!\/)[^\\\s]*$/
+export { isLinkTarget, LINK_TARGET_MESSAGE, SITE_PATH }
 
 const MEDIA_REF = /^media:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** What publish turns a library reference into: Blob's address, or the local setup's. */
@@ -21,20 +17,7 @@ export const optionalPicture = z
   .max(300)
   .refine((value) => value === '' || isPicture(value), 'A library image, or a file in the site\'s own folder: a path that starts with /.')
 
-const HTTPS_ADDRESS = /^https:\/\/[^\\\s]+$/i
-const SECTION_ANCHOR = /^#[\w-]+$/
-
-/**
- * A link an editor types: a path on this site, a section's `#anchor`, which the site turns into
- * the page that holds it, or an https address. Nothing that runs a script (`javascript:`,
- * `data:`) or names another host by a path. Empty means no link.
- */
-export const linkTarget = z
-  .string()
-  .max(300)
-  .refine((value) => value === '' || SITE_PATH.test(value) || SECTION_ANCHOR.test(value) || HTTPS_ADDRESS.test(value), {
-    message: 'A path on this site such as /work, an anchor such as #faq, or an address starting with https://',
-  })
+export const linkTarget = z.string().max(300).refine(isLinkTarget, { message: LINK_TARGET_MESSAGE })
 
 /**
  * How an inline run of text is painted. Two tones, and only two: the tone the

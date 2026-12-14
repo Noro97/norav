@@ -28,11 +28,34 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChang
  * a number whenever the text is one, `undefined` when it is empty, and never
  * `NaN`. On blur the box settles to the number it holds.
  */
+/** One step up or down from a value, inside the bounds, without a float's stray digits. */
+export function stepNumber(value: unknown, direction: 1 | -1, step = 1, min?: number, max?: number): number {
+  const clamp = (next: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next))
+  // An empty box starts where the field does, as the browser's own number box would.
+  if (typeof value !== 'number' || !Number.isFinite(value)) return clamp(min ?? 0)
+  const decimals = (String(step).split('.')[1] ?? '').length
+  return clamp(Number((value + direction * step).toFixed(decimals)))
+}
+
+/**
+ * A number typed as text. The arrow keys step it by `step` within `min` and
+ * `max`; typing stays free, and the form's check says when a value is out of
+ * bounds.
+ */
 export function NumberInput({
   value,
   onCommit,
+  step,
+  min,
+  max,
   ...input
-}: InputProps & { value: unknown; onCommit: (next: number | undefined) => void }) {
+}: Omit<InputProps, 'step' | 'min' | 'max'> & {
+  value: unknown
+  onCommit: (next: number | undefined) => void
+  step?: number
+  min?: number
+  max?: number
+}) {
   const [text, setText] = useState(() => toText(value))
   const [typing, setTyping] = useState(false)
 
@@ -54,6 +77,15 @@ export function NumberInput({
         setText(next)
         const parsed = parseNumber(next)
         if (parsed !== null && parsed !== value) onCommit(parsed)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          event.preventDefault()
+          const next = stepNumber(parseNumber(text) ?? value, event.key === 'ArrowUp' ? 1 : -1, step, min, max)
+          setText(String(next))
+          if (next !== value) onCommit(next)
+        }
+        input.onKeyDown?.(event)
       }}
       onBlur={(event) => {
         setTyping(false)

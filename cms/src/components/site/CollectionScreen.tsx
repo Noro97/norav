@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Locale, SerializedCollectionDefinition } from '@norav/content-schema'
 import { getAtPath, setAtPath } from '@norav/content-schema'
 import { apiFetch, isStaleVersion, jsonInit, send, type ApiBody } from '@/lib/api-client'
-import { toFormErrors, problemLines } from '@/lib/form-errors'
+import { entryIssues, toFormErrors, problemLines } from '@/lib/form-errors'
 import {
   editDraft,
   emptyWork,
@@ -32,6 +32,7 @@ import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
 import { focusBack, focusIsLost, mainRegion } from '../ui/focus'
 import { BlockForm, type FieldSource } from '../form/BlockForm'
+import { IssueNotice } from '../form/IssueNotice'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { buildEntryDrafts, entryPatch, withSavedEntry, type CollectionEntry, type EntryDraft } from './entry-drafts'
 
@@ -104,6 +105,11 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
   const draft = openId ? drafts[openId] : undefined
   const mark = openId ? dirty[openId] : undefined
   const conflict = openId ? conflicts[openId] : undefined
+  const localIssues = useMemo(
+    () => (draft ? entryIssues(definition.key, draft.content[locale] ?? {}, draft.data) : {}),
+    [definition.key, draft, locale],
+  )
+  const shownErrors = useMemo(() => ({ ...localIssues, ...fieldErrors }), [localIssues, fieldErrors])
 
   /** Read from the draft, so a row relabels itself while it is typed. */
   const title = (entry: CollectionEntry) => {
@@ -449,12 +455,13 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
               onDismiss={() => void dismissConflict()}
             />
               )}
+              <IssueNotice issues={localIssues} what="row" locale={locale} sourceLocale={sourceLocale} />
               <BlockForm
                 fields={definition.form}
                 content={draft.content[locale] ?? {}}
                 settings={{}}
                 data={draft.data}
-                errors={fieldErrors}
+                errors={shownErrors}
                 disabled={busy !== null}
                 locale={locale}
                 sourceLocale={sourceLocale}

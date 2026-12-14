@@ -6,6 +6,7 @@ import { HOME_VIEW } from '@/lib/admin-route'
 import { ROOT_SLUG } from '@/lib/pages'
 import { apiFetch, isStaleVersion, jsonInit, send, type ApiBody } from '@/lib/api-client'
 import {
+  anchorProblem,
   blockPatch,
   buildDrafts,
   editDraft,
@@ -31,7 +32,7 @@ import {
   reloaded,
   type HeldConflict,
 } from '@/lib/draft-diff'
-import { problemLines } from '@/lib/form-errors'
+import { blockIssues, problemLines } from '@/lib/form-errors'
 import { dateTime } from '@/lib/format'
 import { pagePath, useAdmin, useUnsaved } from '../shell/admin-context'
 import { FeedbackNotice, Notice, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
@@ -40,7 +41,10 @@ import { ChevronLeftIcon, HistoryIcon, PlusIcon, SettingsIcon } from '../ui/icon
 import { useConfirm } from '../ui/confirm'
 import { useToast } from '../ui/toast'
 import { focusBack, focusIsLost, mainRegion } from '../ui/focus'
-import { BlockForm, type FieldSource } from '../form/BlockForm'
+import { BlockForm, Panel, type FieldSource } from '../form/BlockForm'
+import { FieldShell, noteId } from '../form/FieldShell'
+import { IssueNotice } from '../form/IssueNotice'
+import { forgetAnchors } from '../form/LinkTargetPicker'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { PageTree } from './PageTree'
 import { SectionActions } from './SectionActions'
@@ -82,6 +86,8 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   const [busy, setBusy] = useState<Busy | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  /** The server's refusal of an anchor: taken on that page, or not a name it takes. */
+  const [anchorRefusal, setAnchorRefusal] = useState<string | null>(null)
   const [open, setOpen] = useState<Open>(null)
   const [refocus, setRefocus] = useState<{ element: Element | null } | null>(null)
 
@@ -137,6 +143,22 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   const selectedDirty = isDirty(mark)
   const conflict = selectedId ? conflicts[selectedId] : undefined
 
+  // What publish would refuse, checked as the form changes, so it shows at the
+  // field now and not first in the publish dialog.
+  const localIssues = useMemo(
+    () => (selected && draft ? blockIssues(selected.type, draft.content[locale] ?? {}, draft.settings) : {}),
+    [selected, draft, locale],
+  )
+  const shownErrors = useMemo(() => ({ ...localIssues, ...fieldErrors }), [localIssues, fieldErrors])
+  const anchorError =
+    anchorRefusal ??
+    (selected && draft
+      ? anchorProblem(
+          draft.anchorId ?? '',
+          (blocks ?? []).filter((block) => block.id !== selected.id).map((block) => drafts[block.id]?.anchorId ?? block.anchor_id),
+        )
+      : null)
+
   // A singleton already on the page cannot be added twice.
   const available = useMemo(() => {
     const present = new Set((blocks ?? []).map((block) => block.type))
@@ -146,6 +168,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   function select(id: string) {
     setSelectedId(id)
     setFieldErrors({})
+    setAnchorRefusal(null)
     setFeedback(null)
     onPane('editor')
   }
@@ -267,7 +290,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
 
     const order = blocks.map((candidate) => candidate.id)
     const form = definitionsByType.get(block.type)?.form
-    const patch = unsaved ? blockPatch(held, dirty[id], form, sourceLocale) : { version: held.version }
+    const patch = unsaved ? blockPatch(held, dirty[id], form, sourceLocale, block.anchor_id) : { version: held.version }
     const next = neighbourOf(order, id)
     const body = await structural(
       'move',
@@ -311,8 +334,9 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     setBusy('save')
     setFeedback(null)
     setFieldErrors({})
+    setAnchorRefusal(null)
 
-    const patch = blockPatch(draft, mark, definition?.form, sourceLocale)
+    const patch = blockPatch(draft, mark, definition?.form, sourceLocale, selected.anchor_id)
     const { response, body } = await send(() => apiFetch(`/api/admin/blocks/${selected.id}`, jsonInit('PATCH', patch)))
     setBusy(null)
 
@@ -320,7 +344,16 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
       setConflicts((all) => ({ ...all, [selected.id]: refusal(all[selected.id], draft) }))
       return
     }
+    const anchorSent = 'anchorId' in patch
+    if (response?.status === 409 && anchorSent) {
+      // A conflict that isn't a stale version is the anchor: another section on the page has it.
+      setAnchorRefusal(body?.error?.message ?? 'Another section on this page has that anchor.')
+      setFeedback({ kind: 'err', message: 'Not saved: the anchor is taken. Your edits are still in the form.' })
+      return
+    }
     if (!response?.ok) {
+      const refusedAnchor = body?.error?.fields?.find((field: { path: string }) => field.path === 'anchorId')
+      if (refusedAnchor) setAnchorRefusal(refusedAnchor.message)
       setFieldErrors(toFormErrors(body?.error?.fields, locale, 'settings'))
       setFeedback({
         kind: 'err',
@@ -334,10 +367,13 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     setWork((current) => markSaved(current, selected.id, (existing) => ({ ...existing, version })))
     setBlocks(
       (all) =>
-        all?.map((block) =>
-          block.id === selected.id ? withSavedTranslations(block, version, patch.translations, body?.data?.statuses) : block,
-        ) ?? all,
+        all?.map((block) => {
+          if (block.id !== selected.id) return block
+          const saved = withSavedTranslations(block, version, patch.translations, body?.data?.statuses)
+          return anchorSent ? { ...saved, anchor_id: patch.anchorId ?? null } : saved
+        }) ?? all,
     )
+    if (anchorSent) forgetAnchors(slug)
     const saved = patch.translations.map((translation) => translation.locale)
     setFeedback({
       kind: 'ok',
@@ -345,7 +381,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     })
     void reloadPages()
     void refreshPlan()
-  }, [selected, draft, busy, mark, definition, sourceLocale, locale, reloadPages, refreshPlan])
+  }, [selected, draft, busy, mark, definition, sourceLocale, locale, slug, reloadPages, refreshPlan])
 
   useSaveShortcut(() => void save(), selectedDirty && busy === null)
 
@@ -554,17 +590,51 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
               onDismiss={() => void dismissConflict()}
             />
           )}
+          <IssueNotice issues={localIssues} what="section" locale={locale} sourceLocale={sourceLocale} />
           <BlockForm
             fields={definition.form}
             content={draft.content[locale] ?? {}}
             settings={draft.settings}
-            errors={fieldErrors}
+            errors={shownErrors}
             disabled={busy !== null}
             locale={locale}
             sourceLocale={sourceLocale}
             onChange={handleChange}
             onOpenCollection={(key) => go({ kind: 'collection', key })}
           />
+          <Panel title="Anchor" help="The same in every language.">
+            <FieldShell
+              id="section-anchor"
+              label="Anchor"
+              hideLabel
+              help={
+                draft.anchorId
+                  ? `Links to ${pagePath(slug)}#${draft.anchorId.trim()} land on this section.`
+                  : 'A name a link can land on, such as case-studies. Empty for none.'
+              }
+              errors={[anchorError]}
+            >
+              <span className="anchor-input">
+                <span aria-hidden="true">#</span>
+                <input
+                  id="section-anchor"
+                  className="input input-mono"
+                  type="text"
+                  value={draft.anchorId ?? ''}
+                  spellCheck={false}
+                  placeholder="case-studies"
+                  disabled={busy !== null}
+                  aria-invalid={anchorError ? true : undefined}
+                  aria-describedby={noteId('section-anchor')}
+                  onChange={(event) => {
+                    setAnchorRefusal(null)
+                    const next = event.target.value.replace(/^#/, '').replace(/\s+/g, '-')
+                    edit('own', (existing) => ({ ...existing, anchorId: next }))
+                  }}
+                />
+              </span>
+            </FieldShell>
+          </Panel>
         </LocalePanel>
       </>
     )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type { MediaAccept } from '@norav/content-schema'
 import type { MediaKindFilter } from '@/lib/media-query'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
@@ -10,27 +11,34 @@ import { UploadQueue } from './UploadQueue'
 import { useMediaList, useUploadQueue, type MediaItem } from './use-media'
 
 /**
- * The library, opened from a field to choose one file. A video field lists the
- * videos, a poster the images, and every other field images or documents: a
- * clip chosen for an image field would render as a broken picture. Search
+ * The library, opened from a field to choose one file. A field that accepts one
+ * kind (a video, a picture, a document) lists only that kind, and every other
+ * field images or documents: a clip chosen for an image field would render as
+ * a broken picture. Search
  * runs on the server, so every file can be found, not the first page.
  * Looking after files happens on Media.
  */
+const ACCEPT_TITLE: Record<MediaAccept, string> = {
+  image: 'Choose a picture',
+  video: 'Choose a video',
+  document: 'Choose a document',
+}
+
 export function MediaPicker({
   accept,
   title,
   onSelect,
   onClose,
 }: {
-  /** `video` for a video field, `image` for a poster. Otherwise images or documents. */
-  accept?: 'video' | 'image'
+  /** The one kind the field takes, such as `video` for a clip or `image` for a poster. Otherwise images or documents. */
+  accept?: MediaAccept
   title?: string
   onSelect: (item: MediaItem) => void
   onClose: () => void
 }) {
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('')
-  const [kind, setKind] = useState<MediaKindFilter>(accept === 'video' ? 'video' : 'image')
+  const [kind, setKind] = useState<MediaKindFilter>(accept ?? 'image')
   const list = useMediaList({ status: 'library', kind, q })
   const queue = useUploadQueue(list.storage, () => void list.reload())
   const inputRef = useRef<HTMLInputElement>(null)
@@ -56,7 +64,7 @@ export function MediaPicker({
         }}
       />
       <Dialog
-        title={title ?? (accept === 'video' ? 'Choose a video' : 'Choose a file')}
+        title={title ?? (accept ? ACCEPT_TITLE[accept] : 'Choose a file')}
         subtitle="From the media library. Uploading here adds to it."
         wide
         onClose={onClose}

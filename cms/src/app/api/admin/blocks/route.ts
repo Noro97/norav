@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 const bodySchema = z.object({
   pageSlug: z.string().min(1),
   type: z.string().min(1),
-  anchorId: z.string().min(1).max(64).nullable().optional(),
+  anchorId: z.string().min(1).max(64).regex(/^[\w-]+$/, 'Letters, digits, hyphens and underscores only, such as case-studies.').nullable().optional(),
   /** Insert after this block. */
   afterId: z.string().uuid().nullable().optional(),
   /** Without `afterId`: at the top of the page, or (the default) at the end. */

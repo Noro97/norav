@@ -61,6 +61,7 @@ export const contactCtaBlock = defineBlock({
       showAvailability: true,
     },
   },
+  unedited: { label: 'Retired in S29: comp B draws no eyebrow. Kept so saved content stays valid.' },
   form: [
     { field: 'availability', control: 'text', label: 'Availability badge' },
     { field: 'title', control: 'text', label: 'Title' },
