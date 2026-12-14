@@ -113,8 +113,9 @@ describe('saving a section', () => {
     const sourceOnly = await save(id, { version: 2, translations: [{ locale: 'en', content: { ...en, title: 'Figures' } }] })
     expect(sourceOnly.body.data.statuses).toEqual({ en: 'ready', ru: 'stale' })
 
-    const revisions = await sql<{ n: number }>(`select count(*)::int as n from revisions where entity_id = $1`, [id])
-    expect(revisions[0]!.n).toBe(2)
+    // The second save continues the same edit, so the text before the first is its only revision.
+    const revisions = await sql<{ data: unknown }>(`select data from revisions where entity_id = $1`, [id])
+    expect(revisions.map((r) => r.data)).toEqual([en])
   })
 
   it('refuses a save on an older version with its own code, and writes nothing', async () => {

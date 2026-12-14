@@ -169,13 +169,8 @@ async function saveTranslation(
     `select content from block_translations where block_id = $1 and locale = $2`,
     [id, locale],
   )
-  if (previous) {
-    await tx.query(
-      `insert into revisions (entity_type, entity_id, locale, data, author_id)
-       values ('block', $1, $2, $3, $4)`,
-      [id, locale, JSON.stringify(previous.content), authorId],
-    )
-  }
+  // Autosave sends every pause in typing; one edit's saves keep one revision.
+  await keepRevision(tx, { type: 'block', id, locale }, { before: previous?.content, after: content, authorId })
 
   await tx.query(
     `insert into block_translations (block_id, locale, content, status)
