@@ -28,6 +28,8 @@ export interface TrashItem {
   /** The page or collection it returns to, for opening it there. */
   parent: string
   deletedAt: string
+  /** False for a kind of section or collection the CMS no longer has: it can only be deleted for good. */
+  restorable: boolean
 }
 
 export type RestoreOutcome =
@@ -95,6 +97,7 @@ export async function listTrash(db: Queries): Promise<TrashItem[]> {
         place: pagePath(row.slug),
         parent: row.slug,
         deletedAt: new Date(row.deleted_at).toISOString(),
+        restorable: definition !== undefined,
       }
     }),
     ...entries.map((row): TrashItem => {
@@ -108,6 +111,7 @@ export async function listTrash(db: Queries): Promise<TrashItem[]> {
         place: definition?.label ?? row.collection,
         parent: row.collection,
         deletedAt: new Date(row.deleted_at).toISOString(),
+        restorable: definition !== undefined,
       }
     }),
     ...posts.map((row): TrashItem => ({
@@ -118,6 +122,7 @@ export async function listTrash(db: Queries): Promise<TrashItem[]> {
       place: 'Posts',
       parent: 'posts',
       deletedAt: new Date(row.deleted_at).toISOString(),
+      restorable: true,
     })),
   ]
   return items.sort((a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt))
@@ -134,18 +139,28 @@ export async function restoreFromTrash(tx: Queries, kind: TrashKind, id: string)
   return restorePost(tx, id)
 }
 
+// Each restore reads its row again after taking the parent's lock: a second
+// restore of the same item (a double click, a retry) that waited on the lock
+// then finds it live and answers "missing", instead of settling clashes with
+// the item it is restoring.
 async function restoreSection(tx: Queries, id: string): Promise<RestoreOutcome> {
+  const parent = await tx.queryOne<{ page_id: string }>(
+    `select page_id from blocks where id = $1 and deleted_at is not null`,
+    [id],
+  )
+  if (!parent) return { kind: 'missing' }
+  await tx.query(`select id from pages where id = $1 for update`, [parent.page_id])
   const block = await tx.queryOne<{ page_id: string; slug: string; type: string; anchor_id: string | null }>(
     `select b.page_id, p.slug, b.type, b.anchor_id
        from blocks b join pages p on p.id = b.page_id
-      where b.id = $1 and b.deleted_at is not null`,
-    [id],
+      where b.id = $1 and b.page_id = $2 and b.deleted_at is not null`,
+    [id, parent.page_id],
   )
   if (!block) return { kind: 'missing' }
-  await tx.query(`select id from pages where id = $1 for update`, [block.page_id])
 
   const definition = getBlockDefinition(block.type)
-  if (definition?.singleton) {
+  if (!definition) return gone(block.type)
+  if (definition.singleton) {
     const other = await tx.queryOne(
       `select id from blocks where page_id = $1 and type = $2 and deleted_at is null`,
       [block.page_id, block.type],
@@ -176,12 +191,18 @@ async function restoreSection(tx: Queries, id: string): Promise<RestoreOutcome> 
 }
 
 async function restoreEntry(tx: Queries, id: string): Promise<RestoreOutcome> {
+  const parent = await tx.queryOne<{ collection: string }>(
+    `select collection from entries where id = $1 and deleted_at is not null`,
+    [id],
+  )
+  if (!parent) return { kind: 'missing' }
+  await tx.query(`select pg_advisory_xact_lock(hashtext($1))`, [`entries:${parent.collection}`])
   const entry = await tx.queryOne<{ collection: string; slug: string }>(
     `select collection, slug from entries where id = $1 and deleted_at is not null`,
     [id],
   )
   if (!entry) return { kind: 'missing' }
-  await tx.query(`select pg_advisory_xact_lock(hashtext($1))`, [`entries:${entry.collection}`])
+  if (!getCollectionDefinition(entry.collection)) return gone(entry.collection)
 
   const taken = await tx.query<{ slug: string }>(
     `select slug from entries where collection = $1 and slug like $2 escape '\\' and deleted_at is null`,
@@ -196,10 +217,18 @@ async function restoreEntry(tx: Queries, id: string): Promise<RestoreOutcome> {
   }
 }
 
+// The site has nothing to draw it with, so it stays in the trash.
+function gone(kind: string): RestoreOutcome {
+  return {
+    kind: 'refused',
+    message: `“${kind}” is no longer a kind the CMS has, so it can't come back. Delete it for good, or leave it here.`,
+  }
+}
+
 async function restorePost(tx: Queries, id: string): Promise<RestoreOutcome> {
+  await tx.query(`select pg_advisory_xact_lock(hashtext('posts'))`)
   const post = await tx.queryOne<{ slug: string }>(`select slug from posts where id = $1 and deleted_at is not null`, [id])
   if (!post) return { kind: 'missing' }
-  await tx.query(`select pg_advisory_xact_lock(hashtext('posts'))`)
 
   const taken = await tx.query<{ slug: string }>(
     `select slug from posts where slug like $1 escape '\\' and deleted_at is null`,
@@ -214,9 +243,26 @@ async function restorePost(tx: Queries, id: string): Promise<RestoreOutcome> {
   }
 }
 
-/** Deletes a removed item and its translations for good. Only what is in the trash: never a live one. */
-export async function deleteForGood(tx: Queries, kind: TrashKind, id: string): Promise<boolean> {
-  const table = kind === 'section' ? 'blocks' : kind === 'row' ? 'entries' : 'posts'
-  const gone = await tx.queryOne(`delete from ${table} where id = $1 and deleted_at is not null returning id`, [id])
-  return gone !== undefined
+const PURGE: Record<TrashKind, { table: string; returning: string }> = {
+  section: { table: 'blocks', returning: 'type, page_id as parent' },
+  row: { table: 'entries', returning: 'slug, collection as parent' },
+  post: { table: 'posts', returning: 'slug' },
+}
+
+/**
+ * Deletes a removed item and its translations for good. Only what is in the
+ * trash: never a live one. Returns what it was, for the audit log, which can't
+ * look the row up afterwards.
+ */
+export async function deleteForGood(
+  tx: Queries,
+  kind: TrashKind,
+  id: string,
+): Promise<Record<string, string> | null> {
+  const { table, returning } = PURGE[kind]
+  const gone = await tx.queryOne<Record<string, string>>(
+    `delete from ${table} where id = $1 and deleted_at is not null returning ${returning}`,
+    [id],
+  )
+  return gone ?? null
 }

@@ -55,7 +55,8 @@ export function EntryTable({
             <th scope="col">Slug</th>
             <th scope="col">On the site</th>
             <th scope="col">Translations</th>
-            <th scope="col">
+            {/* Positioned, so its hidden label stays inside the scrolling table and doesn't widen a phone's page. */}
+            <th scope="col" className="relative">
               <span className="sr-only">Order, copy and remove</span>
             </th>
           </tr>

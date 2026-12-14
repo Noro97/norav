@@ -38,8 +38,9 @@ interface Held {
 /**
  * Changing a page's structure: order, add, remove, duplicate, move to another
  * page. A reorder changes the list at once and sends one request, with no
- * reload; a remove or a move offers Undo for eight seconds. Each waits for a
- * save in flight first, so the two never race on a section's version.
+ * reload; a remove or a move offers Undo for eight seconds. Each runs under
+ * the autosave's hold, so no save of a section is in flight while the page is
+ * read again, and one action runs at a time.
  */
 export function usePageStructure({
   slug,
@@ -51,8 +52,8 @@ export function usePageStructure({
   updateWork,
   conflictsRef,
   load,
-  idle,
-  saveSection,
+  hold,
+  saveNow,
   setBusy,
   setFeedback,
   restoreFocus,
@@ -71,8 +72,8 @@ export function usePageStructure({
   updateWork: (update: (current: Work<Draft>) => Work<Draft>) => void
   conflictsRef: MutableRefObject<Record<string, Conflict>>
   load: (selectId?: string) => Promise<boolean>
-  idle: () => Promise<void>
-  saveSection: (id: string) => Promise<SaveOutcome>
+  hold: <T>(task: () => Promise<T>) => Promise<T>
+  saveNow: () => Promise<SaveOutcome>
   setBusy: (busy: Busy | null) => void
   setFeedback: (feedback: Feedback | null) => void
   restoreFocus: (element: Element | null) => void
@@ -112,67 +113,92 @@ export function usePageStructure({
     [definitionsByType, blocksRef],
   )
 
-  /** Runs a change to the page's structure, then reads the page again. Returns the body on success. */
+  // Orders are sent one after another, so the server ends on the last one asked for.
+  const orders = useRef<Promise<unknown>>(Promise.resolve())
+  const pendingOrders = useRef(0)
+  const orderFailed = useRef<string | null>(null)
+  const moveUndo = useMoveUndo()
+  // One structural action at a time: a second click while one runs does nothing.
+  const acting = useRef(false)
+
+  /**
+   * Runs a change to the page's structure, then reads the page again. `prepare`
+   * runs first, under the same hold (saving what the action needs saved), and
+   * can call it off. Returns the body on success.
+   */
   const structural = useCallback(
     async (
       action: Exclude<Busy, 'reload'>,
       request: () => Promise<Response>,
       done: string | null,
       selectAfter?: (body: ApiBody | null) => string | undefined,
+      prepare?: () => Promise<boolean>,
     ): Promise<ApiBody | null> => {
+      if (acting.current) return null
+      acting.current = true
       const element = document.activeElement
-      await idle()
       setBusy(action)
       setFeedback(null)
-      const { response, body } = await send(request)
-      if (!response?.ok) {
+      try {
+        return await hold(async () => {
+          await orders.current
+          moveUndo.clear()
+          if (prepare && !(await prepare())) {
+            restoreFocus(element)
+            return null
+          }
+          const { response, body } = await send(request)
+          if (!response?.ok) {
+            setFeedback({ kind: 'err', message: body?.error?.message ?? 'That did not work. Nothing changed.' })
+            restoreFocus(element)
+            return null
+          }
+          await load(selectAfter?.(body))
+          if (done) setFeedback({ kind: 'ok', message: done })
+          restoreFocus(element)
+          void reloadPages()
+          void refreshPlan()
+          return body ?? {}
+        })
+      } finally {
+        acting.current = false
         setBusy(null)
-        setFeedback({ kind: 'err', message: body?.error?.message ?? 'That did not work. Nothing changed.' })
-        restoreFocus(element)
-        return null
       }
-      await load(selectAfter?.(body))
-      setBusy(null)
-      if (done) setFeedback({ kind: 'ok', message: done })
-      restoreFocus(element)
-      void reloadPages()
-      void refreshPlan()
-      return body ?? {}
     },
-    [idle, setBusy, setFeedback, restoreFocus, load, reloadPages, refreshPlan],
+    [hold, moveUndo, setBusy, setFeedback, restoreFocus, load, reloadPages, refreshPlan],
   )
 
-  // Orders are sent one after another, so the server ends on the last one asked for.
-  const orders = useRef<Promise<unknown>>(Promise.resolve())
-  const offerMoveUndo = useMoveUndo()
-
   const sendOrder = useCallback(
-    (order: string[], fallback: string[]) => {
+    (order: string[]) => {
+      pendingOrders.current += 1
       orders.current = orders.current.then(async () => {
         const { response, body } = await send(() =>
           apiFetch('/api/admin/blocks/reorder', jsonInit('POST', { pageSlug: slug, order })),
         )
-        if (response?.ok) {
+        pendingOrders.current -= 1
+        if (!response?.ok) orderFailed.current = body?.error?.message ?? 'The new order did not reach the server.'
+        if (pendingOrders.current > 0) return
+        const failed = orderFailed.current
+        orderFailed.current = null
+        if (!failed) {
           void refreshPlan()
           return
         }
-        updateBlocks((all) => (all ? inOrder(all, fallback) : all))
-        setFeedback({
-          kind: 'err',
-          message: `${body?.error?.message ?? 'The new order did not reach the server.'} The list is back in the order it has.`,
-        })
+        // Later orders may have landed after the one that failed: the list shows what the server has.
+        moveUndo.clear()
+        await hold(() => load())
+        setFeedback({ kind: 'err', message: `${failed} The list is back in the order it has.` })
       })
     },
-    [slug, refreshPlan, updateBlocks, setFeedback],
+    [slug, refreshPlan, moveUndo, hold, load, setFeedback],
   )
 
   const undoReorder = useCallback(
     (before: string[]) => {
-      const now = (blocksRef.current ?? []).map((block) => block.id)
       updateBlocks((all) => (all ? inOrder(all, before) : all))
-      sendOrder(before, now)
+      sendOrder(before)
     },
-    [blocksRef, updateBlocks, sendOrder],
+    [updateBlocks, sendOrder],
   )
 
   /** Moves a section within the page: dragged, Alt+↑/↓, or the arrows. */
@@ -180,73 +206,82 @@ export function usePageStructure({
     (from: number, to: number) => {
       const current = blocksRef.current
       const block = current?.[from]
-      if (!current || !block || from === to || to < 0 || to >= current.length) return
+      if (acting.current || !current || !block || from === to || to < 0 || to >= current.length) return
       const before = current.map((candidate) => candidate.id)
       const next = moved(current, from, to)
       updateBlocks(() => next)
       setFeedback(null)
-      sendOrder(
-        next.map((candidate) => candidate.id),
-        before,
-      )
+      sendOrder(next.map((candidate) => candidate.id))
 
-      offerMoveUndo(
+      moveUndo.offer(
         `Moved “${labelOf(block.id)}” to ${to + 1} of ${next.length}. Publish to put the new order live.`,
         before,
         undoReorder,
       )
     },
-    [blocksRef, updateBlocks, setFeedback, sendOrder, offerMoveUndo, labelOf, undoReorder],
+    [blocksRef, updateBlocks, setFeedback, sendOrder, moveUndo, labelOf, undoReorder],
   )
 
   const bringBack = useCallback(
-    async (id: string, label: string, held: Held | null) => {
-      const { response, body } = await send(() => apiFetch(`/api/admin/trash/section/${id}`, { method: 'POST' }))
-      if (!response?.ok) {
-        toast.show({
-          kind: 'err',
-          message: `“${label}” did not come back: ${body?.error?.message ?? 'the server did not answer'}. It is still in the Trash.`,
-        })
-        return
-      }
-      await load(id)
-      if (held) {
-        updateWork((all) => {
-          const fresh = all.drafts[id]
-          if (!fresh) return all
-          return {
-            ...all,
-            drafts: { ...all.drafts, [id]: { ...held.draft, version: fresh.version } },
-            dirty: { ...all.dirty, [id]: held.mark },
-          }
-        })
-      }
-      if (body?.data?.note) toast.show({ kind: 'warn', message: String(body.data.note) })
-      void reloadPages()
-      void refreshPlan()
-    },
-    [toast, load, updateWork, reloadPages, refreshPlan],
+    (id: string, label: string, held: Held | null) =>
+      hold(async () => {
+        await orders.current
+        moveUndo.clear()
+        const { response, body } = await send(() => apiFetch(`/api/admin/trash/section/${id}`, { method: 'POST' }))
+        if (!response?.ok) {
+          toast.show({
+            kind: 'err',
+            message: `“${label}” did not come back: ${body?.error?.message ?? 'the server did not answer'}. It is still in the Trash.`,
+          })
+          return
+        }
+        await load(id)
+        if (held) {
+          updateWork((all) => {
+            const fresh = all.drafts[id]
+            if (!fresh) return all
+            return {
+              ...all,
+              drafts: { ...all.drafts, [id]: { ...held.draft, version: fresh.version } },
+              dirty: { ...all.dirty, [id]: held.mark },
+            }
+          })
+        }
+        if (body?.data?.note) toast.show({ kind: 'warn', message: String(body.data.note) })
+        void reloadPages()
+        void refreshPlan()
+      }),
+    [hold, moveUndo, toast, load, updateWork, reloadPages, refreshPlan],
   )
 
   /** Removes a section at once. It goes to the Trash, and Undo brings it back as it was. */
   const remove = useCallback(
     async (id: string) => {
       const label = labelOf(id)
-      await idle()
-      // What is typed is saved first, so the section in the Trash is the one on screen.
-      if (isDirty(workRef.current.dirty[id]) && conflictsRef.current[id]?.kind !== 'refused') await saveSection(id)
-      const draft = workRef.current.drafts[id]
-      const mark = workRef.current.dirty[id]
-      const held = draft && mark && isDirty(mark) ? { draft, mark } : null
-      const next = neighbourOf(
-        (blocksRef.current ?? []).map((block) => block.id),
-        id,
+      let held: Held | null = null
+      let next: string | undefined
+      const body = await structural(
+        'remove',
+        () => apiFetch(`/api/admin/blocks/${id}`, { method: 'DELETE' }),
+        null,
+        () => next,
+        async () => {
+          // What is typed is saved first, so the section in the Trash is the one on screen.
+          if (isDirty(workRef.current.dirty[id]) && conflictsRef.current[id]?.kind !== 'refused') await saveNow()
+          const draft = workRef.current.drafts[id]
+          const mark = workRef.current.dirty[id]
+          held = draft && mark && isDirty(mark) ? { draft, mark } : null
+          next = neighbourOf(
+            (blocksRef.current ?? []).map((block) => block.id),
+            id,
+          )
+          return true
+        },
       )
-      const body = await structural('remove', () => apiFetch(`/api/admin/blocks/${id}`, { method: 'DELETE' }), null, () => next)
       if (!body) return
       offerUndo(`Removed “${label}”. It is in the Trash.`, () => bringBack(id, label, held))
     },
-    [labelOf, idle, workRef, conflictsRef, saveSection, blocksRef, structural, offerUndo, bringBack],
+    [labelOf, workRef, conflictsRef, saveNow, blocksRef, structural, offerUndo, bringBack],
   )
 
   /** Adds a section after `afterId`, or at the top of the page without one. */
@@ -269,18 +304,18 @@ export function usePageStructure({
   const duplicate = useCallback(
     async (id: string, target: string = slug) => {
       const label = labelOf(id)
-      await idle()
-      if (isDirty(workRef.current.dirty[id])) await saveSection(id)
-      if (isDirty(workRef.current.dirty[id])) {
-        setFeedback({ kind: 'err', message: `“${label}” has edits that did not save, so it was not copied. Fix what is marked, then copy it.` })
-        return
-      }
       const here = target === slug
       const body = await structural(
         'duplicate',
         () => apiFetch(`/api/admin/blocks/${id}/duplicate`, jsonInit('POST', { pageSlug: target })),
         here ? `Copied “${label}”. The copy is below the original.` : null,
         (answer) => (here ? answer?.data?.id : undefined),
+        async () => {
+          if (isDirty(workRef.current.dirty[id])) await saveNow()
+          if (!isDirty(workRef.current.dirty[id])) return true
+          setFeedback({ kind: 'err', message: `“${label}” has edits that did not save, so it was not copied. Fix what is marked, then copy it.` })
+          return false
+        },
       )
       if (!body || here) return
       toast.show({
@@ -288,41 +323,40 @@ export function usePageStructure({
         action: { label: 'Open it', run: () => go({ kind: 'page', slug: target }) },
       })
     },
-    [slug, labelOf, idle, workRef, saveSection, setFeedback, structural, toast, go],
+    [slug, labelOf, workRef, saveNow, setFeedback, structural, toast, go],
   )
 
   /** Brings a moved section back, to the place it had. */
   const undoMove = useCallback(
-    async (id: string, version: number, order: string[], label: string) => {
-      const back = await send(() => apiFetch(`/api/admin/blocks/${id}`, jsonInit('PATCH', { version, pageSlug: slug })))
-      if (!back.response?.ok) {
-        toast.show({
-          kind: 'err',
-          message: `“${label}” could not be moved back: ${back.body?.error?.message ?? 'the server did not answer'}. It is still on the other page.`,
-        })
-        return
-      }
-      const reordered = await send(() => apiFetch('/api/admin/blocks/reorder', jsonInit('POST', { pageSlug: slug, order })))
-      if (!reordered.response?.ok) {
-        toast.show({ kind: 'warn', message: `“${label}” is back, at the end of ${pagePath(slug)}. Move it up to where it was.` })
-      }
-      await load(id)
-      void reloadPages()
-      void refreshPlan()
-    },
-    [slug, toast, load, reloadPages, refreshPlan],
+    (id: string, version: number, order: string[], label: string) =>
+      hold(async () => {
+        moveUndo.clear()
+        const back = await send(() => apiFetch(`/api/admin/blocks/${id}`, jsonInit('PATCH', { version, pageSlug: slug })))
+        if (!back.response?.ok) {
+          toast.show({
+            kind: 'err',
+            message: `“${label}” could not be moved back: ${back.body?.error?.message ?? 'the server did not answer'}. It is still on the other page.`,
+          })
+          return
+        }
+        const reordered = await send(() => apiFetch('/api/admin/blocks/reorder', jsonInit('POST', { pageSlug: slug, order })))
+        if (!reordered.response?.ok) {
+          toast.show({ kind: 'warn', message: `“${label}” is back, at the end of ${pagePath(slug)}. Move it up to where it was.` })
+        }
+        await load(id)
+        void reloadPages()
+        void refreshPlan()
+      }),
+    [hold, moveUndo, slug, toast, load, reloadPages, refreshPlan],
   )
 
   /** Moves a section to the end of another page, its unsaved edits with it, and offers Undo. */
   const moveToPage = useCallback(
     async (id: string, target: string) => {
-      await idle()
-      const held = workRef.current.drafts[id]
       const block = blocksRef.current?.find((candidate) => candidate.id === id)
-      if (!held || !block || !blocksRef.current) return
+      if (!workRef.current.drafts[id] || !block || !blocksRef.current) return
       const label = labelOf(id)
-      const mark = workRef.current.dirty[id]
-      const unsaved = isDirty(mark)
+      const unsaved = isDirty(workRef.current.dirty[id])
       // Text held beside a reloaded version isn't in the form, so the move can't carry it.
       const heldText = conflictsRef.current[id]?.kind === 'reloaded'
       const yes = await confirm({
@@ -334,22 +368,32 @@ export function usePageStructure({
       })
       if (!yes) return
 
-      const order = blocksRef.current.map((candidate) => candidate.id)
-      const latest = workRef.current.drafts[id] ?? held
+      let order: string[] = []
+      let next: string | undefined
       const form = definitionsByType.get(block.type)?.form
-      const patch = unsaved ? blockPatch(latest, workRef.current.dirty[id], form, sourceLocale, block.anchor_id) : { version: latest.version }
-      const next = neighbourOf(order, id)
       const body = await structural(
         'move',
-        () => apiFetch(`/api/admin/blocks/${id}`, jsonInit('PATCH', { ...patch, pageSlug: target })),
+        () => {
+          // Read now, under the hold: a save that finished meanwhile moved the version on.
+          const latest = workRef.current.drafts[id]
+          const mark = workRef.current.dirty[id]
+          const patch =
+            latest && isDirty(mark) ? blockPatch(latest, mark, form, sourceLocale, block.anchor_id) : { version: latest?.version }
+          return apiFetch(`/api/admin/blocks/${id}`, jsonInit('PATCH', { ...patch, pageSlug: target }))
+        },
         null,
         () => next,
+        async () => {
+          order = (blocksRef.current ?? []).map((candidate) => candidate.id)
+          next = neighbourOf(order, id)
+          return workRef.current.drafts[id] !== undefined
+        },
       )
       const version = body?.data?.version
       if (typeof version !== 'number') return
       offerUndo(`Moved “${label}” to the end of ${pagePath(target)}.`, () => undoMove(id, version, order, label))
     },
-    [idle, workRef, blocksRef, labelOf, conflictsRef, confirm, definitionsByType, sourceLocale, structural, offerUndo, undoMove],
+    [workRef, blocksRef, labelOf, conflictsRef, confirm, definitionsByType, sourceLocale, structural, offerUndo, undoMove],
   )
 
   return { reorder, remove, add, duplicate, moveToPage, labelOf }

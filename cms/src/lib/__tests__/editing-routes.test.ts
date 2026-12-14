@@ -183,6 +183,7 @@ describe('the trash', () => {
     expect(restored.body.data).toMatchObject({ id: b, parent: PAGE, note: null })
     expect(await order()).toEqual([a, b, c])
     expect((await call.trash()).body.data.items.some((item: { id: string }) => item.id === b)).toBe(false)
+    expect((await call.restore('section', b)).status).toBe(404)
   })
 
   it('gives up an anchor another section took meanwhile, and says so', async () => {
@@ -221,6 +222,22 @@ describe('the trash', () => {
     expect((await sql(`select 1 from posts where id = $1 and deleted_at is null`, [post!.id])).length).toBe(1)
   })
 
+  it('keeps a section whose kind the CMS no longer has in the trash: deletable, not restorable', async () => {
+    const [page] = await sql<{ id: string }>(`select id from pages where slug = $1`, [PAGE])
+    const [old] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position, deleted_at) values ($1, 'kit_tool_stack', 99, now()) returning id`,
+      [page!.id],
+    )
+    const listed = (await call.trash()).body.data.items.find((item: { id: string }) => item.id === old!.id)
+    expect(listed).toMatchObject({ kind: 'section', type: 'kit_tool_stack', restorable: false })
+
+    const refused = await call.restore('section', old!.id)
+    expect(refused.status).toBe(409)
+    expect(refused.body.error.message).toMatch(/no longer a kind/)
+    expect((await sql(`select 1 from blocks where id = $1 and deleted_at is not null`, [old!.id])).length).toBe(1)
+    expect((await call.purge('section', old!.id)).status).toBe(200)
+  })
+
   it('deletes for good only what is in the trash, its text with it', async () => {
     const live = await addSection()
     expect((await call.purge('section', live)).status).toBe(404)
@@ -232,6 +249,11 @@ describe('the trash', () => {
     expect(await sql(`select 1 from blocks where id = $1`, [live])).toEqual([])
     expect(await translations(live)).toEqual([])
     expect((await call.restore('section', live)).status).toBe(404)
+    const [logged] = await sql<{ diff: { was: { type: string } } }>(
+      `select diff from audit_log where action = 'block.purge' and entity_id = $1`,
+      [live],
+    )
+    expect(logged?.diff.was.type).toBe('projects_intro')
   })
 
   it('answers 404 for a kind or an id it does not know', async () => {

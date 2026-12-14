@@ -123,7 +123,7 @@ export function usePostSaving({
     () => (post && draft ? (dirty ? [{ scope: ['post', post.id], value: draft, version: post.version }] : []) : null),
     [post, draft, dirty],
   )
-  const { adopt } = useKeptDrafts(entries, post?.id)
+  const { adopt } = useKeptDrafts(entries, post?.id, kept)
 
   const recovery = useMemo(() => {
     const newest = kept[kept.length - 1]

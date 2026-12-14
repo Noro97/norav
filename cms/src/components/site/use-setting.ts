@@ -115,7 +115,7 @@ export function useSetting<T>(key: string, { problem, onSaved }: SettingOptions<
     () => (value === null || saved === null ? null : dirty ? [{ scope, value, version }] : []),
     [value, saved, dirty, scope, version],
   )
-  const { adopt } = useKeptDrafts(entries)
+  const { adopt } = useKeptDrafts(entries, undefined, kept)
 
   const recovery = useMemo(() => {
     const newest = kept[kept.length - 1]

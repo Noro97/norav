@@ -97,7 +97,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     void refreshPlan()
   }, [refreshPlan])
 
-  const { autosave, saveEntry, checkKept, recovery } = useEntrySaving({
+  const { autosave, checkKept, recovery } = useEntrySaving({
     definition,
     locales,
     sourceLocale,
@@ -158,8 +158,8 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     updateWork,
     conflictsRef,
     load,
-    idle: autosave.idle,
-    saveEntry,
+    hold: autosave.hold,
+    saveNow: autosave.saveNow,
     title: titleOf,
     setBusy,
     setFeedback,
@@ -244,10 +244,12 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     if (!open || !draft) return
     const id = open.id
     const mine = draft
-    await autosave.idle()
     setBusy('reload')
-    const response = await apiFetch(`/api/admin/entries?collection=${definition.key}`).catch(() => null)
-    const body = response?.ok ? await response.json().catch(() => null) : null
+    // Read under the hold: another row's save can't land between this read and the merge.
+    const body = await autosave.hold(async () => {
+      const response = await apiFetch(`/api/admin/entries?collection=${definition.key}`).catch(() => null)
+      return response?.ok ? await response.json().catch(() => null) : null
+    })
     setBusy(null)
     const fresh = (body?.data?.entries as CollectionEntry[] | undefined)?.find((entry) => entry.id === id)
     if (!fresh) {

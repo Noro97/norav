@@ -5,15 +5,18 @@ import { browserStore, draftKey, removeDraft, syncDrafts, type DraftEntry, type 
 import { clockTime } from '@/lib/save-outcome'
 import { shortDate } from '@/lib/format'
 
+const NONE: readonly StoredDraft[] = []
+
 /**
  * Keeps a screen's unsaved edits in the browser while they are unsaved.
  * `entries` is what is unsaved now (memoised, so this runs on edits only);
  * null while the screen is still loading, when nothing is touched. `owner`
  * names what the screen has open, for a screen that opens one thing after
  * another (a post): what the last one left stays kept when the next opens.
- * Returns `adopt`, which makes restored drafts this screen's to tidy once saved.
+ * `offered` are the kept drafts on offer, left alone until answered. Returns
+ * `adopt`, which makes restored drafts this screen's to tidy once saved.
  */
-export function useKeptDrafts(entries: DraftEntry[] | null, owner?: string) {
+export function useKeptDrafts(entries: DraftEntry[] | null, owner?: string, offered: readonly StoredDraft[] = NONE) {
   const written = useRef<Set<string>>(new Set())
   const lastOwner = useRef(owner)
 
@@ -22,8 +25,14 @@ export function useKeptDrafts(entries: DraftEntry[] | null, owner?: string) {
       lastOwner.current = owner
       written.current = new Set()
     }
-    if (entries) written.current = syncDrafts(browserStore(), entries, written.current)
-  }, [entries, owner])
+    if (!entries) return
+    // A kept draft on offer stays as it was until the person restores or
+    // discards it, even when they type in the same part meanwhile.
+    const waiting = new Set(offered.map((draft) => draftKey(draft.scope)))
+    const own = waiting.size ? entries.filter((entry) => !waiting.has(draftKey(entry.scope))) : entries
+    const mine = waiting.size ? new Set([...written.current].filter((key) => !waiting.has(key))) : written.current
+    written.current = syncDrafts(browserStore(), own, mine)
+  }, [entries, owner, offered])
 
   const adopt = useCallback((drafts: StoredDraft[]) => {
     written.current = new Set([...written.current, ...drafts.map((draft) => draftKey(draft.scope))])

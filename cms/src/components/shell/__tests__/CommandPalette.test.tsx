@@ -138,6 +138,13 @@ describe('the shortcuts', () => {
     input.remove()
   })
 
+  it('turns the single keys off on request, and keeps ⌘K', () => {
+    expect(shortcutFor(key({ key: 'j' }), false)).toBeNull()
+    expect(shortcutFor(key({ key: 'P', shiftKey: true }), false)).toBeNull()
+    expect(shortcutFor(key({ key: '?', shiftKey: true }), false)).toBeNull()
+    expect(shortcutFor(key({ key: 'k', metaKey: true }), false)).toBe('palette')
+  })
+
   it('leaves alone a key with a modifier, a held key, or one something else already handled', () => {
     expect(shortcutFor(key({ key: 'a', altKey: true }))).toBeNull()
     expect(shortcutFor(key({ key: 's', metaKey: true }))).toBeNull()

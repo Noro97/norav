@@ -141,9 +141,8 @@ export function useEntrySaving({
       return parts.map((part) => ({ scope: ['collection', key, id, part], value: partOf(draft, part), version: draft.version }))
     })
   }, [entries, work.dirty, work.drafts, key])
-  const { adopt } = useKeptDrafts(kept)
-
   const [offered, setOffered] = useState<StoredDraft[]>([])
+  const { adopt } = useKeptDrafts(kept, undefined, offered)
 
   /** After the first read: what this device kept that the server doesn't hold. */
   const checkKept = useCallback(

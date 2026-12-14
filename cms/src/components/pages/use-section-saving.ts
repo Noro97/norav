@@ -185,9 +185,8 @@ export function useSectionSaving({
       return parts.map((part) => ({ scope: ['page', slug, id, part], value: partOf(draft, part), version: draft.version }))
     })
   }, [blocks, work.dirty, work.drafts, slug])
-  const { adopt } = useKeptDrafts(entries)
-
   const [offered, setOffered] = useState<StoredDraft[]>([])
+  const { adopt } = useKeptDrafts(entries, undefined, offered)
 
   /** After the page's first read: what this device kept that the server doesn't hold. */
   const checkKept = useCallback(

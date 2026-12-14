@@ -125,7 +125,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     onRefused,
     onSaved,
   })
-  const { autosave, saveSection, checkKept } = saving
+  const { autosave, checkKept } = saving
 
   const hasUnsaved = Object.values(dirty).some(isDirty) || Object.values(conflicts).some((c) => c.kind === 'reloaded')
   const saveBeforeLeaving = useCallback(async () => {
@@ -191,8 +191,8 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     updateWork,
     conflictsRef,
     load,
-    idle: autosave.idle,
-    saveSection,
+    hold: autosave.hold,
+    saveNow: autosave.saveNow,
     setBusy,
     setFeedback,
     restoreFocus,
@@ -282,11 +282,15 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     if (!selected || !draft) return
     const id = selected.id
     const element = document.activeElement
-    await autosave.idle()
-    const mine = workRef.current.drafts[id] ?? draft
     setBusy('reload')
-    const response = await apiFetch(`/api/admin/pages/${slug}`).catch(() => null)
-    const body = response?.ok ? await response.json().catch(() => null) : null
+    // Read under the hold: another section's save can't land between this read and the merge.
+    const { mine, body } = await autosave.hold(async () => {
+      const response = await apiFetch(`/api/admin/pages/${slug}`).catch(() => null)
+      return {
+        mine: workRef.current.drafts[id] ?? draft,
+        body: response?.ok ? await response.json().catch(() => null) : null,
+      }
+    })
     setBusy(null)
     const fresh = (body?.data?.blocks as EditorBlock[] | undefined)?.find((block) => block.id === id)
     if (!fresh) {

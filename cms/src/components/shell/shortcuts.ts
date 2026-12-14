@@ -44,24 +44,45 @@ const LETTERS: Record<string, ShortcutName> = {
   p: 'preview',
 }
 
+const SINGLE_KEYS = 'norav-cms:single-keys'
+
+/** Whether the single-key shortcuts are on: they are unless turned off on this device. */
+export function readSingleKeys(): boolean {
+  try {
+    return window.localStorage.getItem(SINGLE_KEYS) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+export function writeSingleKeys(on: boolean) {
+  try {
+    if (on) window.localStorage.removeItem(SINGLE_KEYS)
+    else window.localStorage.setItem(SINGLE_KEYS, 'off')
+  } catch {
+    // A browser that keeps nothing: the choice lasts until the page reloads.
+  }
+}
+
 /**
  * The shortcut a key press means, or null. ⌘K works anywhere outside a
- * dialog; the single letters only where a letter isn't text, so typing "a"
- * in a title never adds a section.
+ * dialog; the single keys only where a letter isn't text, so typing "a" in a
+ * title never adds a section, and only while they are on: speech input types
+ * letters too (WCAG 2.1.4).
  */
-export function shortcutFor(event: KeyboardEvent): ShortcutName | null {
+export function shortcutFor(event: KeyboardEvent, singleKeys = true): ShortcutName | null {
   if (event.defaultPrevented || event.isComposing) return null
   const key = event.key.toLowerCase()
   if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && key === 'k') return 'palette'
   if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return null
-  if (isTyping(event.target)) return null
+  if (!singleKeys || isTyping(event.target)) return null
   if (event.key === '?') return 'help'
   if (event.shiftKey) return key === 'p' ? 'publish' : null
   return LETTERS[key] ?? null
 }
 
 /** Listens for the shortcuts while `active`; a dialog on show keeps its keys to itself. */
-export function useShortcuts(onShortcut: (name: ShortcutName) => void, active: boolean) {
+export function useShortcuts(onShortcut: (name: ShortcutName) => void, active: boolean, singleKeys = true) {
   const handler = useRef(onShortcut)
   useEffect(() => {
     handler.current = onShortcut
@@ -71,12 +92,12 @@ export function useShortcuts(onShortcut: (name: ShortcutName) => void, active: b
     if (!active) return
     function onKeyDown(event: KeyboardEvent) {
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return
-      const name = shortcutFor(event)
+      const name = shortcutFor(event, singleKeys)
       if (!name) return
       event.preventDefault()
       handler.current(name)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [active])
+  }, [active, singleKeys])
 }

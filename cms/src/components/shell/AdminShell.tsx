@@ -19,7 +19,7 @@ import {
 import { PublishDialog } from './PublishDialog'
 import { CommandPalette } from './CommandPalette'
 import { ShortcutsDialog } from './ShortcutsDialog'
-import { useShortcuts, type ShortcutName } from './shortcuts'
+import { readSingleKeys, useShortcuts, writeSingleKeys, type ShortcutName } from './shortcuts'
 import { LiveStatus } from '../admin/LiveStatus'
 import { Brand } from '../ui/Brand'
 import { ConfirmProvider, useConfirm } from '../ui/confirm'
@@ -267,7 +267,14 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     },
     [openPublish, runCommand],
   )
-  useShortcuts(onShortcut, overlay === null && publishing === null)
+  // Read after mount: the server render has no storage to read.
+  const [singleKeys, setSingleKeys] = useState(true)
+  useEffect(() => setSingleKeys(readSingleKeys()), [])
+  const changeSingleKeys = useCallback((on: boolean) => {
+    writeSingleKeys(on)
+    setSingleKeys(on)
+  }, [])
+  useShortcuts(onShortcut, overlay === null && publishing === null, singleKeys)
 
   const admin = useMemo<Admin>(
     () => ({
@@ -350,7 +357,9 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
           onClose={() => setOverlay(null)}
         />
       )}
-      {overlay === 'shortcuts' && <ShortcutsDialog onClose={() => setOverlay(null)} />}
+      {overlay === 'shortcuts' && (
+        <ShortcutsDialog singleKeys={singleKeys} onSingleKeys={changeSingleKeys} onClose={() => setOverlay(null)} />
+      )}
 
       {publishing && (
         <PublishDialog

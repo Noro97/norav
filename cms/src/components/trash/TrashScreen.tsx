@@ -118,16 +118,22 @@ export function TrashScreen() {
                   </span>
                 </div>
                 <div className="trash-actions">
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    disabled={busy !== null}
-                    onClick={() => void restore(item)}
-                    aria-label={`Restore ${itemName(item)}`}
-                  >
-                    <UndoIcon />
-                    Restore
-                  </button>
+                  {item.restorable ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={busy !== null}
+                      onClick={() => void restore(item)}
+                      aria-label={`Restore ${itemName(item)}`}
+                    >
+                      <UndoIcon />
+                      Restore
+                    </button>
+                  ) : (
+                    <span className="muted" style={{ fontSize: '0.8125rem' }}>
+                      Its kind is gone from the CMS
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm btn-danger-text"

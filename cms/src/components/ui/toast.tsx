@@ -133,7 +133,7 @@ export function useMoveUndo() {
     }
   }, [toast])
 
-  return useCallback(
+  const offer = useCallback(
     <T,>(message: string, before: T, undo: (before: T) => void) => {
       const previous = run.current
       const original = (previous ? previous.before : before) as T
@@ -157,6 +157,16 @@ export function useMoveUndo() {
     },
     [toast],
   )
+
+  // After an add, a remove or a restore the order to go back to no longer
+  // names every item, so its Undo goes.
+  const clear = useCallback(() => {
+    const previous = run.current
+    run.current = null
+    if (previous) toast.dismiss(previous.id)
+  }, [toast])
+
+  return useMemo(() => ({ offer, clear }), [offer, clear])
 }
 
 export function useToast(): Toaster {

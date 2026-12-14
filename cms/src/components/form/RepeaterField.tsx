@@ -91,7 +91,7 @@ export function RepeaterField({
   const [openKey, setOpenKey] = useState<string | null>(null)
   const rowKeys = useRowKeys(rows.length)
   const toast = useToast()
-  const offerMoveUndo = useMoveUndo()
+  const { offer: offerMoveUndo } = useMoveUndo()
   // Undo acts on the list as it is when it is pressed, not as it was when it was offered.
   const latest = useRef({ rows, keys: rowKeys.keys, canAdd })
   useEffect(() => {

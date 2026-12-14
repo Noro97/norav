@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { OFFLINE, type SaveOutcome } from '@/lib/save-outcome'
 
 /** How long typing has to pause before it is saved. */
@@ -27,6 +27,14 @@ export interface Autosave {
   saveNow: () => Promise<SaveOutcome>
   /** Resolves once no save is running, for an action that must not overlap one. */
   idle: () => Promise<void>
+  /**
+   * Runs `task` once no save is running, and holds saves that would start on
+   * their own until it ends: an action that reads the server again (add,
+   * remove, reload) never reads it while a save of the same item is in
+   * flight. `saveNow` inside the task still saves. A pause that ended
+   * meanwhile saves once the task is done.
+   */
+  hold: <T>(task: () => Promise<T>) => Promise<T>
 }
 
 /**
@@ -62,6 +70,8 @@ export function useAutosave({
   const running = useRef<Promise<SaveOutcome> | null>(null)
   const queued = useRef(false)
   const mounted = useRef(true)
+  const holds = useRef(0)
+  const deferred = useRef(false)
 
   useEffect(() => {
     flushRef.current = flush
@@ -101,23 +111,31 @@ export function useAutosave({
     return task
   }, [])
 
+  // A save that starts on its own: after the pause, or a retry. It waits while held.
+  const runSoon = useCallback(() => {
+    if (holds.current > 0) {
+      deferred.current = true
+      return
+    }
+    void run()
+  }, [run])
+
   useEffect(() => {
     if (!dirty || paused) return
-    const timer = window.setTimeout(() => void run(), delay)
+    const timer = window.setTimeout(runSoon, delay)
     return () => window.clearTimeout(timer)
-  }, [dirty, paused, revision, again, delay, run])
+  }, [dirty, paused, revision, again, delay, runSoon])
 
   const offline = last.state === 'failed' && last.outcome.kind === 'offline'
   useEffect(() => {
     if (!offline || !dirty || paused) return
-    const retry = () => void run()
-    const timer = window.setInterval(retry, OFFLINE_RETRY)
-    window.addEventListener('online', retry)
+    const timer = window.setInterval(runSoon, OFFLINE_RETRY)
+    window.addEventListener('online', runSoon)
     return () => {
       window.clearInterval(timer)
-      window.removeEventListener('online', retry)
+      window.removeEventListener('online', runSoon)
     }
-  }, [offline, dirty, paused, run])
+  }, [offline, dirty, paused, runSoon])
 
   const saveNow = useCallback(async () => {
     // A save already running sent an older snapshot; this one sends what is there now.
@@ -129,7 +147,24 @@ export function useAutosave({
     while (running.current) await running.current
   }, [])
 
-  return { status: { dirty, saving, last }, saveNow, idle }
+  const hold = useCallback(async <T,>(task: () => Promise<T>): Promise<T> => {
+    holds.current += 1
+    try {
+      while (running.current) await running.current
+      return await task()
+    } finally {
+      holds.current -= 1
+      if (holds.current === 0 && deferred.current) {
+        deferred.current = false
+        if (mounted.current) setAgain((count) => count + 1)
+      }
+    }
+  }, [])
+
+  return useMemo(
+    () => ({ status: { dirty, saving, last }, saveNow, idle, hold }),
+    [dirty, saving, last, saveNow, idle, hold],
+  )
 }
 
 /** Whether the person should hear about a failure: only once something is still unsaved. */

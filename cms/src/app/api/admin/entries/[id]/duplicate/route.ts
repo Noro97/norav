@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { conflict, notFound, ok } from '@/lib/http'
+import { conflict, isUniqueViolation, notFound, ok } from '@/lib/http'
 import { duplicateEntry } from '@/lib/duplicate'
 
 export const runtime = 'nodejs'
@@ -15,7 +15,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const { id } = await context.params
   if (!z.string().uuid().safeParse(id).success) return notFound('Entry')
-  const outcome = await withTransaction((tx) => duplicateEntry(tx, id))
+  let outcome: Awaited<ReturnType<typeof duplicateEntry>>
+  try {
+    outcome = await withTransaction((tx) => duplicateEntry(tx, id))
+  } catch (error) {
+    if (isUniqueViolation(error)) return conflict('Another entry took the copy’s address just now. Try again.')
+    throw error
+  }
   if (outcome.kind === 'missing') return notFound(outcome.what)
   if (outcome.kind === 'refused') return conflict(outcome.message)
 

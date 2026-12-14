@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { conflict, notFound, ok } from '@/lib/http'
+import { conflict, isUniqueViolation, notFound, ok } from '@/lib/http'
 import { deleteForGood, isTrashKind, restoreFromTrash, type TrashKind } from '@/lib/trash'
 
 export const runtime = 'nodejs'
@@ -29,7 +29,14 @@ export async function POST(request: Request, context: Params) {
   const found = await target(context)
   if (!found) return notFound('Item in the trash')
 
-  const outcome = await withTransaction((tx) => restoreFromTrash(tx, found.kind, found.id))
+  let outcome: Awaited<ReturnType<typeof restoreFromTrash>>
+  try {
+    outcome = await withTransaction((tx) => restoreFromTrash(tx, found.kind, found.id))
+  } catch (error) {
+    // An anchor or address edited elsewhere in the same instant: the index stops it.
+    if (isUniqueViolation(error)) return conflict('Something took its anchor or address just now. Try again.')
+    throw error
+  }
   if (outcome.kind === 'missing') return notFound(`${ENTITY[found.kind].label} in the trash`)
   if (outcome.kind === 'refused') return conflict(outcome.message)
 
@@ -60,6 +67,7 @@ export async function DELETE(request: Request, context: Params) {
     entityType: ENTITY[found.kind].type,
     entityId: found.id,
     ip: clientIp(request),
+    diff: { was: gone },
   })
   return ok({ id: found.id, deleted: true })
 }

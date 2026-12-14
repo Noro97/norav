@@ -49,6 +49,9 @@ const MIN_QUERY = 2
 const MAX_QUERY = 100
 const SNIPPET_AROUND = 40
 const DEFAULT_LIMIT = 30
+// How many matches of each kind the database hands over to be ranked: enough
+// that the best ones are among them, without loading every row on a short query.
+const CANDIDATES = 200
 
 /**
  * Every piece of text a form shows, with its path, its label and its weight:
@@ -213,8 +216,9 @@ async function sectionCandidates(db: Queries, like: string, query: string): Prom
        left join block_translations t on t.block_id = b.id
       where b.deleted_at is null
       group by b.id, b.type, p.slug
-     having bool_or(t.content::text ilike $1 escape '\\') or b.type = any($2::text[])`,
-    [like, types],
+     having bool_or(t.content::text ilike $1 escape '\\') or b.type = any($2::text[])
+      limit $3`,
+    [like, types, CANDIDATES],
   )
   return rows.map((row) => {
     const definition = getBlockDefinition(row.type)
@@ -252,8 +256,9 @@ async function rowCandidates(db: Queries, like: string): Promise<Candidate[]> {
        left join entry_translations t on t.entry_id = e.id
       where e.deleted_at is null
       group by e.id, e.collection, e.slug, e.data
-     having bool_or(t.data::text ilike $1 escape '\\') or e.data::text ilike $1 escape '\\' or e.slug ilike $1 escape '\\'`,
-    [like],
+     having bool_or(t.data::text ilike $1 escape '\\') or e.data::text ilike $1 escape '\\' or e.slug ilike $1 escape '\\'
+      limit $2`,
+    [like, CANDIDATES],
   )
   return rows.flatMap((row) => {
     const definition = getCollectionDefinition(row.collection)
@@ -294,8 +299,9 @@ async function postCandidates(db: Queries, like: string): Promise<Candidate[]> {
       where p.deleted_at is null
       group by p.id, p.slug
      having bool_or(t.title ilike $1 escape '\\' or t.excerpt ilike $1 escape '\\' or t.body_html ilike $1 escape '\\'
-                    or t.seo::text ilike $1 escape '\\') or p.slug ilike $1 escape '\\'`,
-    [like],
+                    or t.seo::text ilike $1 escape '\\') or p.slug ilike $1 escape '\\'
+      limit $2`,
+    [like, CANDIDATES],
   )
   return rows.map((row) => {
     const translations = row.translations ?? {}
@@ -331,8 +337,9 @@ async function fileCandidates(db: Queries, like: string): Promise<Candidate[]> {
   const rows = await db.query<{ id: string; name: string; alt: Translations; caption: Translations }>(
     `select id, name, alt, caption from media
       where deleted_at is null and purged_at is null
-        and (name ilike $1 escape '\\' or alt::text ilike $1 escape '\\' or caption::text ilike $1 escape '\\')`,
-    [like],
+        and (name ilike $1 escape '\\' or alt::text ilike $1 escape '\\' or caption::text ilike $1 escape '\\')
+      limit $2`,
+    [like, CANDIDATES],
   )
   return rows.map((row) => {
     const leaves: Candidate['leaves'] = [{ path: 'name', label: 'Name', text: row.name, weight: WEIGHT.title }]

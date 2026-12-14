@@ -146,6 +146,25 @@ describe('PageEditor autosave', () => {
     })
   })
 
+  it('leaves a kept draft on offer as it was while the person types in the same part', async () => {
+    const key = draftKey(['page', 'home', 'b1', 'en'])
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ value: { title: 'Kept', body: '', imageAlt: '', linkLabel: '' }, version: 3, at: '2026-12-14T11:58:00' }),
+    )
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') return { body: { data: { blocks: [block('b1', 'Hello', 'Привет', 3)] } } }
+      return undefined
+    })
+
+    await user.type(titleField(), ' there')
+    expect(JSON.parse(window.localStorage.getItem(key) ?? '{}').value).toMatchObject({ title: 'Kept' })
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    // Answered: from now on this device keeps what is typed.
+    expect(JSON.parse(window.localStorage.getItem(key) ?? '{}').value).toMatchObject({ title: 'Hello there' })
+  })
+
   it('lets kept edits go on Discard, and offers nothing the server already holds', async () => {
     window.localStorage.setItem(
       draftKey(['page', 'home', 'b1', 'en']),
@@ -280,6 +299,44 @@ describe('PageEditor saving', () => {
 
     await user.click(tab(/RU/))
     expect(screen.getByText('Моё')).toBeTruthy()
+  })
+})
+
+describe('PageEditor structure', () => {
+  it('holds autosave while a copy is made, so the section saves once, and a second click makes no second copy', async () => {
+    let copied = false
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') {
+        const blocks = [block('b1', 'Hello', 'Привет', 3), ...(copied ? [block('b2', 'Hello world', 'Привет', 1)] : [])]
+        return { body: { data: { blocks } } }
+      }
+      if (call.method === 'PATCH') return savedBlock(call)
+      if (call.method === 'POST' && call.url.endsWith('/duplicate')) {
+        copied = true
+        return { body: { data: { id: 'b2' } } }
+      }
+      return undefined
+    })
+    // A slow save: it is still on its way when the pause after typing ends.
+    const answer = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      if ((init?.method ?? 'GET') === 'PATCH') await new Promise((resolve) => setTimeout(resolve, 1000))
+      return answer(input, init)
+    })
+
+    await user.type(titleField(), ' world')
+    await settle(1000)
+    const duplicate = screen.getByRole('button', { name: 'Duplicate the section' })
+    await user.click(duplicate)
+    await user.click(duplicate)
+    await settle(3000)
+
+    expect(sent('PATCH', '/api/admin/blocks/b1')).toHaveLength(1)
+    expect(sent('POST', '/duplicate')).toHaveLength(1)
+    const order = server.calls.map((call) => call.method + ' ' + call.url.replace(/^.*\/api\/admin/, ''))
+    expect(order.indexOf('PATCH /blocks/b1')).toBeLessThan(order.indexOf('POST /blocks/b1/duplicate'))
+    expect(screen.getByText(/Copied “Work intro”. The copy is below the original./)).toBeTruthy()
+    expect(screen.queryByText(/saved somewhere else|did not save/)).toBeNull()
   })
 })
 
