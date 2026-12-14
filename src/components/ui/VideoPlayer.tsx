@@ -10,6 +10,8 @@ interface VideoPlayerProps {
   alt: string
   portrait?: boolean
   autoplay?: boolean
+  /** A wide clip's shape, as its poster has it. Without one it is 16:9. */
+  aspectRatio?: string
 }
 
 /**
@@ -20,7 +22,7 @@ interface VideoPlayerProps {
  * clips nobody scrolls to downloads no video at all. Under reduced motion an
  * `autoplay` clip waits for a click like any other.
  */
-export function VideoPlayer({ src, poster, alt, portrait = false, autoplay = false }: VideoPlayerProps) {
+export function VideoPlayer({ src, poster, alt, portrait = false, autoplay = false, aspectRatio }: VideoPlayerProps) {
   const { t } = useTranslation('projects')
   const reducedMotion = useReducedMotion()
   const [frame, inView] = useInView<HTMLDivElement>()
@@ -52,6 +54,7 @@ export function VideoPlayer({ src, poster, alt, portrait = false, autoplay = fal
   return (
     <div
       ref={frame}
+      style={!portrait && aspectRatio ? { aspectRatio } : undefined}
       className={`relative overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-shade ${
         portrait ? 'mx-auto aspect-[9/16] max-h-[80vh]' : 'aspect-video w-full'
       }`}

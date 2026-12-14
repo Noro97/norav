@@ -21,8 +21,14 @@
  * fuller pages, and version 47 adds 17 sections in both languages. Russian is
  * 86.1 KB raw and 26.0 KB gzip, English 67.0 and 21.5; the limit keeps about the
  * same headroom again.
+ *
+ * Raised to 116 KB raw and 34 KB gzip on 2026-12-14 (0061): the owner asked for
+ * a fourth case study and screens for every case, in desktop and phone pairs.
+ * Russian is 105.2 KB raw and 30.3 KB gzip. The extra room is for the CRM shots
+ * and the Proof App footage still to come; past this, the pages' copy should
+ * load per page rather than all in one snapshot.
  */
-export const CONTENT_BUDGET = { raw: 92_000, gzip: 28_500 }
+export const CONTENT_BUDGET = { raw: 116_000, gzip: 34_000 }
 
 /** The share of the budget past which the publish dialog warns. */
 export const CONTENT_BUDGET_WARNING = 0.9

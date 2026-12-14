@@ -224,6 +224,22 @@ describe('CaseStudy', () => {
     expect(screen.getByRole('img', { name: 'Wide' })).not.toHaveAttribute('width')
   })
 
+  it('sets a desktop capture and its phone capture side by side from md up', () => {
+    withContent({
+      figures: [
+        { image: '/home-desktop.webp', video: '', alt: 'Home at 1440', caption: '', portrait: false, autoplay: false },
+        { image: '/home-phone.webp', video: '', alt: 'Home at 375', caption: '', portrait: true, autoplay: false },
+        { image: '/clip-poster.webp', video: '', alt: 'A walkthrough', caption: '', portrait: false, autoplay: false },
+      ],
+    })
+    render(<CaseStudy blockId="a" />)
+
+    const figureOf = (name: string) => screen.getByRole('img', { name }).closest('figure')
+    expect(figureOf('Home at 1440')).toHaveClass('md:col-span-9')
+    expect(figureOf('Home at 375')).toHaveClass('md:col-span-3')
+    expect(figureOf('A walkthrough')).toHaveClass('md:col-span-12')
+  })
+
   it('turns a figure with a video into a player, with the image as its poster', () => {
     withContent({ figures: [{ image: '/poster.png', video: '/clip.mp4', alt: 'A set of reps', caption: '', portrait: true, autoplay: false }] })
     const { container } = render(<CaseStudy blockId="a" />)

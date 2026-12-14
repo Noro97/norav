@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
 import { figureFrame } from '@/content/figure-frame'
+import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
@@ -44,11 +45,17 @@ function TextPart({ label, text }: { label: string; text: string }) {
 
 type Figure = CaseStudyStoryContent['figures'][number]
 
-// Phone footage sits three to a row from md up; a landscape capture takes the row.
-function CaseStudyFigure({ figure }: { figure: Figure }) {
+const SPAN_CLASS: Record<FigureSpan, string> = {
+  row: 'md:col-span-12',
+  'pair-wide': 'md:col-span-9',
+  'pair-narrow': 'md:col-span-3',
+  third: 'md:col-span-4',
+}
+
+function CaseStudyFigure({ figure, span }: { figure: Figure; span: FigureSpan }) {
   const frame = figureFrame(figure)
   return (
-    <figure className={`story-part ${figure.portrait ? '' : 'md:col-span-3'}`}>
+    <figure className={`story-part min-w-0 ${SPAN_CLASS[span]}`}>
       {figure.video ? (
         <VideoPlayer
           src={figure.video}
@@ -56,6 +63,7 @@ function CaseStudyFigure({ figure }: { figure: Figure }) {
           alt={figure.alt}
           portrait={figure.portrait}
           autoplay={figure.autoplay}
+          aspectRatio={frame.aspectRatio}
         />
       ) : (
         <img
@@ -124,6 +132,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   if (!written && !listed) return null
 
   const hasHeader = title || description || techStack.length > 0
+  const spans = figureSpans(figures)
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
   const Heading = first ? 'h1' : 'h2'
 
@@ -152,9 +161,9 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
         )}
 
         {figures.length > 0 && (
-          <div className="grid gap-10 md:grid-cols-3">
+          <div className="grid gap-10 md:grid-cols-12">
             {figures.map((figure, index) => (
-              <CaseStudyFigure key={index} figure={figure} />
+              <CaseStudyFigure key={index} figure={figure} span={spans[index] ?? 'row'} />
             ))}
           </div>
         )}

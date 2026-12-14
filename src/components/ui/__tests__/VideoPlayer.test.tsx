@@ -145,4 +145,11 @@ describe('VideoPlayer', () => {
     rerender(<VideoPlayer {...props} portrait />)
     expect(container.firstElementChild).toHaveClass('aspect-[9/16]')
   })
+
+  it("keeps a wide clip in its poster's shape when it knows it", () => {
+    const { container, rerender } = render(<VideoPlayer {...props} aspectRatio="auto 1440 / 900" />)
+    expect((container.firstElementChild as HTMLElement).style.aspectRatio).toBe('auto 1440 / 900')
+    rerender(<VideoPlayer {...props} portrait aspectRatio="auto 1440 / 900" />)
+    expect((container.firstElementChild as HTMLElement).style.aspectRatio).toBe('')
+  })
 })

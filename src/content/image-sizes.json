@@ -1,7 +1,47 @@
 {
+  "/assets/case-studies/norav/compare-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/norav/compare-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/norav/editor-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/norav/editor-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/norav/home-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/norav/home-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
   "/assets/case-studies/norav/validation-v1.webp": {
     "width": 1600,
     "height": 1000
+  },
+  "/assets/case-studies/nova-prism/dashboard-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/nova-prism/dashboard-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/nova-prism/landing-desktop-v2.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/nova-prism/landing-phone-v2.webp": {
+    "width": 750,
+    "height": 1624
   },
   "/assets/case-studies/nova-prism/landing-v1.webp": {
     "width": 1600,
@@ -11,8 +51,44 @@
     "width": 1600,
     "height": 901
   },
+  "/assets/case-studies/nova-prism/trading-desktop-v2.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/nova-prism/trading-phone-v2.webp": {
+    "width": 750,
+    "height": 1624
+  },
   "/assets/case-studies/nova-prism/trading-v1.webp": {
     "width": 1600,
     "height": 1000
+  },
+  "/assets/case-studies/nova-prism/walkthrough-poster-v1.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "/assets/case-studies/yerkir/estate-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/yerkir/estate-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/yerkir/home-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/yerkir/home-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/yerkir/search-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/yerkir/search-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
   }
 }
