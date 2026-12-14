@@ -21,7 +21,7 @@ import { LIVE_LCP_LIMIT_MS, liveResults } from './lighthouse-medians.mjs'
 
 const PAGES = ['https://norav.dev/', 'https://norav.dev/ru/']
 const RUNS = 5
-const LHCI = '@lhci/cli@0.16.0'
+const LHCI = '@lhci/cli@0.17.0'
 
 const seconds = (ms) => (ms === null ? 'none' : `${(ms / 1000).toFixed(2)} s`)
 const millis = (ms) => (ms === null ? 'none' : `${Math.round(ms)} ms`)
