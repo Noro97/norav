@@ -52,11 +52,11 @@ Most of the brief's code cleanup shipped: the ambient layer, three.js and fragme
 | D21 | Sessions run production themselves through the runbook: backup, rehearsal on a copy, migration, release, check. The owner keeps accounts, passwords and environment variables |
 | D22 | A session asks the owner only about copy and voice, personal facts, money and accounts, visibility, and irreversible deletion outside the plan. It decides everything else and records it in the PR. Visible content stays until its replacement is live |
 | D23 | A session with copy gets one review, on the finished pages, before it publishes. Nothing publishes without that "yes" |
-| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3, and Milestone 4's from S24. The owner talks only to the current session. Exception (owner, 2026-12-14): S33, the site's blocks, runs beside the CMS admin redesign, which owns `cms/` |
+| D24 | Sessions run one at a time, and each starts the next: S4 to S8 in Milestone 1, S13 to S23 in Milestone 3, and Milestone 4's from S24. The owner talks only to the current session. Exception (owner, 2026-12-14): S33, the site's blocks, runs beside the CMS admin redesign, which owns `cms/`. Milestone 5 runs as two parallel tracks, the editor and the library with publishing, each owning its files (owner, 2026-12-14; `cms-roadmap.md`) |
 
 ## Non-goals
 
-A blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, merging Creative-Lab's code into this repo, a 3D library on the hiring path, and AI video.
+A blog taxonomy, RSS, a pricing or services page, analytics, a newsletter, a new CMS, a new frontend framework, merging Creative-Lab's code into this repo, a 3D library on the hiring path, and AI video. In the CMS: AI assist, and more than one user, with roles or invitations (owner, 2026-12-14).
 
 ## Target structure
 
@@ -149,6 +149,24 @@ Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md
 | S31 | `prompts/S31-case-and-demo-pages.md` | The three case-study pages and the four demo pages, with blueprints that still match their widgets | S30 | Nothing |
 | S32 | `prompts/S32-sweep-close.md` | Paused, 2026-12-14: the owner turned Milestone 4 toward richer pages first. Its open items stay in the prompt | S31 | Nothing |
 | S33 | No prompt: the owner's brief of 2026-12-14 | The CMS blocks the earlier sessions deleted, rebuilt in comp B and bolder, with schemas the admin edits, placed on the pages with real content; migration, publish. Runs beside the CMS admin redesign, which owns `cms/` | S31 | One copy review |
+
+### Milestone 5
+
+Planned on 2026-12-14, after the owner liked the CMS admin's redesign (PR #214) and asked for every improvement, every unfinished piece of logic and what the best CMSes have, all of it added. `cms-roadmap.md` holds the audit, the comparison, what isn't planned and why, the file ownership and the rules. The two tracks run at the same time, and each stage starts the next one in its own track.
+
+| # | Prompt | Delivers | Starts after | Owner does |
+| --- | --- | --- | --- | --- |
+| A1 | `prompts/CMS-A1-editor-fixes.md` | The editor's broken paths fixed, in-app confirm and sign-in dialogs, accessibility, component and route tests | This plan merged | Nothing |
+| A2 | `prompts/CMS-A2-field-kinds.md` | Rich text, link, date, colour, slug, tags, reference and gallery fields with rules; the Composer block | A1 | Nothing |
+| A3 | `prompts/CMS-A3-editing-flow.md` | Autosave and recovery, drag and drop, duplicate, copy from EN, ⌘K palette and search, trash and undo | A2 | Nothing |
+| A4 | `prompts/CMS-A4-live-preview.md` | Live preview beside the form, click-to-edit, device widths; the site may be framed by the CMS | A3 | Nothing |
+| A5 | `prompts/CMS-A5-translations.md` | Translations screen, side-by-side editing, review status, posts and profile in Russian | A4 | Russian copy, if any is to publish |
+| A6 | `prompts/CMS-A6-seo-structure.md` | Search and social previews, canonical, noindex, sitemap, redirects, navigation, page duplicate, templates and trash; migration | A5 | Nothing |
+| B1 | `prompts/CMS-B1-publishing-safety.md` | Atomic publish with a lock, `withTransaction`, live-site status, drift and budget in the publish dialog, publish tests | This plan merged | Nothing |
+| B2 | `prompts/CMS-B2-media.md` | Alt, caption and source per locale, focal point, tags, search, bulk actions, media trash, usage everywhere; migration | B1 | Nothing |
+| B3 | `prompts/CMS-B3-versions-scheduling.md` | Compare and browse versions, copy into drafts, discard, per-page publish, unpublish, scheduled publishing, revisions for everything, export; migrations | B2 | Adds `CRON_SECRET`, confirms the deploy hook |
+| B4 | `prompts/CMS-B4-security-audit.md` | Two-factor sign-in, sessions, password change, write limits, the admin's CSP, audit log screen | B3 | Adds the encryption key, turns two-factor on |
+| B5 | `prompts/CMS-B5-dashboard-health.md` | The dashboard as the first screen, content health checks, budget trend | B4 | Nothing |
 
 **Milestone 4 rules.** Every Milestone 4 prompt inherits these on top of the session rules and the Milestone 3 rules.
 
