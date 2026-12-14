@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { defineCollection } from '../define-collection'
 
+export const NAV_PLACEMENTS = ['both', 'header', 'footer'] as const
+export type NavPlacement = (typeof NAV_PLACEMENTS)[number]
+
 /**
  * The menu, as content.
  *
@@ -25,16 +28,21 @@ import { defineCollection } from '../define-collection'
  * has no page for, like /lab/ (another project, behind a rewrite), loads in the
  * same tab and is written as it is in every language.
  *
- * `footerOnly` keeps an item out of the menu at the top and lists it only in
- * the footer: a page worth a link from every page that isn't worth a place in
- * a three-item menu yet. Writing, with one post, is the first.
+ * `placement` says where an item is listed: the menu at the top, the footer,
+ * or both. Footer only suits a page worth a link from every page that isn't
+ * worth a place in a three-item menu yet; Writing, with one post, was the
+ * first. Rows saved before A6 hold `footerOnly` instead, which 0063 copied into
+ * `placement` and the site still reads when `placement` is absent, so every
+ * older version draws the menu it always did.
  */
 const data = z.object({
   /** Slug of the page this points at. Empty when `external` is set. */
   page: z.string().max(120),
   /** A full URL, or a path the site's router doesn't serve, like /lab/. Takes precedence over `page` when present. */
   external: z.string().max(300),
-  /** Listed in the footer, and not in the menu at the top. Absent means both. */
+  /** Where the item is listed. Absent means where `footerOnly` puts it, else both. */
+  placement: z.enum(NAV_PLACEMENTS).optional(),
+  /** Before A6: listed in the footer, and not in the menu at the top. */
   footerOnly: z.boolean().optional(),
 })
 
@@ -50,8 +58,11 @@ export const navigationCollection = defineCollection({
   card: { href: ['external', 'page'] },
   data,
   content,
+  unedited: {
+    footerOnly: 'Where rows saved before A6 put an item; the site reads it while `placement` is absent.',
+  },
   defaults: {
-    data: { page: 'home', external: '' },
+    data: { page: 'home', external: '', placement: 'both' },
     content: { label: 'New item' },
   },
   form: [
@@ -65,7 +76,18 @@ export const navigationCollection = defineCollection({
       localized: false,
       help: 'A full URL, which opens in a new tab, or a path like /lab/ that this site has no page for. Set this and the page above is ignored.',
     },
-    { field: 'footerOnly', control: 'boolean', label: 'Footer only, not in the menu', source: 'data', localized: false },
+    {
+      field: 'placement',
+      control: 'select',
+      label: 'Listed in',
+      source: 'data',
+      localized: false,
+      options: [
+        { value: 'both', label: 'The menu at the top and the footer' },
+        { value: 'header', label: 'The menu at the top only' },
+        { value: 'footer', label: 'The footer only' },
+      ],
+    },
   ],
 })
 

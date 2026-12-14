@@ -75,6 +75,36 @@ describe('buildSitemap', () => {
   })
 })
 
+describe('buildSitemap with pages that keep themselves out', () => {
+  const xml = buildSitemap(
+    {
+      publishedAt: '2026-09-01T09:43:21.936Z',
+      pages: [
+        { slug: 'home', blocks: [{}] },
+        { slug: 'hidden', blocks: [{}], sitemap: false },
+        { slug: 'private', blocks: [{}], noindex: true },
+        { slug: 'moved', blocks: [{}], canonical: '/home' },
+        { slug: 'away', blocks: [{}], canonical: 'https://example.com/away' },
+      ],
+    },
+    SITE,
+  )
+
+  it('leaves out a page marked out of the map, one that asks search to skip it, and one counted as another address', () => {
+    for (const slug of ['hidden', 'private', 'moved', 'away']) expect(xml).not.toContain(`/${slug}<`)
+    expect(xml.match(/<url>/g)).toHaveLength(2)
+  })
+
+  it('keeps every other page', () => {
+    expect(xml).toContain(`<loc>${SITE}/</loc>`)
+  })
+
+  it('keeps a page that says `sitemap` is true or says nothing', () => {
+    const kept = buildSitemap({ pages: [{ slug: 'about', blocks: [{}], sitemap: true, noindex: false }] }, SITE)
+    expect(kept).toContain(`<loc>${SITE}/about</loc>`)
+  })
+})
+
 describe('the site’s address', () => {
   it('is the same one the app publishes', () => {
     // The bug this file exists beside was a copied origin going stale: robots

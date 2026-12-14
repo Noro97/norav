@@ -17,6 +17,12 @@ export interface PageSummary {
   menuItems: number
   /** Edited since the last publish — work that is saved but not on the site. */
   changed: boolean
+  /** The address search should count as this page's; empty for its own. */
+  canonical: string
+  /** Search engines are asked not to list it. */
+  noindex: boolean
+  /** Listed in the sitemap (when it is listed at all). */
+  inSitemap: boolean
 }
 
 /** What the app loads once, before any screen. */

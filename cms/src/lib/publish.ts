@@ -21,7 +21,9 @@ import { withFigureSizes, type PixelSize } from './figure-sizes'
 import { withMediaDetails, type FileDetails } from './media-details'
 import { resolveMediaRefs } from './media-refs'
 import { missingReferenceMessage, referenceLookup, referencePaths, resolveReferences } from './reference-fields'
+import { pagePath } from './pages'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
+import { canonicalIn, listRedirects, publishedRedirects, readAddressBook, type AddressBook } from './redirects'
 import { TRANSLATED_SETTINGS } from './translation-state'
 
 /**
@@ -76,6 +78,16 @@ export interface BuildOptions {
    * out rather than stopping the preview, since nothing publishes it.
    */
   preview?: boolean
+}
+
+interface PageRow {
+  id: string
+  slug: string
+  seo: Record<string, unknown>
+  status: string
+  canonical: string
+  noindex: boolean
+  in_sitemap: boolean
 }
 
 interface BlockRow {
@@ -143,9 +155,9 @@ export async function assemblePublication(
   options: BuildOptions = {},
 ): Promise<AssembledPublication> {
   const preview = options.preview === true
-  const pages = await db.query<{ id: string; slug: string; seo: Record<string, unknown>; status: string }>(
-    `select id, slug, seo, status from pages
-      where status = 'published' or ($1 and status = 'draft')
+  const pages = await db.query<PageRow>(
+    `select id, slug, seo, status, canonical, noindex, in_sitemap from pages
+      where deleted_at is null and (status = 'published' or ($1 and status = 'draft'))
       order by slug`,
     [preview],
   )
@@ -158,6 +170,7 @@ export async function assemblePublication(
        left join block_translations t on t.block_id = b.id
       where b.deleted_at is null
         and (b.is_visible or $1)
+        and p.deleted_at is null
         and (p.status = 'published' or ($1 and p.status = 'draft'))
       group by b.id, p.slug, b.position
       order by p.slug, b.position`,
@@ -304,6 +317,12 @@ export async function assemblePublication(
 
   const publishedAt = new Date().toISOString()
 
+  // Where each address leads. A redirect or a canonical that no longer leads
+  // anywhere is left out rather than holding the publish: the Redirects screen
+  // and the page's settings say what is wrong with it.
+  const addressBook = await readAddressBook(db)
+  const redirectRows = await listRedirects(db)
+
   const locales = {} as Record<Locale, Snapshot>
 
   // A page's search listing holds every locale at once, so it is resolved once,
@@ -379,7 +398,7 @@ export async function assemblePublication(
         pageBlocks.push(block.is_visible ? snapshotBlock : { ...snapshotBlock, preview: 'hidden' })
       }
 
-      const doc: SnapshotPage = { slug: page.slug, seo: seoOf.get(page.slug) ?? {}, blocks: pageBlocks }
+      const doc: SnapshotPage = { slug: page.slug, seo: seoOf.get(page.slug) ?? {}, blocks: pageBlocks, ...searchFields(page, addressBook, locale) }
       return draftPage ? { ...doc, preview: 'draft' } : doc
     })
 
@@ -449,6 +468,7 @@ export async function assemblePublication(
       return [post.pending ? { ...entry, preview: post.pending } : entry]
     })
 
+    const redirects = publishedRedirects(redirectRows, addressBook, locale)
     locales[locale] = {
       version: 0, // replaced with the row id once the publication is inserted
       publishedAt,
@@ -457,6 +477,7 @@ export async function assemblePublication(
       settings: locale === SOURCE_LOCALE ? settings : settingsIn(locale),
       pages: pageDocs,
       collections,
+      ...(redirects.length > 0 ? { redirects } : {}),
     }
   }
 
@@ -481,18 +502,38 @@ export function checksumOf(payload: PublicationPayload): string {
       canonical(
         LOCALES.map((locale) => {
           const snapshot = payload.locales[locale]
+          // Redirects join the hash only once there are some, so content
+          // published before they existed keeps the checksum it had.
           return snapshot
             ? {
                 locale,
                 settings: snapshot.settings,
                 pages: snapshot.pages,
                 collections: snapshot.collections,
+                ...(snapshot.redirects?.length ? { redirects: snapshot.redirects } : {}),
               }
             : null
         }),
       ),
     )
     .digest('hex')
+}
+
+/**
+ * A page's own search settings, written only where they differ from what the
+ * site does without them, so a page nobody set reads as it always has.
+ */
+function searchFields(
+  page: PageRow,
+  book: AddressBook,
+  locale: Locale,
+): Pick<SnapshotPage, 'canonical' | 'noindex' | 'sitemap'> {
+  const canonical = canonicalIn(page.canonical, pagePath(page.slug), book, locale)
+  return {
+    ...(canonical ? { canonical } : {}),
+    ...(page.noindex ? { noindex: true as const } : {}),
+    ...(page.in_sitemap ? {} : { sitemap: false as const }),
+  }
 }
 
 /**

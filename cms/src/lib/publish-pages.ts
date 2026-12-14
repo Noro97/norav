@@ -12,6 +12,7 @@ import { budgetProblems, measureContent, type ContentBudget } from './content-bu
 import { query, queryOne, withTransaction, type Queries } from './db'
 import { altWarnings, type AltWarning } from './media-alt'
 import { ROOT_SLUG } from './pages'
+import { answeredRedirects } from './redirects'
 import {
   assemblePublication,
   checksumOf,
@@ -144,7 +145,10 @@ export function swapIntoLive(
     if (posts.size > 0) {
       collections.posts = merged<SnapshotEntry>(was.collections.posts ?? [], next.collections.posts ?? [], (post) => post.id, posts)
     }
-    locales[locale] = { ...was, publishedAt, pages: pageList, collections }
+    // Redirects are the drafts', as a full publish would have them, less any
+    // that would lead to a page or post this publish leaves off the site.
+    const redirects = answeredRedirects(next, pageList, collections.posts ?? [], locale)
+    locales[locale] = { ...was, publishedAt, pages: pageList, collections, redirects: redirects.length > 0 ? redirects : undefined }
   }
 
   const payload: PublicationPayload = { locales }
@@ -262,7 +266,7 @@ async function buildOnLive(db: Queries, live: LiveDocument, selection: Selection
   )
 
   const payload = swapIntoLive(live.payload, drafts.payload, selection, new Date().toISOString())
-  const ids = await db.query<{ id: string; slug: string }>(`select id, slug from pages`)
+  const ids = await db.query<{ id: string; slug: string }>(`select id, slug from pages where deleted_at is null`)
   const whole = await checkRestorable(payload, db)
   const problems = [
     ...own,

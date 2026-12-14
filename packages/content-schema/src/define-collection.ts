@@ -31,6 +31,12 @@ export interface CollectionDefinition<
    * slug becomes that page's address.
    */
   card?: { text?: string; href?: string | readonly string[]; image?: string }
+  /**
+   * Paths of `data` the schema keeps that the form leaves out on purpose, each
+   * with the reason, as a block's `unedited`: a retired field kept so saved rows
+   * and older versions stay valid.
+   */
+  unedited?: Record<string, string>
 }
 
 export type CollectionDefinitionInput<

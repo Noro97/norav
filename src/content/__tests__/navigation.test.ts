@@ -84,7 +84,7 @@ describe('useNavigation', () => {
 
   it("loads a path this site doesn't route in the same tab, as written in either language", () => {
     // /lab/ is another project behind a rewrite, in English only.
-    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false, footerOnly: true })
+    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false, placement: 'footer' })
     expect(item('/lab/', 'ru')).toMatchObject({ href: '/lab/', external: true, newTab: false })
   })
 
@@ -92,6 +92,30 @@ describe('useNavigation', () => {
     content.locale = 'en'
     content.rows = [{ id: 'home', data: { label: 'Home', page: 'home', external: '' } }]
     expect(renderHook(() => useNavigation()).result.current[0]).toMatchObject({ href: '/', external: false, newTab: false })
+  })
+})
+
+describe('useNavigation placement', () => {
+  const placed = (data: Record<string, unknown>) => {
+    content.locale = 'en'
+    content.rows = [{ id: 'x', data: { label: 'X', page: 'home', external: '', ...data } }]
+    return renderHook(() => useNavigation()).result.current[0]?.placement
+  }
+
+  it('lists an item where its placement says', () => {
+    expect(placed({ placement: 'header' })).toBe('header')
+    expect(placed({ placement: 'footer' })).toBe('footer')
+    expect(placed({ placement: 'both' })).toBe('both')
+  })
+
+  it('reads a row saved before placement as it always was: footer only, or both', () => {
+    expect(placed({ footerOnly: true })).toBe('footer')
+    expect(placed({ footerOnly: false })).toBe('both')
+    expect(placed({})).toBe('both')
+  })
+
+  it('lets placement win over the older flag', () => {
+    expect(placed({ placement: 'header', footerOnly: true })).toBe('header')
   })
 })
 
@@ -103,7 +127,7 @@ describe('activeNavItem', () => {
     page,
     external: page === null,
     newTab: page === null,
-    footerOnly: false,
+    placement: 'both' as const,
   })
   const items = [
     item('home', 'home'),

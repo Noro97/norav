@@ -24,7 +24,7 @@ function mismatches(form: FormField[], schemas: Record<string, z.ZodType>, unedi
   }
   for (const [source, root] of Object.entries(schemas)) {
     for (const leaf of schemaLeafPaths(root)) {
-      if (leaf === '' || (source === 'content' && leaf in unedited)) continue
+      if (leaf === '' || ((source === 'content' || source === 'data') && leaf in unedited)) continue
       const covered = paths.some(
         (each) => each.source === source && (each.path === leaf || (each.subtree && leaf.startsWith(`${each.path}.`))),
       )
@@ -44,7 +44,9 @@ describe('every form matches its schema, both ways', () => {
   }
   for (const [key, definition] of Object.entries(COLLECTION_REGISTRY)) {
     it(`collection ${key}`, () => {
-      expect(mismatches(definition.form, { content: definition.content, data: definition.data })).toEqual([])
+      const unedited = 'unedited' in definition ? definition.unedited : undefined
+      expect(mismatches(definition.form, { content: definition.content, data: definition.data }, unedited)).toEqual([])
+      for (const reason of Object.values(unedited ?? {})) expect(reason.length).toBeGreaterThan(10)
     })
   }
 

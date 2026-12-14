@@ -242,6 +242,60 @@ export function writeCovers(dist, routes) {
   }
 }
 
+const SITE = 'https://norav.dev'
+
+/** Where a redirect may lead: a path on this site, or an https address. Never `//host`, which is another host. */
+const REDIRECT_TARGET = /^(?:\/(?![\s/\\])|https:\/\/[^\s\\]+$)/
+
+/**
+ * The page at an address that has moved: a document of its own, not the app. It names the
+ * new address for a crawler (canonical, noindex) and takes a browser there at once. Its only
+ * words are the address it leads to.
+ */
+export function redirectStub({ to, locale = 'en' }) {
+  if (!REDIRECT_TARGET.test(to)) throw new Error(`${to} is not a place to send a reader`)
+  const target = escapeAttribute(to)
+  const canonical = escapeAttribute(to.startsWith('/') ? `${SITE}${to}` : to)
+  const script = JSON.stringify(to).replace(/</g, '\\u003c')
+  return [
+    '<!doctype html>',
+    `<html lang="${escapeAttribute(locale)}">`,
+    '<head>',
+    '<meta charset="utf-8">',
+    `<link rel="canonical" href="${canonical}">`,
+    '<meta name="robots" content="noindex">',
+    `<meta http-equiv="refresh" content="0; url=${target}">`,
+    `<script>location.replace(${script})</script>`,
+    '</head>',
+    `<body><a href="${target}">${escapeAttribute(to)}</a></body>`,
+    '</html>',
+    '',
+  ].join('\n')
+}
+
+/**
+ * Writes a stub at each redirect's old address, and returns how many it wrote. It never replaces
+ * a file that is already there (a page), and never writes outside the build. One it can't write
+ * is reported and left out: a redirect must never cost a deploy.
+ */
+export function writeRedirects(dist, redirects) {
+  const root = resolve(dist)
+  let written = 0
+  for (const redirect of redirects) {
+    try {
+      const file = fileFor(root, redirect.from)
+      if (!file.startsWith(root + sep)) throw new Error(`${redirect.from} is outside the build`)
+      const html = redirectStub(redirect)
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, html, { flag: 'wx' })
+      written += 1
+    } catch (error) {
+      console.error(`[prerender] ${redirect.from} has no redirect: ${reason(error)}`)
+    }
+  }
+  return written
+}
+
 function withoutCard(route) {
   return route.card ? { ...route, image: undefined, imageAlt: undefined, card: undefined } : route
 }
@@ -291,7 +345,7 @@ async function main() {
   // every address working if the rest of this script doesn't get to run.
   copyFileSync(shellPath, join(dist, '404.html'))
 
-  const { routes, renderRoute, themeTokens, profileName, NOT_FOUND_PATH } = await import(
+  const { routes, redirects, renderRoute, themeTokens, profileName, NOT_FOUND_PATH } = await import(
     /* @vite-ignore */ pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')).href
   )
   const theme = themeTokens()
@@ -318,6 +372,13 @@ async function main() {
   writeFileSync(join(dist, '404.html'), fillShell(shell, { path: NOT_FOUND_PATH, body, theme, noindex: true, styles }))
   const cards = pages.filter((route) => route.card).length
   console.log(`[prerender] ${pages.length - failed.length} of ${pages.length} routes, ${cards} share cards, and 404.html`)
+
+  try {
+    const stubs = writeRedirects(dist, redirects())
+    if (stubs > 0) console.log(`[prerender] ${stubs} redirects`)
+  } catch (error) {
+    console.error(`[prerender] no redirects: ${reason(error)}`)
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

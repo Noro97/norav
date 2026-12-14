@@ -83,23 +83,28 @@ describe('pages', () => {
     expect(taken.status).toBe(409)
   })
 
-  it('will not delete a page that holds sections, or one the menu links to unless told to unlink', async () => {
-    await sql(`insert into pages (slug) values ('a1-held'), ('a1-linked')`)
+  it('moves a page to the trash with its sections, and keeps the menu items that link to it', async () => {
+    await sql(`insert into pages (slug) values ('a1-held')`)
     await read(await addBlock(adminRequest('/api/admin/blocks', 'POST', { pageSlug: 'a1-held', type: 'metrics' })))
-    await menuItem('a1-linked', 'a1-linked-link')
+    await menuItem('a1-held', 'a1-held-link')
 
-    const held = await page.DELETE(adminRequest('/api/admin/pages/a1-held', 'DELETE'), slugParams('a1-held'))
-    expect(held.status).toBe(409)
+    const trashed = await read(await page.DELETE(adminRequest('/api/admin/pages/a1-held', 'DELETE'), slugParams('a1-held')))
+    expect(trashed.status).toBe(200)
+    expect(trashed.body.data).toMatchObject({ trashed: 'a1-held', sections: 1 })
+    expect(await sql(`select 1 from pages where slug = 'a1-held' and deleted_at is not null`)).toHaveLength(1)
+    expect(await sql(`select 1 from entries where slug = 'a1-held-link' and deleted_at is null`)).toHaveLength(1)
 
-    const linked = await page.DELETE(adminRequest('/api/admin/pages/a1-linked', 'DELETE'), slugParams('a1-linked'))
-    expect(linked.status).toBe(409)
+    const listed = await read(await pages.GET(adminRequest('/api/admin/pages')))
+    expect(listed.body.data.pages.map((row: { slug: string }) => row.slug)).not.toContain('a1-held')
+    const opened = await page.GET(adminRequest('/api/admin/pages/a1-held'), slugParams('a1-held'))
+    expect(opened.status).toBe(404)
+  })
 
-    const unlinked = await read(
-      await page.DELETE(adminRequest('/api/admin/pages/a1-linked?unlink=1', 'DELETE'), slugParams('a1-linked')),
-    )
-    expect(unlinked.body.data).toEqual({ deleted: 'a1-linked', unlinked: 1 })
-    expect(await sql(`select 1 from pages where slug = 'a1-linked'`)).toHaveLength(0)
-    expect(await sql(`select 1 from entries where slug = 'a1-linked-link' and deleted_at is null`)).toHaveLength(0)
+  it('keeps the front page and the footer’s page out of the trash', async () => {
+    for (const slug of ['home', 'site']) {
+      const refused = await page.DELETE(adminRequest(`/api/admin/pages/${slug}`, 'DELETE'), slugParams(slug))
+      expect(refused.status).toBe(422)
+    }
   })
 })
 

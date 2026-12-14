@@ -16,7 +16,7 @@ export declare function localesOnDisk(dir: string): string[]
 
 export interface SitemapSnapshot {
   publishedAt?: string
-  pages?: { slug: string; blocks?: unknown[] }[]
+  pages?: { slug: string; blocks?: unknown[]; canonical?: string; noindex?: boolean; sitemap?: boolean }[]
   collections?: { posts?: { slug: string; data?: { publishedAt?: string } }[] }
 }
 

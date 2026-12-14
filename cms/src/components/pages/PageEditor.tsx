@@ -42,8 +42,8 @@ import type { ConflictLine } from '../form/ConflictPanel'
 import { PageTree } from './PageTree'
 import { PANEL_ID, SectionEditor } from './SectionEditor'
 import { AddSectionDialog } from './AddSectionDialog'
-import { NewPageDialog } from './NewPageDialog'
-import { PageSettingsDialog } from './PageSettingsDialog'
+import { NewPageDialog, type NewPageInput } from './NewPageDialog'
+import { PageSettingsDialog, type SectionWords } from './PageSettingsDialog'
 import { BlockHistoryDialog } from './BlockHistoryDialog'
 import { useSectionSaving, type Conflict, type Refusal } from './use-section-saving'
 import { usePageStructure, type Busy } from './use-page-structure'
@@ -54,7 +54,7 @@ import { PreviewToggle } from '../preview/PreviewSplit'
 import { closePreview, SIDE_BY_SIDE, togglePreview } from '../preview/preview-settings'
 
 export type Pane = 'list' | 'editor'
-type Open = 'add' | 'settings' | 'history' | 'new-page' | null
+type Open = 'add' | 'settings' | 'history' | 'new-page' | 'duplicate' | null
 
 /** What a click in the preview focuses: the open section's first field. */
 const FIRST_FIELD =
@@ -369,13 +369,16 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     setConflicts((current) => withoutKey(current, selectedId))
   }
 
-  async function createPage(next: string): Promise<string | null> {
-    const { response, body } = await send(() => apiFetch('/api/admin/pages', jsonInit('POST', { slug: next })))
-    if (!response?.ok) return body?.error?.message ?? 'That did not work.'
+  async function createPage(input: NewPageInput): Promise<string | null> {
+    const { response, body } = await send(() => apiFetch('/api/admin/pages', jsonInit('POST', input)))
+    if (!response?.ok) {
+      const fields: { message: string }[] = body?.error?.fields ?? []
+      return fields.length > 0 ? fields.map((field) => field.message).join(' ') : (body?.error?.message ?? 'That did not work.')
+    }
     await reloadPages()
     void refreshPlan()
     setOpen(null)
-    go({ kind: 'page', slug: next })
+    go({ kind: 'page', slug: input.slug })
     return null
   }
 
@@ -649,10 +652,18 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
         />
       )}
       {open === 'new-page' && <NewPageDialog onCreate={createPage} onClose={() => setOpen(null)} />}
+      {open === 'duplicate' && page && (
+        <NewPageDialog duplicateOf={page.slug} onCreate={createPage} onClose={() => setOpen(null)} />
+      )}
       {open === 'settings' && page && (
         <PageSettingsDialog
           page={page}
+          firstSection={firstSectionWords(blocks)}
           initialLocale={settingsLocale}
+          onDuplicate={() => {
+            setOpen('duplicate')
+            setSettingsLocale(undefined)
+          }}
           onClose={() => {
             setOpen(null)
             setSettingsLocale(undefined)
@@ -689,5 +700,24 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
         />
       )}
     </div>
+  )
+}
+
+/**
+ * What the page's first section says, per language: the site's listing falls
+ * back to it when the page's own title or description is empty. Only a shown
+ * section counts, as only a shown one is published.
+ */
+function firstSectionWords(blocks: EditorBlock[] | null): SectionWords {
+  const first = blocks?.find((block) => block.is_visible)
+  if (!first) return {}
+  return Object.fromEntries(
+    Object.entries(first.translations).map(([locale, { content }]) => [
+      locale,
+      {
+        title: typeof content.title === 'string' ? content.title : undefined,
+        description: typeof content.description === 'string' ? content.description : undefined,
+      },
+    ]),
   )
 }

@@ -15,6 +15,7 @@
 @import "./styles/account.css";
 @import "./styles/preview.css";
 @import "./styles/translations.css";
+@import "./styles/structure.css";
 
 /* TinyMCE's copy is a runtime asset, not source. */
 @source not "../../public";

@@ -1,13 +1,21 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { rendersHere } from '@/content/address'
 import { useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
 import { HOME_SLUG, hrefFor, NOT_FOUND_PATH } from '@/content/routing'
+import { redirectFor } from '@/content/redirect'
 import { nearestPage, siteMap, type MapNode } from '@/content/site-map'
 import '@/styles/site-map.css'
 
 /**
- * An address the CMS has not published.
+ * An address the CMS has not published, or one it has sent somewhere else.
+ *
+ * A redirect (the CMS's, in the snapshot) draws nothing and moves the reader on: through
+ * the router when this app draws the target, else by loading it. The build writes a stub
+ * for the address, so this is the way a reader gets there from inside the app, or after a
+ * redirect published since the build.
  *
  * It sits inside the same shell as every page — the header — because the site
  * is still there; it is this one address that is not. A bare page would
@@ -24,6 +32,14 @@ export function NotFound() {
   const { locale, snapshot, isPreview } = useContent()
   const { pathname } = useLocation()
   const menu = useNavigation().flatMap((item) => (item.page ? [item.page] : []))
+  const navigate = useNavigate()
+  const to = redirectFor(snapshot.redirects, pathname)
+  useEffect(() => {
+    if (!to) return
+    if (to.startsWith('/') && rendersHere(to, snapshot, locale, isPreview)) navigate(to, { replace: true })
+    else window.location.replace(to)
+  }, [to, snapshot, locale, isPreview, navigate])
+  if (to) return null
   const root = siteMap(snapshot, locale, menu, isPreview)
   const asked = pathname === NOT_FOUND_PATH ? undefined : pathname
   const nearest = root && asked ? nearestPage(root, asked).slug : undefined

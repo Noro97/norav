@@ -28,6 +28,15 @@ export interface FilledRoute {
 export type CardRoute = Omit<FilledRoute, 'body'>
 
 export declare function fillShell(shell: string, route: FilledRoute): string
+export interface RedirectStub {
+  from?: string
+  to: string
+  permanent?: boolean
+  locale?: string
+}
+
+export declare function redirectStub(redirect: RedirectStub): string
+export declare function writeRedirects(dist: string, redirects: (RedirectStub & { from: string })[]): number
 export declare function fileFor(dist: string, path: string): string
 export declare function chunkStylesheets(dist: string, chunk: string): string[]
 export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined

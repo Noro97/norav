@@ -20,7 +20,7 @@ export interface DraftsExport {
 
 export async function exportDrafts(now: Date = new Date()): Promise<DraftsExport> {
   const [pages, blocks, entries, posts, settings, media] = await Promise.all([
-    query(`select id, slug, status, seo, created_at, updated_at from pages order by slug`),
+    query(`select id, slug, status, seo, canonical, noindex, in_sitemap, deleted_at, created_at, updated_at from pages order by slug`),
     query(
       `select b.id, p.slug as page, b.type, b.position::float8 as position, b.anchor_id, b.is_visible, b.settings,
               b.deleted_at, b.updated_at,

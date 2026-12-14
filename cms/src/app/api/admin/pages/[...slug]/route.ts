@@ -3,9 +3,11 @@ import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
 import { query, queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
-import { conflict, fail, invalid, notFound, ok } from '@/lib/http'
-import { ROOT_SLUG, SLUG } from '@/lib/pages'
+import { conflict, fail, invalid, isUniqueViolation, notFound, ok } from '@/lib/http'
+import { pagePath, ROOT_SLUG, SLUG } from '@/lib/pages'
 import { mediaRefId } from '@/lib/media-refs'
+import { addressTaken, trashPage } from '@/lib/page-copy'
+import { canonicalProblem, readAddressBook, tidyAddress } from '@/lib/redirects'
 import { keepRevision } from '@/lib/revisions'
 import { copyChanged } from '@/lib/translation-state'
 import { reviewStatuses, sourceChanged, translationSaved } from '@/lib/translation-review'
@@ -25,17 +27,16 @@ interface BlockRow {
   translations: Record<string, { content: Record<string, unknown>; status: string }>
 }
 
-/** The editor's read model: a page with its blocks and every translation. */
+const PAGE_COLUMNS = `id, slug, status, seo, canonical, noindex, in_sitemap as "inSitemap"`
+
+/** The editor's read model: a page with its blocks and every translation. A page in the trash isn't there. */
 export async function GET(request: Request, context: { params: Promise<{ slug: string[] }> }) {
   const auth = await requireUser(request)
   if ('response' in auth) return auth.response
 
   const { slug } = await context.params
   const path = slug.join('/')
-  const page = await queryOne<{ id: string; slug: string; status: string; seo: unknown }>(
-    `select id, slug, status, seo from pages where slug = $1`,
-    [path],
-  )
+  const page = await queryOne<PageRow>(`select ${PAGE_COLUMNS} from pages where slug = $1 and deleted_at is null`, [path])
   if (!page) return notFound('Page')
 
   const blocks = await query<BlockRow>(
@@ -96,10 +97,21 @@ const patchSchema = z
     seo: seoSchema.optional(),
     /** Languages whose listing holds words copied from the source, not translated yet. */
     seoCopied: z.array(z.enum(LOCALES)).max(LOCALES.length).optional(),
+    /** The address search should count as this page's: a page or post of the site, or https. Empty for its own. */
+    canonical: z.string().trim().max(300).optional(),
+    noindex: z.boolean().optional(),
+    inSitemap: z.boolean().optional(),
+    /** With a new slug: a permanent redirect from the old address to the new one. */
+    redirectOld: z.boolean().optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Nothing to change')
 
-/** Renames a page, changes what it publishes as, or edits its search listing. */
+/**
+ * Renames a page, changes what it publishes as, edits its search listing or
+ * how search treats it. A rename moves what points at the old address: menu
+ * items, redirects and other pages' canonicals, and with `redirectOld` sends
+ * the old address on to the new one.
+ */
 export async function PATCH(request: Request, context: { params: Promise<{ slug: string[] }> }) {
   const auth = await requireUser(request)
   if ('response' in auth) return auth.response
@@ -112,10 +124,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
   }
   const body = parsed.data
 
-  const page = await queryOne<{ id: string; slug: string; status: string; seo: unknown }>(
-    `select id, slug, status, seo from pages where slug = $1`,
-    [path],
-  )
+  const page = await queryOne<PageRow>(`select ${PAGE_COLUMNS} from pages where slug = $1 and deleted_at is null`, [path])
   if (!page) return notFound('Page')
 
   for (const [locale, listing] of Object.entries(body.seo ?? {})) {
@@ -139,47 +148,66 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
     })
   }
 
-  if (body.slug && body.slug !== path) {
-    const taken = await queryOne<{ id: string }>(`select id from pages where slug = $1`, [body.slug])
-    if (taken) return conflict(`A page at "${body.slug}" already exists.`)
+  const renamed = body.slug && body.slug !== path ? body.slug : null
+  if (renamed) {
+    const taken = await addressTaken({ query, queryOne }, renamed)
+    if (taken) return conflict(taken)
   }
 
-  // One statement for the rename and the menu, because those two writes are
-  // one change: the menu names pages by slug, so a rename whose repoint does
-  // not land leaves the menu pointing at a page that no longer answers. The
-  // revision and the listing's translations land in the same transaction.
+  // Its own address, before or after a rename, is no override: stored as none.
+  let canonical: string | undefined
+  if (body.canonical !== undefined) {
+    const tidy = tidyAddress(body.canonical)
+    const own = pagePath(renamed ?? path)
+    canonical = tidy === own || tidy === pagePath(path) ? '' : tidy
+    const problem = canonicalProblem(canonical, await readAddressBook({ query, queryOne }))
+    if (problem) return invalid([{ path: 'canonical', message: problem }])
+  }
+
+  // One transaction for the rename and everything that names the page by its
+  // address: a rename whose repoint does not land leaves the menu, a redirect
+  // or a canonical pointing at a page that no longer answers. The revision and
+  // the listing's translations land in the same transaction.
   const updated = await withTransaction(async (tx) => {
-    const locked = await tx.queryOne<PageRow>(`select id, slug, status, seo from pages where id = $1 for update`, [page.id])
+    const locked = await tx.queryOne<PageRow>(
+      `select ${PAGE_COLUMNS} from pages where id = $1 and deleted_at is null for update`,
+      [page.id],
+    )
     if (!locked) return undefined
     const row = await tx.queryOne<PageRow>(
-      `with renamed as (
-       update pages
-          set slug   = coalesce($2, slug),
-              status = coalesce($3, status),
+      `update pages
+          set slug       = coalesce($2, slug),
+              status     = coalesce($3, status),
               -- Merged, not replaced: a request carrying one locale must not
               -- drop the other. Shallow, so { en: {...} } does replace all of
               -- en — which is what the editor sends, a whole locale at a time.
-              seo    = case when $4::jsonb is null then seo else seo || $4::jsonb end
+              seo        = case when $4::jsonb is null then seo else seo || $4::jsonb end,
+              canonical  = coalesce($5, canonical),
+              noindex    = coalesce($6, noindex),
+              in_sitemap = coalesce($7, in_sitemap)
         where id = $1
-        returning id, slug, status, seo
-     ), repointed as (
-       update entries
-          set data = jsonb_set(data, '{page}', to_jsonb($2::text))
-        where $2::text is not null
-          and collection = 'navigation'
-          and data ->> 'page' = $5
-          and deleted_at is null
-        returning 1
-     )
-     select id, slug, status, seo from renamed`,
-      [locked.id, body.slug ?? null, body.status ?? null, body.seo ? JSON.stringify(body.seo) : null, locked.slug],
+        returning ${PAGE_COLUMNS}`,
+      [
+        locked.id,
+        renamed,
+        body.status ?? null,
+        body.seo ? JSON.stringify(body.seo) : null,
+        canonical ?? null,
+        body.noindex ?? null,
+        body.inSitemap ?? null,
+      ],
     )
     if (!row) return undefined
-    const state = (page: PageRow) => ({ slug: page.slug, status: page.status, seo: page.seo })
-    await keepRevision(tx, { type: 'page', id: locked.id }, { before: state(locked), after: state(row), authorId: auth.user.id })
+    if (renamed) await repoint(tx, locked, renamed, body.redirectOld === true)
+    await keepRevision(tx, { type: 'page', id: locked.id }, { before: revisionOf(locked), after: revisionOf(row), authorId: auth.user.id })
     if (body.seo) await listingSaved(tx, locked.id, locked.seo, row.seo, body.seoCopied ?? [], auth.user.id)
     return row
+  }).catch((error: unknown) => {
+    // Another rename or a new page took the address between the check above and this write.
+    if (isUniqueViolation(error) && renamed) return 'taken' as const
+    throw error
   })
+  if (updated === 'taken') return conflict(`A page at "${renamed}" already exists.`)
 
   await audit({
     actorId: auth.user.id,
@@ -200,6 +228,47 @@ interface PageRow {
   slug: string
   status: string
   seo: unknown
+  canonical: string
+  noindex: boolean
+  inSitemap: boolean
+}
+
+/** What a page revision keeps: everything Page settings edits. */
+function revisionOf(page: PageRow) {
+  const { slug, status, seo, canonical, noindex, inSitemap } = page
+  return { slug, status, seo, canonical, noindex, inSitemap }
+}
+
+/**
+ * Points everything that named the old address at the new one: menu items
+ * (by slug), redirects and canonicals (by path). With `redirect`, the old
+ * address of a published page sends its readers on, as a permanent redirect,
+ * since someone may have it in a bookmark or a search result.
+ *
+ * Under the redirects' lock, as the Redirects screen's writes are. A redirect
+ * from the new address goes: the page answers there now, and pointing it at
+ * the old address would leave a loop once the old one leads back here. One an
+ * editor already made from the old address is left as it is.
+ */
+async function repoint(tx: Queries, before: PageRow, slug: string, redirect: boolean) {
+  const from = pagePath(before.slug)
+  const to = pagePath(slug)
+  await tx.query(`select pg_advisory_xact_lock(hashtext('redirects'))`)
+  await tx.query(
+    `update entries set data = jsonb_set(data, '{page}', to_jsonb($2::text))
+      where collection = 'navigation' and data ->> 'page' = $1 and deleted_at is null`,
+    [before.slug, slug],
+  )
+  await tx.query(`delete from redirects where from_path = $1`, [to])
+  await tx.query(`update redirects set to_path = $2 where to_path = $1`, [from, to])
+  await tx.query(`update pages set canonical = $2 where canonical = $1`, [from, to])
+  if (redirect && before.status === 'published') {
+    await tx.query(
+      `insert into redirects (from_path, to_path, permanent, note) values ($1, $2, true, $3)
+       on conflict (from_path) do nothing`,
+      [from, to, `The page moved to ${to}.`],
+    )
+  }
 }
 
 /**
@@ -233,9 +302,9 @@ async function listingSaved(
 }
 
 /**
- * Removes a page. Its blocks must be moved or deleted first. Menu items that
- * point at it block the delete too, unless `?unlink=1` says to take them out
- * of the menu in the same change.
+ * Moves a page to the Trash with its sections, which come back with it. The
+ * home page stays. Deleting for good happens in the Trash, past the guards a
+ * delete always had.
  */
 export async function DELETE(request: Request, context: { params: Promise<{ slug: string[] }> }) {
   const auth = await requireUser(request)
@@ -243,76 +312,18 @@ export async function DELETE(request: Request, context: { params: Promise<{ slug
 
   const { slug } = await context.params
   const path = slug.join('/')
-  if (path === ROOT_SLUG) {
-    return fail(422, {
-      code: 'root_page',
-      message: `"${ROOT_SLUG}" is the address of the site itself and cannot be deleted.`,
-    })
-  }
-
-  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1`, [path])
-  if (!page) return notFound('Page')
-
-  // blocks cascade on delete, and a block carries its translations and its
-  // revisions with it. Refusing here rather than cascading means losing a page
-  // of work takes two deliberate steps instead of one click.
-  const held = await queryOne<{ count: number }>(
-    `select count(*)::int as count from blocks where page_id = $1 and deleted_at is null`,
-    [page.id],
-  )
-  if (held && held.count > 0) {
-    return conflict(
-      `"${path}" still holds ${held.count} section${held.count === 1 ? '' : 's'}. Move or delete them first.`,
-    )
-  }
-
-  // The same reasoning one guard up, for the other thing that points at a page.
-  // The site drops a menu item whose page is gone, so nothing breaks for a
-  // reader — but the item stays in the collection as invisible dead data, and
-  // the person deleting the page is the only one in a position to decide.
-  // `?unlink=1` is that decision made: the dialog has already said which menu
-  // items point here, and asked.
-  const unlink = new URL(request.url).searchParams.get('unlink') === '1'
-  const linked = await queryOne<{ count: number }>(
-    `select count(*)::int as count from entries
-      where collection = 'navigation' and data ->> 'page' = $1 and deleted_at is null`,
-    [path],
-  )
-  if (!unlink && linked && linked.count > 0) {
-    return conflict(
-      `${linked.count} menu item${linked.count === 1 ? '' : 's'} point${linked.count === 1 ? 's' : ''} at "${path}". Change or remove them first.`,
-    )
-  }
-
-  // One statement, for the same reason a rename is: a page deleted without its
-  // menu items going too is the dead data the guard above exists to prevent.
-  const removed = await queryOne<{ unlinked: number }>(
-    `with unlinked as (
-       update entries set deleted_at = now()
-        where $2::boolean
-          and collection = 'navigation' and data ->> 'page' = $3 and deleted_at is null
-        returning 1
-     ), reviews as (
-       -- Reviews name the page's listing and its sections by id, with no key to cascade on.
-       delete from translation_reviews
-        where (unit_type = 'seo' and unit_id = $1::uuid::text)
-           or (unit_type = 'block' and unit_id in (select id::text from blocks where page_id = $1::uuid))
-       returning 1
-     ), removed as (
-       delete from pages where id = $1 returning 1
-     )
-     select (select count(*) from unlinked)::int as unlinked`,
-    [page.id, unlink, path],
-  )
+  const outcome = await withTransaction((tx) => trashPage(tx, path))
+  if (outcome.kind === 'missing') return notFound('Page')
+  if (outcome.kind === 'refused') return fail(422, { code: 'root_page', message: outcome.message })
 
   await audit({
     actorId: auth.user.id,
-    action: 'page.delete',
+    action: 'page.trash',
     entityType: 'page',
-    entityId: page.id,
+    entityId: outcome.id,
     ip: clientIp(request),
-    diff: { slug: path, unlinked: removed?.unlinked ?? 0 },
+    diff: { slug: path, sections: outcome.sections },
   })
 
-  return ok({ deleted: path, unlinked: removed?.unlinked ?? 0 })
+  return ok({ trashed: path, id: outcome.id, sections: outcome.sections })
 }

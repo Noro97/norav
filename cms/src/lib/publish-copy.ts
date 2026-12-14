@@ -256,19 +256,31 @@ async function copyPage(ctx: Context, slug: string): Promise<void> {
   if (!page) return
   const where = pageLabel(slug)
   const seo = draftSeo(page.seo, ctx.index)
-  const row = await ctx.tx.queryOne<{ id: string; status: string; seo: Record<string, unknown> }>(
-    `select id, status, seo from pages where slug = $1`,
-    [slug],
-  )
+  // The English copy names a page's canonical as the CMS stores it: unprefixed.
+  const search = { canonical: page.canonical ?? '', noindex: page.noindex === true, inSitemap: page.sitemap !== false }
+  const row = await ctx.tx.queryOne<{
+    id: string
+    status: string
+    seo: Record<string, unknown>
+    canonical: string
+    noindex: boolean
+    inSitemap: boolean
+  }>(`select id, status, seo, canonical, noindex, in_sitemap as "inSitemap" from pages where slug = $1`, [slug])
   let pageId: string
   if (row) {
     pageId = row.id
-    await keep(ctx, { type: 'page', id: row.id }, { slug, status: row.status, seo: row.seo }, { slug, status: 'published', seo })
-    await ctx.tx.query(`update pages set status = 'published', seo = $2 where id = $1`, [row.id, JSON.stringify(seo)])
+    const before = { status: row.status, seo: row.seo, canonical: row.canonical, noindex: row.noindex, inSitemap: row.inSitemap }
+    await keep(ctx, { type: 'page', id: row.id }, { slug, ...before }, { slug, status: 'published', seo, ...search })
+    // A page in the trash comes out of it: the copy says it is on the site.
+    await ctx.tx.query(
+      `update pages set status = 'published', seo = $2, canonical = $3, noindex = $4, in_sitemap = $5, deleted_at = null
+        where id = $1`,
+      [row.id, JSON.stringify(seo), search.canonical, search.noindex, search.inSitemap],
+    )
   } else {
     const created = await ctx.tx.queryOne<{ id: string }>(
-      `insert into pages (slug, status, seo) values ($1, 'published', $2) returning id`,
-      [slug, JSON.stringify(seo)],
+      `insert into pages (slug, status, seo, canonical, noindex, in_sitemap) values ($1, 'published', $2, $3, $4, $5) returning id`,
+      [slug, JSON.stringify(seo), search.canonical, search.noindex, search.inSitemap],
     )
     pageId = created!.id
   }
@@ -307,7 +319,7 @@ async function copySection(ctx: Context, blockId: string): Promise<void> {
   // A section stays where it is now; one in the trash goes back where it was.
   let pageId = existing?.page_id
   if (!pageId) {
-    const page = await ctx.tx.queryOne<{ id: string }>(`select id from pages where slug = $1`, [found.page.slug])
+    const page = await ctx.tx.queryOne<{ id: string }>(`select id from pages where slug = $1 and deleted_at is null`, [found.page.slug])
     if (!page) {
       ctx.report.skipped.push(`The ${found.block.type} section: the page it was on, ${where}, no longer exists.`)
       return
@@ -394,7 +406,7 @@ async function writeBlock(
 
 async function draftPagesNotIn(ctx: Context): Promise<void> {
   const rows = await ctx.tx.query<{ id: string; slug: string; status: string; seo: unknown }>(
-    `select id, slug, status, seo from pages where status = 'published' and not (slug = any($1::text[]))`,
+    `select id, slug, status, seo from pages where status = 'published' and deleted_at is null and not (slug = any($1::text[]))`,
     [ctx.docs.en.pages.map((page) => page.slug)],
   )
   for (const row of rows) {

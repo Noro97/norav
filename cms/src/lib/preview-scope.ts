@@ -51,7 +51,7 @@ export async function collectionPage(key: string): Promise<PanelPlace> {
   if (types.length === 0) return { slug: ROOT_SLUG, block: null }
   const row = await queryOne<{ slug: string; block: string }>(
     `select p.slug, b.id as block from blocks b join pages p on p.id = b.page_id
-      where b.deleted_at is null and b.type = any($1::text[]) and p.status <> 'archived'
+      where b.deleted_at is null and b.type = any($1::text[]) and p.status <> 'archived' and p.deleted_at is null
       order by p.slug in ($2, $3), p.status <> 'published', p.slug, b.position
       limit 1`,
     [types, ROOT_SLUG, SITE_SLUG],

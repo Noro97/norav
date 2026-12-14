@@ -14,6 +14,8 @@ const VIEWS: WorkspaceView[] = [
   { kind: 'profile' },
   { kind: 'theme' },
   { kind: 'history' },
+  { kind: 'trash' },
+  { kind: 'redirects' },
   { kind: 'audit' },
   { kind: 'account' },
   { kind: 'translations' },

@@ -6,7 +6,19 @@ import { ToastProvider } from '@/components/ui/toast'
 
 /** A page as the shell's list holds it. */
 export function pageSummary(slug: string, overrides: Partial<PageSummary> = {}): PageSummary {
-  return { id: `page-${slug}`, slug, status: 'published', seo: {}, blocks: 0, menuItems: 0, changed: false, ...overrides }
+  return {
+    id: `page-${slug}`,
+    slug,
+    status: 'published',
+    seo: {},
+    blocks: 0,
+    menuItems: 0,
+    changed: false,
+    canonical: '',
+    noindex: false,
+    inSitemap: true,
+    ...overrides,
+  }
 }
 
 /** A section type with one text field and one setting, enough for the editor's paths. */

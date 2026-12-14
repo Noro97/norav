@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     return fail(422, { code: 'unknown_type', message: `No block type "${type}" in the registry.` })
   }
 
-  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1`, [pageSlug])
+  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1 and deleted_at is null`, [pageSlug])
   if (!page) return notFound('Page')
 
   // The block and its first translation are one change: a block with no text

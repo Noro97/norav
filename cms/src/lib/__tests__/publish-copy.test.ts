@@ -85,6 +85,7 @@ describe('copy into drafts', () => {
     await sql(`update blocks set deleted_at = now() where id = $1`, [figureBlock])
     await sql(`update settings set value = jsonb_set(value, '{name}', '"Someone else"') where key = 'profile'`)
     await sql(`update pages set status = 'draft' where slug = 'about'`)
+    await sql(`update pages set canonical = '/work', noindex = true, in_sitemap = false where slug = 'copy-check'`)
     expect(await draftsChecksum()).not.toBe(v1.checksum)
 
     const copied = await copyIntoDrafts({ version: v1.version, scope: { kind: 'site' }, actorId: owner })
@@ -93,6 +94,11 @@ describe('copy into drafts', () => {
     expect(copied.report).toMatchObject({ version: v1.version, skipped: [] })
     expect(copied.report.sections).toBeGreaterThan(10)
     expect(await draftsChecksum()).toBe(v1.checksum)
+    expect((await sql(`select canonical, noindex, in_sitemap from pages where slug = 'copy-check'`))[0]).toEqual({
+      canonical: '',
+      noindex: false,
+      in_sitemap: true,
+    })
     // Nothing was published: the site still shows version 1.
     const [latest] = await sql<{ version: number }>(`select max(version)::int as version from publications`)
     expect(latest!.version).toBe(v1.version)

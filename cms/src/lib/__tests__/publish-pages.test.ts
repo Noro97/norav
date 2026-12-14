@@ -81,6 +81,23 @@ describe('publish this page', () => {
     expect(row).toEqual({ scope: { pages: ['about'], posts: [] }, note: 'Published /about' })
   })
 
+  it('carries the redirects with it, less one that leads to a page it leaves off the site', async () => {
+    await sql(`insert into redirects (from_path, to_path) values ('/a6-old-about', '/about'), ('/a6-old-new', '/a6-unpublished')`)
+    const [draft] = await sql<{ id: string }>(`insert into pages (slug, status) values ('a6-unpublished', 'published') returning id`)
+    await sql(`insert into blocks (page_id, type, position) values ($1, 'metrics', 1000)`, [draft!.id])
+    await setBanner({ ...bannerText, title: 'About, with a redirect' })
+
+    const outcome = await publishPages({ selection: { pages: ['about'] }, actorId: owner })
+    expect(outcome).toMatchObject({ ok: true })
+    const live = (await sql<{ payload: { locales: Record<string, { redirects?: { from: string; to: string }[] }> } }>(
+      `select payload from publications order by version desc limit 1`,
+    ))[0]!.payload.locales
+    expect(live.en!.redirects).toEqual([{ from: '/a6-old-about', to: '/about', permanent: true }])
+    expect(live.ru!.redirects).toEqual([{ from: '/ru/a6-old-about', to: '/ru/about', permanent: true }])
+    await sql(`delete from redirects where from_path like '/a6-%'`)
+    await sql(`delete from pages where id = $1`, [draft!.id])
+  })
+
   it('refuses the page when its drafts would break the site, as a full publish does, and records nothing', async () => {
     await setBanner({ ...bannerText, title: '' })
     const before = await publications()

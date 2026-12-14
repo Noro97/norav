@@ -73,8 +73,8 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
   const { locale, isRefreshing } = useContent()
   const { t } = useTranslation('common')
   const here = readPath(useLocation().pathname).slug
-  // An item marked for the footer only stays out of this menu.
-  const published = useNavigation().filter((item) => !item.footerOnly)
+  // An item placed in the footer only stays out of this menu.
+  const published = useNavigation().filter((item) => item.placement !== 'footer')
   const items = isRefreshing ? [] : published
   // Which item is lit follows the address: every item is a page.
   const active = activeNavItem(items, here)

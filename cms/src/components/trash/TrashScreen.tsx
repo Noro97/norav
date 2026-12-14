@@ -10,10 +10,10 @@ import { FeedbackNotice, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { UndoIcon, TrashIcon } from '../ui/icons'
 
-const KIND_LABEL: Record<TrashItem['kind'], string> = { section: 'Section', row: 'Row', post: 'Post' }
+const KIND_LABEL: Record<TrashItem['kind'], string> = { page: 'Page', section: 'Section', row: 'Row', post: 'Post' }
 
 /**
- * Sections, rows and posts that were removed. Each goes back where it was, or
+ * Pages, sections, rows and posts that were removed. Each goes back where it was, or
  * is deleted for good after a question that says it can't be undone. Files
  * have their own trash in Media.
  */
@@ -61,9 +61,13 @@ export function TrashScreen() {
   }
 
   async function purge(item: TrashItem) {
+    if (item.kind === 'page' && item.sections) {
+      setFeedback({ kind: 'err', message: holdsSections(item) })
+      return
+    }
     const sure = await confirm({
       title: `Delete ${itemName(item)} for good?`,
-      body: 'This can’t be undone. Its text in every language goes with it, and the trash won’t have it any more.',
+      body: purgeQuestion(item),
       confirmLabel: 'Delete for good',
       cancelLabel: 'Keep it',
       danger: true,
@@ -71,7 +75,10 @@ export function TrashScreen() {
     if (!sure) return
     setBusy(item.id)
     setFeedback(null)
-    const { response, body } = await send(() => apiFetch(`/api/admin/trash/${item.kind}/${item.id}`, { method: 'DELETE' }))
+    const unlink = item.kind === 'page' && item.menuItems ? '?unlink=1' : ''
+    const { response, body } = await send(() =>
+      apiFetch(`/api/admin/trash/${item.kind}/${item.id}${unlink}`, { method: 'DELETE' }),
+    )
     setBusy(null)
     if (!response?.ok) {
       setFeedback({ kind: 'err', message: body?.error?.message ?? 'It was not deleted. Try again.' })
@@ -87,7 +94,7 @@ export function TrashScreen() {
       <div className="screen" style={{ maxWidth: 960 }}>
         <ScreenHead
           title="Trash"
-          lede="Sections, rows and posts you removed. Restoring one puts it back where it was. Files have their own trash in Media."
+          lede="Pages, sections, rows and posts you removed. Restoring one puts it back where it was. Files have their own trash in Media."
         />
         <FeedbackNotice feedback={feedback} />
 
@@ -96,7 +103,7 @@ export function TrashScreen() {
         ) : items.length === 0 ? (
           <div className="empty">
             <h2>The trash is empty</h2>
-            <p>Removing a section, a row or a post puts it here, so it can come back.</p>
+            <p>Removing a page, a section, a row or a post puts it here, so it can come back.</p>
             <button type="button" className="btn btn-outline" onClick={() => go({ kind: 'media', section: 'trash' })}>
               Open the files’ trash
             </button>
@@ -111,8 +118,14 @@ export function TrashScreen() {
                     <strong className="row-name text-tertiary-fg">{item.title || item.type}</strong>
                   </div>
                   <span className="muted" style={{ fontSize: '0.875rem' }}>
-                    {item.title && item.kind === 'section' ? `${item.type} on ` : ''}
-                    <span className={item.kind === 'section' ? 'mono' : undefined}>{item.place}</span>
+                    {item.kind === 'page' ? (
+                      sectionCount(item.sections ?? 0)
+                    ) : (
+                      <>
+                        {item.title && item.kind === 'section' ? `${item.type} on ` : ''}
+                        <span className={item.kind === 'section' ? 'mono' : undefined}>{item.place}</span>
+                      </>
+                    )}
                     {' · '}
                     <span title={dateTime(item.deletedAt)}>removed {timeAgo(item.deletedAt)}</span>
                   </span>
@@ -155,11 +168,33 @@ export function TrashScreen() {
 }
 
 function itemName(item: TrashItem): string {
+  if (item.kind === 'page') return `the page ${item.title}`
   return item.title ? `“${item.title}”` : `the ${item.type} ${item.kind}`
 }
 
+function sectionCount(count: number): string {
+  if (count === 0) return 'No sections'
+  return count === 1 ? '1 section, which comes back with it' : `${count} sections, which come back with it`
+}
+
+function holdsSections(item: TrashItem): string {
+  const count = item.sections === 1 ? '1 section' : `${item.sections} sections`
+  return `The page ${item.title} still holds ${count}. Restore it, then move or remove them first.`
+}
+
+function purgeQuestion(item: TrashItem): string {
+  if (item.kind !== 'page') {
+    return 'This can’t be undone. Its text in every language goes with it, and the trash won’t have it any more.'
+  }
+  const menu = item.menuItems
+    ? ` ${item.menuItems === 1 ? 'The menu item that links to it goes' : `The ${item.menuItems} menu items that link to it go`} to the trash too.`
+    : ''
+  return `This can’t be undone. Its search listing in every language goes with it.${menu}`
+}
+
 function openRestored({ reveal, go }: Admin, item: TrashItem) {
-  if (item.kind === 'section') reveal({ kind: 'section', slug: item.parent, id: item.id })
+  if (item.kind === 'page') go({ kind: 'page', slug: item.parent })
+  else if (item.kind === 'section') reveal({ kind: 'section', slug: item.parent, id: item.id })
   else if (item.kind === 'row') reveal({ kind: 'row', collection: item.parent, id: item.id })
   else go({ kind: 'posts', id: item.id })
 }

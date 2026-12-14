@@ -44,3 +44,4 @@ export function validateEntryContent(key: string, value: unknown): ValidationRes
 export { experienceCollection, navigationCollection, labCollection }
 export type { ExperienceData, ExperienceContent } from './experience'
 export type { LabData, LabContent } from './lab'
+export { NAV_PLACEMENTS, type NavPlacement, type NavigationData, type NavigationContent } from './navigation'
