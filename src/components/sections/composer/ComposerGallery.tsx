@@ -1,8 +1,28 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import type { LightboxPicture } from './Lightbox'
 import type { Tone } from './tone'
 
 const Lightbox = lazy(() => import('./Lightbox').then((module) => ({ default: module.Lightbox })))
+
+/**
+ * A lightbox whose chunk fails to load (a tab kept open across a deploy, a dropped connection)
+ * leaves the page standing. React has already reported the error by the time this renders.
+ */
+class OrNothing extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch() {
+    this.props.onFail()
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 /**
  * A gallery part: the pictures in a grid of frames the page holds from the first paint, each a
@@ -10,7 +30,18 @@ const Lightbox = lazy(() => import('./Lightbox').then((module) => ({ default: mo
  */
 export function ComposerGallery({ pictures, tone }: { pictures: readonly LightboxPicture[]; tone: Tone }) {
   const [open, setOpen] = useState<number | null>(null)
-  const close = useCallback(() => setOpen(null), [])
+  // Kept at the click, since Safari doesn't focus a button that is clicked.
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const close = useCallback(() => {
+    setOpen(null)
+    opener.current?.focus()
+  }, [])
+  // Without its lightbox, a picture still opens: the browser shows the file.
+  const fallBack = useCallback(() => {
+    const picture = open === null ? undefined : pictures[open]
+    setOpen(null)
+    if (picture) window.location.assign(picture.image)
+  }, [open, pictures])
   return (
     <>
       <ul className="grid w-full grid-cols-2 gap-4 text-left md:grid-cols-3">
@@ -21,7 +52,10 @@ export function ComposerGallery({ pictures, tone }: { pictures: readonly Lightbo
                 type="button"
                 aria-haspopup="dialog"
                 className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-tertiary-raised"
-                onClick={() => setOpen(index)}
+                onClick={(event) => {
+                  opener.current = event.currentTarget
+                  setOpen(index)
+                }}
               >
                 <img
                   src={picture.image}
@@ -39,9 +73,11 @@ export function ComposerGallery({ pictures, tone }: { pictures: readonly Lightbo
         ))}
       </ul>
       {open !== null && (
-        <Suspense fallback={null}>
-          <Lightbox pictures={pictures} index={open} onIndex={setOpen} onClose={close} />
-        </Suspense>
+        <OrNothing onFail={fallBack}>
+          <Suspense fallback={null}>
+            <Lightbox pictures={pictures} index={open} onIndex={setOpen} onClose={close} />
+          </Suspense>
+        </OrNothing>
       )}
     </>
   )

@@ -86,8 +86,9 @@ function rulesOfOne(schema: z.ZodType): StatedRules {
     if (typeof bag.maxLength === 'number') rules.maxLength = bag.maxLength
     if (!optional && typeof bag.minLength === 'number' && bag.minLength > 0) rules.required = true
   } else if (def.type === 'number') {
-    if (typeof bag.minValue === 'number' && Number.isFinite(bag.minValue)) rules.min = bag.minValue
-    if (typeof bag.maxValue === 'number' && Number.isFinite(bag.maxValue)) rules.max = bag.maxValue
+    // `.int()` states the safe-integer range, which is no bound a person would set.
+    if (typeof bag.minValue === 'number' && Math.abs(bag.minValue) < Number.MAX_SAFE_INTEGER) rules.min = bag.minValue
+    if (typeof bag.maxValue === 'number' && Math.abs(bag.maxValue) < Number.MAX_SAFE_INTEGER) rules.max = bag.maxValue
   } else if (def.type === 'array') {
     for (const check of (def.checks as { _zod: { def: { check: string; minimum?: number; maximum?: number } } }[] | undefined) ?? []) {
       const { check: kind, minimum, maximum } = check._zod.def
@@ -163,14 +164,13 @@ export function conditionHolds(condition: FieldCondition, value: unknown): boole
 }
 
 /**
- * Whether a field is shown: always, unless its `when` names a sibling whose
- * value is not the one it waits for. `row` is the object the field sits in, in
- * the source its condition reads.
+ * Whether a field belongs to another kind of the row it sits in: a Composer
+ * part's quote when the part is a heading. What such a field still holds was
+ * typed before the kind changed, and no one sees it to translate. A condition
+ * on another source can't be read from the row, so its field counts.
  */
-export function isFieldShown(field: FormField, siblings: (source: FieldCondition['source']) => unknown): boolean {
-  if (!field.when) return true
-  const row = siblings(field.when.source)
-  return conditionHolds(field.when, getAtPath(row, field.when.field))
+export function hiddenInRow(field: FormField, row: unknown): boolean {
+  return Boolean(field.when && !field.when.source && !conditionHolds(field.when, getAtPath(row, field.when.field)))
 }
 
 /** Kinds that hold a structured value the form edits as one control. */

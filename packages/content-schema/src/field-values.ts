@@ -183,7 +183,11 @@ export function referenceTo(kinds: readonly ReferenceKind[], { required = false 
     },
     { message: required ? `Choose a ${kinds.join(' or ')}.` : `A ${kinds.join(' or ')} chosen from the list, or nothing.` },
   )
-  return stating(z.union([stored, resolvedReference]), { required })
+  // A card already made says which kind it is by its id, and that kind must be one the field takes.
+  const made = resolvedReference.refine((value) => kinds.some((kind) => parseReference(value.ref)?.kind === kind), {
+    message: `A ${kinds.join(' or ')} chosen from the list, or nothing.`,
+  })
+  return stating(z.union([stored, made]), { required })
 }
 
 /** One gallery item: the file, shared by every language, and what it shows, said in each. */

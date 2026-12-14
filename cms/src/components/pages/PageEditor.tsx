@@ -290,7 +290,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
 
     const order = blocks.map((candidate) => candidate.id)
     const form = definitionsByType.get(block.type)?.form
-    const patch = unsaved ? blockPatch(held, dirty[id], form, sourceLocale) : { version: held.version }
+    const patch = unsaved ? blockPatch(held, dirty[id], form, sourceLocale, block.anchor_id) : { version: held.version }
     const next = neighbourOf(order, id)
     const body = await structural(
       'move',

@@ -95,7 +95,9 @@ export function TagsField({
         className="tags-input"
         value={draft}
         placeholder={full ? 'Full' : tags.length ? 'Another…' : 'Type a word, then Enter'}
-        disabled={disabled || full}
+        disabled={disabled}
+        // Full takes no more words, and stays focused so Backspace can still take the last one off.
+        readOnly={full}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(event) => setDraft(event.target.value)}

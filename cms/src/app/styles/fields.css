@@ -135,7 +135,8 @@
     overflow-wrap: anywhere;
     cursor: text;
   }
-  .rich-box:empty::before {
+  /* Not `:empty`: a box typed into and cleared keeps the browser's `<br>`. */
+  .rich-box[data-empty]::before {
     content: attr(data-placeholder);
     color: color-mix(in srgb, var(--color-tertiary-ink) 38%, transparent);
   }

@@ -2,6 +2,7 @@ import {
   getAtPath,
   getBlockDefinition,
   getCollectionDefinition,
+  hiddenInRow,
   isLocalizedField,
   LOCALES,
   setAtPath,
@@ -83,6 +84,7 @@ export function copyOf(fields: FormField[], content: unknown, prefix = ''): unkn
   let copy: unknown = {}
   for (const field of fields) {
     if ((field.source ?? 'content') !== 'content' || !isLocalizedField(field)) continue
+    if (hiddenInRow(field, prefix ? getAtPath(content, prefix) : content)) continue
     const path = prefix ? `${prefix}.${field.field}` : field.field
     if (field.control === 'group') {
       copy = merge(copy, copyOf(field.fields ?? [], content, path))

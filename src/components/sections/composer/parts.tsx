@@ -1,6 +1,7 @@
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { RichText } from '@/components/ui/RichText'
 import { escapeRichText } from '@norav/content-schema/rich-text'
+import { isLinkTarget } from '@norav/content-schema/link-target'
 import type { ComposerCard, ComposerInnerPart, ComposerPart } from '@norav/content-schema'
 import { ComposerGallery } from './ComposerGallery'
 import type { Tone } from './tone'
@@ -9,23 +10,37 @@ import type { Tone } from './tone'
 export interface PartContext {
   tone: Tone
   center: boolean
-  /** Where the heading that takes the page's H1 is (`2`, `3.left.0`), when the section opens the page. */
-  h1: string | null
-  /** A card's title sits under the section's headings, or stands in for one when there are none. */
-  cardLevel: 'h2' | 'h3'
+  /** Each heading's level, and each card grid's titles', by where the part is (`2`, `3.left.0`). */
+  levels: ReadonlyMap<string, HeadingLevel>
 }
 
-/** Where the first heading part is in reading order, the left column before the right; null with none. */
-export function firstHeadingAt(parts: readonly ComposerPart[]): string | null {
-  for (const [index, part] of parts.entries()) {
-    if (part.kind === 'heading') return `${index}`
-    if (part.kind !== 'columns') continue
-    for (const side of ['left', 'right'] as const) {
-      const inner = part[side].findIndex((each) => each.kind === 'heading')
-      if (inner >= 0) return `${index}.${side}.${inner}`
+type HeadingLevel = 1 | 2 | 3 | 4
+
+/**
+ * The section's outline, in reading order, the left column before the right. The first heading
+ * is the page's H1 when the section opens the page. After that a large heading is an H2, and a
+ * medium one an H3 once an H2 stands above it, so no level is skipped. A card's title sits one
+ * under the heading before it, or is an H2 with none.
+ */
+export function headingLevels(parts: readonly ComposerPart[], opensPage: boolean): Map<string, HeadingLevel> {
+  const levels = new Map<string, HeadingLevel>()
+  let last: HeadingLevel | null = null
+  let underTwo = false
+  const visit = (part: ComposerInnerPart, at: string) => {
+    if (part.kind === 'heading') {
+      const level: HeadingLevel = last === null && opensPage ? 1 : part.size === 'medium' && underTwo ? 3 : 2
+      if (level === 2) underTwo = true
+      last = level
+      levels.set(at, level)
+    } else if (part.kind === 'cards') {
+      levels.set(at, last === null ? 2 : (Math.min(last + 1, 4) as HeadingLevel))
     }
   }
-  return null
+  parts.forEach((part, index) => {
+    if (part.kind !== 'columns') return visit(part, `${index}`)
+    for (const side of ['left', 'right'] as const) part[side].forEach((inner, at) => visit(inner, `${index}.${side}.${at}`))
+  })
+  return levels
 }
 
 /**
@@ -51,15 +66,16 @@ const STAT_COLUMNS: Record<number, string> = {
 /** Parts that fill the width they are given rather than their words' measure, centred or not. */
 const STRETCH = 'w-full'
 
-function Card({ card, context }: { card: ComposerCard; context: PartContext }) {
+function Card({ card, level, context }: { card: ComposerCard; level: HeadingLevel; context: PartContext }) {
   const { tone } = context
   const from = typeof card.ref === 'object' ? card.ref : null
   const title = card.title.trim() || from?.title || ''
   // The card's own words win over the item's; the item's line is plain text, so it is escaped as rich text.
   const text = card.text || (from?.text ? escapeRichText(from.text) : '')
   const image = card.image || from?.image || ''
-  const href = card.link.href || from?.href || ''
-  const Heading = context.cardLevel
+  // Publish checks where an item leads; checked again here, since a card draws what it is given.
+  const href = card.link.href || (from && isLinkTarget(from.href) ? from.href : '')
+  const Heading = `h${level}` as const
   return (
     <li className={`flex flex-col overflow-hidden text-left ${tone.surface}`}>
       {image && (
@@ -93,8 +109,9 @@ export function InnerPart({ part, at, context }: { part: ComposerInnerPart; at: 
   const { tone, center } = context
   switch (part.kind) {
     case 'heading': {
-      const Heading = context.h1 === at ? 'h1' : part.size === 'medium' ? 'h3' : 'h2'
-      const size = Heading === 'h1' ? HEADING_SIZES.h1 : HEADING_SIZES[part.size]
+      const level = context.levels.get(at) ?? 2
+      const Heading = `h${level}` as const
+      const size = level === 1 ? HEADING_SIZES.h1 : HEADING_SIZES[part.size]
       return <Heading className={`font-display text-balance ${size} ${tone.ink}`}>{part.heading}</Heading>
     }
     case 'text':
@@ -162,7 +179,7 @@ export function InnerPart({ part, at, context }: { part: ComposerInnerPart; at: 
       return (
         <ul className={`grid gap-4 sm:grid-cols-2 ${part.cardColumns === '2' ? '' : 'lg:grid-cols-3'} ${STRETCH}`}>
           {part.cards.map((card, index) => (
-            <Card key={index} card={card} context={context} />
+            <Card key={index} card={card} level={context.levels.get(at) ?? 2} context={context} />
           ))}
         </ul>
       )

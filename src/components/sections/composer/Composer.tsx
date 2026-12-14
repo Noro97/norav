@@ -3,7 +3,7 @@ import { sectionSpace } from '@/components/layout/section'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { ComposerContent, ComposerSettings } from '@norav/content-schema'
-import { firstHeadingAt, Part, type PartContext } from './parts'
+import { headingLevels, Part, type PartContext } from './parts'
 import { TONES } from './tone'
 
 const GAPS = { tight: 'gap-6', normal: 'gap-10', loose: 'gap-16' } as const
@@ -24,8 +24,7 @@ export function Composer({ blockId, first }: BlockComponentProps) {
   const gap = GAPS[settings.spacing ?? 'normal'] ?? GAPS.normal
   const width = settings.width ?? 'content'
 
-  const headingAt = firstHeadingAt(content.parts)
-  const context: PartContext = { tone, center, h1: first ? headingAt : null, cardLevel: headingAt ? 'h3' : 'h2' }
+  const context: PartContext = { tone, center, levels: headingLevels(content.parts, first === true) }
 
   const stack = (
     <div

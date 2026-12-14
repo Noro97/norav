@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { referenceLookup, resolveReferences, type ReferenceSources } from '../reference-fields'
+import { composerBlock } from '@norav/content-schema'
+import { referenceLookup, referencePaths, resolveReferences, type ReferenceSources } from '../reference-fields'
 
 const pg = vi.hoisted(() => ({ db: null as PGlite | null }))
 
@@ -37,6 +38,13 @@ const sources: ReferenceSources = {
   entries: [
     { id: id(5), collection: 'navigation', slug: 'work', data: { page: 'work', external: '' }, translations: { en: { label: 'Work' }, ru: { label: 'Работы' } } },
     { id: id(6), collection: 'navigation', slug: 'cv', data: { page: '', external: '/cv' }, translations: { en: { label: 'CV' } } },
+    {
+      id: id(8),
+      collection: 'navigation',
+      slug: 'odd',
+      data: { page: '', external: 'javascript:alert(1)' },
+      translations: { en: { label: 'Odd' } },
+    },
     {
       id: id(7),
       collection: 'lab',
@@ -74,11 +82,23 @@ describe('what a reference’s card says', () => {
     expect(en('entry', id(6))).toMatchObject({ title: 'CV', href: '/cv' })
   })
 
+  it('gives a row whose address is no link a card that leads nowhere', () => {
+    expect(referenceLookup(sources, 'en')('entry', id(8))).toMatchObject({ title: 'Odd', href: '' })
+  })
+
+  it('knows where the Composer keeps references, columns included', () => {
+    expect([...referencePaths(composerBlock.form)].sort()).toEqual([
+      'parts.*.cards.*.ref',
+      'parts.*.left.*.cards.*.ref',
+      'parts.*.right.*.cards.*.ref',
+    ])
+  })
+
   it('swaps whole references for cards, reports the ones that name nothing, and leaves other text alone', () => {
     const content = {
       parts: [{ kind: 'cards', cards: [{ ref: `page:${id(1)}` }, { ref: `post:${id(9)}` }, { title: `See page:${id(1)}` }] }],
     }
-    const { value, missing } = resolveReferences(content, referenceLookup(sources, 'en'))
+    const { value, missing } = resolveReferences(content, referenceLookup(sources, 'en'), new Set(['parts.*.cards.*.ref']))
     const cards = (value as typeof content).parts[0]!.cards
     expect(cards[0]!.ref).toEqual({ ref: `page:${id(1)}`, kind: 'page', title: 'Work', text: 'What I built.', href: '/work', image: '' })
     expect(cards[1]!.ref).toBe(`post:${id(9)}`)
@@ -88,8 +108,16 @@ describe('what a reference’s card says', () => {
 
   it('makes a card that came in already resolved again from its id', () => {
     const stale = { ref: `page:${id(1)}`, kind: 'page', title: 'Old title', text: '', href: '/old', image: '' }
-    const { value } = resolveReferences({ card: stale }, referenceLookup(sources, 'en'))
+    const { value } = resolveReferences({ card: stale }, referenceLookup(sources, 'en'), new Set(['card']))
     expect((value as { card: { title: string; href: string } }).card).toMatchObject({ title: 'Work', href: '/work' })
+  })
+
+  it('leaves words that happen to read like a reference alone', () => {
+    const content = { heading: `page:${id(1)}`, cards: [{ ref: `page:${id(1)}` }] }
+    const { value, missing } = resolveReferences(content, referenceLookup(sources, 'en'), new Set(['cards.*.ref']))
+    expect((value as { heading: unknown }).heading).toBe(`page:${id(1)}`)
+    expect((value as typeof content).cards[0]!.ref).toMatchObject({ title: 'Work' })
+    expect(missing).toEqual([])
   })
 })
 

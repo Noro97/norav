@@ -55,21 +55,25 @@ describe('Composer', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('gives the first heading the page’s H1 when it opens the page, and the rest their size’s level', () => {
+  it('gives the first heading the page’s H1 when it opens the page, and skips no level after it', () => {
     show(
       {
         parts: [
           { kind: 'heading', heading: 'Built from parts', size: 'large' },
           { kind: 'heading', heading: 'A smaller one', size: 'medium' },
           { kind: 'heading', heading: 'Another large', size: 'large' },
+          { kind: 'heading', heading: 'Under it', size: 'medium' },
+          { kind: 'cards', cardColumns: '2', cards: [{ ref: '', title: 'A card', text: '', image: '', link: { label: '', href: '' } }] },
         ],
       },
       {},
       true,
     )
     expect(screen.getByRole('heading', { level: 1, name: 'Built from parts' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'A smaller one' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'A smaller one' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Another large' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Under it' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: 'A card' })).toBeInTheDocument()
   })
 
   it('draws rich text as elements, links it in the page’s language, and shows a link it cannot trust as words', () => {

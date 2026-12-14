@@ -19,9 +19,5 @@
   "contact.copy": "Copy address",
   "contact.copied": "Copied",
   "demo.failed": "The live demo didn't load.",
-  "demo.reload": "Reload",
-  "lightbox.close": "Close",
-  "lightbox.previous": "Previous picture",
-  "lightbox.next": "Next picture",
-  "lightbox.count": "{{index}} of {{total}}"
+  "demo.reload": "Reload"
 }

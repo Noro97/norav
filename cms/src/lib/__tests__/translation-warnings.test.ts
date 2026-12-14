@@ -43,6 +43,13 @@ describe('copyOf', () => {
     expect(copy.headline).toEqual([{ text: 'Interfaces at scale,' }, { text: 'and the systems under them.' }])
     expect(untranslatedFields(copy, {})).toBe(7)
   })
+
+  it('leaves out what a Composer part held before its kind changed, which no one sees to translate', () => {
+    const parts = [{ kind: 'heading', heading: 'Built from parts', size: 'large', body: 'Hello there world' }]
+    const copy = copyOf(getBlockDefinition('composer')!.form, { parts })
+    expect(copy).toEqual({ parts: [{ heading: 'Built from parts' }] })
+    expect(untranslatedFields(copy, { parts: [{ heading: 'Из частей' }] })).toBe(0)
+  })
 })
 
 describe('translationWarnings', () => {

@@ -74,6 +74,13 @@ export function RichTextField({
   const [marks, setMarks] = useState<Record<Mark, boolean>>({ bold: false, italic: false })
   const [linking, setLinking] = useState<{ href: string; editing: boolean } | null>(null)
   const [hint, setHint] = useState<string | null>(null)
+  const popover = useRef<HTMLDivElement>(null)
+  const linkOpen = linking !== null
+
+  // The link editor takes focus when it opens, so a keyboard is already in it.
+  useEffect(() => {
+    if (linkOpen) popover.current?.querySelector<HTMLElement>('select, input')?.focus()
+  }, [linkOpen])
 
   // Text from outside (another language, a reload, an earlier version) replaces the box's.
   useLayoutEffect(() => {
@@ -86,7 +93,9 @@ export function RichTextField({
   useEffect(() => {
     const update = () => {
       const box = boxRef.current
-      if (box && document.activeElement === box) setMarks(marksAt(box))
+      if (!box || document.activeElement !== box) return
+      setMarks(marksAt(box))
+      setHint(null)
     }
     document.addEventListener('selectionchange', update)
     return () => document.removeEventListener('selectionchange', update)
@@ -152,6 +161,11 @@ export function RichTextField({
     restore()
     run('unlink')
     setLinking(null)
+  }
+
+  const cancelLink = () => {
+    setLinking(null)
+    restore()
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -227,6 +241,7 @@ export function RichTextField({
         aria-disabled={disabled || undefined}
         aria-placeholder={placeholder}
         data-placeholder={placeholder}
+        data-empty={value === '' || undefined}
         contentEditable={!disabled}
         suppressContentEditableWarning
         tabIndex={disabled ? -1 : 0}
@@ -243,9 +258,25 @@ export function RichTextField({
       />
 
       {linking && (
-        <div className="rich-link" role="group" aria-label={linking.editing ? 'Edit the link' : 'Add a link'}>
+        <div
+          ref={popover}
+          className="rich-link"
+          role="group"
+          aria-label={linking.editing ? 'Edit the link' : 'Add a link'}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              event.stopPropagation()
+              cancelLink()
+            } else if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+              event.preventDefault()
+              if (linking.href && !linkProblem) applyLink(linking.href)
+            }
+          }}
+        >
           <LinkTargetPicker
             id={`${id}-link`}
+            label="Goes to"
             value={linking.href}
             invalid={Boolean(linkProblem)}
             onChange={(href) => setLinking({ ...linking, href })}
@@ -265,14 +296,7 @@ export function RichTextField({
                 Remove link
               </button>
             )}
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setLinking(null)
-                restore()
-              }}
-            >
+            <button type="button" className="btn btn-ghost btn-sm" onClick={cancelLink}>
               Cancel
             </button>
           </div>

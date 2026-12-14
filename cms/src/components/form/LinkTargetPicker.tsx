@@ -61,6 +61,7 @@ const TYPED = '\u0000typed'
 
 export function LinkTargetPicker({
   id,
+  label,
   value,
   disabled,
   invalid,
@@ -68,6 +69,8 @@ export function LinkTargetPicker({
   onChange,
 }: {
   id: string
+  /** Where no `<label>` names the list, its name. */
+  label?: string
   value: string
   disabled?: boolean
   invalid?: boolean
@@ -103,6 +106,7 @@ export function LinkTargetPicker({
     <div className="link-target">
       <select
         id={id}
+        aria-label={label}
         className="input input-mono"
         value={mode}
         disabled={disabled}

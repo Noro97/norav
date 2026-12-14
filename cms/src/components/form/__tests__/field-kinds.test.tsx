@@ -215,8 +215,19 @@ describe('rows with kinds', () => {
     expect(blankRow(fields)).toEqual({ kind: '' })
   })
 
-  it('gives a row the blanks of the kind it becomes', () => {
+  it('gives a row the blanks of the kind it becomes, and drops what the old kind held', () => {
     expect(withChangedField(fields, { kind: 'heading', heading: 'Hi' }, 'kind', 'gallery')).toEqual({
+      kind: 'gallery',
+      images: [],
+    })
+  })
+
+  it('keeps what a field both kinds share holds', () => {
+    const shared: FormField[] = [
+      ...fields,
+      { field: 'heading', label: 'Title', control: 'text', when: { field: 'kind', is: 'gallery' } },
+    ]
+    expect(withChangedField(shared, { kind: 'heading', heading: 'Hi' }, 'kind', 'gallery')).toEqual({
       kind: 'gallery',
       heading: 'Hi',
       images: [],
@@ -229,14 +240,29 @@ describe('a closed row’s name', () => {
     { field: 'ref', label: 'Made from', control: 'reference', to: ['page', 'post'] },
     { field: 'title', label: 'Title', control: 'text' },
   ]
-  const name = (value: string) => (value === 'page:1' ? '/work' : undefined)
+  const WORK = 'page:00000000-0000-4000-8000-000000000001'
+  const name = (value: string) => (value === WORK ? '/work' : undefined)
 
   it('is the row’s own words first', () => {
-    expect(rowTitle(card, { ref: 'page:1', title: 'Selected work' }, undefined, 0, name)).toBe('Selected work')
+    expect(rowTitle(card, { ref: WORK, title: 'Selected work' }, undefined, 0, name)).toBe('Selected work')
   })
 
   it('is what the row is made from when it has no words', () => {
-    expect(rowTitle(card, { ref: 'page:1', title: '' }, undefined, 0, name)).toBe('Made from /work')
-    expect(rowTitle(card, { ref: 'page:2', title: '' }, undefined, 1, name)).toBe('Item 2')
+    expect(rowTitle(card, { ref: WORK, title: '' }, undefined, 0, name)).toBe('Made from /work')
+    expect(rowTitle(card, { ref: 'page:00000000-0000-4000-8000-000000000002', title: '' }, undefined, 1, name)).toBe('Item 2')
+  })
+
+  it('reads a card restored from a publication by its id', () => {
+    const restored = { ref: WORK, kind: 'page', title: 'Work', text: '', href: '/work', image: '' }
+    expect(rowTitle(card, { ref: restored, title: '' }, undefined, 0, name)).toBe('Made from /work')
+  })
+
+  it('skips a label left over from the row’s earlier kind', () => {
+    const part: FormField[] = [
+      { field: 'kind', label: 'Part', control: 'select', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Rich text' }] },
+      { field: 'heading', label: 'Heading', control: 'text', when: { field: 'kind', is: 'heading' } },
+      { field: 'body', label: 'Text', control: 'richText', when: { field: 'kind', is: 'text' } },
+    ]
+    expect(rowTitle(part, { kind: 'text', heading: 'Old heading', body: 'Real body' }, 'heading', 0)).toBe('Rich text · Real body')
   })
 })

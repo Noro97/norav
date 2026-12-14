@@ -19,7 +19,7 @@ import { query, queryOne, type Queries } from './db'
 import { withFigureSizes, type PixelSize } from './figure-sizes'
 import { withMediaDetails, type FileDetails } from './media-details'
 import { resolveMediaRefs } from './media-refs'
-import { missingReferenceMessage, referenceLookup, resolveReferences } from './reference-fields'
+import { missingReferenceMessage, referenceLookup, referencePaths, resolveReferences } from './reference-fields'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
 
 /**
@@ -282,7 +282,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
         // Sizes first, while a figure still names its file by id.
         const sized = withFigureSizes(block.type, result.data as Record<string, unknown>, mediaSizes)
         // Cards before files, so a card's picture is resolved with the rest.
-        const linked = resolveReferences(sized, lookup)
+        const linked = resolveReferences(sized, lookup, referencePaths(definition.form))
         for (const miss of linked.missing) {
           problems.push({ page: page.slug, block: block.type, locale, path: miss.path, message: missingReferenceMessage(miss.kind) })
         }

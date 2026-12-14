@@ -16,8 +16,19 @@ export interface ReferenceGroup {
   options: ReferenceOption[]
 }
 
-let postsCache: Promise<ReferenceOption[]> | null = null
-const entriesCache = new Map<string, Promise<ReferenceOption[]>>()
+/**
+ * Lists being read now, so fields that open together share one request. Each is forgotten once it
+ * settles: a post or row made since then is offered the next time a field opens.
+ */
+const reading = new Map<string, Promise<ReferenceOption[]>>()
+
+function shared(key: string, read: () => Promise<ReferenceOption[]>): Promise<ReferenceOption[]> {
+  const current = reading.get(key)
+  if (current) return current
+  const next = read().finally(() => reading.delete(key))
+  reading.set(key, next)
+  return next
+}
 
 const fetchList = async <T,>(url: string, pick: (body: unknown) => T[]): Promise<T[]> => {
   const response = await apiFetch(url)
@@ -26,63 +37,65 @@ const fetchList = async <T,>(url: string, pick: (body: unknown) => T[]): Promise
 }
 
 function loadPosts(): Promise<ReferenceOption[]> {
-  postsCache ??= fetchList(`/api/admin/posts`, (body) => ((body as { data?: { posts?: unknown[] } }).data?.posts ?? []) as { id: string; slug: string; title: string; status: string }[])
-    .then((posts) =>
+  return shared('posts', () =>
+    fetchList(
+      `/api/admin/posts`,
+      (body) =>
+        ((body as { data?: { posts?: unknown[] } }).data?.posts ?? []) as {
+          id: string
+          slug: string
+          title: string
+          status: string
+        }[],
+    ).then((posts) =>
       posts.map((post) => ({
         value: `post:${post.id}`,
         label: `${post.title || post.slug}${post.status === 'published' ? '' : ` · ${post.status}`}`,
       })),
-    )
-    .catch((error: unknown) => {
-      postsCache = null
-      throw error
-    })
-  return postsCache
+    ),
+  )
 }
 
 function loadEntries(collection: string, titleField: string): Promise<ReferenceOption[]> {
-  const cached = entriesCache.get(collection)
-  if (cached) return cached
-  const loading = fetchList(
-    `/api/admin/entries?collection=${encodeURIComponent(collection)}`,
-    (body) =>
-      ((body as { data?: { entries?: unknown[] } }).data?.entries ?? []) as {
-        id: string
-        slug: string
-        translations: Record<string, { data?: Record<string, unknown> }>
-      }[],
-  )
-    .then((entries) =>
+  return shared(`entries:${collection}`, () =>
+    fetchList(
+      `/api/admin/entries?collection=${encodeURIComponent(collection)}`,
+      (body) =>
+        ((body as { data?: { entries?: unknown[] } }).data?.entries ?? []) as {
+          id: string
+          slug: string
+          translations: Record<string, { data?: Record<string, unknown> }>
+        }[],
+    ).then((entries) =>
       entries.map((entry) => {
         const title = Object.values(entry.translations)
           .map((translation) => translation.data?.[titleField])
           .find((candidate) => typeof candidate === 'string' && candidate)
         return { value: `entry:${entry.id}`, label: String(title ?? entry.slug) }
       }),
-    )
-    .catch((error: unknown) => {
-      entriesCache.delete(collection)
-      throw error
-    })
-  entriesCache.set(collection, loading)
-  return loading
+    ),
+  )
 }
 
 /**
  * The things a reference can point at, by kind: the pages the admin already
- * holds, then posts and collection rows, read once each.
+ * holds, then posts and collection rows, read when the field opens.
  */
 export function useReferenceGroups(to: readonly ReferenceKind[], collection?: string) {
   const { pages, collections, sourceLocale } = useAdmin()
-  const [loaded, setLoaded] = useState<ReferenceGroup[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  // Each answer names what it was read for, so a field asked for other lists shows none of the old.
+  const [loaded, setLoaded] = useState<{ key: string; groups: ReferenceGroup[] } | null>(null)
+  const [failedFor, setFailedFor] = useState<string | null>(null)
   const wantsPosts = to.includes('post')
   const wantsEntries = to.includes('entry')
   const entryKeys = wantsEntries
-    ? collections.filter((definition) => !collection || definition.key === collection).map((definition) => definition.key)
+    ? collections
+        .filter((definition) => !collection || definition.key === collection)
+        .map((definition) => definition.key)
     : []
   // A string, so the effect runs again when the collections asked for change, not on every render.
   const entryKey = entryKeys.join(',')
+  const listKey = `${wantsPosts ? 'posts' : ''}|${entryKey}`
 
   useEffect(() => {
     let live = true
@@ -90,19 +103,21 @@ export function useReferenceGroups(to: readonly ReferenceKind[], collection?: st
     const jobs: Promise<ReferenceGroup>[] = []
     if (wantsPosts) jobs.push(loadPosts().then((options) => ({ label: 'Posts', options })))
     for (const definition of collections.filter((each) => wanted.includes(each.key))) {
-      jobs.push(loadEntries(definition.key, definition.titleField).then((options) => ({ label: definition.label, options })))
+      jobs.push(
+        loadEntries(definition.key, definition.titleField).then((options) => ({ label: definition.label, options })),
+      )
     }
     Promise.all(jobs)
       .then((groups) => {
-        if (live) setLoaded(groups)
+        if (live) setLoaded({ key: listKey, groups })
       })
       .catch(() => {
-        if (live) setFailed(true)
+        if (live) setFailedFor(listKey)
       })
     return () => {
       live = false
     }
-  }, [wantsPosts, entryKey, collections])
+  }, [wantsPosts, entryKey, listKey, collections])
 
   const pageGroup: ReferenceGroup[] = to.includes('page')
     ? [
@@ -119,7 +134,9 @@ export function useReferenceGroups(to: readonly ReferenceKind[], collection?: st
       ]
     : []
   const needsLoading = wantsPosts || entryKeys.length > 0
-  return { groups: [...pageGroup, ...(loaded ?? [])], loading: needsLoading && loaded === null && !failed, failed }
+  const groups = loaded?.key === listKey ? loaded.groups : null
+  const failed = failedFor === listKey
+  return { groups: [...pageGroup, ...(groups ?? [])], loading: needsLoading && groups === null && !failed, failed }
 }
 
 /**

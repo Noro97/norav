@@ -19,9 +19,5 @@
   "contact.copy": "Скопировать адрес",
   "contact.copied": "Скопировано",
   "demo.failed": "Живое демо не загрузилось.",
-  "demo.reload": "Обновить",
-  "lightbox.close": "Закрыть",
-  "lightbox.previous": "Предыдущее изображение",
-  "lightbox.next": "Следующее изображение",
-  "lightbox.count": "{{index}} из {{total}}"
+  "demo.reload": "Обновить"
 }

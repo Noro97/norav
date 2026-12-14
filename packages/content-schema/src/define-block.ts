@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { withSchemaRules } from './form-rules'
+import { hiddenInRow, withSchemaRules } from './form-rules'
 import { getAtPath, setAtPath } from './paths'
 
 /**
@@ -203,6 +203,7 @@ function localizedLeafPaths(fields: FormField[], content: unknown, prefix = ''):
   for (const field of fields) {
     if ((field.source ?? 'content') !== 'content') continue
     if (!isLocalizedField(field)) continue
+    if (hiddenInRow(field, prefix ? getAtPath(content, prefix) : content)) continue
 
     const path = prefix ? `${prefix}.${field.field}` : field.field
 

@@ -1,6 +1,7 @@
 import {
   getAtPath,
   getCollectionDefinition,
+  isLinkTarget,
   isResolvedReference,
   mergeLocale,
   parseReference,
@@ -90,8 +91,11 @@ function entryCard(entry: ReferenceSources['entries'][number], locale: Locale): 
   let href = ''
   for (const path of hrefPaths) {
     const value = text(getAtPath(row, path)).trim()
-    if (!value) continue
-    href = controls.get(path) === 'page' ? pageHref(value) : value
+    const candidate = value && controls.get(path) === 'page' ? pageHref(value) : value
+    // A collection's own link rule may be looser than a card's (a menu row's address isn't
+    // checked at all), and a card draws whatever it is given.
+    if (!candidate || !isLinkTarget(candidate)) continue
+    href = candidate
     break
   }
   return {
@@ -124,14 +128,36 @@ export function referenceLookup(sources: ReferenceSources, locale: Locale): Refe
 }
 
 /**
- * Swaps every stored reference in a value for its card. A string is a
- * reference only when it is one whole: `page:` and an id, nothing around it.
- * One that names nothing published stays as it was and is reported, so the
- * publish refuses with the path to fix.
+ * Where a block's content keeps references, with `*` for any row of a list:
+ * `parts.*.cards.*.ref`. Only these are swapped: a heading that happens to read
+ * `page:<id>` stays words.
+ */
+export function referencePaths(form: readonly FormField[]): Set<string> {
+  const paths = new Set<string>()
+  const visit = (fields: readonly FormField[], prefix: string) => {
+    for (const field of fields) {
+      const path = prefix ? `${prefix}.${field.field}` : field.field
+      if (field.control === 'reference') paths.add(path)
+      else if (field.control === 'repeater') visit(field.fields ?? [], `${path}.*`)
+      else if (field.control === 'group') visit(field.fields ?? [], path)
+    }
+  }
+  visit(
+    form.filter((field) => (field.source ?? 'content') === 'content'),
+    '',
+  )
+  return paths
+}
+
+/**
+ * Swaps each stored reference at the given paths for its card. One that
+ * names nothing published stays as it was and is reported, so the publish
+ * refuses with the path to fix.
  */
 export function resolveReferences(
   value: unknown,
   lookup: ReferenceLookup,
+  at: ReadonlySet<string>,
 ): { value: unknown; missing: MissingReference[] } {
   const missing: MissingReference[] = []
   const resolve = (stored: string, path: string, unresolved: unknown): unknown => {
@@ -144,20 +170,25 @@ export function resolveReferences(
     }
     return { ref: stored, kind: reference.kind, ...card } satisfies ResolvedReference
   }
-  const walk = (node: unknown, path: string): unknown => {
-    if (typeof node === 'string') return resolve(node, path, node)
-    // Content imported from a publication holds cards already: each is made
-    // again from its id, so it says what the item says now.
-    if (isResolvedReference(node)) return resolve(node.ref, path, node)
-    if (Array.isArray(node)) return node.map((item, index) => walk(item, path ? `${path}.${index}` : `${index}`))
+  const join = (path: string, key: string) => (path ? `${path}.${key}` : key)
+  // `pattern` is the path with each row's number as `*`, to match against `at`.
+  const walk = (node: unknown, path: string, pattern: string): unknown => {
+    if (at.has(pattern)) {
+      if (typeof node === 'string') return resolve(node, path, node)
+      // Content imported from a publication holds cards already: each is made
+      // again from its id, so it says what the item says now.
+      if (isResolvedReference(node)) return resolve(node.ref, path, node)
+      return node
+    }
+    if (Array.isArray(node)) return node.map((item, index) => walk(item, join(path, `${index}`), join(pattern, '*')))
     if (node && typeof node === 'object') {
       return Object.fromEntries(
-        Object.entries(node as Record<string, unknown>).map(([key, item]) => [key, walk(item, path ? `${path}.${key}` : key)]),
+        Object.entries(node as Record<string, unknown>).map(([key, item]) => [key, walk(item, join(path, key), join(pattern, key))]),
       )
     }
     return node
   }
-  return { value: walk(value, ''), missing }
+  return { value: walk(value, '', ''), missing }
 }
 
 const WHAT: Record<ReferenceKind, string> = {

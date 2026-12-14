@@ -7,6 +7,7 @@ import { MediaPicker } from '../media/MediaPicker'
 import { useConfirm } from '../ui/confirm'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { FieldShell } from './FieldShell'
+import { useRowKeys } from './RepeaterField'
 
 const asItems = (value: unknown): GalleryItem[] =>
   Array.isArray(value)
@@ -60,6 +61,8 @@ export function GalleryField({
   const [picking, setPicking] = useState<number | 'new' | null>(null)
   const confirm = useConfirm()
   const locked = disabled || structureLocked
+  // Keys that follow a picture when it moves, so the button just pressed keeps focus.
+  const rowKeys = useRowKeys(items.length)
 
   const update = (index: number, patch: Partial<GalleryItem>) =>
     onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)))
@@ -69,6 +72,7 @@ export function GalleryField({
     const next = [...items]
     const [moved] = next.splice(from, 1)
     if (moved) next.splice(to, 0, moved)
+    rowKeys.move(from, to)
     onChange(next)
   }
 
@@ -80,7 +84,9 @@ export function GalleryField({
       confirmLabel: 'Remove',
       danger: true,
     })
-    if (yes) onChange(items.filter((_, i) => i !== index))
+    if (!yes) return
+    rowKeys.remove(index)
+    onChange(items.filter((_, i) => i !== index))
   }
 
   return (
@@ -100,8 +106,15 @@ export function GalleryField({
           const thumb = mediaThumbnailSrc(item.image)
           const altError = errorAt(`${index}.alt`)
           const imageError = errorAt(`${index}.image`)
+          const captionError = errorAt(`${index}.caption`)
+          const key = rowKeys.keys[index] ?? `${index}`
+          const errorId = (what: string) => `${id}-${key}-${what}-error`
           return (
-            <li key={`${index}-${item.image}`} className="gallery-item" data-invalid={altError || imageError ? true : undefined}>
+            <li
+              key={key}
+              className="gallery-item"
+              data-invalid={altError || imageError || captionError ? true : undefined}
+            >
               <button
                 type="button"
                 className="gallery-thumb"
@@ -120,6 +133,7 @@ export function GalleryField({
                     value={item.alt}
                     disabled={disabled}
                     aria-invalid={altError ? true : undefined}
+                    aria-describedby={altError ? errorId('alt') : undefined}
                     onChange={(event) => update(index, { alt: event.target.value })}
                   />
                 </label>
@@ -130,10 +144,22 @@ export function GalleryField({
                     type="text"
                     value={item.caption}
                     disabled={disabled}
+                    aria-invalid={captionError ? true : undefined}
+                    aria-describedby={captionError ? errorId('caption') : undefined}
                     onChange={(event) => update(index, { caption: event.target.value })}
                   />
                 </label>
-                {(altError || imageError) && <p className="field-error">{imageError ?? altError}</p>}
+                {imageError && <p className="field-error">{imageError}</p>}
+                {altError && (
+                  <p className="field-error" id={errorId('alt')}>
+                    {altError}
+                  </p>
+                )}
+                {captionError && (
+                  <p className="field-error" id={errorId('caption')}>
+                    {captionError}
+                  </p>
+                )}
               </div>
               <div className="gallery-actions">
                 <button

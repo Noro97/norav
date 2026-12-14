@@ -56,6 +56,7 @@ describe('the new field kinds', () => {
     expect(ok(toPage, '')).toBe(true)
     expect(ok(referenceTo(['page'], { required: true }), '')).toBe(false)
     expect(ok(toPage, { ref: `page:${ID}`, kind: 'page', title: 'Work', text: '', href: '/work', image: '' })).toBe(true)
+    expect(ok(toPage, { ref: `post:${ID}`, kind: 'page', title: 'Work', text: '', href: '/work', image: '' })).toBe(false)
     expect(parseReference(`ENTRY:${ID.toUpperCase()}`)).toEqual({ kind: 'entry', id: ID })
   })
 
@@ -123,6 +124,15 @@ describe('rules read from the schema', () => {
     expect(rows!.fields?.[0]).toMatchObject({ required: true, maxLength: 20 })
   })
 
+  it('reads no bound from a whole number that states none', () => {
+    const [plain] = withSchemaRules([{ field: 'n', control: 'number', label: 'N' }], {
+      content: z.object({ n: z.number().int() }),
+    })
+    expect(plain).toMatchObject({ step: 1 })
+    expect(plain!.min).toBeUndefined()
+    expect(plain!.max).toBeUndefined()
+  })
+
   it('reaches through a union, a preprocess and a default, as the Composer parts are built', () => {
     const composer = listBlockDefinitions().find((definition) => definition.type === 'composer')!
     const parts = composer.form.find((field) => field.field === 'parts')!
@@ -185,5 +195,10 @@ describe('the Composer block', () => {
     expect(pickLocalized(BLOCK_REGISTRY.composer.form, source)).toEqual({
       parts: [{ heading: 'Hello' }, { buttons: [{ link: { label: 'Write' } }] }, { alt: 'A desk', caption: '' }],
     })
+  })
+
+  it('leaves out what a part held before its kind changed', () => {
+    const source = { parts: [{ kind: 'heading', heading: 'Hello', size: 'large', body: 'Left from a text part' }] }
+    expect(pickLocalized(BLOCK_REGISTRY.composer.form, source)).toEqual({ parts: [{ heading: 'Hello' }] })
   })
 })

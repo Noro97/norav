@@ -1,6 +1,7 @@
 import {
   conditionHolds,
   getAtPath,
+  isResolvedReference,
   richTextToPlain,
   type FormField,
 } from '@norav/content-schema'
@@ -58,16 +59,21 @@ export function blankRow(fields: FormField[]): Record<string, unknown> {
 /**
  * A row after one of its fields changed: when that field is what other fields
  * wait for (a part's kind), the fields it now shows start blank rather than
- * undefined, and what was typed into a field both kinds share is kept.
+ * undefined, the fields it hides are dropped, so no one is asked to translate
+ * words nobody sees, and what was typed into a field both kinds share is kept.
  */
 export function withChangedField(fields: FormField[], row: Record<string, unknown>, name: string, value: unknown): Record<string, unknown> {
-  const next: Record<string, unknown> = { ...row, [name]: value }
-  for (const field of fields) {
-    if (field.when?.field !== name || !shownIn(field, next) || next[field.field] !== undefined) continue
+  const changed: Record<string, unknown> = { ...row, [name]: value }
+  const waiting = fields.filter((field) => field.when?.field === name)
+  const shown = waiting.filter((field) => shownIn(field, changed))
+  const stillShown = new Set(shown.map((field) => field.field))
+  const hidden = new Set(waiting.map((field) => field.field).filter((key) => !stillShown.has(key)))
+  const kept = Object.fromEntries(Object.entries(changed).filter(([key]) => !hidden.has(key)))
+  return shown.reduce<Record<string, unknown>>((next, field) => {
+    if (next[field.field] !== undefined) return next
     const blank = blankValue(field)
-    if (blank !== undefined) next[field.field] = blank
-  }
-  return next
+    return blank === undefined ? next : { ...next, [field.field]: blank }
+  }, kept)
 }
 
 /** Whether any field in the list waits on this one. */
@@ -91,8 +97,9 @@ export function rowTitle(
 ): string {
   const kind = fields.find((field) => field.control === 'select' && drivesConditions(fields, field.field))
   const kindLabel = kind?.options?.find((option) => option.value === row[kind.field])?.label
+  const labelField = itemLabel ? fields.find((field) => field.field === itemLabel) : undefined
   const candidates = [
-    ...(itemLabel ? [itemLabel] : []),
+    ...(itemLabel && (!labelField || shownIn(labelField, row)) ? [itemLabel] : []),
     ...fields.filter((field) => shownIn(field, row) && ['text', 'textarea', 'richText'].includes(field.control)).map((field) => field.field),
   ]
   let words = ''
@@ -106,7 +113,10 @@ export function rowTitle(
   }
   if (!words && referenceName) {
     const reference = fields.find((field) => field.control === 'reference' && shownIn(field, row) && row[field.field])
-    const named = reference ? referenceName(String(row[reference.field])) : undefined
+    const value = reference ? row[reference.field] : undefined
+    // A card read back from a publication holds what its reference resolved to, id included.
+    const stored = isResolvedReference(value) ? value.ref : typeof value === 'string' ? value : ''
+    const named = stored ? referenceName(stored) : undefined
     if (named) words = `Made from ${named}`
   }
   if (kindLabel && words) return `${kindLabel} · ${words}`
