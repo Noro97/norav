@@ -21,11 +21,18 @@ export interface PatchLeaf {
   value: unknown
 }
 
+/** How many rows a list in the section holds: a row deleted in the form leaves the preview at once. */
+export interface PatchRows {
+  path: string
+  length: number
+}
+
 /** What the form holds now for the section being edited, as values the site can draw without the server. */
 export interface SectionPatch {
   id: string
   content: PatchLeaf[]
   settings: PatchLeaf[]
+  rows?: Record<'content' | 'settings', PatchRows[]>
 }
 
 /** What the admin sends the framed site, without the channel each message carries. */
@@ -88,9 +95,12 @@ const DRAWN_AS_STORED: ReadonlySet<FormControl> = new Set([
   'page',
 ])
 
-type Leaves = Record<'content' | 'settings', PatchLeaf[]>
+interface Collected {
+  leaves: Record<'content' | 'settings', PatchLeaf[]>
+  rows: Record<'content' | 'settings', PatchRows[]>
+}
 
-function collect(fields: FormField[], values: Record<'content' | 'settings', unknown>, prefix: string, inherited: 'content' | 'settings' | null, out: Leaves) {
+function collect(fields: FormField[], values: Record<'content' | 'settings', unknown>, prefix: string, inherited: 'content' | 'settings' | null, out: Collected) {
   for (const field of fields) {
     const source = inherited ?? (field.source === 'settings' ? 'settings' : 'content')
     const path = prefix ? `${prefix}.${field.field}` : field.field
@@ -98,9 +108,11 @@ function collect(fields: FormField[], values: Record<'content' | 'settings', unk
     if (field.control === 'group') {
       collect(field.fields ?? [], values, path, source, out)
     } else if (field.control === 'repeater') {
-      if (Array.isArray(value)) value.forEach((_, index) => collect(field.fields ?? [], values, `${path}.${index}`, source, out))
+      if (!Array.isArray(value)) continue
+      out.rows[source].push({ path, length: value.length })
+      value.forEach((_, index) => collect(field.fields ?? [], values, `${path}.${index}`, source, out))
     } else if (DRAWN_AS_STORED.has(field.control) && value !== undefined) {
-      out[source].push({ path, value })
+      out.leaves[source].push({ path, value })
     }
   }
 }
@@ -111,9 +123,9 @@ function collect(fields: FormField[], values: Record<'content' | 'settings', unk
  * a save that lands between two keystrokes can't bring old text back.
  */
 export function sectionPatch(id: string, form: FormField[], content: Record<string, unknown>, settings: Record<string, unknown>): SectionPatch {
-  const out: Leaves = { content: [], settings: [] }
+  const out: Collected = { leaves: { content: [], settings: [] }, rows: { content: [], settings: [] } }
   collect(form, { content, settings }, '', null, out)
-  return { id, ...out }
+  return { id, ...out.leaves, rows: out.rows }
 }
 
 /** Whether every container on the way to a leaf is in `base`: a patch never builds a row the draft doesn't have yet. */
@@ -127,14 +139,22 @@ function reaches(base: unknown, path: string): boolean {
   return node !== null && typeof node === 'object'
 }
 
-function overlay(base: Record<string, unknown>, leaves: PatchLeaf[]): Record<string, unknown> {
-  return leaves.reduce((next, leaf) => (reaches(next, leaf.path) ? setAtPath(next, leaf.path, leaf.value) : next), base)
+/** Lists cut to the rows the form still has; outer lists come first, so a row's own lists go with it. */
+function trim(base: Record<string, unknown>, rows: PatchRows[]): Record<string, unknown> {
+  return rows.reduce((next, row) => {
+    const list = getAtPath(next, row.path)
+    return Array.isArray(list) && list.length > row.length ? setAtPath(next, row.path, list.slice(0, row.length)) : next
+  }, base)
+}
+
+function overlay(base: Record<string, unknown>, leaves: PatchLeaf[], rows: PatchRows[] = []): Record<string, unknown> {
+  return leaves.reduce((next, leaf) => (reaches(next, leaf.path) ? setAtPath(next, leaf.path, leaf.value) : next), trim(base, rows))
 }
 
 /**
- * The snapshot with one section's form values laid over it. A row added or a
- * file changed since the snapshot was read shows once the save is read back;
- * until then the row isn't drawn half-made.
+ * The snapshot with one section's form values laid over it. A row deleted goes
+ * at once. A row added or a file changed since the snapshot was read shows once
+ * the save is read back; until then the row isn't drawn half-made.
  */
 export function applySectionPatch(snapshot: Snapshot, patch: SectionPatch | null): Snapshot {
   if (!patch) return snapshot
@@ -150,7 +170,11 @@ export function applySectionPatch(snapshot: Snapshot, patch: SectionPatch | null
             blocks: each.blocks.map((block) =>
               block.id !== patch.id
                 ? block
-                : { ...block, content: overlay(block.content, patch.content), settings: overlay(block.settings, patch.settings) },
+                : {
+                    ...block,
+                    content: overlay(block.content, patch.content, patch.rows?.content),
+                    settings: overlay(block.settings, patch.settings, patch.rows?.settings),
+                  },
             ),
           },
     ),

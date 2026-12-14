@@ -25,11 +25,13 @@ export interface PreviewKey {
   scope: string
   /** The section a collection's rows are listed in, for the preview to scroll to; null for a page. */
   focus: string | null
+  /** The Try again it was asked for: the frame opens afresh for a new one, not for a renewal. */
+  attempt: number
 }
 
 export const RENEW_EVERY = 4 * 60_000
 
-async function mint(ask: PreviewAsk): Promise<PreviewKey | string> {
+async function mint(ask: PreviewAsk): Promise<Omit<PreviewKey, 'attempt'> | string> {
   try {
     const response = await apiFetch('/api/admin/preview', jsonInit('POST', { ...ask, panel: true }))
     const body = await response.json().catch(() => null)
@@ -58,7 +60,7 @@ export function usePreviewKey(ask: PreviewAsk | null, attempt = 0): { key: Previ
     if (!wanted) return
     let live = true
     let held: string | null = null
-    const take = (result: PreviewKey | string) => {
+    const take = (result: Omit<PreviewKey, 'attempt'> | string) => {
       if (!live) {
         if (typeof result !== 'string') revoke(result.token)
         return
@@ -69,7 +71,7 @@ export function usePreviewKey(ask: PreviewAsk | null, attempt = 0): { key: Previ
       }
       held = result.token
       setError(null)
-      setKey(result)
+      setKey({ ...result, attempt })
     }
     const ask = collection ? { collection } : { page }
     void mint(ask).then(take)
@@ -77,12 +79,17 @@ export function usePreviewKey(ask: PreviewAsk | null, attempt = 0): { key: Previ
     const timer = window.setInterval(async () => {
       if (!held) return
       const response = await apiFetch('/api/admin/preview', jsonInit('PATCH', { token: held })).catch(() => null)
-      if (!live || response?.ok) return
+      if (!live) return
+      if (response?.ok) {
+        setError(null)
+        return
+      }
       // Ran out, or the server can't be reached: a new key once it answers again.
       if (response) take(await mint(ask))
     }, RENEW_EVERY)
     const onHide = () => {
       if (held) revoke(held)
+      held = null
     }
     // Back from the browser's page cache: the key went when the page was hidden.
     const onShow = (event: PageTransitionEvent) => {
@@ -98,6 +105,7 @@ export function usePreviewKey(ask: PreviewAsk | null, attempt = 0): { key: Previ
       window.removeEventListener('pageshow', onShow)
       if (held) revoke(held)
       setKey(null)
+      setError(null)
     }
   }, [wanted, page, collection, attempt])
 

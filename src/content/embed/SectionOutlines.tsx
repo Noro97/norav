@@ -89,9 +89,14 @@ function boxOf(section: Element): DOMRect | null {
   return box.width > 0 && box.height > 0 ? box : null
 }
 
-function place(mark: HTMLDivElement | null, section: Element | null, label: string, unit: number) {
+/** What a mark was last drawn as: a frame that would draw the same writes nothing. */
+const drawn = new WeakMap<HTMLDivElement, string>()
+
+function place(mark: HTMLDivElement | null, box: DOMRect | null, label: string, unit: number) {
   if (!mark) return
-  const box = section ? boxOf(section) : null
+  const key = box ? `${box.left} ${box.top} ${box.width} ${box.height} ${label} ${unit}` : ''
+  if (drawn.get(mark) === key) return
+  drawn.set(mark, key)
   if (!box) {
     mark.style.display = 'none'
     return
@@ -130,16 +135,20 @@ export function SectionOutlines({ labels, places, selected, scale, editable }: S
       return latest.current.labels[type] ?? type
     }
     let frame = 0
+    // Every box is read before anything is written, so a frame lays the page out once.
     const paint = () => {
       const chosen = sectionOf(latest.current.selected)
+      const pointed = hovered.current === chosen ? null : hovered.current
       const { unit: size } = latest.current
-      place(selectedMark.current, chosen, labelOf(chosen), size)
-      place(hoverMark.current, hovered.current === chosen ? null : hovered.current, labelOf(hovered.current), size)
-      const box = chosen && performance.now() < settleUntil.current ? boxOf(chosen) : null
+      const chosenBox = chosen ? boxOf(chosen) : null
+      const pointedBox = pointed ? boxOf(pointed) : null
+      const settling = chosenBox && performance.now() < settleUntil.current
+      const top = settling ? underHeader() : 0
+      place(selectedMark.current, chosenBox, labelOf(chosen), size)
+      place(hoverMark.current, pointedBox, labelOf(pointed), size)
       // A section the reader can already see stays where it is: it was probably just clicked.
-      const top = box ? underHeader() : 0
-      if (box && (box.bottom < top + ON_SCREEN || box.top > window.innerHeight - ON_SCREEN)) {
-        window.scrollTo({ top: window.scrollY + box.top - top - MARGIN, behavior: 'instant' })
+      if (settling && (chosenBox.bottom < top + ON_SCREEN || chosenBox.top > window.innerHeight - ON_SCREEN)) {
+        window.scrollTo({ top: window.scrollY + chosenBox.top - top - MARGIN, behavior: 'instant' })
       }
       frame = window.requestAnimationFrame(paint)
     }

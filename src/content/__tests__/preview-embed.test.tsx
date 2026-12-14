@@ -156,6 +156,22 @@ describe('the framed preview', () => {
     expect(outside.defaultPrevented).toBe(true)
   })
 
+  it('sends no form from a draft: the contact form would reach a real inbox', async () => {
+    mount()
+    await screen.findByText(/DRAFT PREVIEW/)
+    fromParent(hello)
+    await waitFor(() => expect(screen.queryByText(/DRAFT PREVIEW/)).toBeNull())
+
+    const form = document.createElement('form')
+    const handler = vi.fn()
+    form.addEventListener('submit', handler)
+    document.body.append(form)
+    const submit = new Event('submit', { bubbles: true, cancelable: true })
+    form.dispatchEvent(submit)
+    expect(submit.defaultPrevented).toBe(true)
+    expect(handler).not.toHaveBeenCalled()
+  })
+
   it('draws the outlines as much larger as the CMS shrinks the frame, so they keep their size on screen', async () => {
     mount()
     await screen.findByText(/DRAFT PREVIEW/)

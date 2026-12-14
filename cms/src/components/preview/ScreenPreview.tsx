@@ -13,7 +13,7 @@ import { closePreview, usePreviewSettings } from './preview-settings'
 export function ScreenPreview({ children, ...panel }: Omit<PreviewPanelProps, 'onClose'> & { children: ReactNode }) {
   const [{ open }] = usePreviewSettings()
   return (
-    <PreviewSplit open={open} panel={<PreviewPanel {...panel} onClose={closePreview} />}>
+    <PreviewSplit open={open} panel={<PreviewPanel {...panel} onClose={() => closePreview({ refocus: true })} />}>
       {children}
     </PreviewSplit>
   )

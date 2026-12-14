@@ -41,8 +41,8 @@ const PreviewNotices = lazy<ComponentType<PreviewNoticesProps>>(() =>
   import('./PreviewNotices').catch(() => ({ default: () => null })),
 )
 
-/** The preview framed beside the CMS's editor: only with a key, only in a frame. */
-const PreviewEmbed = lazy<ComponentType<PreviewEmbedProps>>(() => import('./embed/PreviewEmbed'))
+/** The preview framed beside the CMS's editor: only with a key, only in a frame. A chunk that fails to load leaves the published page. */
+const PreviewEmbed = lazy<ComponentType<PreviewEmbedProps>>(() => import('./embed/PreviewEmbed').catch(() => ({ default: () => null })))
 
 /**
  * Where the published content comes from.

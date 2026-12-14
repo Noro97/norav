@@ -83,6 +83,8 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
       (error: unknown) => {
         if (!current) return
         reading.current = false
+        // The saved values stay drawn over the last draft that was read, until one is read again.
+        clearing.current = null
         const refused = (error as { refusal?: PreviewRefusal }).refusal ?? { message: 'The CMS could not be reached.', fields: [] }
         setRefusal(refused)
         post({ type: 'refused', message: refused.message, fields: refused.fields })
@@ -167,6 +169,7 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
   }, [base])
 
   // A link would take the frame off the page being edited, and the CMS would go on talking to the old one.
+  // A form in a draft sends nothing: the contact form would reach a real inbox.
   useEffect(() => {
     if (!hello) return
     function onClick(event: MouseEvent) {
@@ -179,8 +182,16 @@ export default function PreviewEmbed({ setSnapshots, setPreview }: PreviewEmbedP
       const place = id ? places.get(id) : undefined
       if (id && place) post({ type: 'pick', id, page: place.page })
     }
+    function onSubmit(event: SubmitEvent) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
     window.addEventListener('click', onClick, true)
-    return () => window.removeEventListener('click', onClick, true)
+    window.addEventListener('submit', onSubmit, true)
+    return () => {
+      window.removeEventListener('click', onClick, true)
+      window.removeEventListener('submit', onSubmit, true)
+    }
   }, [hello, places, post])
 
   if (!hello) return base || refusal ? <PreviewNotices snapshot={base ?? emptyOf(locale)} preview={Boolean(base)} refusal={base ? null : refusal} /> : null

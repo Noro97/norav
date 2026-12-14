@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getAtPath, sectionPatch, setAtPath, type Locale } from '@norav/content-schema'
+import { getAtPath, setAtPath, type Locale } from '@norav/content-schema'
 import { HOME_VIEW } from '@/lib/admin-route'
 import { ROOT_SLUG } from '@/lib/pages'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
@@ -12,6 +12,7 @@ import {
   emptyWork,
   isDirty,
   mergeReloaded,
+  previewPatch,
   replaceDraft,
   toFormErrors,
   withFieldCopied,
@@ -406,15 +407,9 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   )
   useScreenCommands(commands)
 
-  /** The open section's form values in a language, while it has unsaved edits there, for the preview to draw as typed. */
   const patchFor = useCallback(
-    (code: Locale) => {
-      if (!selected || !draft || !definition) return null
-      const text = mark?.locales.includes(code) ? (draft.content[code] ?? {}) : null
-      const own = mark?.own ? draft.settings : null
-      return text || own ? sectionPatch(selected.id, definition.form, text ?? {}, own ?? {}) : null
-    },
-    [selected, draft, definition, mark],
+    (code: Locale) => (selected && draft && definition ? previewPatch(selected.id, definition.form, draft, mark, code, sourceLocale) : null),
+    [selected, draft, definition, mark, sourceLocale],
   )
   // A save, a move or a reload changes the sections; a write the server confirmed changes the plan.
   const saved = useMemo(() => ({ blocks, plan }), [blocks, plan])

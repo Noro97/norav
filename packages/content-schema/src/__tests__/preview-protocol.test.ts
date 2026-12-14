@@ -51,6 +51,7 @@ describe('sectionPatch', () => {
         { path: 'items.1.name', value: 'B' },
       ],
       settings: [{ path: 'layout', value: 'cards' }],
+      rows: { content: [{ path: 'items', length: 2 }], settings: [] },
     })
   })
 
@@ -88,6 +89,28 @@ describe('applySectionPatch', () => {
       settings: [],
     })
     expect(next.pages[1]?.blocks[0]?.content).toEqual({ items: [{ name: 'A' }] })
+  })
+
+  it('drops a row deleted in the form at once, with the lists inside it', () => {
+    const base = snapshotWith({ items: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] })
+    const patch = sectionPatch('b1', form, { items: [{ name: 'A' }, { name: 'C' }] }, {})
+    expect(applySectionPatch(base, patch).pages[1]?.blocks[0]?.content).toEqual({ items: [{ name: 'A' }, { name: 'C' }] })
+
+    const nested = snapshotWith({ groups: [{ rows: [{ x: 1 }, { x: 2 }] }, { rows: [{ x: 3 }] }] })
+    const cut = applySectionPatch(nested, {
+      id: 'b1',
+      content: [],
+      settings: [],
+      rows: {
+        content: [
+          { path: 'groups', length: 1 },
+          { path: 'groups.0.rows', length: 1 },
+          { path: 'groups.1.rows', length: 0 },
+        ],
+        settings: [],
+      },
+    })
+    expect(cut.pages[1]?.blocks[0]?.content).toEqual({ groups: [{ rows: [{ x: 1 }] }] })
   })
 
   it('returns the same snapshot for no patch, or for a section that is not in it', () => {

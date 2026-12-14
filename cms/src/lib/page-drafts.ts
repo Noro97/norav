@@ -3,9 +3,11 @@ import {
   isLocalizedField,
   mergeLocale,
   pickLocalized,
+  sectionPatch,
   setAtPath,
   type FormField,
   type Locale,
+  type SectionPatch,
   type SerializedBlockDefinition,
 } from '@norav/content-schema'
 
@@ -81,6 +83,28 @@ export interface DirtyMark {
 }
 
 export const CLEAN: DirtyMark = { own: false, locales: [] }
+
+/**
+ * A section's unsaved values in one language, for the preview to draw as they
+ * are typed; null while nothing it shows is unsaved. Another language than the
+ * source is laid over the source as the site does: a field left empty shows
+ * the source text, and an edit to a field that isn't translated shows in both.
+ */
+export function previewPatch(
+  id: string,
+  form: FormField[],
+  draft: Pick<Draft, 'content' | 'settings'>,
+  mark: DirtyMark | undefined,
+  locale: Locale,
+  sourceLocale: Locale,
+): SectionPatch | null {
+  if (!mark) return null
+  const source = draft.content[sourceLocale] ?? {}
+  const typed = mark.locales.includes(locale) || mark.locales.includes(sourceLocale)
+  const text = !typed ? null : locale === sourceLocale ? source : mergeLocale(source, draft.content[locale])
+  const own = mark.own ? draft.settings : null
+  return text || own ? sectionPatch(id, form, text ?? {}, own ?? {}) : null
+}
 
 export function isDirty(mark: DirtyMark | undefined): boolean {
   return Boolean(mark && (mark.own || mark.locales.length > 0))

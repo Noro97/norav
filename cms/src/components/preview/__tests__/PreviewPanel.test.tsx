@@ -20,9 +20,11 @@ class StageObserver {
 let calls: Call[]
 
 function renderPanel(props: Partial<PreviewPanelProps> = {}, focus: string | null = null) {
+  let minted = 0
   const fake = fakeServer((call) => {
     if (call.method === 'POST') {
-      return { body: { data: { url: `${SITE}/about/#preview=k1`, expiresAt: '', token: 'k1', site: SITE, path: '/about', scope: 'about', focus } } }
+      const token = `k${++minted}`
+      return { body: { data: { url: `${SITE}/about/#preview=${token}`, expiresAt: '', token, site: SITE, path: '/about', scope: 'about', focus } } }
     }
     if (call.method === 'DELETE') return { body: { data: { revoked: true } } }
     return undefined
@@ -78,6 +80,28 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('PreviewPanel', () => {
+  it('offers to try again when the site never answers, and then opens the frame afresh', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      renderPanel()
+      const { frame } = await framed()
+      await act(async () => {
+        await Promise.resolve()
+      })
+      act(() => {
+        vi.advanceTimersByTime(21_000)
+      })
+      expect(await screen.findByText(/The site did not answer/)).toBeTruthy()
+      expect(screen.getByRole('status').textContent).toContain('Not open')
+      act(() => screen.getByRole('button', { name: 'Try again' }).click())
+      await waitFor(() => expect(document.querySelector('iframe')?.src).toContain('#preview=k2'))
+      expect(document.querySelector('iframe')).not.toBe(frame)
+      expect(screen.queryByText(/The site did not answer/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('asks for a key for the page and frames it with that key', async () => {
     renderPanel()
     const { frame } = await framed()
@@ -147,7 +171,7 @@ describe('PreviewPanel', () => {
   it('frames the other language at its address', async () => {
     const { user } = renderPanel()
     await framed()
-    await user.click(screen.getByRole('button', { name: 'RU' }))
+    await user.click(screen.getByRole('button', { name: 'Russian' }))
     expect(document.querySelector('iframe')?.getAttribute('src')).toBe(`${SITE}/ru/about/#preview=k1`)
   })
 

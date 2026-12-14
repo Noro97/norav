@@ -1,8 +1,8 @@
 'use client'
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { SplitIcon } from '../ui/icons'
-import { PANEL_MIN, togglePreview, usePreviewSettings } from './preview-settings'
+import { PANEL_MIN, PREVIEW_TOGGLE_ID, togglePreview, usePreviewSettings } from './preview-settings'
 
 export const PREVIEW_PANE_ID = 'preview-pane'
 
@@ -24,6 +24,16 @@ export function PreviewSplit({ open, panel, children }: { open: boolean; panel: 
   const widest = () => Math.max(PANEL_MIN, (root.current?.getBoundingClientRect().width ?? 0) - MAIN_MIN)
   const clamp = (value: number) => Math.round(Math.min(Math.max(value, PANEL_MIN), widest()))
   const width = dragged ?? settings.width
+
+  // The divider's upper bound, for assistive technology: measured, since it follows the window.
+  const [widestSeen, setWidestSeen] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    const node = root.current
+    if (!open || !node) return
+    const observer = new ResizeObserver(() => setWidestSeen(Math.max(PANEL_MIN, node.getBoundingClientRect().width - MAIN_MIN)))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [open])
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return
@@ -71,6 +81,7 @@ export function PreviewSplit({ open, panel, children }: { open: boolean; panel: 
             aria-label="Preview width"
             aria-controls={PREVIEW_PANE_ID}
             aria-valuemin={PANEL_MIN}
+            aria-valuemax={widestSeen}
             aria-valuenow={width}
             title="Drag, or use the arrow keys, to change the preview’s width"
             onPointerDown={onPointerDown}
@@ -93,6 +104,7 @@ export function PreviewToggle({ disabled }: { disabled?: boolean }) {
   const [{ open }] = usePreviewSettings()
   return (
     <button
+      id={PREVIEW_TOGGLE_ID}
       type="button"
       className="btn btn-ghost"
       aria-pressed={open}

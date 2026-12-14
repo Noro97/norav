@@ -36,6 +36,11 @@ interface Refusal {
   fields: { path: string; message: string }[]
 }
 
+/** How long the frame may take to say it is ready before the panel offers to try again: a cold dev server takes a while. */
+const OPEN_TIMEOUT = 20_000
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', ru: 'Russian' }
+
 const DEVICES: { device: Device; label: string; Icon: typeof PhoneIcon }[] = [
   { device: 'phone', label: 'Phone', Icon: PhoneIcon },
   { device: 'tablet', label: 'Tablet', Icon: TabletIcon },
@@ -75,7 +80,8 @@ export function PreviewPanel({ ask, editable = false, selected: open = null, pat
   }
 
   // The frame keeps the key it was opened with: a renewed one goes in by message, not by reloading the page.
-  const target = key ? `${key.site}${key.path}|${locale}` : null
+  // Try again opens it afresh.
+  const target = key ? `${key.site}${key.path}|${locale}|${key.attempt}` : null
   const [opened, setOpened] = useState<{ target: string; token: string } | null>(null)
   const [shown, setShown] = useState(false)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
@@ -157,7 +163,16 @@ export function PreviewPanel({ ask, editable = false, selected: open = null, pat
   useEffect(() => {
     if (shown) send({ type: 'scale', scale })
   }, [scale, shown, send])
-  const status = error ? 'error' : refusal ? 'refused' : shown ? 'live' : 'loading'
+  // A frame that never answers: blocked from framing, the site down, or its code failed to load.
+  const [stalled, setStalled] = useState<string | null>(null)
+  useEffect(() => {
+    if (!src || shown) return
+    const timer = window.setTimeout(() => setStalled(src), OPEN_TIMEOUT)
+    return () => window.clearTimeout(timer)
+  }, [src, shown])
+  const failure = error ?? (stalled === src && !shown ? 'The site did not answer. It may be down, or not allow the CMS to show it.' : null)
+
+  const status = failure ? 'error' : refusal ? 'refused' : shown ? 'live' : 'loading'
   const statusText = { error: 'Not open', refused: 'Draft not drawn', live: 'Live draft', loading: 'Opening…' }[status]
   const address = key ? `${locale === sourceLocale ? '' : `/${locale}`}${key.path || '/'}` : ''
 
@@ -180,7 +195,13 @@ export function PreviewPanel({ ask, editable = false, selected: open = null, pat
         </div>
         <div className="segmented" role="group" aria-label="Language">
           {locales.map((code) => (
-            <button key={code} type="button" aria-pressed={locale === code} onClick={() => setLocale(code)}>
+            <button
+              key={code}
+              type="button"
+              aria-pressed={locale === code}
+              aria-label={LANGUAGE_NAMES[code] ?? code.toUpperCase()}
+              onClick={() => setLocale(code)}
+            >
               {code.toUpperCase()}
             </button>
           ))}
@@ -238,9 +259,9 @@ export function PreviewPanel({ ask, editable = false, selected: open = null, pat
         )}
         {status !== 'live' && status !== 'refused' && (
           <div className="preview-veil">
-            {error ? (
+            {failure ? (
               <>
-                <p>{error}</p>
+                <p>{failure}</p>
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setAttempt((count) => count + 1)}>
                   Try again
                 </button>

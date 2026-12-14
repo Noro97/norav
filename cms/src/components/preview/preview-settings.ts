@@ -100,13 +100,20 @@ function write(change: Partial<PreviewSettings>) {
   for (const listener of listeners) listener()
 }
 
+/** The id of the bar's Preview button, where focus goes when the panel closes from inside. */
+export const PREVIEW_TOGGLE_ID = 'preview-toggle'
+
 /** The bar's button, P and the palette all flip the same switch. */
 export function togglePreview(): void {
-  write({ open: !getSnapshot().open })
+  if (getSnapshot().open) closePreview({ refocus: true })
+  else write({ open: true })
 }
 
-export function closePreview(): void {
+/** `refocus`: focus inside the panel moves to the Preview button, so it isn't lost with the panel. */
+export function closePreview({ refocus = false } = {}): void {
+  const inside = refocus && document.activeElement?.closest('.preview-panel')
   write({ open: false })
+  if (inside) requestAnimationFrame(() => document.getElementById(PREVIEW_TOGGLE_ID)?.focus())
 }
 
 export function usePreviewSettings(): [PreviewSettings, (change: Partial<PreviewSettings>) => void] {
