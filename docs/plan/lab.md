@@ -61,8 +61,11 @@ Live `norav.dev/lab` and every public exhibit, checked at 1440 and 375 px with t
 | Thermal's loading screen covered the navigation | Fixed: it starts below the header |
 | The globe used raw purple and cyan; on phones its clock and "Return to orbit" button sat off-screen | Fixed: repainted, and its HUD wraps |
 | Console: `THREE.Clock` deprecated (globe), `PCFSoftShadowMap` removed (2048, bomber) | Fixed |
-| Console: `THREE.Clock` inside @react-three/fiber 9.8 (thermal); PixiJS BindGroup warnings on leaving Pixi exhibits | Open: library warnings, harmless, no errors |
-| On phones legal's status line is clipped on the right, and axiom's control row scrolls sideways | Open: the exhibits' own layouts |
+| Console: `THREE.Clock` inside @react-three/fiber 9.8 (thermal) | Open: inside the library, whose latest stable release is 9.8.2 |
+| Console: PixiJS BindGroup warnings on leaving avatar, globe and tactile-glitch (not legal or axiom, as first noted) | Fixed: they close with `{ removeView: true }`, which keeps Pixi's shared texture pool that its filter system still binds |
+| On phones legal's status line was clipped, and its header pushed "on-device" and "Tokens" off-screen up to 1023 px | Fixed: the header and status line drop parts by width |
+| On phones axiom's sliders and buttons ran off the right edge, and its subtitle pushed the title out of the header | Fixed: the sliders share the row, the buttons wrap, the subtitle starts at `sm` |
+| After a resize axiom's deck stopped updating: every upload of the larger Pixi canvas failed (`GL_INVALID_VALUE`) | Fixed: the texture is reallocated when the canvas size changes |
 | `/ru/lab` returned 404 | Fixed here: redirect to `/lab/` |
 | Unused shell components (`Topbar`, `StatusBar`, `KineticTitle`, `HUDOverlay`) and Inter | Deleted |
 

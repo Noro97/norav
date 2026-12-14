@@ -25,5 +25,6 @@
 **Left.**
 - The heading "How it's built" waits for the owner's yes (G3); the published "System Architecture Highlights" stays until then. After the Lab's deploy, check `norav.dev/lab/` on desktop and phone, the favicon and the OG card.
 - Web3 has no approved line in the CMS.
-- Two library warnings stay in the console.
-- legal's status line and axiom's controls are tight on phones.
+- One library warning stays in the console: `THREE.Clock` inside @react-three/fiber (thermal).
+
+**Follow-up, same day.** creative-lab PR [#5](https://github.com/Noro97/creative-lab/pull/5): legal's header and status line and axiom's controls fit from 375 to 1600 px (legal's Tokens and privacy buttons were off-screen up to 1023 px), axiom's deck keeps updating after a resize, and avatar, globe and tactile-glitch close without Pixi's BindGroup warnings. Checked with creative-lab's checks and in the public build at 375 to 1600 px.
