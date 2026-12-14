@@ -45,6 +45,16 @@
       "source": "/site",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/ru/lab",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/ru/lab/(.*)",
+      "destination": "/lab/",
+      "permanent": false
     }
   ],
   "rewrites": [

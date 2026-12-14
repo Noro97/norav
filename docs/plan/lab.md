@@ -1,0 +1,76 @@
+# The Lab
+
+How `norav.dev/lab` is built, how an exhibit is added or updated, which checks to run, and the audit of 2026-12-14.
+
+## How it is built
+
+- **Its own repo and deployment (D7, D18).** The Lab is `Noro97/creative-lab`, a private pnpm and turbo monorepo. It deploys to `creative-lab-rho.vercel.app`, and Vite builds it with `base: "/lab/"` into `dist/lab`. This repo's `vercel.json` rewrites `/lab` and `/lab/(.*)` to that deployment. `src/content/__tests__/prerender.test.ts` asserts that these are the only rewrites. The site loads none of the Lab's code.
+- **Routing.** One page with hash routes (`/lab/#thermal`). The index is `/lab/`.
+- **What is public (D8).** Ten exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, 2048 and bomber. `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 20 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials.
+- **English only (D8, D13).** `/ru/lab` redirects to `/lab/` in `vercel.json`, because no Russian Lab exists.
+- **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab". Its exhibits come from the CMS `lab` collection: nine exhibits with approved one-line descriptions, posters under `/assets/lab/` and three clips. Web3 has no row. The Russian snapshot links to `/lab/` too.
+- **Design.** The Lab copies the site rather than importing it, because the two deploy separately.
+  - `packages/tokens/tokens.json` in the Lab holds this repo's values from `packages/design-tokens/tokens.json` and `docs/DESIGN_SYSTEM.md`. That covers the comp B colours, the three faces, the heading scale and the radii, with nothing that glows.
+  - The header and logo copy `Navigation.tsx` and `packages/content-schema/src/brand.ts`.
+  - The favicon is a copy of `public/norav-logo.svg`.
+  - When the site changes any of these, the Lab is updated by hand. Its README, section "Дизайн", lists where each one lives.
+
+## Adding or updating an exhibit
+
+All of this happens in the creative-lab repo. Its README, "Контракт экспоната", has the exhibit contract.
+
+1. **Build or change the exhibit** in `packages/exhibit-<id>`, using only the kit (`@lab/ui`) and token roles. ESLint and stylelint reject raw colours and off-scale text.
+2. **Clear it for publication.** Check four things:
+   - English text.
+   - A recorded source for every asset (D12).
+   - Smooth at 375 px.
+   - An empty console.
+3. **Publish it in the catalog.**
+   - Add the id to `public-exhibits.json`.
+   - Set `needsWebGL`, `quiet` or `fullscreen` in its catalog entry. Use `fullscreen` when the exhibit has its own header. Set `backButton` if "←" covers its controls.
+   - Use the CMS `lab` collection's line as the card description when there is one. A new line needs the owner's yes (G3).
+4. **Record the poster.**
+   - Run `pnpm build:lab`, then `pnpm --dir apps/portfolio exec vite preview --port 4180`, then `pnpm posters --only <id>`.
+   - For a full-screen exhibit, add its id to `FULLSCREEN` in `scripts/poster-shots.mjs` first.
+   - Set `poster: "<id>.webp"` in the catalog.
+5. **Check it.**
+   - `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build:lab && pnpm check:lab`.
+   - Look at the index and the exhibit in the preview at 1440 and 375 px, with an empty console.
+6. **Open a PR in creative-lab.** That repo has no `merge-when-green`: merging deploys `creative-lab-rho`, so merge when the change is ready to be live. Vercel posts a preview for the PR.
+7. **Check it live.** After the deploy, look at `norav.dev/lab/` on desktop and phone. The local preview has no rewrite, so this is the only place the path, favicon and OG card are tested.
+8. **The site's teaser lists exhibits from the CMS.** To feature a new exhibit there, add a row to the `lab` collection with its line and poster (the CMS track owns `cms/`).
+
+The Vercel team is on Hobby. A day with many deployments can hit the daily limit, and then a merge deploys only after the reset.
+
+## Audit, 2026-12-14
+
+Live `norav.dev/lab` and every public exhibit, checked at 1440 and 375 px with the console open. Fixes are in creative-lab PR [#4](https://github.com/Noro97/creative-lab/pull/4), not merged yet: one heading in it is new copy and waits for the owner's yes.
+
+| Found | Status |
+| --- | --- |
+| The shell had its own design: Inter, a lime accent, a custom cursor, a marquee, and its own top bar | Fixed: the site's tokens, faces, header and footer |
+| A fixed status bar showed "ENGINE READY", a hard-coded "WEBGL 2.0" and an FPS that read 0–1 in a background tab | Removed |
+| The index's H1 stayed hidden until an anime.js animation ran, against static-first | Fixed: the heading is static |
+| The filter offered two empty groups, "Landing & Brand Sites" and "Components & Case Studies" | Fixed: only groups with public exhibits |
+| Cards had no images | Fixed: posters recorded from the public build |
+| `/favicon.svg` was requested from the site's root and returned 404 | Fixed: `/lab/favicon.svg`, the site's logo |
+| The OG card showed the old look | Redrawn in the site's style, same text |
+| The index loaded 13 font files and a 190 KB motion chunk: React was bundled with framer-motion and anime.js | Fixed: React in its own chunk, entry 252 KB → 67 KB raw, three variable faces |
+| Exhibits sized themselves for the old 64 px bar and 32 px status bar | Fixed: `--lab-header-h` and `--lab-stage-h` |
+| Legal drew its own fixed header over the shell's | Fixed: legal is full screen |
+| Thermal's loading screen covered the navigation | Fixed: it starts below the header |
+| The globe used raw purple and cyan; on phones its clock and "Return to orbit" button sat off-screen | Fixed: repainted, and its HUD wraps |
+| Console: `THREE.Clock` deprecated (globe), `PCFSoftShadowMap` removed (2048, bomber) | Fixed |
+| Console: `THREE.Clock` inside @react-three/fiber 9.8 (thermal); PixiJS BindGroup warnings on leaving Pixi exhibits | Open: library warnings, harmless, no errors |
+| On phones legal's status line is clipped on the right, and axiom's control row scrolls sideways | Open: the exhibits' own layouts |
+| `/ru/lab` returned 404 | Fixed here: redirect to `/lab/` |
+| Unused shell components (`Topbar`, `StatusBar`, `KineticTitle`, `HUDOverlay`) and Inter | Deleted |
+
+**Decisions**
+
+- **The Lab copies the site's tokens rather than sharing a package.** It lives in a separate private repo with its own deploy (D7, D18), so a shared package would mean publishing one.
+- **The header's links are absolute URLs to norav.dev.** The Lab is another deployment, so relative links would stay inside it.
+- **Card lines come from the CMS `lab` collection,** which the owner already approved. Web3 has no row there, so it keeps its old line.
+- **Posters are the Lab's own** (`apps/portfolio/public/posters`), not the site's `/assets/lab/` images. Those sit on another origin and show the old palette.
+
+The inventory of other projects on the Mac lives in the private Lab repo (`docs/inventory.md`), because it names private and client work.
