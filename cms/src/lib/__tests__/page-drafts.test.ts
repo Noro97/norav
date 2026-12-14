@@ -133,7 +133,7 @@ describe('work on a screen', () => {
 
   it('drops drafts of rows that are gone, dirty or not', () => {
     const edited = editDraft(start, 'b', 'en', (d) => d)
-    expect(mergeReloaded(edited, { a: draft('A') })).toEqual({ drafts: { a: draft('A') }, dirty: {} })
+    expect(mergeReloaded(edited, { a: draft('A') })).toEqual({ drafts: { a: draft('A') }, dirty: {}, edits: {} })
   })
 
   it('a save makes a draft clean, a reload of one replaces it', () => {

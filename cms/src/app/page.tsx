@@ -14,6 +14,7 @@ import { HistoryScreen } from '@/components/site/HistoryScreen'
 import { MediaScreen } from '@/components/media/MediaScreen'
 import { PostsScreen } from '@/components/posts/PostsScreen'
 import { MissingScreen } from '@/components/shell/MissingScreen'
+import { TrashScreen } from '@/components/trash/TrashScreen'
 import { AccountScreen } from '@/components/admin/AccountScreen'
 import { AuditScreen } from '@/components/admin/AuditScreen'
 
@@ -109,6 +110,8 @@ function Screen() {
       return <PostsScreen key="posts" />
     case 'history':
       return <HistoryScreen />
+    case 'trash':
+      return <TrashScreen />
     case 'audit':
       return <AuditScreen />
     case 'account':

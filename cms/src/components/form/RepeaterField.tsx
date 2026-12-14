@@ -1,10 +1,11 @@
 'use client'
 
 import { getAtPath } from '@norav/content-schema'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { mediaThumbnailSrc } from '@/lib/media-refs'
-import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '../ui/icons'
-import { useConfirm } from '../ui/confirm'
+import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, CopyIcon, GripIcon, PlusIcon, TrashIcon } from '../ui/icons'
+import { UNDO_WINDOW, useMoveUndo, useToast } from '../ui/toast'
+import { MoveAnnouncer, moved, useReorder } from '../ui/reorder'
 
 let lastKey = 0
 const newKey = () => `row-${++lastKey}`
@@ -33,13 +34,13 @@ export function useRowKeys(count: number) {
       return key
     },
     remove: (index: number) => setKeys((all) => all.filter((_, i) => i !== index)),
-    move: (from: number, to: number) =>
-      setKeys((all) => {
-        const next = [...all]
-        const [moved] = next.splice(from, 1)
-        if (moved) next.splice(to, 0, moved)
-        return next
-      }),
+    move: (from: number, to: number) => setKeys((all) => moved(all, from, to)),
+    /** Keys a row put back or copied in at `index`, and returns its key. */
+    insert: (index: number, key: string = newKey()) => {
+      setKeys((all) => [...all.slice(0, index), key, ...all.slice(index)])
+      return key
+    },
+    set: setKeys,
   }
 }
 
@@ -61,6 +62,7 @@ export function RepeaterField({
   disabled,
   canAdd,
   canRemove,
+  revealIndex,
   onChange,
   onAdd,
   renderFields,
@@ -80,13 +82,35 @@ export function RepeaterField({
   disabled?: boolean
   canAdd: boolean
   canRemove: boolean
+  /** A row a search hit asked for: it opens. */
+  revealIndex?: number
   onChange: (rows: Record<string, unknown>[]) => void
   onAdd: () => void
   renderFields: (index: number) => ReactNode
 }) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const rowKeys = useRowKeys(rows.length)
-  const confirm = useConfirm()
+  const toast = useToast()
+  const { offer: offerMoveUndo } = useMoveUndo()
+  // Undo acts on the list as it is when it is pressed, not as it was when it was offered.
+  const latest = useRef({ rows, keys: rowKeys.keys, canAdd })
+  useEffect(() => {
+    latest.current = { rows, keys: rowKeys.keys, canAdd }
+  })
+  // A removal's Undo puts a row back into this list, so it goes when the list does.
+  const removals = useRef(new Set<number>())
+  useEffect(() => {
+    const { dismiss } = toast
+    const open = removals.current
+    return () => {
+      for (const id of open) dismiss(id)
+    }
+  }, [toast])
+
+  const revealKey = revealIndex === undefined ? undefined : rowKeys.keys[revealIndex]
+  useEffect(() => {
+    if (revealKey) setOpenKey(revealKey)
+  }, [revealKey])
 
   /**
    * The first image in a row, if it has one. Read from the fields declared as
@@ -107,27 +131,62 @@ export function RepeaterField({
 
   function move(from: number, to: number) {
     if (to < 0 || to >= rows.length) return
-    const next = [...rows]
-    const [moved] = next.splice(from, 1)
-    if (moved) next.splice(to, 0, moved)
-    onChange(next)
+    const before = rowKeys.keys
+    onChange(moved(rows, from, to))
     rowKeys.move(from, to)
+    offerMoveUndo(`Moved “${name(rows[from] ?? {}, from)}” to ${to + 1} of ${rows.length}.`, before, (keys) => {
+      // Back to the order before the moves, by key, keeping what was typed since.
+      const now = latest.current
+      if (keys.length !== now.keys.length || !keys.every((key) => now.keys.includes(key))) return
+      onChange(keys.map((key) => now.rows[now.keys.indexOf(key)] ?? {}))
+      rowKeys.set(keys)
+    })
   }
 
-  async function remove(index: number) {
-    const yes = await confirm({
-      title: `Remove “${name(rows[index] ?? {}, index)}”?`,
-      body: `It comes out of ${label}. Save to keep the change.`,
-      confirmLabel: 'Remove',
-      danger: true,
-    })
-    if (!yes) return
+  const reorder = useReorder({
+    keys: rowKeys.keys,
+    name: (index) => `“${name(rows[index] ?? {}, index)}”`,
+    disabled,
+    onMove: move,
+  })
+
+  /** Removes a row at once; Undo puts it back where it was. */
+  function remove(index: number) {
+    const row = rows[index]
+    const key = rowKeys.keys[index]
+    if (!row || !key) return
+    const title = name(row, index)
     onChange(rows.filter((_, i) => i !== index))
     rowKeys.remove(index)
+    const id = toast.show({
+      message: `Removed “${title}” from ${label}.`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          const now = latest.current
+          if (!now.canAdd) return
+          const at = Math.min(index, now.rows.length)
+          onChange([...now.rows.slice(0, at), row, ...now.rows.slice(at)])
+          rowKeys.insert(at, key)
+        },
+      },
+      duration: UNDO_WINDOW,
+      onDismiss: () => removals.current.delete(id),
+    })
+    removals.current.add(id)
+  }
+
+  /** A copy of the row, just below it and open. */
+  function duplicate(index: number) {
+    const row = rows[index]
+    if (!row || !canAdd) return
+    onChange([...rows.slice(0, index + 1), structuredClone(row), ...rows.slice(index + 1)])
+    setOpenKey(rowKeys.insert(index + 1))
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2" ref={reorder.listRef}>
+      <MoveAnnouncer message={reorder.announcement} />
       {rows.length === 0 && <p className="field-help">Nothing in {label} yet.</p>}
       {rows.map((row, index) => {
         const key = rowKeys.keys[index] ?? `row-at-${index}`
@@ -137,14 +196,24 @@ export function RepeaterField({
         const bodyId = `${key}-fields`
         const invalid = invalidRow?.(index) ?? false
         return (
-          <div className="repeat-row" data-open={isOpen} data-invalid={invalid || undefined} key={key}>
+          <div
+            className="repeat-row"
+            data-open={isOpen}
+            data-invalid={invalid || undefined}
+            key={key}
+            {...reorder.rowProps(index, { draggable: false })}
+          >
             <div className="repeat-head">
+              <span className="drag-handle" title="Drag to move, or Alt ↑ and Alt ↓ on the row" aria-hidden="true" {...reorder.handleProps(index)}>
+                <GripIcon />
+              </span>
               <button
                 type="button"
                 className="repeat-toggle"
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
                 onClick={() => setOpenKey(isOpen ? null : key)}
+                {...reorder.keyProps(index)}
               >
                 <ChevronRightIcon className="chevron flex-none text-tertiary-muted" />
                 <span className="row-index">{String(index + 1).padStart(2, '0')}</span>
@@ -160,7 +229,7 @@ export function RepeaterField({
               <button
                 type="button"
                 className="icon-btn"
-                onClick={() => move(index, index - 1)}
+                onClick={() => reorder.step(index, -1)}
                 disabled={disabled || index === 0}
                 aria-label={`Move ${name(row, index)} up`}
                 title="Move up"
@@ -170,7 +239,7 @@ export function RepeaterField({
               <button
                 type="button"
                 className="icon-btn"
-                onClick={() => move(index, index + 1)}
+                onClick={() => reorder.step(index, 1)}
                 disabled={disabled || index === rows.length - 1}
                 aria-label={`Move ${name(row, index)} down`}
                 title="Move down"
@@ -180,7 +249,17 @@ export function RepeaterField({
               <button
                 type="button"
                 className="icon-btn"
-                onClick={() => void remove(index)}
+                onClick={() => duplicate(index)}
+                disabled={disabled || !canAdd}
+                aria-label={`Duplicate ${name(row, index)}`}
+                title="Duplicate"
+              >
+                <CopyIcon />
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => remove(index)}
                 disabled={disabled || !canRemove}
                 aria-label={`Remove ${name(row, index)}`}
                 title="Remove"

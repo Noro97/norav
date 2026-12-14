@@ -22,6 +22,11 @@ export const ROOT_SLUG = 'home'
  */
 export const SITE_SLUG = 'site'
 
+/** The address a page has on the site. */
+export function pagePath(slug: string): string {
+  return slug === ROOT_SLUG ? '/' : `/${slug}`
+}
+
 /**
  * The address on the site that shows a page's draft: the page being edited, so
  * the reader isn't sent to the home page to find it. `site` has no address of

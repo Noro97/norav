@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-14: Two CMS dev servers on one Mac sign each other out
+
+A3 and B3 ran `dev:local` at the same time, on :3310 and :3300. A cookie belongs to the host, not the port, so each login replaced the other's `norav_cms_session` and the other server's next request answered 401. Moving one server to `127.0.0.1` does not help: `requireUser` compares the Origin's host with `request.url`, which Next dev reports as `localhost` whatever `-H` says, so a login from `127.0.0.1` answers 403. When two sessions both need a signed-in admin, take turns, and say so to the other session before starting a server.
+
 ### 2026-12-14: Vercel's daily limit stops every merge while its checks are required
 
 On the Hobby plan Vercel refuses a preview after 100 deployments a day and marks its status failed with "Deployment rate limited". `main`'s branch protection listed "Vercel – norav" and "Vercel – norav-cms" as required, and protection applies to admins, so no PR could merge, `merge-when-green` included, until the limit reset. `merge-when-green` now leaves out a status whose description says "rate limited", reading it from the commit's statuses because the rollup has no descriptions. With the owner's yes, the two Vercel checks were taken off the required list; `ci` and "CMS and schema" still guard `main`. When the limit hits, check the status description before reading the failure as the change's.

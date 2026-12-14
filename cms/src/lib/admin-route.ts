@@ -12,6 +12,8 @@ export type WorkspaceView =
   | { kind: 'posts'; id?: string }
   /** Every published version, and a way back to one. */
   | { kind: 'history' }
+  /** Removed sections, rows and posts, each with a way back. */
+  | { kind: 'trash' }
   /** Every change ever made, newest first. */
   | { kind: 'audit' }
   /** The password, two-factor sign-in and the open sessions. */
@@ -71,6 +73,7 @@ export function hashToView(hash: string): WorkspaceView | null {
     case 'profile':
     case 'theme':
     case 'history':
+    case 'trash':
     case 'audit':
     case 'account':
       return tail ? null : { kind: head }

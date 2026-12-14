@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import type { MediaSection } from '@/lib/admin-route'
 import type { MediaKindFilter, MediaSort } from '@/lib/media-query'
-import { useAdmin } from '../shell/admin-context'
+import { useAdmin, useScreenCommands } from '../shell/admin-context'
 import { ScreenBar, ScreenHead } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
 import { Notice } from '../ui/feedback'
@@ -96,6 +96,8 @@ export function MediaScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const confirm = useConfirm()
+  const commands = useMemo(() => ({ upload: () => inputRef.current?.click() }), [])
+  useScreenCommands(commands)
 
   const afterChange = useCallback(
     async (message?: string, undo?: string[]) => {

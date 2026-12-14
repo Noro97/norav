@@ -2,29 +2,28 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { slugify } from '@/lib/post-html'
-import { problemLines } from '@/lib/form-errors'
 import { dateTime } from '@/lib/format'
-import { apiFetch, isStaleVersion, jsonInit, send } from '@/lib/api-client'
-import { refusal, reloaded, sameValue, type HeldConflict } from '@/lib/draft-diff'
+import { apiFetch, jsonInit, send } from '@/lib/api-client'
+import { sameValue } from '@/lib/draft-diff'
 import type { PostSummary } from '@/app/api/admin/posts/route'
-import type { PostDetail } from '@/app/api/admin/posts/[id]/route'
-import { useAdmin, useUnsaved } from '../shell/admin-context'
+import { useAdmin } from '../shell/admin-context'
 import { FeedbackNotice, Notice, SaveState, type Feedback } from '../ui/feedback'
-import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
+import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { ChevronLeftIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
+import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { RecoveryBanner } from '../ui/kept-drafts'
+import { useDocumentScreen } from '../ui/use-document-screen'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { MediaField } from '../form/MediaField'
 import { PostBodyEditor } from './PostBodyEditor'
-import { dateLabel, toDraft, toLocalInput, toPatch, type PostDraft } from './post-draft'
+import { dateLabel, type PostDraft } from './post-draft'
+import { fetchPost, usePostSaving } from './use-post-saving'
 import { PostHistory } from '../admin/PostHistory'
 
-type Busy = 'save' | 'create' | 'delete' | 'reload'
-
-/** A save refused for a stale version: waiting for a reload, or reloaded with the person's draft kept beside it. */
-type Conflict = HeldConflict<PostDraft>
+type Busy = 'create' | 'delete'
 
 const FIELD_LABELS: Record<keyof PostDraft, string> = {
   title: 'Title',
@@ -37,12 +36,6 @@ const FIELD_LABELS: Record<keyof PostDraft, string> = {
   cover: 'Cover',
   seoTitle: 'Search title',
   seoDescription: 'Search description',
-}
-
-async function fetchPost(id: string): Promise<{ post: PostDetail | null; message?: string }> {
-  const { response, body } = await send(() => apiFetch(`/api/admin/posts/${id}`))
-  const post = response?.ok ? ((body?.data?.post as PostDetail | undefined) ?? null) : null
-  return post ? { post } : { post: null, message: body?.error?.message ?? 'That post did not open.' }
 }
 
 const STATUSES: { value: PostDraft['status']; label: string }[] = [
@@ -62,21 +55,15 @@ const STATUSES: { value: PostDraft['status']; label: string }[] = [
 export function PostsScreen() {
   const { view, go, openPublish, refreshPlan } = useAdmin()
   const confirm = useConfirm()
+  const toast = useToast()
   const viewId = view.kind === 'posts' ? view.id : undefined
   const [posts, setPosts] = useState<PostSummary[] | null>(null)
   const [listFailed, setListFailed] = useState(false)
-  const [post, setPost] = useState<PostDetail | null>(null)
-  const [draft, setDraft] = useState<PostDraft | null>(null)
-  const [dirty, setDirty] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<Busy | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
   const [pane, setPane] = useState<'list' | 'editor'>(viewId ? 'editor' : 'list')
-  const [conflict, setConflict] = useState<Conflict | null>(null)
-  // The body editor reads its HTML once; a new key gives it the reloaded text.
-  const [bodyKey, setBodyKey] = useState(0)
-  useUnsaved(dirty || conflict?.kind === 'reloaded')
 
   /** The list, or null when it did not load: an empty list would say "nothing written yet", which is not true. */
   const loadList = useCallback(async (): Promise<PostSummary[] | null> => {
@@ -87,6 +74,14 @@ export function PostsScreen() {
     return list
   }, [])
 
+  const onSaved = useCallback(() => {
+    void loadList()
+    void refreshPlan()
+  }, [loadList, refreshPlan])
+  const saving = usePostSaving({ onSaved, setFeedback })
+  const { post, draft, dirty, conflict, autosave, recovery, bodyKey, open } = saving
+  const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded' })
+
   // The list, and whichever post the address names — or the newest.
   useEffect(() => {
     let cancelled = false
@@ -96,8 +91,7 @@ export function PostsScreen() {
       const id = viewId ?? list?.[0]?.id
       if (!id) {
         if (!cancelled) {
-          setPost(null)
-          setDraft(null)
+          open(null)
           setLoading(false)
         }
         return
@@ -105,10 +99,7 @@ export function PostsScreen() {
       const opened = await fetchPost(id)
       if (cancelled) return
       if (opened.post) {
-        setPost(opened.post)
-        setDraft(toDraft(opened.post))
-        setDirty(false)
-        setConflict(null)
+        open(opened.post)
         setFeedback(null)
       } else {
         setFeedback({ kind: 'err', message: opened.message ?? 'That post did not open.' })
@@ -118,78 +109,11 @@ export function PostsScreen() {
     return () => {
       cancelled = true
     }
-  }, [viewId, loadList])
+  }, [viewId, loadList, open])
 
   function set<K extends keyof PostDraft>(key: K, value: PostDraft[K]) {
-    setDraft((current) => (current ? { ...current, [key]: value } : current))
-    setDirty(true)
-    setFeedback(null)
-  }
-
-  /** `status` overrides the draft's — how Publish post puts a draft live. */
-  const save = useCallback(
-    async (status?: PostDraft['status']): Promise<boolean> => {
-      if (!post || !draft) return false
-      setBusy('save')
-      setFeedback(null)
-      const { response, body } = await send(() =>
-        apiFetch(`/api/admin/posts/${post.id}`, jsonInit('PATCH', toPatch(post, draft, status))),
-      )
-      setBusy(null)
-      if (isStaleVersion(response, body)) {
-        setConflict((held) => refusal(held, draft))
-        return false
-      }
-      const saved = body?.data?.post as PostDetail | undefined
-      if (!response?.ok || !saved) {
-        setFeedback({
-          kind: 'err',
-          message: body?.error?.message ?? 'Save failed.',
-          details: problemLines(body?.error?.fields),
-        })
-        return false
-      }
-      setPost(saved)
-      // The body keeps what the editor holds; only the fields the server may
-      // have settled — the date a publish filled in — are taken back.
-      setDraft((current) =>
-        current
-          ? {
-              ...current,
-              status: saved.status,
-              date: saved.publishedAt ? toLocalInput(saved.publishedAt) : '',
-            }
-          : current,
-      )
-      setDirty(false)
-      await loadList()
-      void refreshPlan()
-      setFeedback({ kind: 'ok', message: 'Saved. It goes live with the next publish.' })
-      return true
-    },
-    [post, draft, loadList, refreshPlan],
-  )
-
-  useSaveShortcut(() => void save(), dirty && busy === null)
-
-  /** After a refused save: the saved post into the form, the person's draft kept beside it. */
-  async function reloadPost() {
-    if (!post || !draft) return
-    const mine = draft
-    setBusy('reload')
-    const opened = await fetchPost(post.id)
-    setBusy(null)
-    if (!opened.post) {
-      setFeedback({ kind: 'err', message: `${opened.message ?? 'The post did not load.'} Your edits are still in the form.` })
-      return
-    }
-    const fresh = toDraft(opened.post)
-    setPost(opened.post)
-    setDraft(fresh)
-    setBodyKey((key) => key + 1)
-    setDirty(false)
-    setConflict((held) => reloaded(held, mine, fresh))
-    setFeedback(null)
+    saving.edit(key, value)
+    setFeedback((current) => (current?.kind === 'ok' ? null : current))
   }
 
   const conflictLines: ConflictLine[] = useMemo(() => {
@@ -201,10 +125,7 @@ export function PostsScreen() {
   }, [conflict, draft])
 
   function bringBackMine(key: string) {
-    if (conflict?.kind !== 'reloaded' || !(key in FIELD_LABELS)) return
-    const field = key as keyof PostDraft
-    set(field, conflict.mine[field])
-    if (field === 'bodyHtml') setBodyKey((current) => current + 1)
+    if (key in FIELD_LABELS) saving.bringBackMine(key as keyof PostDraft)
   }
 
   async function dismissConflict() {
@@ -217,7 +138,7 @@ export function PostsScreen() {
       })
       if (!yes) return
     }
-    setConflict(null)
+    saving.setConflict(null)
   }
 
   /**
@@ -230,7 +151,7 @@ export function PostsScreen() {
     const when =
       draft.date && new Date(draft.date) > new Date() ? `on ${dateTime(new Date(draft.date).toISOString())}` : 'now'
     openPublish({
-      prepare: () => save('published'),
+      prepare: () => saving.saveAs('published'),
       notice: (
         <>
           This also publishes “{draft.title || 'Untitled'}”. It appears on the site {when}.
@@ -253,33 +174,45 @@ export function PostsScreen() {
     go({ kind: 'posts', id })
   }
 
+  /** Into the trash, with a few seconds to take it back. */
   async function remove() {
     if (!post) return
-    const yes = await confirm({
-      title: `Delete “${draft?.title || post.slug}”?`,
-      body: dirty
-        ? 'It leaves the site with the next publish, and its unsaved edits go with it.'
-        : 'It leaves the site with the next publish, and its address is free for a new post.',
-      confirmLabel: 'Delete post',
-      danger: true,
-    })
-    if (!yes) return
+    const name = draft?.title || post.slug
     setBusy('delete')
+    // What was typed goes into the trash with it.
+    if (dirty) await autosave.saveNow()
     const response = await apiFetch(`/api/admin/posts/${post.id}`, { method: 'DELETE' }).catch(() => null)
     setBusy(null)
     if (!response?.ok) {
       setFeedback({ kind: 'err', message: 'That post could not be deleted.' })
       return
     }
-    setDirty(false)
-    setConflict(null)
+    saving.setConflict(null)
     void refreshPlan()
+    void loadList()
     setPane('list')
     go({ kind: 'posts' })
+    toast.show({
+      kind: 'ok',
+      message: `Removed “${name}”. It is in the Trash.`,
+      duration: UNDO_WINDOW,
+      action: {
+        label: 'Undo',
+        run: async () => {
+          const back = await apiFetch(`/api/admin/trash/post/${post.id}`, { method: 'POST' }).catch(() => null)
+          if (!back?.ok) {
+            toast.show({ kind: 'err', message: `“${name}” did not come back. The Trash still has it.` })
+            return
+          }
+          void refreshPlan()
+          go({ kind: 'posts', id: post.id })
+        },
+      },
+    })
   }
 
   // Also while another post opens: its text is about to replace the form's.
-  const disabled = busy !== null || loading
+  const disabled = busy !== null || loading || saving.reloading
 
   return (
     <div className="pages-layout" data-pane={pane}>
@@ -348,7 +281,7 @@ export function PostsScreen() {
         >
           {post && draft && (
             <>
-              <SaveState dirty={dirty} saving={busy === 'save'} />
+              <SaveState status={autosave.status} />
               {draft.status !== 'published' && (
                 <button type="button" className="btn btn-outline" onClick={publishPost} disabled={disabled}>
                   Publish post
@@ -357,11 +290,11 @@ export function PostsScreen() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => void save()}
-                disabled={disabled || !dirty}
-                title="Save (Ctrl/⌘ S)"
+                onClick={saveAll}
+                disabled={disabled || autosave.status.saving || !dirty}
+                title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
               >
-                {busy === 'save' ? 'Saving…' : 'Save'}
+                Save
               </button>
             </>
           )}
@@ -403,20 +336,21 @@ export function PostsScreen() {
                     <PostHistory
                       postId={post.id}
                       draft={draft}
-                      disabled={busy !== null}
+                      disabled={disabled || autosave.status.saving}
                       onUse={(part, replacedAt) => {
-                        setDraft((current) => (current ? { ...current, ...part } : current))
-                        setDirty(true)
-                        setBodyKey((key) => key + 1)
-                        setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. Save to keep it.` })
+                        saving.takeEarlier(part)
+                        setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
                       }}
                     />
                   </>
                 }
               />
+              {recovery && (
+                <RecoveryBanner drafts={recovery.drafts} what="this post" onRestore={recovery.restore} onDiscard={recovery.discard} />
+              )}
               <FeedbackNotice feedback={feedback} />
               {conflict?.kind === 'refused' && (
-                <ConflictNotice what="post" busy={busy === 'reload'} onReload={() => void reloadPost()} />
+                <ConflictNotice what="post" busy={saving.reloading} onReload={() => void saving.reload()} />
               )}
               {conflict?.kind === 'reloaded' && (
                 <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />

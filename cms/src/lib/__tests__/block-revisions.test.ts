@@ -57,6 +57,8 @@ beforeAll(async () => {
       at(heroId),
     )
     expect(response.status).toBe(200)
+    // Saves within ten minutes are one edit; age this one so the next is a new edit.
+    await sql(`update revisions set created_at = now() - interval '11 minutes'`)
   }
 })
 

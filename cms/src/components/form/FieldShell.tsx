@@ -21,13 +21,29 @@ export interface FieldShellProps {
   errors?: (string | undefined | null | false)[]
   /** A control of several inputs: named by a legend, not a label. */
   group?: boolean
+  /** One small action beside the name: "Copy EN". */
+  action?: ReactNode
+  /** A short state beside the name: "Copied from EN". */
+  flag?: string
   children: ReactNode
 }
 
 /** The id of the line under a field, for `aria-describedby`, when it has one. */
 export const noteId = (id: string) => `${id}-note`
 
-export function FieldShell({ id, label, hideLabel, required, count, help, errors = [], group, children }: FieldShellProps) {
+export function FieldShell({
+  id,
+  label,
+  hideLabel,
+  required,
+  count,
+  help,
+  errors = [],
+  group,
+  action,
+  flag,
+  children,
+}: FieldShellProps) {
   const problems = errors.filter((error): error is string => Boolean(error))
   const over = count !== undefined && count.used > count.max
   const name = (
@@ -36,11 +52,17 @@ export function FieldShell({ id, label, hideLabel, required, count, help, errors
       {required && <span className="field-required">Required</span>}
     </>
   )
-  const countMark = count && (
-    // The number is for the eye. A field past its limit says so in words, below.
-    <span className="field-count" data-over={over || undefined} aria-hidden="true">
-      {count.used}/{count.max}
-    </span>
+  const countMark = (count || action || flag) && (
+    <>
+      {flag && <span className="field-flag">{flag}</span>}
+      {count && (
+        // The number is for the eye. A field past its limit says so in words, below.
+        <span className="field-count" data-over={over || undefined} aria-hidden="true">
+          {count.used}/{count.max}
+        </span>
+      )}
+      {action}
+    </>
   )
   const nameClass = hideLabel ? 'sr-only' : 'field-label'
   const notes = (help || problems.length > 0) && (

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { ConfirmProvider } from '@/components/ui/confirm'
+import { ToastProvider } from '@/components/ui/toast'
 import { RepeaterField } from '../RepeaterField'
 
 afterEach(cleanup)
@@ -11,7 +11,7 @@ afterEach(cleanup)
 function Harness({ initial }: { initial: string[] }) {
   const [rows, setRows] = useState<Record<string, unknown>[]>(initial.map((title) => ({ title })))
   return (
-    <ConfirmProvider>
+    <ToastProvider>
       <RepeaterField
         label="Items"
         rows={rows}
@@ -23,7 +23,8 @@ function Harness({ initial }: { initial: string[] }) {
         onAdd={() => setRows((current) => [...current, { title: '' }])}
         renderFields={(index) => <p>Fields of {String(rows[index]?.title || 'the new row')}</p>}
       />
-    </ConfirmProvider>
+      <output data-testid="order">{rows.map((row) => String(row.title)).join(',')}</output>
+    </ToastProvider>
   )
 }
 
@@ -33,11 +34,13 @@ function renderList(initial: string[]) {
 }
 
 const open = () => screen.getAllByRole('button').filter((button) => button.getAttribute('aria-expanded') === 'true')
+const order = () => screen.getByTestId('order').textContent
+const toggle = (name: string) => screen.getByRole('button', { name: new RegExp(`\\d{2}\\s*${name}`) })
 
 describe('RepeaterField', () => {
   it('keeps the open row open when it moves: its key follows it, not its position', async () => {
     const user = renderList(['Alpha', 'Beta', 'Gamma'])
-    await user.click(screen.getByRole('button', { name: /02\s*Beta/ }))
+    await user.click(toggle('Beta'))
     expect(screen.getByText('Fields of Beta')).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Move Beta up' }))
@@ -48,21 +51,51 @@ describe('RepeaterField', () => {
     expect(screen.getByText('Fields of Beta')).toBeTruthy()
   })
 
-  it('asks before removing a row, keeps it on Cancel, and leaves the next row closed', async () => {
+  it('moves a row with Alt+arrows, says where it went, keeps the focus on it, and Undo puts it back', async () => {
     const user = renderList(['Alpha', 'Beta', 'Gamma'])
-    await user.click(screen.getByRole('button', { name: /01\s*Alpha/ }))
+    toggle('Alpha').focus()
+
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}')
+    expect(order()).toBe('Beta,Alpha,Gamma')
+    expect(screen.getByText('“Alpha” moved to position 2 of 3.')).toBeTruthy()
+    expect(document.activeElement).toBe(toggle('Alpha'))
+
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}')
+    expect(order()).toBe('Beta,Gamma,Alpha')
+    // One toast for the run of moves; its Undo goes back to before the first.
+    expect(screen.getAllByRole('button', { name: 'Undo' })).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(order()).toBe('Alpha,Beta,Gamma')
+  })
+
+  it('does not move past either end', async () => {
+    const user = renderList(['Alpha', 'Beta'])
+    toggle('Alpha').focus()
+    await user.keyboard('{Alt>}{ArrowUp}{/Alt}')
+    expect(order()).toBe('Alpha,Beta')
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
+  it('removes a row at once, leaves the next row closed, and Undo puts it back where it was', async () => {
+    const user = renderList(['Alpha', 'Beta', 'Gamma'])
+    await user.click(toggle('Alpha'))
 
     await user.click(screen.getByRole('button', { name: 'Remove Alpha' }))
-    const dialog = screen.getByRole('dialog', { name: 'Remove “Alpha”?' })
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByText('Fields of Alpha')).toBeTruthy()
-
-    await user.click(screen.getByRole('button', { name: 'Remove Alpha' }))
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }))
-
-    expect(screen.queryByText(/Alpha/)).toBeNull()
+    expect(order()).toBe('Beta,Gamma')
     // Beta took Alpha's place but not its open state.
     expect(open()).toHaveLength(0)
+    expect(screen.getByText('Removed “Alpha” from Items.')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(order()).toBe('Alpha,Beta,Gamma')
+  })
+
+  it('duplicates a row just below itself and opens the copy', async () => {
+    const user = renderList(['Alpha', 'Beta'])
+    await user.click(screen.getByRole('button', { name: 'Duplicate Alpha' }))
+    expect(order()).toBe('Alpha,Alpha,Beta')
+    expect(open()).toHaveLength(1)
+    expect(open()[0]?.textContent).toContain('02')
   })
 
   it('opens the row it adds', async () => {

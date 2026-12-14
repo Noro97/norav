@@ -1,6 +1,9 @@
 import {
+  getAtPath,
+  isLocalizedField,
   mergeLocale,
   pickLocalized,
+  setAtPath,
   type FormField,
   type Locale,
   type SerializedBlockDefinition,
@@ -27,6 +30,8 @@ export interface Draft {
   anchorId?: string
   settings: Record<string, unknown>
   content: Record<Locale, Record<string, unknown>>
+  /** Per language, the fields copied from the source and not edited since: saved as needing a translation. */
+  copied?: Partial<Record<Locale, string[]>>
 }
 
 export function buildDrafts(
@@ -87,13 +92,41 @@ export function markDirty(mark: DirtyMark | undefined, part: Locale | 'own'): Di
   return current.locales.includes(part) ? current : { ...current, locales: [...current.locales, part] }
 }
 
+/** How many edits each part of a draft has had: `own` and each language. */
+export type EditCounts = Partial<Record<string, number>>
+
 /** The drafts on a screen and which of them hold unsaved edits, changed together. */
 export interface Work<D> {
   drafts: Record<string, D>
   dirty: Record<string, DirtyMark>
+  /**
+   * Edits per draft and part. A save sends a snapshot; typing that lands
+   * while it is in flight bumps these, so the save's answer leaves that
+   * typing marked unsaved instead of calling it saved.
+   */
+  edits?: Record<string, EditCounts>
 }
 
-export const emptyWork = <D>(): Work<D> => ({ drafts: {}, dirty: {} })
+export const emptyWork = <D>(): Work<D> => ({ drafts: {}, dirty: {}, edits: {} })
+
+/** Every edit made on the screen so far: it changes whenever anything is typed. */
+export function editRevision(work: Work<unknown>): number {
+  let total = 0
+  for (const counts of Object.values(work.edits ?? {})) {
+    for (const value of Object.values(counts)) total += value ?? 0
+  }
+  return total
+}
+
+/** What one save sends of a draft: the parts marked unsaved, and how many edits each had then. */
+export interface SentDraft {
+  mark: DirtyMark
+  edits: EditCounts
+}
+
+export function sentOf(work: Work<unknown>, id: string): SentDraft {
+  return { mark: work.dirty[id] ?? CLEAN, edits: { ...work.edits?.[id] } }
+}
 
 /**
  * Takes in a fresh read of the screen without losing what is being typed. A
@@ -104,9 +137,12 @@ export const emptyWork = <D>(): Work<D> => ({ drafts: {}, dirty: {} })
 export function mergeReloaded<D>(work: Work<D>, fresh: Record<string, D>): Work<D> {
   const drafts: Record<string, D> = {}
   const dirty: Record<string, DirtyMark> = {}
+  const edits: Record<string, EditCounts> = {}
   for (const [id, draft] of Object.entries(fresh)) {
     const held = work.drafts[id]
     const mark = work.dirty[id]
+    const counts = work.edits?.[id]
+    if (counts) edits[id] = counts
     if (held !== undefined && mark && isDirty(mark)) {
       drafts[id] = held
       dirty[id] = mark
@@ -114,16 +150,18 @@ export function mergeReloaded<D>(work: Work<D>, fresh: Record<string, D>): Work<
       drafts[id] = draft
     }
   }
-  return { drafts, dirty }
+  return { drafts, dirty, edits }
 }
 
 /** One edit to one draft, marking the part it touched. */
 export function editDraft<D>(work: Work<D>, id: string, part: Locale | 'own', update: (draft: D) => D): Work<D> {
   const existing = work.drafts[id]
   if (existing === undefined) return work
+  const counts = work.edits?.[id] ?? {}
   return {
     drafts: { ...work.drafts, [id]: update(existing) },
     dirty: { ...work.dirty, [id]: markDirty(work.dirty[id], part) },
+    edits: { ...work.edits, [id]: { ...counts, [part]: (counts[part] ?? 0) + 1 } },
   }
 }
 
@@ -136,12 +174,34 @@ export function withoutKey<T>(record: Record<string, T>, key: string): Record<st
 export function markSaved<D>(work: Work<D>, id: string, update: (draft: D) => D): Work<D> {
   const existing = work.drafts[id]
   if (existing === undefined) return work
-  return { drafts: { ...work.drafts, [id]: update(existing) }, dirty: withoutKey(work.dirty, id) }
+  return { ...work, drafts: { ...work.drafts, [id]: update(existing) }, dirty: withoutKey(work.dirty, id) }
+}
+
+/**
+ * A save of `sent` landed. The draft takes what the server settled, and only
+ * the parts that save carried and nobody has edited since are clean: typing
+ * that arrived while it was in flight stays unsaved for the next one.
+ */
+export function settleSaved<D>(work: Work<D>, id: string, update: (draft: D) => D, sent: SentDraft): Work<D> {
+  const existing = work.drafts[id]
+  if (existing === undefined) return work
+  const now = work.edits?.[id] ?? {}
+  const mark = work.dirty[id] ?? CLEAN
+  const untouched = (part: string) => (now[part] ?? 0) === (sent.edits[part] ?? 0)
+  const remaining: DirtyMark = {
+    own: mark.own && !(sent.mark.own && untouched('own')),
+    locales: mark.locales.filter((locale) => !(sent.mark.locales.includes(locale) && untouched(locale))),
+  }
+  return {
+    ...work,
+    drafts: { ...work.drafts, [id]: update(existing) },
+    dirty: isDirty(remaining) ? { ...work.dirty, [id]: remaining } : withoutKey(work.dirty, id),
+  }
 }
 
 /** A draft taken back to what the server holds, its unsaved edits gone. */
 export function replaceDraft<D>(work: Work<D>, id: string, draft: D): Work<D> {
-  return { drafts: { ...work.drafts, [id]: draft }, dirty: withoutKey(work.dirty, id) }
+  return { ...work, drafts: { ...work.drafts, [id]: draft }, dirty: withoutKey(work.dirty, id) }
 }
 
 /**
@@ -155,14 +215,73 @@ export function dirtyTranslations(
   mark: DirtyMark | undefined,
   form: FormField[] | undefined,
   sourceLocale: Locale,
-): { locale: Locale; content: unknown }[] {
+  copied?: Partial<Record<Locale, string[]>>,
+): { locale: Locale; content: unknown; stale?: true }[] {
   const locales = [...(mark?.locales ?? [])].sort((a, b) =>
     a === sourceLocale ? -1 : b === sourceLocale ? 1 : a.localeCompare(b),
   )
   return locales.map((locale) => ({
     locale,
     content: locale === sourceLocale || !form ? content[locale] : pickLocalized(form, content[locale]),
+    // Text copied from the source and not yet translated is saved as behind it.
+    ...(locale !== sourceLocale && (copied?.[locale]?.length ?? 0) > 0 ? { stale: true as const } : {}),
   }))
+}
+
+/**
+ * The fields a whole-section copy from the source covers: every top-level
+ * field a translator owns. Editing anything under one clears its mark.
+ */
+export function copiedFields(form: FormField[]): string[] {
+  return form.filter((field) => (field.source ?? 'content') === 'content' && isLocalizedField(field)).map((field) => field.field)
+}
+
+/** The marks left once `path` is edited: the field itself, anything under it and anything it sits in. */
+export function withoutCopied(marks: string[] | undefined, path: string): string[] | undefined {
+  if (!marks?.length) return marks
+  const left = marks.filter((mark) => mark !== path && !path.startsWith(`${mark}.`) && !mark.startsWith(`${path}.`))
+  return left.length === marks.length ? marks : left
+}
+
+/** Whether the field at `path` holds text copied from the source and not edited since. */
+export function isCopied(marks: readonly string[] | undefined, path: string): boolean {
+  return Boolean(marks?.some((mark) => mark === path || path.startsWith(`${mark}.`)))
+}
+
+/** A draft with text per language and the marks of what was copied into each: a section or a row. */
+export interface Translatable {
+  content: Record<Locale, Record<string, unknown>>
+  copied?: Partial<Record<Locale, string[]>>
+}
+
+/** One field typed in one language. Typing there clears its copied mark: it is translated now. */
+export function withFieldEdited<D extends Translatable>(draft: D, locale: Locale, path: string, value: unknown): D {
+  const marks = draft.copied?.[locale]
+  const left = withoutCopied(marks, path)
+  return {
+    ...draft,
+    content: { ...draft.content, [locale]: setAtPath(draft.content[locale] ?? {}, path, value) },
+    copied: left === marks ? draft.copied : { ...draft.copied, [locale]: left },
+  }
+}
+
+/** The whole source text into another language, every field it covers marked as copied. */
+export function withSourceCopied<D extends Translatable>(draft: D, into: Locale, source: Locale, form: FormField[]): D {
+  return {
+    ...draft,
+    content: { ...draft.content, [into]: structuredClone(draft.content[source] ?? {}) },
+    copied: { ...draft.copied, [into]: copiedFields(form) },
+  }
+}
+
+/** One field's source text into another language, marked as copied. */
+export function withFieldCopied<D extends Translatable>(draft: D, into: Locale, source: Locale, path: string): D {
+  const value = structuredClone(getAtPath(draft.content[source] ?? {}, path))
+  return {
+    ...draft,
+    content: { ...draft.content, [into]: setAtPath(draft.content[into] ?? {}, path, value) },
+    copied: { ...draft.copied, [into]: [...(withoutCopied(draft.copied?.[into], path) ?? []), path] },
+  }
 }
 
 /**
@@ -184,7 +303,7 @@ export function blockPatch(
     isVisible: draft.isVisible,
     settings: draft.settings,
     ...(anchorChanged ? { anchorId: anchor || null } : {}),
-    translations: dirtyTranslations(draft.content, mark, form, sourceLocale),
+    translations: dirtyTranslations(draft.content, mark, form, sourceLocale, draft.copied),
   }
 }
 

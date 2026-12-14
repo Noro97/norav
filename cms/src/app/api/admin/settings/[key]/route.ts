@@ -4,6 +4,7 @@ import { queryOne, withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { fail, invalid, ok, staleVersion } from '@/lib/http'
+import { keepRevision } from '@/lib/revisions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -97,10 +98,8 @@ export async function PUT(request: Request, context: { params: Promise<{ key: st
     )
     if (!previous) return undefined
 
-    await tx.query(
-      `insert into revisions (entity_type, entity_key, data, author_id) values ('settings', $1, $2, $3)`,
-      [key, JSON.stringify(previous.value), auth.user.id],
-    )
+    // Autosave sends every pause in typing; one edit's saves keep one revision.
+    await keepRevision(tx, { type: 'settings', key }, { before: previous.value, after: value, authorId: auth.user.id })
     return tx.queryOne<{ version: string }>(
       `update settings set value = $2 where key = $1 returning updated_at::text as version`,
       [key, value],

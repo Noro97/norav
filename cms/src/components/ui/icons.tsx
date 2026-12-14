@@ -170,6 +170,23 @@ export const ReplaceIcon = (p: IconProps) => (
     <path d="M20 4v4h-4M4 20v-4h4" />
   </Icon>
 )
+export const GripIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={2.6} />
+  </Icon>
+)
+export const UndoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+)
+export const KeyboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="6" width="18" height="12" rx="2" />
+    <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
+  </Icon>
+)
 export const DownloadIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 4v12M7 11l5 5 5-5" />

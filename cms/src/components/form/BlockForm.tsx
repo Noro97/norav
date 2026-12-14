@@ -3,8 +3,9 @@
 import type { FormField, Locale } from '@norav/content-schema'
 import { getAtPath, isLocalizedField, richTextToPlain, slugify } from '@norav/content-schema'
 import type { ReactNode } from 'react'
+import { isCopied } from '@/lib/page-drafts'
 import { useAdmin, pagePath } from '../shell/admin-context'
-import { RowsIcon } from '../ui/icons'
+import { CopyIcon, RowsIcon } from '../ui/icons'
 import { ColorField } from './ColorField'
 import { FieldShell, noteId } from './FieldShell'
 import { GalleryField } from './GalleryField'
@@ -45,6 +46,12 @@ export interface BlockFormProps {
   onChange: (source: FieldSource, path: string, value: unknown) => void
   /** Where a "rows live in a collection" field sends you. */
   onOpenCollection?: (key: string) => void
+  /** Outside the source language: copies one field's text from the source. */
+  onCopyFromSource?: (path: string) => void
+  /** Fields copied from the source and not edited since, by path. */
+  copied?: readonly string[]
+  /** A field a search hit asked for: the rows around it open. */
+  revealPath?: string
 }
 
 const SOURCE_TITLE: Record<FieldSource, string> = { content: 'Content', settings: 'Settings', data: 'Details' }
@@ -298,6 +305,7 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
   if (field.control === 'repeater') {
     const rows = Array.isArray(value) ? (value as Record<string, unknown>[]) : []
     const children = field.fields ?? []
+    const revealed = form.revealPath?.startsWith(`${path}.`) ? Number(form.revealPath.slice(path.length + 1).split('.')[0]) : NaN
     const list = (
       <RepeaterField
         label={field.label}
@@ -315,6 +323,7 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
         disabled={disabled}
         canAdd={rows.length < (field.max ?? Infinity)}
         canRemove={rows.length > (field.min ?? 0)}
+        revealIndex={Number.isInteger(revealed) ? revealed : undefined}
         onChange={(next) => form.onChange(source, path, next)}
         onAdd={() => form.onChange(source, path, [...rows, blankRow(children)])}
         renderFields={(index) => <FieldList>{children.map((next) => child(next, `${path}.${index}`, children))}</FieldList>}
@@ -600,6 +609,21 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
     )
   }
 
+  const copyable = notSource && !inherited && form.onCopyFromSource && !isChoice
+  const copyAction = copyable && (
+    <button
+      type="button"
+      className="field-action"
+      disabled={form.disabled}
+      onClick={() => form.onCopyFromSource?.(path)}
+      aria-label={`Copy ${field.label} from ${form.sourceLocale.toUpperCase()}`}
+      title={`Copy the ${form.sourceLocale.toUpperCase()} text into this field`}
+    >
+      <CopyIcon size={14} />
+      {form.sourceLocale.toUpperCase()}
+    </button>
+  )
+
   return cell(
     <FieldShell
       id={id}
@@ -609,6 +633,8 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
       count={count}
       help={fullHelp}
       errors={[missingNote, error]}
+      action={copyAction || undefined}
+      flag={notSource && isCopied(form.copied, path) ? `Copied from ${form.sourceLocale.toUpperCase()}` : undefined}
     >
       {control}
     </FieldShell>,

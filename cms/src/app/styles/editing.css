@@ -1,0 +1,298 @@
+/* What A3 added to editing: where saving stands, the offer to restore what
+   this device kept, dragging rows, copying from the source language, the
+   command palette, the shortcuts and the trash. Inside Tailwind's components
+   layer, after the surfaces it sits on. */
+@layer components {
+  /* ===== Where saving stands, beside Save all ===== */
+  .save-state {
+    min-width: 0;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Edits this device kept after a crash or a reload: offered once, above the form. */
+  .recovery {
+    align-items: flex-start;
+  }
+
+  /* ===== Dragging rows: sections, repeater items, collection rows ===== */
+  .drag-handle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    color: color-mix(in srgb, var(--color-tertiary-ink) 40%, transparent);
+    cursor: grab;
+    touch-action: none;
+  }
+  .drag-handle:hover {
+    color: var(--color-tertiary-fg);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 6%, transparent);
+  }
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+  .drag-grip {
+    flex: none;
+    color: color-mix(in srgb, var(--color-tertiary-ink) 30%, transparent);
+    opacity: 0;
+    transition: opacity var(--motion-duration-quick) ease;
+  }
+  .drag-row:hover .drag-grip,
+  .drag-row:focus-within .drag-grip {
+    opacity: 1;
+  }
+  .drag-row[draggable='true'] {
+    cursor: grab;
+  }
+  [data-dragging] {
+    opacity: 0.45;
+  }
+  /* Where the row would land: a line on the edge it would take. */
+  [data-drop] {
+    position: relative;
+  }
+  [data-drop]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-border-focus);
+    pointer-events: none;
+  }
+  [data-drop='before']::after {
+    top: -1px;
+  }
+  [data-drop='after']::after {
+    bottom: -1px;
+  }
+  /* A table row draws its line under its cells. */
+  tr[data-drop] {
+    box-shadow: inset 0 2px 0 var(--color-border-focus);
+  }
+  tr[data-drop='after'] {
+    box-shadow: inset 0 -2px 0 var(--color-border-focus);
+  }
+  tr[data-drop]::after {
+    content: none;
+  }
+
+  /* ===== Copying a field from the source language ===== */
+  .field-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-tertiary-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      color var(--motion-duration-quick) ease,
+      border-color var(--motion-duration-quick) ease;
+  }
+  .field-action:hover:not(:disabled) {
+    color: var(--color-tertiary-fg);
+    border-color: color-mix(in srgb, var(--color-tertiary-ink) 30%, transparent);
+  }
+  .field-action:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .field-flag {
+    flex: none;
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-status-warning) 80%, var(--color-tertiary-ink));
+  }
+  .field-head .field-flag + .field-count {
+    margin-left: 0;
+  }
+
+  /* ===== Keys ===== */
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid var(--color-tertiary-line);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--color-tertiary-card);
+    color: var(--color-tertiary-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1;
+  }
+  .shortcut-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+  .shortcut-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .shortcut-row:first-child {
+    border-top: 0;
+  }
+  .shortcut-row dt {
+    display: flex;
+    gap: 4px;
+  }
+  .shortcut-row dd {
+    margin: 0;
+    color: var(--color-tertiary-fg);
+    font-size: 0.9375rem;
+  }
+
+  /* ===== The command palette ===== */
+  .palette {
+    display: grid;
+    gap: 10px;
+  }
+  .palette-input {
+    height: 46px;
+    font-size: 1rem;
+  }
+  .palette-list,
+  .palette-group-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .palette-list {
+    max-height: min(56vh, 30rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .palette-group {
+    margin: 10px 0 4px;
+    padding: 0 10px;
+  }
+  .palette-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    color: var(--color-tertiary-muted);
+    cursor: pointer;
+  }
+  .palette-entry[aria-selected='true'] {
+    color: var(--color-tertiary-fg);
+    background: color-mix(in srgb, var(--color-tertiary-ink) 8%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-primary-500);
+  }
+  .palette-label {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-tertiary-fg);
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .palette-detail {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: color-mix(in srgb, var(--color-tertiary-ink) 50%, transparent);
+    white-space: nowrap;
+  }
+  .palette-snippet {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .palette-snippet mark {
+    border-radius: 2px;
+    background: var(--color-background-accent-subtle);
+    color: var(--color-tertiary-fg);
+  }
+  .palette-note {
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 0.875rem;
+  }
+  @media (max-width: 600px) {
+    .palette-entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .palette-detail {
+      white-space: normal;
+    }
+  }
+
+  /* The way to the palette, at the top of the navigation. */
+  .nav-find {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    height: 38px;
+    margin-top: 18px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--color-tertiary-line);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-tertiary-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nav-find:hover {
+    color: var(--color-tertiary-fg);
+    border-color: color-mix(in srgb, var(--color-tertiary-ink) 25%, transparent);
+  }
+
+  /* ===== The trash ===== */
+  .trash-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trash-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .trash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn-danger-text {
+    color: color-mix(in srgb, var(--color-status-danger) 80%, var(--color-tertiary-ink));
+  }
+}

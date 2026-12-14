@@ -3,12 +3,14 @@
 import type { SerializedBlockDefinition } from '@norav/content-schema'
 import { isDirty, type DirtyMark, type Draft, type EditorBlock } from '@/lib/page-drafts'
 import { pagePath, useAdmin } from '../shell/admin-context'
-import { PageIcon, PlusIcon, SettingsIcon } from '../ui/icons'
+import { GripIcon, PageIcon, PlusIcon, SettingsIcon } from '../ui/icons'
+import { MoveAnnouncer, useReorder } from '../ui/reorder'
 
 /**
  * The site as a list of addresses, with the open page unfolded into its
  * sections in the order the site shows them. A dot says a section is on the
  * page (filled) or hidden (hollow); amber says it holds unsaved edits.
+ * Sections are dragged into order, or moved with Alt+↑ and Alt+↓.
  */
 export function PageTree({
   slug,
@@ -19,6 +21,7 @@ export function PageTree({
   definitionsByType,
   busy,
   onSelect,
+  onReorder,
   onAddSection,
   onNewPage,
   onSettings,
@@ -31,11 +34,19 @@ export function PageTree({
   definitionsByType: Map<string, SerializedBlockDefinition>
   busy: boolean
   onSelect: (id: string) => void
+  onReorder: (from: number, to: number) => void
   onAddSection: () => void
   onNewPage: () => void
   onSettings: () => void
 }) {
   const { pages, go } = useAdmin()
+  const labelOf = (block: EditorBlock) => definitionsByType.get(block.type)?.label ?? block.type
+  const reorder = useReorder({
+    keys: (blocks ?? []).map((block) => block.id),
+    name: (index) => `“${blocks?.[index] ? labelOf(blocks[index]) : 'The section'}”`,
+    disabled: busy,
+    onMove: onReorder,
+  })
 
   return (
     <aside className="structure" aria-label="Pages and sections">
@@ -80,23 +91,27 @@ export function PageTree({
                       ))}
                     </div>
                   ) : (
-                    <ol className="row-list" aria-label={`Sections of ${pagePath(page.slug)}`}>
+                    <>
+                    <MoveAnnouncer message={reorder.announcement} />
+                    <ol className="row-list" aria-label={`Sections of ${pagePath(page.slug)}`} ref={reorder.listRef}>
                       {blocks.length === 0 && (
                         <li className="faint px-2.5 py-2" style={{ fontSize: '0.8125rem' }}>
                           No sections yet.
                         </li>
                       )}
                       {blocks.map((block, index) => {
-                        const label = definitionsByType.get(block.type)?.label ?? block.type
+                        const label = labelOf(block)
                         const visible = drafts[block.id]?.isVisible ?? block.is_visible
                         return (
-                          <li key={block.id}>
+                          <li key={block.id} className="drag-row" {...reorder.rowProps(index)}>
                             <button
                               type="button"
                               className="row-item"
                               aria-current={block.id === selectedId}
                               onClick={() => onSelect(block.id)}
+                              {...reorder.keyProps(index)}
                             >
+                              <GripIcon className="drag-grip" />
                               <span className="row-index">{String(index + 1).padStart(2, '0')}</span>
                               <span
                                 className={`dot ${visible ? '' : 'dot-off'}`}
@@ -111,6 +126,7 @@ export function PageTree({
                         )
                       })}
                     </ol>
+                    </>
                   )}
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     <button
