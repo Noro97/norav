@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-14: A build skipped by Vercel's ignored build step still counts as a deployment
+
+The Hobby team hit 100 deployments a day with 14 session PRs open: every push to one deploys a preview of the site and of the CMS. Vercel's "ignored build step" doesn't help, because a deployment it cancels still counts toward the limit. What cuts the count is not starting the deployment: `git.deploymentEnabled` with `"claude/**": false` in each project's `vercel.json`. Session PRs then have no Vercel preview or status, which is why those checks can't be required on `main`.
+
 ### 2026-12-14: Two CMS dev servers on one Mac sign each other out
 
 A3 and B3 ran `dev:local` at the same time, on :3310 and :3300. A cookie belongs to the host, not the port, so each login replaced the other's `norav_cms_session` and the other server's next request answered 401. Moving one server to `127.0.0.1` does not help: `requireUser` compares the Origin's host with `request.url`, which Next dev reports as `localhost` whatever `-H` says, so a login from `127.0.0.1` answers 403. When two sessions both need a signed-in admin, take turns, and say so to the other session before starting a server.
