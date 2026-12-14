@@ -1,11 +1,13 @@
 import { z } from 'zod'
-import { LOCALES } from '@norav/content-schema'
-import { queryOne, withTransaction } from '@/lib/db'
+import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
+import { queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { sanitizePostHtml } from '@/lib/sanitize-post'
 import { keepRevision } from '@/lib/revisions'
+import { copyChanged, type StoredStatus } from '@/lib/translation-state'
+import { reviewStatuses, sourceChanged, sourceFirst, translationSaved } from '@/lib/translation-review'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -80,6 +82,8 @@ const metaState = (row: MetaRow) => ({
 })
 const copyState = (row: CopyRow) => ({ title: row.title, excerpt: row.excerpt, bodyHtml: row.body_html, seo: row.seo })
 
+const seoSchema = z.object({ title: z.string().max(70).optional(), description: z.string().max(200).optional() })
+
 const patchSchema = z.object({
   version: z.number().int().positive(),
   // One segment: a post lives at /writing/<slug>, never deeper.
@@ -97,10 +101,31 @@ const patchSchema = z.object({
   title: z.string().max(200).optional(),
   excerpt: z.string().max(400).optional(),
   bodyHtml: z.string().max(500_000).optional(),
-  seo: z
-    .object({ title: z.string().max(70).optional(), description: z.string().max(200).optional() })
+  seo: seoSchema.optional(),
+  /** Copy in other languages, saved with the rest. `stale`: text copied from the source and not translated yet. */
+  translations: z
+    .array(
+      z.object({
+        locale: z.enum(LOCALES),
+        title: z.string().max(200).optional(),
+        excerpt: z.string().max(400).optional(),
+        bodyHtml: z.string().max(500_000).optional(),
+        seo: seoSchema.optional(),
+        stale: z.boolean().optional(),
+      }),
+    )
+    .max(LOCALES.length)
     .optional(),
 })
+
+type CopyPatch = {
+  locale: Locale
+  title?: string
+  excerpt?: string
+  bodyHtml?: string
+  seo?: { title?: string; description?: string }
+  stale?: boolean
+}
 
 /**
  * Saves a post: its own fields and, for one locale, its copy. One request for
@@ -138,7 +163,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (copyTouched && !patch.locale) {
     return invalid([{ path: 'locale', message: 'Say which language this copy is in.' }])
   }
-  const body = patch.bodyHtml === undefined ? null : sanitizePostHtml(patch.bodyHtml)
+  const copies: CopyPatch[] = sourceFirst([
+    ...(copyTouched && patch.locale
+      ? [{ locale: patch.locale, title: patch.title, excerpt: patch.excerpt, bodyHtml: patch.bodyHtml, seo: patch.seo }]
+      : []),
+    ...(patch.translations ?? []),
+  ])
+  if (new Set(copies.map((copy) => copy.locale)).size !== copies.length) {
+    return invalid([{ path: 'translations', message: 'Send each language once.' }])
+  }
 
   // The post's own fields and its copy land together, version check first.
   const refused = await withTransaction(async (tx) => {
@@ -170,35 +203,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       authorId: auth.user.id,
     })
 
-    if (copyTouched) {
-      const previous = await tx.queryOne<CopyRow>(
-        `select title, excerpt, body_html, seo from post_translations where post_id = $1 and locale = $2`,
-        [id, patch.locale],
-      )
-      const saved = await tx.queryOne<CopyRow>(
-        `insert into post_translations (post_id, locale, title, excerpt, body_html, seo)
-         values ($1, $2, coalesce($3, ''), coalesce($4, ''), coalesce($5, ''), coalesce($6::jsonb, '{}'))
-         on conflict (post_id, locale) do update
-            set title     = coalesce($3, post_translations.title),
-                excerpt   = coalesce($4, post_translations.excerpt),
-                body_html = coalesce($5, post_translations.body_html),
-                seo       = coalesce($6::jsonb, post_translations.seo)
-         returning title, excerpt, body_html, seo`,
-        [
-          id,
-          patch.locale,
-          patch.title ?? null,
-          patch.excerpt ?? null,
-          body,
-          patch.seo ? JSON.stringify(patch.seo) : null,
-        ],
-      )
-      await keepRevision(tx, { type: 'post', id, locale: patch.locale }, {
-        before: previous && copyState(previous),
-        after: saved && copyState(saved),
-        authorId: auth.user.id,
-      })
-    }
+    // Read before the source's copy is saved, so a translation sent with new source words is measured against them.
+    const statusBefore = await reviewStatuses(tx, { type: 'post', id })
+    for (const copy of copies) await saveCopy(tx, id, copy, statusBefore.get(copy.locale) ?? null, auth.user.id)
     return null
   }).catch((error: unknown) => {
     if (isUniqueViolation(error)) return conflict(`Another post took /writing/${patch.slug} just now.`)
@@ -212,10 +219,57 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     entityType: 'post',
     entityId: id,
     ip: clientIp(request),
-    diff: { ...patch, bodyHtml: body === null ? undefined : `${body.length} chars` },
+    diff: {
+      ...patch,
+      bodyHtml: patch.bodyHtml === undefined ? undefined : `${patch.bodyHtml.length} chars`,
+      translations: patch.translations?.map((copy) => copy.locale),
+    },
   })
 
   return ok({ post: await load(id) })
+}
+
+/**
+ * One language's copy, sanitized. The text before becomes a revision. New
+ * words in the source put the translations behind it; a translation saved is
+ * ready unless it was behind or holds copied text (`translation-review.ts`).
+ */
+async function saveCopy(tx: Queries, id: string, copy: CopyPatch, statusBefore: StoredStatus | null, authorId: string) {
+  const body = copy.bodyHtml === undefined ? null : sanitizePostHtml(copy.bodyHtml)
+  const previous = await tx.queryOne<CopyRow>(
+    `select title, excerpt, body_html, seo from post_translations where post_id = $1 and locale = $2`,
+    [id, copy.locale],
+  )
+  const saved = await tx.queryOne<CopyRow>(
+    `insert into post_translations (post_id, locale, title, excerpt, body_html, seo)
+     values ($1, $2, coalesce($3, ''), coalesce($4, ''), coalesce($5, ''), coalesce($6::jsonb, '{}'))
+     on conflict (post_id, locale) do update
+        set title     = coalesce($3, post_translations.title),
+            excerpt   = coalesce($4, post_translations.excerpt),
+            body_html = coalesce($5, post_translations.body_html),
+            seo       = coalesce($6::jsonb, post_translations.seo)
+     returning title, excerpt, body_html, seo`,
+    [id, copy.locale, copy.title ?? null, copy.excerpt ?? null, body, copy.seo ? JSON.stringify(copy.seo) : null],
+  )
+  const before = previous && copyState(previous)
+  const after = saved && copyState(saved)
+  await keepRevision(tx, { type: 'post', id, locale: copy.locale }, { before, after, authorId })
+
+  const unit = { type: 'post' as const, id }
+  if (copy.locale === SOURCE_LOCALE) {
+    if (copyChanged('post', 'post', before, after)) await sourceChanged(tx, unit)
+    return
+  }
+  const source = await tx.queryOne<CopyRow>(
+    `select title, excerpt, body_html, seo from post_translations where post_id = $1 and locale = $2`,
+    [id, SOURCE_LOCALE],
+  )
+  await translationSaved(tx, unit, copy.locale, {
+    copied: copy.stale === true,
+    source: source ? copyState(source) : {},
+    authorId,
+    statusBefore,
+  })
 }
 
 /**

@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { CompareRow } from '../translations/SourceText'
 
 /**
  * The frame every field shares: its name, whether it must be filled, how many
@@ -25,6 +26,8 @@ export interface FieldShellProps {
   action?: ReactNode
   /** A short state beside the name: "Copied from EN". */
   flag?: string
+  /** Side by side: the source language's words, read-only, beside the control. */
+  source?: ReactNode
   children: ReactNode
 }
 
@@ -42,8 +45,10 @@ export function FieldShell({
   group,
   action,
   flag,
+  source,
   children,
 }: FieldShellProps) {
+  const control = source ? <CompareRow source={source}>{children}</CompareRow> : children
   const problems = errors.filter((error): error is string => Boolean(error))
   const over = count !== undefined && count.used > count.max
   const name = (
@@ -83,7 +88,7 @@ export function FieldShell({
           <span className={nameClass}>{name}</span>
           {countMark}
         </legend>
-        {children}
+        {control}
         {notes}
       </fieldset>
     )
@@ -96,7 +101,7 @@ export function FieldShell({
         </label>
         {countMark}
       </span>
-      {children}
+      {control}
       {notes}
     </div>
   )

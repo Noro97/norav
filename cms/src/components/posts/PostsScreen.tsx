@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { Locale } from '@norav/content-schema'
 import { slugify } from '@/lib/post-html'
 import { dateTime } from '@/lib/format'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
@@ -8,8 +9,8 @@ import { sameValue } from '@/lib/draft-diff'
 import type { PostSummary } from '@/app/api/admin/posts/route'
 import { useAdmin } from '../shell/admin-context'
 import { FeedbackNotice, Notice, SaveState, type Feedback } from '../ui/feedback'
-import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
-import { ChevronLeftIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
+import { LocalePanel, LocaleSwitch, ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
+import { ChevronLeftIcon, CopyIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
 import { UNDO_WINDOW, useToast } from '../ui/toast'
@@ -20,12 +21,18 @@ import { ScreenPreview } from '../preview/ScreenPreview'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { MediaField } from '../form/MediaField'
+import { ReviewBar } from '../translations/ReviewBar'
+import { useSideBySide } from '../translations/side-by-side'
+import { useReview } from '../translations/use-review'
 import { PostBodyEditor } from './PostBodyEditor'
-import { dateLabel, type PostDraft } from './post-draft'
+import { PostTranslationListing, PostTranslationText } from './PostTranslation'
+import { copyIn, dateLabel, TRANSLATED_LOCALES, type CopyKey, type PostDraft } from './post-draft'
 import { fetchPost, usePostSaving } from './use-post-saving'
 import { PostHistory } from '../admin/PostHistory'
 
 type Busy = 'create' | 'delete'
+
+const PANEL_ID = 'post-fields'
 
 const FIELD_LABELS: Record<keyof PostDraft, string> = {
   title: 'Title',
@@ -38,6 +45,7 @@ const FIELD_LABELS: Record<keyof PostDraft, string> = {
   cover: 'Cover',
   seoTitle: 'Search title',
   seoDescription: 'Search description',
+  translations: 'Translations',
 }
 
 const STATUSES: { value: PostDraft['status']; label: string }[] = [
@@ -55,7 +63,7 @@ const STATUSES: { value: PostDraft['status']; label: string }[] = [
  * snapshot — so a post goes live with the same Publish as everything else.
  */
 export function PostsScreen() {
-  const { view, go, openPublish, refreshPlan } = useAdmin()
+  const { view, go, openPublish, refreshPlan, sourceLocale, revealing, revealed } = useAdmin()
   const confirm = useConfirm()
   const toast = useToast()
   const viewId = view.kind === 'posts' ? view.id : undefined
@@ -66,6 +74,9 @@ export function PostsScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
   const [pane, setPane] = useState<'list' | 'editor'>(viewId ? 'editor' : 'list')
+  const [locale, setLocale] = useState<Locale>(sourceLocale)
+  const [sideBySide, setSideBySide] = useSideBySide()
+  const translating = locale !== sourceLocale
 
   /** The list, or null when it did not load: an empty list would say "nothing written yet", which is not true. */
   const loadList = useCallback(async (): Promise<PostSummary[] | null> => {
@@ -83,6 +94,16 @@ export function PostsScreen() {
   const saving = usePostSaving({ onSaved, setFeedback })
   const { post, draft, dirty, conflict, autosave, recovery, bodyKey, open } = saving
   const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded' })
+  // Read for the translation even while English is on screen: its tab marks one behind.
+  const reviewLocale = translating ? locale : (TRANSLATED_LOCALES[0] ?? sourceLocale)
+  const review = useReview(post ? { type: 'post', id: post.id } : null, reviewLocale, sourceLocale, post?.version)
+
+  // The Translations screen opens a post in a language.
+  useEffect(() => {
+    if (revealing?.kind !== 'post' || post?.id !== revealing.id) return
+    setLocale(revealing.locale ?? sourceLocale)
+    revealed()
+  }, [revealing, post?.id, sourceLocale, revealed])
 
   // The list, and whichever post the address names — or the newest.
   useEffect(() => {
@@ -215,6 +236,39 @@ export function PostsScreen() {
 
   // Also while another post opens: its text is about to replace the form's.
   const disabled = busy !== null || loading || saving.reloading
+  const reviewed = review.review
+  /** Every field's source text into the language on screen, marked as not translated, with Undo. */
+  function copyAllFromSource() {
+    if (!post || !draft) return
+    const postId = post.id
+    const into = locale
+    const before = draft.translations[into]
+    saving.copyFromSource(into)
+    toast.show({
+      message: `The ${into.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
+      action: before ? { label: 'Undo', run: () => saving.restoreCopy(postId, into, before) } : undefined,
+      duration: UNDO_WINDOW,
+    })
+  }
+
+  const translationProps =
+    post && draft
+      ? {
+          postId: post.id,
+          draft,
+          locale,
+          sourceLocale,
+          sideBySide,
+          base: reviewed?.cell.state === 'stale' ? (reviewed.base as Record<string, unknown> | null) : null,
+          bodyKey,
+          disabled,
+          onEdit: (key: CopyKey, value: string) => {
+            saving.editCopy(locale, key, value)
+            setFeedback((current) => (current?.kind === 'ok' ? null : current))
+          },
+          onCopy: (key: CopyKey) => saving.copyFromSource(locale, [key]),
+        }
+      : null
 
   return (
     <div className="pages-layout" data-pane={pane}>
@@ -337,15 +391,35 @@ export function PostsScreen() {
                     <>
                       <span className={`badge ${draft.status === 'published' ? 'badge-live' : ''}`}>{draft.status}</span>
                       {post.publishedAt && <span className="label-mono">{dateLabel(post)}</span>}
-                      <PostHistory
-                        postId={post.id}
-                        draft={draft}
-                        disabled={disabled || autosave.status.saving}
-                        onUse={(part, replacedAt) => {
-                          saving.takeEarlier(part)
-                          setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
-                        }}
+                      <LocaleSwitch
+                        locales={[sourceLocale, ...TRANSLATED_LOCALES]}
+                        locale={locale}
+                        panelId={PANEL_ID}
+                        stale={(code) => code === reviewLocale && review.review?.cell.state === 'stale'}
+                        onChange={setLocale}
                       />
+                      {translating ? (
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={copyAllFromSource}
+                          disabled={disabled}
+                          title={`Replace the ${locale.toUpperCase()} text with the ${sourceLocale.toUpperCase()}, marked as needing a translation`}
+                        >
+                          <CopyIcon />
+                          Copy all from {sourceLocale.toUpperCase()}
+                        </button>
+                      ) : (
+                        <PostHistory
+                          postId={post.id}
+                          draft={draft}
+                          disabled={disabled || autosave.status.saving}
+                          onUse={(part, replacedAt) => {
+                            saving.takeEarlier(part)
+                            setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
+                          }}
+                        />
+                      )}
                     </>
                   }
                 />
@@ -360,47 +434,86 @@ export function PostsScreen() {
                   <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />
                 )}
 
-                <div className="posts-layout">
-                  <Panel title="Text">
-                    <div className="field">
-                      <label className="field-label" htmlFor="post-title">
-                        Title
-                      </label>
-                      <input
-                        id="post-title"
-                        className="input"
-                        value={draft.title}
-                        onChange={(event) => set('title', event.target.value)}
-                        disabled={disabled}
-                      />
-                    </div>
-                    <div className="field">
-                      <label className="field-label" htmlFor="post-excerpt">
-                        Excerpt
-                      </label>
-                      <textarea
-                        id="post-excerpt"
-                        className="input"
-                        rows={2}
-                        value={draft.excerpt}
-                        onChange={(event) => set('excerpt', event.target.value)}
-                        disabled={disabled}
-                      />
-                      <p className="field-help">One or two sentences for the card in the Writing section.</p>
-                    </div>
-                    <div className="field">
-                      <span className="field-label">Body</span>
-                      <PostBodyEditor
-                        key={`${post.id}:${bodyKey}`}
-                        initialHtml={draft.bodyHtml}
-                        onChange={(html) => set('bodyHtml', html)}
-                        disabled={disabled}
-                      />
-                    </div>
-                  </Panel>
+                <LocalePanel id={PANEL_ID} locale={locale} className="grid gap-5">
+                  {translating && (
+                    <ReviewBar
+                      state={review}
+                      locale={locale}
+                      sourceLocale={sourceLocale}
+                      sideBySide={sideBySide}
+                      onSideBySide={setSideBySide}
+                      busy={disabled}
+                      flush={async () => (await autosave.saveNow()).kind === 'saved'}
+                      onReviewed={() => {
+                        saving.keepCopied(post.id, locale)
+                        void refreshPlan()
+                      }}
+                    />
+                  )}
+                  {translating && !post.translations[locale]?.title && (
+                    <Notice kind="warn">
+                      No {locale.toUpperCase()} title yet. Until it has one, the {locale.toUpperCase()} site shows the{' '}
+                      {sourceLocale.toUpperCase()} post.
+                    </Notice>
+                  )}
+                  {translating && copyIn(draft, locale).copied.length > 0 && (
+                    <Notice kind="warn">
+                      Some fields hold the {sourceLocale.toUpperCase()} text. They count as behind {sourceLocale.toUpperCase()} until
+                      you translate them.
+                    </Notice>
+                  )}
+                  <div className="posts-layout" data-compare={(translating && sideBySide) || undefined}>
+                    {translating && translationProps ? (
+                      <PostTranslationText {...translationProps} />
+                    ) : (
+                      <Panel title="Text">
+                        <div className="field">
+                          <label className="field-label" htmlFor="post-title">
+                            Title
+                          </label>
+                          <input
+                            id="post-title"
+                            className="input"
+                            value={draft.title}
+                            onChange={(event) => set('title', event.target.value)}
+                            disabled={disabled}
+                          />
+                        </div>
+                        <div className="field">
+                          <label className="field-label" htmlFor="post-excerpt">
+                            Excerpt
+                          </label>
+                          <textarea
+                            id="post-excerpt"
+                            className="input"
+                            rows={2}
+                            value={draft.excerpt}
+                            onChange={(event) => set('excerpt', event.target.value)}
+                            disabled={disabled}
+                          />
+                          <p className="field-help">One or two sentences for the card in the Writing section.</p>
+                        </div>
+                        <div className="field">
+                          <span className="field-label">Body</span>
+                          <PostBodyEditor
+                            key={`${post.id}:${bodyKey}`}
+                            initialHtml={draft.bodyHtml}
+                            onChange={(html) => set('bodyHtml', html)}
+                            disabled={disabled}
+                          />
+                        </div>
+                      </Panel>
+                    )}
 
-                  <PostAside draft={draft} disabled={disabled} set={set} onDelete={() => void remove()} />
-                </div>
+                    <PostAside
+                      draft={draft}
+                      disabled={disabled}
+                      set={set}
+                      onDelete={() => void remove()}
+                      listing={translating && translationProps ? <PostTranslationListing {...translationProps} /> : undefined}
+                    />
+                  </div>
+                </LocalePanel>
               </>
             )}
           </div>
@@ -459,11 +572,14 @@ function PostAside({
   disabled,
   set,
   onDelete,
+  listing,
 }: {
   draft: PostDraft
   disabled: boolean
   set: <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => void
   onDelete: () => void
+  /** Another language's search listing, in place of the English. */
+  listing?: ReactNode
 }) {
   return (
     <div className="grid gap-5">
@@ -550,37 +666,39 @@ function PostAside({
         />
       </Panel>
 
-      <Panel title="Search listing">
-        <div className="field">
-          <label className="field-label" htmlFor="post-seo-title">
-            Title <span className="faint mono">{draft.seoTitle.length}/70</span>
-          </label>
-          <input
-            id="post-seo-title"
-            className="input"
-            placeholder="The post’s own if empty"
-            maxLength={70}
-            value={draft.seoTitle}
-            onChange={(event) => set('seoTitle', event.target.value)}
-            disabled={disabled}
-          />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="post-seo-description">
-            Description <span className="faint mono">{draft.seoDescription.length}/200</span>
-          </label>
-          <textarea
-            id="post-seo-description"
-            className="input"
-            rows={3}
-            placeholder="The excerpt if empty"
-            maxLength={200}
-            value={draft.seoDescription}
-            onChange={(event) => set('seoDescription', event.target.value)}
-            disabled={disabled}
-          />
-        </div>
-      </Panel>
+      {listing ?? (
+        <Panel title="Search listing">
+          <div className="field">
+            <label className="field-label" htmlFor="post-seo-title">
+              Title <span className="faint mono">{draft.seoTitle.length}/70</span>
+            </label>
+            <input
+              id="post-seo-title"
+              className="input"
+              placeholder="The post’s own if empty"
+              maxLength={70}
+              value={draft.seoTitle}
+              onChange={(event) => set('seoTitle', event.target.value)}
+              disabled={disabled}
+            />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="post-seo-description">
+              Description <span className="faint mono">{draft.seoDescription.length}/200</span>
+            </label>
+            <textarea
+              id="post-seo-description"
+              className="input"
+              rows={3}
+              placeholder="The excerpt if empty"
+              maxLength={200}
+              value={draft.seoDescription}
+              onChange={(event) => set('seoDescription', event.target.value)}
+              disabled={disabled}
+            />
+          </div>
+        </Panel>
+      )}
 
       <button type="button" className="btn btn-danger justify-self-start" onClick={onDelete} disabled={disabled}>
         <TrashIcon />

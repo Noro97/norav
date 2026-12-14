@@ -11,6 +11,9 @@ import { FieldShell, noteId } from '../form/FieldShell'
 import { IssueNotice } from '../form/IssueNotice'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { HistoryButton } from '../admin/HistoryDrawer'
+import { ReviewBar } from '../translations/ReviewBar'
+import { useSideBySide } from '../translations/side-by-side'
+import { useReview } from '../translations/use-review'
 import { SectionActions } from './SectionActions'
 import type { Conflict } from './use-section-saving'
 
@@ -62,6 +65,8 @@ export function SectionEditor({
   onUseMine,
   onDismissConflict,
   onOpenCollection,
+  onSaveNow,
+  onReviewed,
 }: {
   slug: string
   definition: SerializedBlockDefinition
@@ -101,10 +106,24 @@ export function SectionEditor({
   onUseMine: (key: string) => void
   onDismissConflict: () => void
   onOpenCollection: (key: string) => void
+  /** Saves what is unsaved; resolves true when nothing is left. */
+  onSaveNow: () => Promise<boolean>
+  /** The translation in `locale` was marked reviewed. */
+  onReviewed: (locale: Locale) => void
 }) {
   const source = sourceLocale.toUpperCase()
   const here = locale.toUpperCase()
   const translating = locale !== sourceLocale
+  const [sideBySide, setSideBySide] = useSideBySide()
+  const status = block.translations[locale]?.status
+  const review = useReview({ type: 'block', id: block.id }, locale, sourceLocale, `${block.version}:${status ?? ''}`)
+  const compare =
+    translating && sideBySide
+      ? {
+          content: draft.content[sourceLocale] ?? {},
+          base: review.review?.cell.state === 'stale' ? review.review.base : null,
+        }
+      : undefined
 
   return (
     <>
@@ -187,6 +206,18 @@ export function SectionEditor({
       )}
 
       <LocalePanel id={PANEL_ID} locale={locale} className="grid gap-5">
+        {translating && (
+          <ReviewBar
+            state={review}
+            locale={locale}
+            sourceLocale={sourceLocale}
+            sideBySide={sideBySide}
+            onSideBySide={setSideBySide}
+            busy={busy}
+            flush={onSaveNow}
+            onReviewed={() => onReviewed(locale)}
+          />
+        )}
         {conflict?.kind === 'reloaded' && (
           <ConflictPanel lines={conflictLines} elsewhere={conflictElsewhere} onUse={onUseMine} onDismiss={onDismissConflict} />
         )}
@@ -206,6 +237,7 @@ export function SectionEditor({
           onCopyFromSource={onCopyField}
           copied={draft.copied?.[locale]}
           revealPath={revealPath}
+          compare={compare}
         />
         <Panel title="Anchor" help="The same in every language.">
           <FieldShell

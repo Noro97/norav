@@ -278,6 +278,16 @@ export interface Translatable {
   copied?: Partial<Record<Locale, string[]>>
 }
 
+/**
+ * After a review the text copied into `locale` is what the translator kept,
+ * so its next save no longer marks it behind. Nothing becomes unsaved.
+ */
+export function withCopiedKept<D extends Translatable>(work: Work<D>, id: string, locale: Locale): Work<D> {
+  const existing = work.drafts[id]
+  if (!existing?.copied?.[locale]?.length) return work
+  return { ...work, drafts: { ...work.drafts, [id]: { ...existing, copied: { ...existing.copied, [locale]: [] } } } }
+}
+
 /** One field typed in one language. Typing there clears its copied mark: it is translated now. */
 export function withFieldEdited<D extends Translatable>(draft: D, locale: Locale, path: string, value: unknown): D {
   const marks = draft.copied?.[locale]
@@ -366,6 +376,13 @@ export function withSavedTranslations(
     if (existing) translations[locale] = { ...existing, status }
   }
   return { ...block, version, translations }
+}
+
+/** A translation marked reviewed on the server: it is ready, and no longer behind the source. */
+export function withReviewed(block: EditorBlock, locale: Locale): EditorBlock {
+  const existing = block.translations[locale]
+  if (!existing) return block
+  return { ...block, translations: { ...block.translations, [locale]: { ...existing, status: 'ready' } } }
 }
 
 /** "EN and RU", for the line that says what a save sent. */

@@ -11,7 +11,18 @@ import { useAutosave } from '../ui/autosave'
 import type { Feedback } from '../ui/feedback'
 import { discardKept, useKeptDrafts } from '../ui/kept-drafts'
 import { useStateRef } from '../ui/state-ref'
-import { toDraft, toLocalInput, toPatch, type PostDraft } from './post-draft'
+import type { Locale } from '@norav/content-schema'
+import {
+  toDraft,
+  toLocalInput,
+  toPatch,
+  withCopiedFromSource,
+  withCopiedKept,
+  withCopyEdited,
+  type CopyKey,
+  type PostCopyDraft,
+  type PostDraft,
+} from './post-draft'
 
 /** A save refused for a stale version: waiting for a reload, or reloaded with the person's draft kept beside it. */
 export type PostConflict = HeldConflict<PostDraft>
@@ -66,6 +77,45 @@ export function usePostSaving({
       updateRevision((count) => count + 1)
     },
     [updateDraft, updateRevision],
+  )
+
+  /** One field of a translation typed. */
+  const editCopy = useCallback(
+    (locale: Locale, key: CopyKey, value: string) => {
+      updateDraft((current) => (current ? withCopyEdited(current, locale, key, value) : current))
+      updateRevision((count) => count + 1)
+    },
+    [updateDraft, updateRevision],
+  )
+
+  /** English into a translation's fields; a body copied gives the body editor its new text. */
+  const copyFromSource = useCallback(
+    (locale: Locale, keys?: readonly CopyKey[]) => {
+      updateDraft((current) => (current ? withCopiedFromSource(current, locale, keys) : current))
+      updateRevision((count) => count + 1)
+      if (!keys || keys.includes('bodyHtml')) setBodyKey((key) => key + 1)
+    },
+    [updateDraft, updateRevision],
+  )
+
+  /** Puts back one language's text as it was before a copy, unless another post is open by now. */
+  const restoreCopy = useCallback(
+    (postId: string, locale: Locale, copy: PostCopyDraft) => {
+      if (postRef.current?.id !== postId) return
+      updateDraft((current) => (current ? { ...current, translations: { ...current.translations, [locale]: copy } } : current))
+      updateRevision((count) => count + 1)
+      setBodyKey((key) => key + 1)
+    },
+    [updateDraft, updateRevision],
+  )
+
+  /** After a review: the copied text stays, no longer marked behind. Nothing becomes unsaved. */
+  const keepCopied = useCallback(
+    (postId: string, locale: Locale) => {
+      if (postRef.current?.id !== postId) return
+      updateDraft((current) => (current ? withCopiedKept(current, locale) : current))
+    },
+    [updateDraft],
   )
 
   const dirty = draft !== null && revision !== savedRevision
@@ -182,7 +232,7 @@ export function usePostSaving({
       const held = conflictRef.current
       if (held?.kind !== 'reloaded') return
       edit(key, held.mine[key])
-      if (key === 'bodyHtml') setBodyKey((current) => current + 1)
+      if (key === 'bodyHtml' || key === 'translations') setBodyKey((current) => current + 1)
     },
     [conflictRef, edit],
   )
@@ -199,6 +249,10 @@ export function usePostSaving({
     recovery,
     open,
     edit,
+    editCopy,
+    copyFromSource,
+    restoreCopy,
+    keepCopied,
     saveAs,
     reload,
     takeEarlier,

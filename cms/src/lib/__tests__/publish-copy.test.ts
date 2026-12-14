@@ -196,3 +196,65 @@ describe('copy into drafts', () => {
     })
   })
 })
+
+describe('the profile in Russian', () => {
+  const ruProfile = async () => {
+    const built = await buildPublication()
+    if (!built.ok) throw new Error(JSON.stringify(built.problems.slice(0, 3)))
+    const profile = (locale: 'en' | 'ru') => built.payload.locales[locale].settings.profile as Record<string, unknown>
+    return { en: profile('en'), ru: profile('ru') }
+  }
+  const stored = async () =>
+    (await sql<{ value: Record<string, unknown> }>(`select value from setting_translations where key = 'profile' and locale = 'ru'`))[0]
+      ?.value
+
+  it('publishes its words in the Russian copy, and the English everywhere it has none', async () => {
+    await sql(`insert into setting_translations (key, locale, value) values ('profile', 'ru', $1)
+               on conflict (key, locale) do update set value = excluded.value`, [
+      JSON.stringify({ headline: 'Заголовок по-русски', email: 'not-a-word@example.test' }),
+    ])
+    const { en, ru } = await ruProfile()
+    expect(ru.headline).toBe('Заголовок по-русски')
+    expect(en.headline).not.toBe('Заголовок по-русски')
+    // An address is the same in every language: a translation cannot change it.
+    expect(ru.email).toBe(en.email)
+    expect(ru.name).toBe(en.name)
+  })
+
+  it('falls back to the English for a field left empty', async () => {
+    await sql(`update setting_translations set value = $1 where key = 'profile' and locale = 'ru'`, [JSON.stringify({ name: '' })])
+    const { en, ru } = await ruProfile()
+    expect(ru.name).toBe(en.name)
+  })
+
+  it('refuses a translation that would break the Russian metadata, naming the language', async () => {
+    await sql(`update setting_translations set value = $1 where key = 'profile' and locale = 'ru'`, [
+      JSON.stringify({ name: 'Имя'.repeat(70) }),
+    ])
+    const built = await buildPublication()
+    expect(built.ok).toBe(false)
+    if (built.ok) return
+    expect(built.problems).toEqual([expect.objectContaining({ page: '(site settings)', block: 'profile', path: 'name', locale: 'ru' })])
+  })
+
+  it('comes back with the version it was published in, and goes when copying one from before it had words', async () => {
+    await sql(`update setting_translations set value = $1 where key = 'profile' and locale = 'ru'`, [
+      JSON.stringify({ headline: 'Заголовок по-русски' }),
+    ])
+    const published = await publishDrafts({ actorId: owner, note: 'with a Russian profile' })
+    if (!published.ok) throw new Error(JSON.stringify(published))
+
+    await sql(`update setting_translations set value = $1 where key = 'profile' and locale = 'ru'`, [
+      JSON.stringify({ headline: 'Другой заголовок' }),
+    ])
+    const back = await copyIntoDrafts({ version: published.version, scope: { kind: 'site' }, actorId: owner })
+    if (!back.ok) throw new Error(JSON.stringify(back))
+    expect((await stored())?.headline).toBe('Заголовок по-русски')
+
+    const before = await copyIntoDrafts({ version: v1.version, scope: { kind: 'site' }, actorId: owner })
+    if (!before.ok) throw new Error(JSON.stringify(before))
+    expect((await stored())?.headline).toBeUndefined()
+    const { en, ru } = await ruProfile()
+    expect(ru.headline).toBe(en.headline)
+  })
+})

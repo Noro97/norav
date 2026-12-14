@@ -141,6 +141,47 @@ export function translationDrift(live: unknown, next: unknown): DriftUnit[] {
   })
 }
 
+/** One place where English says something other than it did, by the form's dot path (`items.0.title`). */
+export interface SourceChange {
+  path: string
+  /** The field as its editor names it, where the cell knows its form. */
+  label?: string
+  /** What English said then: empty where the place is new. */
+  before: string
+  after: string
+}
+
+/**
+ * What English changed between two of its own documents, at the places in
+ * `copy`: the words a translator owns now. A place the older document lacks is
+ * new, and counts.
+ */
+export function sourceChanges(copy: unknown, before: unknown): SourceChange[] {
+  return strings(copy).flatMap(([bracketed, after]): SourceChange[] => {
+    const earlier = at(before, bracketed)
+    // A place the earlier English did not have reads as empty: still empty is no change.
+    const was = typeof earlier === 'string' ? earlier : ''
+    if (was === after) return []
+    const path = bracketed.replace(/\[(\d+)\]/g, '.$1').replace(/^\./, '')
+    return [{ path, before: was, after }]
+  })
+}
+
+/**
+ * The English a live publication holds for a unit, keyed as `translationDrift`
+ * keys it, or `setting:<key>` for a setting. What a translation with no review
+ * is compared against: English as the site has it.
+ */
+export function liveSource(payload: unknown, key: string): unknown {
+  if (key.startsWith('setting:')) {
+    const locales = isRecord(payload) ? payload.locales : undefined
+    const english = isRecord(locales) ? locales[SOURCE_LOCALE] : undefined
+    const settings = isRecord(english) ? english.settings : undefined
+    return isRecord(settings) ? settings[key.slice('setting:'.length)] : undefined
+  }
+  return unitsOf(payload, LOCALES.find((locale) => locale !== SOURCE_LOCALE) ?? SOURCE_LOCALE).get(key)?.source
+}
+
 /** How many places a release prints for one unit: an insert at the top of a list moves every row after it. */
 const SHOWN_PER_UNIT = 5
 const QUOTED_LENGTH = 60

@@ -16,6 +16,7 @@ const VIEWS: WorkspaceView[] = [
   { kind: 'history' },
   { kind: 'audit' },
   { kind: 'account' },
+  { kind: 'translations' },
 ]
 
 describe('admin route', () => {

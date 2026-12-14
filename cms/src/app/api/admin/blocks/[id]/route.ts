@@ -3,6 +3,7 @@ import {
   getBlockDefinition,
   LOCALES,
   mergeLocale,
+  type Locale,
   SOURCE_LOCALE,
   validateBlockContent,
   validateBlockSettings,
@@ -13,6 +14,8 @@ import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { anchorClash } from '@/lib/block-anchors'
 import { keepRevision, sectionState, type SectionRow } from '@/lib/revisions'
+import { reviewedAgainst, savedStatus, sourceFirst } from '@/lib/translation-review'
+import { copyChanged, type StoredStatus } from '@/lib/translation-state'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -127,9 +130,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       authorId: auth.user.id,
     })
 
-    for (const translation of patch.translations ?? []) {
-      const stale = translation.stale === true && translation.locale !== SOURCE_LOCALE
-      await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id, stale)
+    // Each translation's status before this save: one sent with new source
+    // words is measured against them, not put behind by them.
+    const statusRows = await tx.query<{ locale: string; status: StoredStatus }>(
+      `select locale, status from block_translations where block_id = $1`,
+      [id],
+    )
+    const statusBefore = new Map(statusRows.map((row) => [row.locale, row.status]))
+    for (const translation of sourceFirst(patch.translations ?? [])) {
+      await saveTranslation(tx, { id, kind: block.type }, translation, statusBefore.get(translation.locale), auth.user.id)
     }
 
     const statuses = await tx.query<{ locale: string; status: string }>(
@@ -156,15 +165,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   return ok({ id, version: updated.version, updatedAt: updated.updated_at, statuses })
 }
 
-/** The text before this save becomes a revision; the new one is ready, and the others are now behind it. */
+/**
+ * The text before this save becomes a revision. Saving the source with new
+ * words puts the others behind it; a translation behind it stays behind until
+ * it is marked reviewed, and any other is ready, reviewed against the source
+ * as it is now (`translation-review.ts`).
+ */
 async function saveTranslation(
   tx: Queries,
-  id: string,
-  locale: string,
-  content: unknown,
+  block: { id: string; kind: string },
+  translation: { locale: string; content: unknown; stale?: boolean },
+  statusBefore: StoredStatus | undefined,
   authorId: string,
-  stale = false,
 ) {
+  const { id } = block
+  const { locale, content } = translation
   const previous = await tx.queryOne<{ content: unknown }>(
     `select content from block_translations where block_id = $1 and locale = $2`,
     [id, locale],
@@ -172,20 +187,30 @@ async function saveTranslation(
   // Autosave sends every pause in typing; one edit's saves keep one revision.
   await keepRevision(tx, { type: 'block', id, locale }, { before: previous?.content, after: content, authorId })
 
+  const isSource = locale === SOURCE_LOCALE
+  const status = isSource ? 'ready' : savedStatus(statusBefore, translation.stale === true)
   await tx.query(
     `insert into block_translations (block_id, locale, content, status)
      values ($1, $2, $3, $4)
      on conflict (block_id, locale) do update set content = excluded.content, status = excluded.status`,
-    [id, locale, JSON.stringify(content), stale ? 'stale' : 'ready'],
+    [id, locale, JSON.stringify(content), status],
   )
 
-  // Editing the source invalidates the others: they still say the old thing.
-  if (locale === SOURCE_LOCALE) {
+  if (isSource) {
+    if (!copyChanged('block', block.kind, previous?.content, content)) return
     await tx.query(
       `update block_translations set status = 'stale'
         where block_id = $1 and locale <> $2 and status = 'ready'`,
       [id, SOURCE_LOCALE],
     )
+    return
+  }
+  if (status === 'ready') {
+    const source = await tx.queryOne<{ content: unknown }>(
+      `select content from block_translations where block_id = $1 and locale = $2`,
+      [id, SOURCE_LOCALE],
+    )
+    await reviewedAgainst(tx, { type: 'block', id }, locale as Locale, source?.content ?? {}, authorId)
   }
 }
 

@@ -5,6 +5,7 @@ import { getAtPath, isLocalizedField, richTextToPlain, slugify } from '@norav/co
 import type { ReactNode } from 'react'
 import { isCopied } from '@/lib/page-drafts'
 import { useAdmin, pagePath } from '../shell/admin-context'
+import { CompareRow, SourceText } from '../translations/SourceText'
 import { CopyIcon, RowsIcon } from '../ui/icons'
 import { ColorField } from './ColorField'
 import { FieldShell, noteId } from './FieldShell'
@@ -52,6 +53,32 @@ export interface BlockFormProps {
   copied?: readonly string[]
   /** A field a search hit asked for: the rows around it open. */
   revealPath?: string
+  /** Side by side, outside the source language: its words beside each field that translates them. */
+  compare?: Compare
+}
+
+export interface Compare {
+  /** The source language's words, where the form keeps its content. */
+  content: Record<string, unknown>
+  /** The source as it was when the translation was last reviewed, to mark what changed; null marks nothing. */
+  base?: unknown
+}
+
+/** The controls whose words are set beside their source. A list's own fields are, one by one. */
+const COMPARED = new Set<FormField['control']>(['text', 'textarea', 'richText', 'link'])
+
+/** A field's source words, and what they were at the last review where that is compared. */
+function sourceOf(compare: Compare, path: string, rich: boolean, label: string, locale: Locale): ReactNode {
+  const hasBase = compare.base !== undefined && compare.base !== null
+  return (
+    <SourceText
+      value={getAtPath(compare.content, path)}
+      before={hasBase ? (getAtPath(compare.base, path) ?? '') : undefined}
+      locale={locale}
+      rich={rich}
+      label={label}
+    />
+  )
 }
 
 const SOURCE_TITLE: Record<FieldSource, string> = { content: 'Content', settings: 'Settings', data: 'Details' }
@@ -228,6 +255,7 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
   const lockedNote = `Edited in ${form.sourceLocale.toUpperCase()}`
   const disabled = form.disabled || inherited
   const help = inherited ? lockedNote : field.help
+  const compared = Boolean(form.compare) && notSource && !inherited && source === 'content' && COMPARED.has(field.control)
 
   /** Changes this field. One that others wait on brings their blanks with it. */
   const change = (next: unknown) => {
@@ -249,8 +277,9 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
     />
   )
 
+  // A field beside its source takes the whole line, whatever width it asks for.
   const cell = (body: ReactNode) => (
-    <div className="field-cell" data-width={field.width}>
+    <div className="field-cell" data-width={compared ? undefined : field.width}>
       {body}
     </div>
   )
@@ -373,7 +402,7 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
   }
 
   if (field.control === 'link') {
-    return cell(
+    const link = (
       <LinkField
         id={id}
         label={field.label}
@@ -386,7 +415,14 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
         lockedNote={lockedNote}
         errors={{ label: errorAt('label'), href: errorAt('href'), whole: error }}
         onChange={change}
-      />,
+      />
+    )
+    return cell(
+      compared && form.compare ? (
+        <CompareRow source={sourceOf(form.compare, `${path}.label`, false, field.label, form.sourceLocale)}>{link}</CompareRow>
+      ) : (
+        link
+      ),
     )
   }
 
@@ -635,6 +671,11 @@ function Field({ field, siblings, prefix, depth, bare, ...form }: FieldProps) {
       errors={[missingNote, error]}
       action={copyAction || undefined}
       flag={notSource && isCopied(form.copied, path) ? `Copied from ${form.sourceLocale.toUpperCase()}` : undefined}
+      source={
+        compared && form.compare
+          ? sourceOf(form.compare, path, field.control === 'richText', field.label, form.sourceLocale)
+          : undefined
+      }
     >
       {control}
     </FieldShell>,

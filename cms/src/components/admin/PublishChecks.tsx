@@ -133,7 +133,10 @@ export function TranslationWarnings({
       </summary>
       <p className="field-help m-0">
         {languages} {warnings.length === 1 ? 'is' : 'are'} behind English here. This doesn’t stop the publish: where a
-        translation is missing, the site shows the English.
+        translation is missing, the site shows the English.{' '}
+        <button type="button" className="row-link" onClick={() => onOpen({ kind: 'translations' })}>
+          Open Translations
+        </button>
       </p>
       <ul className="changes">
         {[...groups.entries()].map(([heading, items]) => (

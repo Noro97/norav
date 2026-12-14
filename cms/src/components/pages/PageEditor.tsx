@@ -17,7 +17,9 @@ import {
   toFormErrors,
   withFieldCopied,
   withFieldEdited,
+  withCopiedKept,
   withoutKey,
+  withReviewed,
   withSourceCopied,
   type Draft,
   type EditorBlock,
@@ -438,6 +440,15 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     return () => window.cancelAnimationFrame(frame)
   }, [focusFirst, selectedId])
 
+  // The Translations screen asked for this page's search listing: its settings open in that language.
+  const [settingsLocale, setSettingsLocale] = useState<Locale | undefined>(undefined)
+  useEffect(() => {
+    if (revealing?.kind !== 'seo' || revealing.slug !== slug || !page) return
+    setSettingsLocale(revealing.locale)
+    setOpen('settings')
+    revealed()
+  }, [revealing, slug, page, revealed])
+
   // A search hit or the palette asked for a section here: open it, in its language, at its field.
   useEffect(() => {
     if (revealing?.kind !== 'section' || revealing.slug !== slug || !blocks) return
@@ -547,6 +558,12 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
         onUseMine={bringBackMine}
         onDismissConflict={() => void dismissConflict()}
         onOpenCollection={(key) => go({ kind: 'collection', key })}
+        onSaveNow={saveBeforeLeaving}
+        onReviewed={(reviewed) => {
+          updateBlocks((all) => all?.map((candidate) => (candidate.id === selected.id ? withReviewed(candidate, reviewed) : candidate)) ?? all)
+          updateWork((all) => withCopiedKept(all, selected.id, reviewed))
+          void refreshPlan()
+        }}
       />
     )
   }
@@ -635,9 +652,14 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
       {open === 'settings' && page && (
         <PageSettingsDialog
           page={page}
-          onClose={() => setOpen(null)}
+          initialLocale={settingsLocale}
+          onClose={() => {
+            setOpen(null)
+            setSettingsLocale(undefined)
+          }}
           onSaved={(next) => {
             setOpen(null)
+            setSettingsLocale(undefined)
             if (next !== slug) go({ kind: 'page', slug: next })
           }}
           onDeleted={() => {

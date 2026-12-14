@@ -4,6 +4,7 @@ import {
   LOCALES,
   mergeLocale,
   SOURCE_LOCALE,
+  type Locale,
   validateEntryContent,
   validateEntryData,
 } from '@norav/content-schema'
@@ -12,6 +13,8 @@ import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { keepRevision } from '@/lib/revisions'
+import { reviewedAgainst, savedStatus, sourceFirst } from '@/lib/translation-review'
+import { copyChanged, type StoredStatus } from '@/lib/translation-state'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -123,9 +126,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       authorId: auth.user.id,
     })
 
-    for (const translation of patch.translations ?? []) {
-      const stale = translation.stale === true && translation.locale !== SOURCE_LOCALE
-      await saveTranslation(tx, id, translation.locale, translation.content, auth.user.id, stale)
+    // Each translation's status before this save: one sent with new source
+    // words is measured against them, not put behind by them.
+    const statusRows = await tx.query<{ locale: string; status: StoredStatus }>(
+      `select locale, status from entry_translations where entry_id = $1`,
+      [id],
+    )
+    const statusBefore = new Map(statusRows.map((row) => [row.locale, row.status]))
+    for (const translation of sourceFirst(patch.translations ?? [])) {
+      await saveTranslation(tx, { id, kind: entry.collection }, translation, statusBefore.get(translation.locale), auth.user.id)
     }
 
     const statuses = await tx.query<{ locale: string; status: string }>(
@@ -152,15 +161,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   return ok({ id, version: updated.version, slug: updated.slug, statuses })
 }
 
-/** The text before this save becomes a revision; the new one is ready, and the others are now behind it. */
+/**
+ * The text before this save becomes a revision. Saving the source with new
+ * words puts the others behind it; a translation behind it stays behind until
+ * it is marked reviewed, and any other is ready, reviewed against the source
+ * as it is now (`translation-review.ts`).
+ */
 async function saveTranslation(
   tx: Queries,
-  id: string,
-  locale: string,
-  content: unknown,
+  entry: { id: string; kind: string },
+  translation: { locale: string; content: unknown; stale?: boolean },
+  statusBefore: StoredStatus | undefined,
   authorId: string,
-  stale = false,
 ) {
+  const { id } = entry
+  const { locale, content } = translation
   const previous = await tx.queryOne<{ data: unknown }>(
     `select data from entry_translations where entry_id = $1 and locale = $2`,
     [id, locale],
@@ -168,19 +183,30 @@ async function saveTranslation(
   // Autosave sends every pause in typing; one edit's saves keep one revision.
   await keepRevision(tx, { type: 'entry', id, locale }, { before: previous?.data, after: content, authorId })
 
+  const isSource = locale === SOURCE_LOCALE
+  const status = isSource ? 'ready' : savedStatus(statusBefore, translation.stale === true)
   await tx.query(
     `insert into entry_translations (entry_id, locale, data, status)
      values ($1, $2, $3, $4)
      on conflict (entry_id, locale) do update set data = excluded.data, status = excluded.status`,
-    [id, locale, JSON.stringify(content), stale ? 'stale' : 'ready'],
+    [id, locale, JSON.stringify(content), status],
   )
 
-  if (locale === SOURCE_LOCALE) {
+  if (isSource) {
+    if (!copyChanged('entry', entry.kind, previous?.data, content)) return
     await tx.query(
       `update entry_translations set status = 'stale'
         where entry_id = $1 and locale <> $2 and status = 'ready'`,
       [id, SOURCE_LOCALE],
     )
+    return
+  }
+  if (status === 'ready') {
+    const source = await tx.queryOne<{ data: unknown }>(
+      `select data from entry_translations where entry_id = $1 and locale = $2`,
+      [id, SOURCE_LOCALE],
+    )
+    await reviewedAgainst(tx, { type: 'entry', id }, locale as Locale, source?.data ?? {}, authorId)
   }
 }
 

@@ -243,14 +243,14 @@ async function restorePost(tx: Queries, id: string): Promise<RestoreOutcome> {
   }
 }
 
-const PURGE: Record<TrashKind, { table: string; returning: string }> = {
-  section: { table: 'blocks', returning: 'type, page_id as parent' },
-  row: { table: 'entries', returning: 'slug, collection as parent' },
-  post: { table: 'posts', returning: 'slug' },
+const PURGE: Record<TrashKind, { table: string; returning: string; unit: string }> = {
+  section: { table: 'blocks', returning: 'type, page_id as parent', unit: 'block' },
+  row: { table: 'entries', returning: 'slug, collection as parent', unit: 'entry' },
+  post: { table: 'posts', returning: 'slug', unit: 'post' },
 }
 
 /**
- * Deletes a removed item and its translations for good. Only what is in the
+ * Deletes a removed item, its translations and their reviews for good. Only what is in the
  * trash: never a live one. Returns what it was, for the audit log, which can't
  * look the row up afterwards.
  */
@@ -259,10 +259,13 @@ export async function deleteForGood(
   kind: TrashKind,
   id: string,
 ): Promise<Record<string, string> | null> {
-  const { table, returning } = PURGE[kind]
+  const { table, returning, unit } = PURGE[kind]
   const gone = await tx.queryOne<Record<string, string>>(
     `delete from ${table} where id = $1 and deleted_at is not null returning ${returning}`,
     [id],
   )
-  return gone ?? null
+  if (!gone) return null
+  // What its translations were reviewed against names it by id, with no key to cascade on.
+  await tx.query(`delete from translation_reviews where unit_type = $1 and unit_id = $2`, [unit, id])
+  return gone
 }
