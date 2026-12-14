@@ -9,13 +9,16 @@ const PHOTO = '0b8f6a52-0000-4000-8000-000000000001'
 const CLIP = '0b8f6a52-0000-4000-8000-000000000002'
 const STILL = '0b8f6a52-0000-4000-8000-000000000003'
 const PLAIN = '0b8f6a52-0000-4000-8000-000000000004'
+const MAP = '0b8f6a52-0000-4000-8000-000000000005'
 
 const files = new Map<string, FileDetails>([
-  [PHOTO, { mime: 'image/jpeg', focal: { x: 0.25, y: 0.804 }, posterId: null }],
-  [CLIP, { mime: 'video/mp4', focal: null, posterId: STILL }],
-  [STILL, { mime: 'image/png', focal: { x: 0.5, y: 0.1 }, posterId: null }],
-  [PLAIN, { mime: 'image/webp', focal: null, posterId: null }],
+  [PHOTO, { mime: 'image/jpeg', focal: { x: 0.25, y: 0.804 }, posterId: null, alt: {} }],
+  [CLIP, { mime: 'video/mp4', focal: null, posterId: STILL, alt: {} }],
+  [STILL, { mime: 'image/png', focal: { x: 0.5, y: 0.1 }, posterId: null, alt: {} }],
+  [PLAIN, { mime: 'image/webp', focal: null, posterId: null, alt: {} }],
+  [MAP, { mime: 'image/webp', focal: null, posterId: null, alt: { en: 'The route map', ru: ' Карта маршрутов ' } }],
 ])
+const inRussian = () => 'ru'
 
 describe('focusPosition', () => {
   it('is whole percents from the top left, held inside the picture', () => {
@@ -55,9 +58,37 @@ describe('withMediaDetails', () => {
     expect(withMediaDetails({ video: `media:${CLIP}` }, files)).toEqual({ video: `media:${CLIP}` })
   })
 
-  it('leaves content that names no file with details exactly as it was', () => {
-    const value = { title: 'Gaze', items: [{ image: '/assets/a.webp' }, { image: `media:${PLAIN}` }] }
-    expect(withMediaDetails(value, files)).toEqual(value)
+  it('leaves content whose files have no focal point, poster or alt text byte for byte as it was', () => {
+    const value = { title: 'Gaze', items: [{ image: '/assets/a.webp' }, { image: `media:${PLAIN}`, caption: '' }] }
+    expect(JSON.stringify(withMediaDetails(value, files, undefined, inRussian))).toBe(JSON.stringify(value))
+  })
+
+  it("gives a picture with no words of its own the library's, in the place's locale", () => {
+    expect(withMediaDetails({ ogImage: `media:${MAP}` }, files, undefined, inRussian)).toEqual({
+      ogImage: `media:${MAP}`,
+      ogImageAlt: 'Карта маршрутов',
+    })
+  })
+
+  it('keeps the words the content has, an empty decorative alt included, and fills nothing without a locale', () => {
+    expect(withMediaDetails({ image: `media:${MAP}`, imageAlt: '' }, files, undefined, inRussian)).toEqual({
+      image: `media:${MAP}`,
+      imageAlt: '',
+    })
+    expect(withMediaDetails({ image: `media:${MAP}`, alt: 'Ours' }, files, undefined, inRussian)).toEqual({
+      image: `media:${MAP}`,
+      alt: 'Ours',
+    })
+    expect(withMediaDetails({ image: `media:${MAP}` }, files)).toEqual({ image: `media:${MAP}` })
+  })
+
+  it("counts the library's words as describing the picture once they are filled in", () => {
+    const uses: FileUse[] = []
+    withMediaDetails({ a: { image: `media:${MAP}` }, b: { image: `media:${PLAIN}` } }, files, (use) => uses.push(use), inRussian)
+    expect(uses).toEqual([
+      { id: MAP, path: 'a.image', described: true },
+      { id: PLAIN, path: 'b.image', described: false },
+    ])
   })
 
   it('tells of every reference, where it is, and whether the content gives it words', () => {

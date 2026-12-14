@@ -13,7 +13,7 @@ vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => 
 vi.mock('@/lib/storage', () => ({ getStorage: () => ({ kind: 'local', remove: async () => undefined }), mayRemoveFiles: () => true }))
 
 const { describeFile, retagFiles } = await import('../media-describe')
-const { MEDIA_VERSION, mediaListSql, parseMediaList } = await import('../media-query')
+const { MEDIA_VERSION, mediaCountSql, mediaListSql, parseMediaList } = await import('../media-query')
 const { findUsage } = await import('../content-references')
 const { swapFile, findLiveFile } = await import('../media-library')
 
@@ -147,6 +147,24 @@ describe('the list', () => {
     expect(await list({ q: '%' })).toHaveLength(1)
   })
 
+  it("matches a file's address only when it has no name, since a stored address is a random id", async () => {
+    const unnamed = await add({ url: 'https://files.test/3d-cafe.png' })
+    await add({ name: 'Menu', url: 'https://files.test/3d-cafe-menu.png' })
+
+    expect((await list({ q: 'cafe' })).map((row) => row.id)).toEqual([unnamed.id])
+  })
+
+  it('counts every file a question selects, for a page past the last one', async () => {
+    await add({ name: 'one', tags: ['print'] })
+    await add({ name: 'two', tags: ['print'] })
+    const parsed = parseMediaList(new URLSearchParams({ tag: 'print', size: '2', page: '5' }))
+    if (!parsed.success) throw new Error(parsed.error.message)
+
+    expect(await list({ tag: 'print', size: '2', page: '5' })).toEqual([])
+    const { sql: text, params } = mediaCountSql(parsed.data)
+    expect((await sql<{ total: number }>(text, params))[0]!.total).toBe(2)
+  })
+
   it('filters by kind and tag, orders by name or size, and pages with the whole count on each row', async () => {
     const b = await add({ name: 'b', size: 30 })
     const a = await add({ name: 'A', size: 10, tags: ['home'] })
@@ -192,6 +210,16 @@ describe('findUsage', () => {
     expect(usage.get(share.id)).toEqual(['usage-check · share image'])
     expect(usage.get(portrait.id)).toEqual(['settings · profile'])
   })
+
+  it("counts a picture a video shows as its poster, while the video is in the library", async () => {
+    const still = await add({ name: 'Still' })
+    const clip = await add({ mime: 'video/mp4', name: 'Demo clip' })
+    await sql(`update media set poster_id = $1 where id = $2`, [still.id, clip.id])
+
+    expect((await findUsage([still])).get(still.id)).toEqual(['library · poster of Demo clip'])
+    await sql(`update media set deleted_at = now() where id = $1`, [clip.id])
+    expect((await findUsage([still])).has(still.id)).toBe(false)
+  })
 })
 
 describe('swapFile', () => {
@@ -201,7 +229,7 @@ describe('swapFile', () => {
     await sql(`insert into settings (key, value) values ('swap-check', $1)`, [JSON.stringify({ image: file.url })])
     const existing = (await findLiveFile(file.id))!
 
-    const moved = await swapFile(file.id, existing, {
+    const moved = await swapFile(file.id, {
       key: 'swapped.png',
       url: 'https://files.test/swapped.png',
       mime: 'image/png',
@@ -210,7 +238,7 @@ describe('swapFile', () => {
       bytes: 99,
     })
 
-    expect(moved).toBeGreaterThanOrEqual(1)
+    expect('repointed' in moved && moved.repointed).toBeGreaterThanOrEqual(1)
     const [entry] = await sql<{ url: string; focal_x: number | null; name: string }>(`select url, focal_x, name from media where id = $1`, [
       file.id,
     ])
@@ -221,7 +249,30 @@ describe('swapFile', () => {
       `select url, name, tags, deleted_at from media where replaced_by = $1`,
       [file.id],
     )
-    expect(old).toMatchObject({ url: file.url, name: 'Hero', tags: ['home'] })
+    expect(old).toMatchObject({ url: existing.url, name: 'Hero', tags: ['home'] })
     expect(old!.deleted_at).not.toBeNull()
+  })
+
+  const upload = (mime: string) => ({ key: `swap-${++seq}`, url: `https://files.test/swap-${seq}`, mime, width: 1, height: 1, bytes: 1 })
+
+  it("keeps a video's poster a picture, and drops a poster from a file that stops being a video", async () => {
+    const still = await add({ name: 'Still' })
+    const clip = await add({ mime: 'video/mp4', name: 'Demo clip' })
+    await sql(`update media set poster_id = $1 where id = $2`, [still.id, clip.id])
+
+    const refused = await swapFile(still.id, upload('video/mp4'))
+    expect(refused).toMatchObject({ code: 'poster_in_use' })
+    expect(refused).toHaveProperty('message', expect.stringContaining('Demo clip'))
+    expect((await sql<{ url: string }>(`select url from media where id = $1`, [still.id]))[0]!.url).toBe(still.url)
+
+    await swapFile(clip.id, upload('image/png'))
+    expect((await sql<{ poster_id: string | null }>(`select poster_id from media where id = $1`, [clip.id]))[0]!.poster_id).toBeNull()
+  })
+
+  it('refuses a file that left the library meanwhile', async () => {
+    const gone = await add()
+    await sql(`update media set deleted_at = now() where id = $1`, [gone.id])
+
+    expect(await swapFile(gone.id, upload('image/png'))).toMatchObject({ code: 'not_found' })
   })
 })

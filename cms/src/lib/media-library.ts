@@ -1,6 +1,8 @@
 import { extname } from 'node:path'
+import { errorMessage, recordQuietFailure } from './audit'
 import { queryOne, withTransaction } from './db'
 import { repointReferences } from './content-references'
+import { getStorage } from './storage'
 import { inspectSvg } from './svg'
 
 /**
@@ -15,6 +17,8 @@ export interface StoredUpload {
   height: number | null
   bytes: number
 }
+
+const LIVE_FILE_COLUMNS = `url, storage_key, mime, width, height, size_bytes::text, alt, caption, name, source, licence, tags`
 
 export interface LiveFile {
   url: string
@@ -84,12 +88,27 @@ export async function addFile(upload: StoredUpload, name: string): Promise<strin
 export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
   return (
     (await queryOne<LiveFile>(
-      `select url, storage_key, mime, width, height, size_bytes::text, alt, caption, name, source, licence, tags
-         from media where id = $1 and deleted_at is null`,
+      `select ${LIVE_FILE_COLUMNS} from media where id = $1 and deleted_at is null`,
       [id],
     )) ?? undefined
   )
 }
+
+/**
+ * Takes away the bytes a refused replace stored. A failure is recorded rather
+ * than thrown: the refusal is still the answer, and the bytes are only spare.
+ */
+export async function removeUnused(key: string): Promise<void> {
+  try {
+    await getStorage().remove(key)
+  } catch (error) {
+    console.warn('[media] could not remove the upload a refused replace left', key, error)
+    await recordQuietFailure('media.purge.failed', { storageKey: key, during: 'replace', error: errorMessage(error) })
+  }
+}
+
+/** Why a replace was refused, in words for the admin. */
+export type SwapRefusal = { code: 'not_found' | 'poster_in_use'; message: string }
 
 /**
  * Swap the bytes behind a library entry, and carry every reference across.
@@ -99,15 +118,36 @@ export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
  * to tell whether you got them all. This keeps the entry and repoints the
  * content in the same request, so a replacement is either complete or refused.
  *
+ * The entry is read and locked inside the transaction, so two replaces at once
+ * queue rather than each carrying the content from bytes the other retired.
+ * A picture some video shows as its poster stays a picture.
+ *
  * Returns how many places in the content now point at the new file.
  */
-export async function swapFile(id: string, existing: LiveFile, upload: StoredUpload): Promise<number> {
+export async function swapFile(id: string, upload: StoredUpload): Promise<{ repointed: number } | SwapRefusal> {
   return withTransaction(async (tx) => {
+    const existing = await tx.queryOne<LiveFile>(`select ${LIVE_FILE_COLUMNS} from media where id = $1 and deleted_at is null for update`, [id])
+    if (!existing) return { code: 'not_found', message: 'That file is not in the library.' }
+    if (!upload.mime.startsWith('image/')) {
+      const video = await tx.queryOne<{ name: string }>(
+        `select coalesce(nullif(name, ''), regexp_replace(url, '^.*/', '')) as name
+           from media where poster_id = $1 and deleted_at is null limit 1`,
+        [id],
+      )
+      if (video) {
+        return {
+          code: 'poster_in_use',
+          message: `This picture is the poster of ${video.name}. Replace it with another picture, or choose a different poster there first.`,
+        }
+      }
+    }
+
     // A focal point was chosen on the old picture, and a new one may frame its
-    // subject anywhere, so it starts again from the centre.
+    // subject anywhere, so it starts again from the centre. Only a video has a poster.
     await tx.query(
       `update media set storage_key = $1, url = $2, mime = $3, width = $4, height = $5, size_bytes = $6,
-                        focal_x = null, focal_y = null
+                        focal_x = null, focal_y = null,
+                        poster_id = case when $3 like 'video/%' then poster_id end
         where id = $7`,
       [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, id],
     )
@@ -141,6 +181,6 @@ export async function swapFile(id: string, existing: LiveFile, upload: StoredUpl
       ],
     )
 
-    return repointed
+    return { repointed }
   })
 }

@@ -5,7 +5,7 @@ import { audit } from '@/lib/audit'
 import { fail, invalid, ok } from '@/lib/http'
 import { getStorage } from '@/lib/storage'
 import { addFile, inspectFile } from '@/lib/media-library'
-import { KIND_SQL, MEDIA_KINDS, mediaListSql, parseMediaList, type MediaRow } from '@/lib/media-query'
+import { KIND_SQL, MEDIA_KINDS, mediaCountSql, mediaListSql, parseMediaList, type MediaListQuery, type MediaRow } from '@/lib/media-query'
 import { IN_TRASH, TRASH_DAYS, unusedFiles } from '@/lib/media-retention'
 import { MIME_EXTENSIONS, uploadProblem } from '@/lib/media-types'
 
@@ -34,6 +34,9 @@ export async function GET(request: Request) {
   const unused = await unusedFiles()
   const { sql, params } = mediaListSql(list, unused.ids)
   const rows = await query<MediaRow & { total: number }>(sql, params)
+  // The count rides on every row of a page. A page past the last one, as after
+  // deleting the files that filled it, has none, and still has to say how many there are.
+  const total = rows[0]?.total ?? (list.page > 1 ? await countAll(list, unused.ids) : 0)
 
   const kinds = await query<{ kind: string; count: number }>(
     `select case ${MEDIA_KINDS.map((kind) => `when ${KIND_SQL[kind]} then '${kind}'`).join(' ')} end as kind,
@@ -48,9 +51,9 @@ export async function GET(request: Request) {
   const library = kinds.reduce((sum, row) => sum + row.count, 0)
 
   return ok({
-    // The count rides on every row of the page; the answer carries it once.
+    // The answer carries the count once, not on every row.
     media: rows.map((row) => ({ ...row, total: undefined, usedBy: unused.usage.get(row.id) ?? [] })),
-    total: rows[0]?.total ?? 0,
+    total,
     page: list.page,
     pageSize: list.size,
     counts: {
@@ -63,6 +66,11 @@ export async function GET(request: Request) {
     trashDays: TRASH_DAYS,
     storage: getStorage().kind,
   })
+}
+
+async function countAll(list: MediaListQuery, unusedIds: readonly string[]): Promise<number> {
+  const { sql, params } = mediaCountSql(list, unusedIds)
+  return (await query<{ total: number }>(sql, params))[0]?.total ?? 0
 }
 
 /**

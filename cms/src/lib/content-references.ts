@@ -148,5 +148,13 @@ export async function findUsage(files: { id: string; url: string }[]): Promise<M
     for (const id of named) if (id && wanted.has(id)) add(id, `post · ${post.slug}`)
   }
 
+  // A picture chosen as a video's poster is used wherever the video is.
+  const videos = await query<{ poster_id: string; name: string }>(
+    `select poster_id, coalesce(nullif(name, ''), regexp_replace(url, '^.*/', '')) as name
+       from media where poster_id = any($1::uuid[]) and deleted_at is null`,
+    [[...wanted]],
+  )
+  for (const video of videos) add(video.poster_id, `library · poster of ${video.name}`)
+
   return new Map([...usage].map(([id, places]) => [id, [...places].sort()]))
 }

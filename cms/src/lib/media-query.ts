@@ -61,6 +61,39 @@ function orderBy(list: MediaListQuery, dir: 'asc' | 'desc'): string {
   return `${list.status === 'trash' ? 'deleted_at' : 'created_at'} ${dir}, id`
 }
 
+/** Collects a query's parameters and answers each one's placeholder. */
+function binder(): { params: unknown[]; bind: (value: unknown) => string } {
+  const params: unknown[] = []
+  return {
+    params,
+    bind: (value) => {
+      params.push(value)
+      return `$${params.length}`
+    },
+  }
+}
+
+/** What a question selects, whichever page of it is read. */
+function listWhere(list: MediaListQuery, unusedIds: readonly string[], bind: (value: unknown) => string): string {
+  const where: string[] = [list.status === 'trash' ? IN_TRASH : 'deleted_at is null']
+  if (list.status === 'unused') where.push(`id = any(${bind(unusedIds)}::uuid[])`)
+  if (list.kind) where.push(KIND_SQL[list.kind])
+  // Containment, so the GIN index on tags serves it.
+  if (list.tag) where.push(`tags @> array[${bind(list.tag)}]::text[]`)
+  if (list.q) {
+    const needle = bind(`%${list.q.replace(/[\\%_]/g, (match) => `\\${match}`)}%`)
+    // The address only stands in for a missing name, as it does on screen: a
+    // stored file's address is a random id, which short searches would match.
+    where.push(
+      `(name ilike ${needle} or (name = '' and url ilike ${needle}) or source ilike ${needle}
+        or exists (select 1 from jsonb_each_text(alt) a where a.value ilike ${needle})
+        or exists (select 1 from jsonb_each_text(caption) c where c.value ilike ${needle})
+        or exists (select 1 from unnest(tags) t where t ilike ${needle}))`,
+    )
+  }
+  return where.join(' and ')
+}
+
 /**
  * The SQL for one page of the list. `unusedIds` narrows the "unused" status to
  * the files the caller found nothing needs (`unusedFiles`), which only it can
@@ -70,35 +103,25 @@ export function mediaListSql(
   list: MediaListQuery,
   unusedIds: readonly string[] = [],
 ): { sql: string; params: unknown[] } {
-  const params: unknown[] = []
-  const bind = (value: unknown) => {
-    params.push(value)
-    return `$${params.length}`
-  }
-  const where: string[] = [list.status === 'trash' ? IN_TRASH : 'deleted_at is null']
-  if (list.status === 'unused') where.push(`id = any(${bind(unusedIds)}::uuid[])`)
-  if (list.kind) where.push(KIND_SQL[list.kind])
-  if (list.tag) where.push(`${bind(list.tag)} = any(tags)`)
-  if (list.q) {
-    const needle = bind(`%${list.q.replace(/[\\%_]/g, (match) => `\\${match}`)}%`)
-    where.push(
-      `(name ilike ${needle} or url ilike ${needle} or source ilike ${needle}
-        or exists (select 1 from jsonb_each_text(alt) a where a.value ilike ${needle})
-        or exists (select 1 from jsonb_each_text(caption) c where c.value ilike ${needle})
-        or exists (select 1 from unnest(tags) t where t ilike ${needle}))`,
-    )
-  }
+  const { params, bind } = binder()
+  const where = listWhere(list, unusedIds, bind)
   const dir = list.dir ?? DEFAULT_DIR[list.sort]
   const limit = bind(list.size)
   const offset = bind((list.page - 1) * list.size)
   return {
     sql: `select ${MEDIA_COLUMNS}, count(*) over ()::int as total
             from media
-           where ${where.join(' and ')}
+           where ${where}
            order by ${orderBy(list, dir)}
            limit ${limit} offset ${offset}`,
     params,
   }
+}
+
+/** How many files the question selects in all, for a page past the last one, which carries no count. */
+export function mediaCountSql(list: MediaListQuery, unusedIds: readonly string[] = []): { sql: string; params: unknown[] } {
+  const { params, bind } = binder()
+  return { sql: `select count(*)::int as total from media where ${listWhere(list, unusedIds, bind)}`, params }
 }
 
 /**

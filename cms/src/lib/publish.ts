@@ -138,16 +138,20 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     focal_x: number | null
     focal_y: number | null
     poster_id: string | null
-  }>(`select id, url, mime, width, height, focal_x, focal_y, poster_id from media where deleted_at is null`)
+    alt: Record<string, string>
+  }>(`select id, url, mime, width, height, focal_x, focal_y, poster_id, alt from media where deleted_at is null`)
   const mediaUrls = new Map(media.map((row) => [row.id, row.url]))
-  // A focal point and a video's poster are added beside the reference.
+  // A focal point, alt text and a video's poster are added beside the reference.
+  // A poster in the trash is no poster: the video goes out without one rather
+  // than holding the publish on a file nobody picked for it.
   const mediaDetails = new Map(
     media.map((row): [string, FileDetails] => [
       row.id,
       {
         mime: row.mime,
         focal: row.focal_x === null || row.focal_y === null ? null : { x: row.focal_x, y: row.focal_y },
-        posterId: row.poster_id,
+        posterId: row.poster_id && mediaUrls.has(row.poster_id) ? row.poster_id : null,
+        alt: row.alt,
       },
     ]),
   )
@@ -168,11 +172,16 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
    * which locale each part belongs to.
    */
   const withMedia = <T>(value: T, where: Omit<PublishProblem, 'path' | 'message'>, localized = true): T => {
-    const detailed = withMediaDetails(value, mediaDetails, (use) => {
-      const head = use.path.split('.')[0] as Locale
-      const locale = localized ? where.locale : LOCALES.includes(head) ? head : null
-      mediaUses.push({ id: use.id, page: where.page, block: where.block, locale, described: use.described })
-    })
+    const localeAt = (path: string): Locale | null => {
+      const head = path.split('.')[0] as Locale
+      return localized ? where.locale : LOCALES.includes(head) ? head : null
+    }
+    const detailed = withMediaDetails(
+      value,
+      mediaDetails,
+      (use) => mediaUses.push({ id: use.id, page: where.page, block: where.block, locale: localeAt(use.path), described: use.described }),
+      localeAt,
+    )
     const resolved = resolveMediaRefs(detailed, mediaUrls)
     for (const miss of resolved.missing) {
       problems.push({

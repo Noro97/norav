@@ -6,8 +6,8 @@ import { mediaRefId, toMediaRef } from './media-refs'
  *
  * It runs before references become URLs, while a value still names its file by
  * id, as figure sizes do (`figure-sizes.ts`). Nothing is added for a file that
- * has nothing to add, so content whose files carry no focal point or poster
- * publishes exactly as it did before the library knew either.
+ * has nothing to add, so content whose files carry no focal point, poster or
+ * alt text publishes exactly as it did before the library knew any of them.
  */
 export interface FileDetails {
   mime: string
@@ -15,6 +15,8 @@ export interface FileDetails {
   focal: { x: number; y: number } | null
   /** For a video, the library image shown until it plays. */
   posterId: string | null
+  /** What the library says a picture shows, per locale. */
+  alt: Readonly<Record<string, string>>
 }
 
 /** A place a value names a library file, for the publish dialog's alt check. */
@@ -22,7 +24,11 @@ export interface FileUse {
   id: string
   /** Dot path to the reference inside the value. */
   path: string
-  /** The content gives the picture words of its own (`alt`, or `<key>Alt`), even empty ones. */
+  /**
+   * The picture has words where it's shown: the content's own (`alt`, or
+   * `<key>Alt`, even empty ones, which mark it decorative), or the library's,
+   * filled in beside it.
+   */
   described: boolean
 }
 
@@ -43,6 +49,8 @@ const isBlank = (value: unknown) => typeof value === 'string' && value.trim() ==
 /**
  * Adds, beside every reference in a value:
  * - for an image with a focal point, `<key>Focus`, the crop's `object-position`;
+ * - for an image the content gives no words of its own, `<key>Alt`, the
+ *   library's alt text in the locale `localeAt` names for that place;
  * - for a video with a poster, the poster in an empty `poster` or `image` beside it.
  *
  * `onUse` hears of every reference, the filled posters included.
@@ -51,6 +59,7 @@ export function withMediaDetails(
   value: unknown,
   files: ReadonlyMap<string, FileDetails>,
   onUse?: (use: FileUse) => void,
+  localeAt?: (path: string) => string | null,
 ): unknown {
   const walk = (node: unknown, path: string): unknown => {
     if (Array.isArray(node)) return node.map((item, index) => walk(item, join(path, String(index))))
@@ -64,14 +73,23 @@ export function withMediaDetails(
     for (const [key, item] of Object.entries(filled)) {
       const id = mediaRefId(item)
       if (!id) continue
-      onUse?.({ id, path: join(path, key), described: typeof filled.alt === 'string' || typeof filled[`${key}Alt`] === 'string' })
       const file = files.get(id)
+      const keyPath = join(path, key)
+      const ownWords = typeof filled.alt === 'string' || typeof filled[`${key}Alt`] === 'string'
+      const libraryWords = isImage(file) && !ownWords ? libraryAlt(file, localeAt?.(keyPath) ?? null) : ''
+      if (libraryWords) out[`${key}Alt`] = libraryWords
+      onUse?.({ id, path: keyPath, described: ownWords || libraryWords !== '' })
       const focusKey = `${key}Focus`
       if (isImage(file) && file.focal && !(focusKey in filled)) out[focusKey] = focusPosition(file.focal)
     }
     return out
   }
   return walk(value, '')
+}
+
+/** The library's words for a picture in one locale; none where the place has no single locale. */
+function libraryAlt(file: FileDetails, locale: string | null): string {
+  return locale ? (file.alt[locale]?.trim() ?? '') : ''
 }
 
 function withPosters(node: Record<string, unknown>, files: ReadonlyMap<string, FileDetails>): Record<string, unknown> {

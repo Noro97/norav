@@ -76,6 +76,7 @@ describe('a library file at publish', () => {
     const card = built.payload.locales.en.collections.lab!.find((entry) => entry.slug === 'clip-check')!
     expect(card.data).toMatchObject({ clip: 'https://store.test/clip.mp4', poster: 'https://store.test/still.png' })
     expect(card.data).not.toHaveProperty('posterFocus')
+    expect(card.data).toMatchObject({ posterAlt: 'A still' })
     expect(published.seo).toMatchObject({ en: { ogImage: 'https://store.test/share.png', ogImageFocus: '50% 25%' } })
 
     // The share image has no words beside it and none in the library; the
@@ -83,5 +84,45 @@ describe('a library file at publish', () => {
     expect(await altWarnings(built.mediaUses)).toEqual([
       { id: share, name: 'Share', locales: ['en'], places: ['library · search listing'] },
     ])
+  })
+
+  it("puts the library's alt text where the content has none, per language, and warns where neither has any", async () => {
+    const map = await file('map.png', 'image/png', { name: 'Map', alt: { ru: 'Карта' } })
+    await sql(`insert into pages (slug, status, seo) values ('library-alt', 'published', $1)`, [
+      JSON.stringify({ en: { ogImage: `media:${map}` }, ru: { ogImage: `media:${map}` } }),
+    ])
+
+    const built = await buildPublication()
+    if (!built.ok) throw new Error(JSON.stringify(built.problems))
+
+    const seo = built.payload.locales.ru.pages.find((p) => p.slug === 'library-alt')!.seo as Record<string, Record<string, unknown>>
+    expect(seo.ru).toMatchObject({ ogImage: 'https://store.test/map.png', ogImageAlt: 'Карта' })
+    expect(seo.en).not.toHaveProperty('ogImageAlt')
+    expect((await altWarnings(built.mediaUses)).find((warning) => warning.id === map)).toEqual({
+      id: map,
+      name: 'Map',
+      locales: ['en'],
+      places: ['library-alt · search listing'],
+    })
+  })
+
+  it('publishes a video whose poster is in the trash without the poster, rather than refusing', async () => {
+    const still = await file('gone-still.png', 'image/png')
+    const clip = await file('gone-clip.mp4', 'video/mp4', { poster: still })
+    await sql(`update media set deleted_at = now() where id = $1`, [still])
+    const [exhibit] = await sql<{ id: string }>(
+      `insert into entries (collection, slug, position, data) values ('lab', 'clip-trashed', 2, $1) returning id`,
+      [JSON.stringify({ href: '/lab/', poster: '', clip: `media:${clip}` })],
+    )
+    await sql(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready')`, [
+      exhibit!.id,
+      JSON.stringify({ title: 'Clip' }),
+    ])
+
+    const built = await buildPublication()
+    if (!built.ok) throw new Error(JSON.stringify(built.problems))
+
+    const card = built.payload.locales.en.collections.lab!.find((entry) => entry.slug === 'clip-trashed')!
+    expect(card.data).toMatchObject({ clip: 'https://store.test/gone-clip.mp4', poster: '' })
   })
 })
