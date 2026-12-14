@@ -43,6 +43,7 @@ import {
   CloseIcon,
   TrashIcon,
   LogIcon,
+  RedirectIcon,
   ShieldIcon,
   TranslateIcon,
 } from '../ui/icons'
@@ -454,6 +455,7 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
         <p className="nav-group-title label-mono">Site</p>
         {item({ kind: 'profile' }, 'Profile', <ProfileIcon />, view.kind === 'profile')}
         {item({ kind: 'theme' }, 'Theme', <PaletteIcon />, view.kind === 'theme')}
+        {item({ kind: 'redirects' }, 'Redirects', <RedirectIcon />, view.kind === 'redirects')}
         {item({ kind: 'history' }, 'History', <HistoryIcon />, view.kind === 'history')}
         {item({ kind: 'trash' }, 'Trash', <TrashIcon />, view.kind === 'trash')}
         {item({ kind: 'audit' }, 'Audit log', <LogIcon />, view.kind === 'audit')}

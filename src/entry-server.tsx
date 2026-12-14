@@ -16,7 +16,7 @@ import { postCover } from '@/content/post-cover'
 import { DEFAULT_LOCALE, hrefFor, PUBLISHED_LOCALES, readPath, SITE_SLUG } from '@/content/routing'
 import { profileOf } from '@/lib/profile'
 import { setServerTokens } from '@/content/theme'
-import type { Locale, Snapshot } from '@norav/content-schema'
+import type { Locale, Snapshot, SnapshotPage } from '@norav/content-schema'
 
 /**
  * What `scripts/prerender.mjs` needs from the site, built by Vite for Node. It renders
@@ -28,6 +28,8 @@ export interface PrerenderRoute extends ResolvedSeo {
   locale: Locale
   /** The same page in every language it's written in, for hreflang. Empty for a page with no translation. */
   alternates: { hreflang: string; href: string }[]
+  /** Asks search engines to leave the page out of their results. */
+  noindex?: boolean
   /** A post's drawn cover, which prerender.mjs writes at `src` and puts on its share card. */
   cover?: { src: string; svg: string }
 }
@@ -68,6 +70,20 @@ function drawnCover(post: Post): Pick<PrerenderRoute, 'cover'> {
   return { cover: { src, svg: postCover({ bodyHtml: post.bodyHtml, slug: post.slug, palette }) } }
 }
 
+/** A page's own canonical, already in its language: a site path becomes an address on the site, an https one stays as it is. */
+const canonicalOf = (written: string) => (written.startsWith('/') ? `${SITE}${written}` : written)
+
+/**
+ * Where a page says search should count it, and so what it says of its translations. A page
+ * counted as another address is not a translation of it, so it names no alternates: an
+ * alternate must be a canonical page.
+ */
+function indexingOf(page: SnapshotPage, locale: Locale): Pick<PrerenderRoute, 'canonical' | 'alternates' | 'noindex'> {
+  const noindex = page.noindex ? { noindex: true } : {}
+  if (page.canonical) return { canonical: canonicalOf(page.canonical), alternates: [], ...noindex }
+  return { canonical: url(page.slug, locale), alternates: alternatesOf(page.slug), ...noindex }
+}
+
 /** Every page and post that has an address of its own, in every language served, with what it says in the head. */
 export function routes(): PrerenderRoute[] {
   return PUBLISHED_LOCALES.flatMap((locale) => {
@@ -78,9 +94,8 @@ export function routes(): PrerenderRoute[] {
       .filter((page) => page.blocks.length > 0 && page.slug !== SITE_SLUG)
       .map((page) => ({
         path: hrefFor(page.slug, locale),
-        canonical: url(page.slug, locale),
         locale,
-        alternates: alternatesOf(page.slug),
+        ...indexingOf(page, locale),
         ...resolveSeo(page, locale),
       }))
     const posts = postsOf(copy).map((post) => {
@@ -99,6 +114,25 @@ export function routes(): PrerenderRoute[] {
     })
     return [...pages, ...posts]
   })
+}
+
+/** An old address that sends its reader on, as the CMS published it in a language. */
+export interface PrerenderRedirect {
+  from: string
+  to: string
+  permanent: boolean
+  locale: Locale
+}
+
+/**
+ * The CMS's redirects in every language served, minus any whose address is a page's: a page
+ * is never replaced by a stub. Both ends are already in their language.
+ */
+export function redirects(): PrerenderRedirect[] {
+  const taken = new Set(routes().map((route) => route.path))
+  return PUBLISHED_LOCALES.flatMap((locale) =>
+    (baked[locale].redirects ?? []).filter((redirect) => !taken.has(redirect.from)).map((redirect) => ({ ...redirect, locale })),
+  )
 }
 
 /** The name on every share card, from the profile (facts.md). */

@@ -65,14 +65,15 @@ export function resolveSeo(page: SnapshotPage | undefined, locale: Locale): Reso
  const written = byLocale[locale] ?? byLocale[DEFAULT_LOCALE] ?? {}
  const first = page?.blocks[0]?.content as { title?: string; description?: string } | undefined
  const image = written.ogImage
- const title = written.title ?? first?.title
+ // An empty field is a field left empty: the CMS's preview shows the same fallback.
+ const title = written.title || first?.title
  const card = page && !image ? shareCardPath(page.slug, locale) : undefined
  const absolute = image ? (ABSOLUTE.test(image) ? image : `${SITE}${image}`) : undefined
  const crop = page && shareCropOf({ site: SITE, slug: page.slug, locale, image: absolute, focus: written.ogImageFocus })
 
  return {
  title,
- description: written.description ?? first?.description,
+ description: written.description || first?.description,
  image: absolute ?? (card && `${SITE}${card}`),
  imageAlt: image ? written.ogImageAlt || title : card && title,
  card,
@@ -208,19 +209,26 @@ export function PageHead({ slug, seo, languages = PUBLISHED_LOCALES }: { slug: s
     applySeo({ title, description, image, imageAlt })
   }, [title, description, image, imageAlt])
 
- const here = `${SITE}${hrefFor(slug, locale)}`
+ // A page can name another address as the one search should count, already in this language.
+ const canonical = page?.canonical
+ const here = canonical ? `${canonical.startsWith('/') ? SITE : ''}${canonical}` : `${SITE}${hrefFor(slug, locale)}`
 
   useEffect(() => {
     writeCanonical(here)
     write('property', 'og:url', here)
   }, [here])
 
-  const languageKey = languages.join()
+  // A page counted as another address is no translation of it: it names no alternates.
+  const languageKey = canonical ? '' : languages.join()
   useEffect(() => {
-    writeAlternates([
-      ...languageKey.split(',').map((language) => ({ hreflang: language, href: `${SITE}${hrefFor(slug, language as Locale)}` })),
-      { hreflang: 'x-default', href: `${SITE}${hrefFor(slug, DEFAULT_LOCALE)}` },
-    ])
+    writeAlternates(
+      languageKey
+        ? [
+            ...languageKey.split(',').map((language) => ({ hreflang: language, href: `${SITE}${hrefFor(slug, language as Locale)}` })),
+            { hreflang: 'x-default', href: `${SITE}${hrefFor(slug, DEFAULT_LOCALE)}` },
+          ]
+        : [],
+    )
   }, [slug, languageKey])
 
  return null

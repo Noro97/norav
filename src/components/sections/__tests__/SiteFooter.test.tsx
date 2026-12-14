@@ -10,10 +10,11 @@ const useContent = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock, useContent }))
 vi.mock('@/content/navigation', () => ({
   useNavigation: () => [
-    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, footerOnly: false },
-    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, footerOnly: true },
-    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, footerOnly: true },
-    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, footerOnly: true },
+    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, placement: 'both' },
+    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, placement: 'footer' },
+    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, placement: 'header' },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, placement: 'footer' },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, placement: 'footer' },
   ],
 }))
 
@@ -71,10 +72,17 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('lists an item kept out of the menu', () => {
+  it('lists an item kept out of the menu, and one in both', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
+  })
+
+  it('leaves out an item placed in the menu only', () => {
+    useContent.mockReturnValue(site(true))
+    renderFooter()
+    expect(screen.queryByRole('link', { name: 'About' })).toBeNull()
   })
 
   it('leads to the Lab in the same tab, with a plain link rather than a router Link', () => {

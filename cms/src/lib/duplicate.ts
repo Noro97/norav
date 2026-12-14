@@ -46,7 +46,7 @@ export async function duplicateBlock(tx: Queries, id: string, targetSlug?: strin
   if (!source) return { kind: 'missing', what: 'Section' }
 
   const target = targetSlug && targetSlug !== source.slug
-    ? await tx.queryOne<{ id: string; slug: string }>(`select id, slug from pages where slug = $1`, [targetSlug])
+    ? await tx.queryOne<{ id: string; slug: string }>(`select id, slug from pages where slug = $1 and deleted_at is null`, [targetSlug])
     : { id: source.page_id, slug: source.slug }
   if (!target) return { kind: 'missing', what: 'Page' }
   const samePage = target.id === source.page_id

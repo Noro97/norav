@@ -68,7 +68,7 @@ const PROFILE = 'profile'
 /** Every unit with words, in the order the admin lists them: pages, collections, posts, then the profile. */
 export async function translationMatrix(options: { withChanges?: boolean } = {}, db: Db = { query, queryOne }): Promise<TranslationMatrix> {
   const pages = await db.query<{ id: string; slug: string; status: string; seo: Translations<Record<string, unknown>> | null }>(
-    `select id::text, slug, status, seo from pages where status <> 'archived' order by slug`,
+    `select id::text, slug, status, seo from pages where status <> 'archived' and deleted_at is null order by slug`,
   )
   const blocks = await db.query<{
     id: string
@@ -81,8 +81,9 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
             coalesce(jsonb_object_agg(t.locale, jsonb_build_object('content', t.content, 'status', t.status))
                      filter (where t.locale is not null), '{}'::jsonb) as translations
        from blocks b
+       join pages p on p.id = b.page_id
        left join block_translations t on t.block_id = b.id
-      where b.deleted_at is null
+      where b.deleted_at is null and p.deleted_at is null
       group by b.id
       order by b.page_id, b.position`,
   )

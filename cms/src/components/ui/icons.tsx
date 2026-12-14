@@ -213,6 +213,13 @@ export const LogIcon = (p: IconProps) => (
     <circle cx="4.5" cy="18" r="1" />
   </Icon>
 )
+/** An address that sends its reader on: a path turning to an arrow. */
+export const RedirectIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 19v-6a5 5 0 0 1 5-5h11" />
+    <path d="m16 4 4 4-4 4" />
+  </Icon>
+)
 export const PhoneIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="7" y="3" width="10" height="18" rx="2" />

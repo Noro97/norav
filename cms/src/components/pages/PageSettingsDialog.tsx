@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { LOCALES, type Locale } from '@norav/content-schema'
+import { SOURCE_LOCALE, inLocale, LOCALES, type Locale } from '@norav/content-schema'
 import { ROOT_SLUG, SLUG } from '@/lib/pages'
+import { shownText } from '@/lib/serp'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import { sameValue } from '@/lib/draft-diff'
 import { pagePath, useAdmin, type PageSummary } from '../shell/admin-context'
@@ -10,14 +11,20 @@ import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
 import { LocalePanel, LocaleSwitch } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
-import { TrashIcon } from '../ui/icons'
+import { CopyIcon, TrashIcon } from '../ui/icons'
 import { HistoryButton } from '../admin/HistoryDrawer'
 import { ReviewBar } from '../translations/ReviewBar'
 import { useSideBySide } from '../translations/side-by-side'
 import { useReview } from '../translations/use-review'
 import { ListingFields, type Listing, type ListingWords } from './ListingFields'
+import { ListingPreview } from './ListingPreview'
+import { SearchEngineFields, type SearchEngineSettings } from './SearchEngineFields'
+import { useSiteListing } from './use-site-listing'
 
 type Seo = PageSummary['seo']
+
+/** The page's first shown section's title and description, per language. */
+export type SectionWords = Partial<Record<string, { title?: string; description?: string }>>
 
 const SEO_PANEL_ID = 'page-seo-fields'
 
@@ -31,29 +38,38 @@ const STATUSES = [
  * Everything about a page that is not its sections: its address, whether it is
  * published, and what a search engine shows for it.
  *
- * Deleting is here too, behind the drawer rather than a button in the list —
- * a page is a URL someone may already have followed, and removing one should
- * take opening its settings first.
+ * Moving to the Trash is here too, behind the drawer rather than a button in
+ * the list — a page is a URL someone may already have followed, and removing
+ * one should take opening its settings first.
  */
 export function PageSettingsDialog({
   page,
+  firstSection = {},
   initialLocale,
   onClose,
   onSaved,
   onDeleted,
+  onDuplicate,
 }: {
   page: PageSummary
+  /** What the site's listing falls back to when a field is empty. */
+  firstSection?: SectionWords
   /** The listing's language to open on: the Translations screen asks for one. */
   initialLocale?: Locale
   onClose: () => void
   onSaved: (slug: string) => void
   onDeleted: () => void
+  onDuplicate?: () => void
 }) {
   const { locales, sourceLocale, reloadPages, refreshPlan } = useAdmin()
   const confirm = useConfirm()
   const [slug, setSlug] = useState(page.slug)
   const [status, setStatus] = useState(page.status)
   const [seo, setSeo] = useState<Seo>(page.seo ?? {})
+  const savedSearch: SearchEngineSettings = { canonical: page.canonical ?? '', noindex: page.noindex ?? false, inSitemap: page.inSitemap ?? true }
+  const [search, setSearch] = useState<SearchEngineSettings>(savedSearch)
+  const [redirectOld, setRedirectOld] = useState(true)
+  const site = useSiteListing()
   const [locale, setLocale] = useState<Locale>(initialLocale ?? sourceLocale)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -68,9 +84,17 @@ export function PageSettingsDialog({
   const isRoot = page.slug === ROOT_SLUG
   const slugValid = SLUG.test(slug)
   const listing: Listing = seo[locale] ?? {}
-  const deleteBlocked = page.blocks > 0
   const menuLabel = `${page.menuItems} menu ${page.menuItems === 1 ? 'item' : 'items'}`
-  const dirty = slug !== page.slug || status !== page.status || !sameValue(seo, page.seo ?? {})
+  const searchChanged = !sameValue(search, savedSearch)
+  const dirty = slug !== page.slug || status !== page.status || !sameValue(seo, page.seo ?? {}) || searchChanged
+  const moving = !isRoot && slugValid && slug !== page.slug
+  // As the site reads it: this language's listing, else the English one, field by field the first section's, then the site's.
+  const written: Listing = seo[locale] ?? seo[SOURCE_LOCALE] ?? {}
+  const section = firstSection[locale] ?? firstSection[SOURCE_LOCALE] ?? {}
+  const sectionTitle = section.title || firstSection[SOURCE_LOCALE]?.title
+  const sectionDescription = section.description || firstSection[SOURCE_LOCALE]?.description
+  const shownTitle = shownText(written.title, { section: sectionTitle, site: site?.title })
+  const shownDescription = shownText(written.description, { section: sectionDescription, site: site?.description })
 
   function setField(field: keyof Listing, value: string) {
     setSeo((prev) => ({ ...prev, [locale]: { ...prev[locale], [field]: value } }))
@@ -91,9 +115,12 @@ export function PageSettingsDialog({
       apiFetch(
         `/api/admin/pages/${page.slug}`,
         jsonInit('PATCH', {
-          ...(slug !== page.slug ? { slug } : {}),
+          ...(slug !== page.slug ? { slug, redirectOld: page.status === 'published' && redirectOld } : {}),
           ...(status !== page.status ? { status } : {}),
           seo,
+          ...(search.canonical !== savedSearch.canonical ? { canonical: search.canonical } : {}),
+          ...(search.noindex !== savedSearch.noindex ? { noindex: search.noindex } : {}),
+          ...(search.inSitemap !== savedSearch.inSitemap ? { inSitemap: search.inSitemap } : {}),
           ...(seoCopied.length > 0 ? { seoCopied } : {}),
         }),
       ),
@@ -122,25 +149,27 @@ export function PageSettingsDialog({
   }
 
   async function remove() {
-    // Sections are refused outright — losing them should take a step of its
-    // own. Menu items are not: the only sensible thing to do with a link to a
-    // page being deleted is remove it, so the dialog offers to, and asks.
+    // The Trash keeps the page with its sections, so this asks once and says
+    // what goes with it. Deleting it for good happens there, with its guards.
+    const sections = page.blocks === 1 ? 'Its section goes with it' : page.blocks > 1 ? `Its ${page.blocks} sections go with it` : ''
+    const menu = page.menuItems > 0 ? `The ${menuLabel} that link${page.menuItems === 1 ? 's' : ''} to it stay${page.menuItems === 1 ? 's' : ''}, and the site leaves ${page.menuItems === 1 ? 'it' : 'them'} out until the page comes back.` : ''
     const yes = await confirm({
-      title: `Delete ${pagePath(page.slug)}?`,
-      body:
-        page.menuItems > 0
-          ? `The ${menuLabel} that link${page.menuItems === 1 ? 's' : ''} to it ${page.menuItems === 1 ? 'goes' : 'go'} too. The page leaves the site with the next publish.`
-          : 'It leaves the site with the next publish, and anyone following a link to it finds nothing there.',
-      confirmLabel: 'Delete page',
+      title: `Move ${pagePath(page.slug)} to the Trash?`,
+      body: [
+        sections && `${sections}.`,
+        'It leaves the site with the next publish, and the Trash can bring it back.',
+        menu,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: 'Move to Trash',
       danger: true,
     })
     if (!yes) return
 
     setBusy(true)
     setError(null)
-    const { response, body } = await send(() =>
-      apiFetch(`/api/admin/pages/${page.slug}${page.menuItems > 0 ? '?unlink=1' : ''}`, { method: 'DELETE' }),
-    )
+    const { response, body } = await send(() => apiFetch(`/api/admin/pages/${page.slug}`, { method: 'DELETE' }))
     setBusy(false)
     if (!response?.ok) {
       setError(body?.error?.message ?? 'That did not work.')
@@ -162,15 +191,21 @@ export function PageSettingsDialog({
       footer={
         <>
           {!isRoot && (
+            <button type="button" className="btn btn-danger" onClick={() => void remove()} disabled={busy}>
+              <TrashIcon />
+              Move to Trash
+            </button>
+          )}
+          {onDuplicate && (
             <button
               type="button"
-              className="btn btn-danger"
-              onClick={() => void remove()}
-              disabled={busy || deleteBlocked}
-              title={deleteBlocked ? 'Move or delete its sections first' : undefined}
+              className="btn btn-outline"
+              onClick={onDuplicate}
+              disabled={busy || dirty}
+              title={dirty ? 'Save or cancel your changes first' : undefined}
             >
-              <TrashIcon />
-              Delete
+              <CopyIcon />
+              Duplicate
             </button>
           )}
           <span className="spacer" />
@@ -189,13 +224,18 @@ export function PageSettingsDialog({
           <HistoryButton
             target={{ type: 'page', id: page.id }}
             label={`${pagePath(page.slug)}: its address, status and search listing`}
-            current={{ slug, status, seo }}
-            toForm={(data) => data as { slug: string; status: string; seo: Seo }}
+            current={{ slug, status, seo, ...search }}
+            toForm={(data) => data as { slug: string; status: string; seo: Seo } & Partial<SearchEngineSettings>}
             disabled={busy}
             onUse={(value) => {
               if (!isRoot) setSlug(value.slug)
               setStatus(value.status)
               setSeo(value.seo ?? {})
+              setSearch({
+                canonical: value.canonical ?? '',
+                noindex: value.noindex ?? false,
+                inSitemap: value.inSitemap ?? true,
+              })
             }}
           />
         </div>
@@ -222,9 +262,21 @@ export function PageSettingsDialog({
               : slug && !slugValid
                 ? 'Lowercase words, separated by - and /.'
                 : slug !== page.slug
-                  ? `Moves to /${slug}. Menu links follow it.`
+                  ? `Moves to /${slug}. Menu links, redirects and canonical addresses follow it.`
                   : 'Changing it moves the page; menu links follow.'}
           </p>
+          {moving && page.status === 'published' && (
+            <label className="switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={redirectOld}
+                onChange={(event) => setRedirectOld(event.target.checked)}
+                disabled={busy}
+              />
+              Send {pagePath(page.slug)} on to /{slug}
+            </label>
+          )}
         </div>
 
         <div className="field">
@@ -253,13 +305,16 @@ export function PageSettingsDialog({
           <legend>Search and sharing</legend>
           <div className="flex items-center justify-between gap-3">
             <p className="field-help">What a search result and a link preview show, per language.</p>
-            <LocaleSwitch
-              locales={locales}
-              locale={locale}
-              panelId={SEO_PANEL_ID}
-              stale={(code) => code === reviewLocale && review.review?.cell.state === 'stale'}
-              onChange={setLocale}
-            />
+            {/* The switch scrolls when it runs out of room, so flex would squeeze it: it keeps its width. */}
+            <div className="shrink-0">
+              <LocaleSwitch
+                locales={locales}
+                locale={locale}
+                panelId={SEO_PANEL_ID}
+                stale={(code) => code === reviewLocale && review.review?.cell.state === 'stale'}
+                onChange={setLocale}
+              />
+            </div>
           </div>
           <LocalePanel id={SEO_PANEL_ID} locale={locale} className="grid gap-[18px]">
             {translating && (
@@ -289,20 +344,19 @@ export function PageSettingsDialog({
               onField={setField}
               onCopy={copyField}
             />
+            <ListingPreview
+              path={inLocale(pagePath(moving ? slug : page.slug), locale)}
+              title={shownTitle}
+              description={shownDescription}
+              image={written.ogImage}
+              imageAlt={written.ogImageAlt}
+              drawnCard={locale !== SOURCE_LOCALE || page.slug !== ROOT_SLUG}
+              noindex={search.noindex}
+            />
           </LocalePanel>
         </fieldset>
 
-        {!isRoot && deleteBlocked && (
-          <p className="field-help">
-            Holds {page.blocks} {page.blocks === 1 ? 'section' : 'sections'}. Move or delete them before deleting the
-            page.
-          </p>
-        )}
-        {!isRoot && !deleteBlocked && page.menuItems > 0 && (
-          <p className="field-help">
-            Linked from {menuLabel}. Deleting the page removes {page.menuItems === 1 ? 'it' : 'them'} from the menu too.
-          </p>
-        )}
+        <SearchEngineFields value={search} ownPath={pagePath(page.slug)} busy={busy} onChange={setSearch} />
       </div>
     </Dialog>
   )

@@ -12,8 +12,10 @@ export type WorkspaceView =
   | { kind: 'posts'; id?: string }
   /** Every published version, and a way back to one. */
   | { kind: 'history' }
-  /** Removed sections, rows and posts, each with a way back. */
+  /** Removed pages, sections, rows and posts, each with a way back. */
   | { kind: 'trash' }
+  /** Old addresses that send their readers on. */
+  | { kind: 'redirects' }
   /** Every change ever made, newest first. */
   | { kind: 'audit' }
   /** What each translation needs: missing, behind English or ready. */
@@ -76,6 +78,7 @@ export function hashToView(hash: string): WorkspaceView | null {
     case 'theme':
     case 'history':
     case 'trash':
+    case 'redirects':
     case 'audit':
     case 'account':
     case 'translations':

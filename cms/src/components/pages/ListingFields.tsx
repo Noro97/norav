@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '@norav/content-schema'
 import type { PageSummary } from '../shell/admin-context'
+import { DESCRIPTION_MAX, TITLE_MAX } from '@/lib/serp'
 import { FieldShell } from '../form/FieldShell'
 import { MediaField } from '../form/MediaField'
 import { SourceText } from '../translations/SourceText'
@@ -68,25 +69,44 @@ export function ListingFields({
         }
       : {}
 
+  const titleLength = (listing.title ?? '').length
+  const descriptionLength = (listing.description ?? '').length
   const fields: ReactNode = (
     <>
-      <FieldShell id="seo-title" label="Title" {...extras('title', 'Title')}>
+      <FieldShell
+        id="seo-title"
+        label="Title"
+        count={{ used: titleLength, max: TITLE_MAX }}
+        errors={[titleLength > TITLE_MAX && `Keep it to ${TITLE_MAX} characters: a longer title doesn’t save.`]}
+        {...extras('title', 'Title')}
+      >
         <input
           id="seo-title"
           className="input"
           lang={locale}
           placeholder="The first section’s own title if left empty"
+          aria-describedby={titleLength > TITLE_MAX ? 'seo-title-note' : undefined}
           value={listing.title ?? ''}
           onChange={(event) => onField('title', event.target.value)}
           disabled={busy}
         />
       </FieldShell>
-      <FieldShell id="seo-description" label="Description" {...extras('description', 'Description')}>
+      <FieldShell
+        id="seo-description"
+        label="Description"
+        count={{ used: descriptionLength, max: DESCRIPTION_MAX }}
+        errors={[
+          descriptionLength > DESCRIPTION_MAX && `Keep it to ${DESCRIPTION_MAX} characters: a longer description doesn’t save.`,
+        ]}
+        {...extras('description', 'Description')}
+      >
         <textarea
           id="seo-description"
           className="input"
           rows={3}
           lang={locale}
+          placeholder="The first section’s own description if left empty"
+          aria-describedby={descriptionLength > DESCRIPTION_MAX ? 'seo-description-note' : undefined}
           value={listing.description ?? ''}
           onChange={(event) => onField('description', event.target.value)}
           disabled={busy}

@@ -7,21 +7,23 @@ vi.mock('@/content/ContentProvider', () => ({ useContent: () => ({ locale: 'en',
 vi.mock('@/content/navigation', async (original) => ({
   ...(await original<typeof import('@/content/navigation')>()),
   useNavigation: () => [
-    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, footerOnly: false },
-    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, footerOnly: true },
-    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, footerOnly: false },
-    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, footerOnly: false },
+    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, placement: 'both' },
+    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, placement: 'footer' },
+    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, placement: 'header' },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, placement: 'both' },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, placement: 'both' },
   ],
 }))
 
 describe('Navigation', () => {
-  it('leaves out an item that belongs to the footer only', () => {
+  it('leaves out an item placed in the footer only, and lists one placed in both or the menu', () => {
     render(
       <MemoryRouter>
         <Navigation />
       </MemoryRouter>,
     )
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
     expect(screen.queryByRole('link', { name: 'Writing' })).toBeNull()
   })
 

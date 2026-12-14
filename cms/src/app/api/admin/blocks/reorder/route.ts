@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
   const { pageSlug, order } = parsed.data
 
-  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1`, [pageSlug])
+  const page = await queryOne<{ id: string }>(`select id from pages where slug = $1 and deleted_at is null`, [pageSlug])
   if (!page) return notFound('Page')
 
   // One statement, so the page is never half-reordered. Positions are

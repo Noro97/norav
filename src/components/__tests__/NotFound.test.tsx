@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Snapshot } from '@norav/content-schema'
 import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
@@ -11,9 +11,9 @@ const useContent = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useContent }))
 vi.mock('@/content/navigation', () => ({
   useNavigation: () => [
-    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, footerOnly: false },
-    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, footerOnly: false },
-    { id: 'contact', label: 'Contact', href: '/contact', page: 'contact', external: false, footerOnly: false },
+    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, placement: 'both' },
+    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, placement: 'both' },
+    { id: 'contact', label: 'Contact', href: '/contact', page: 'contact', external: false, placement: 'both' },
   ],
 }))
 
@@ -65,5 +65,72 @@ describe('NotFound', () => {
     expect(screen.getByRole('link', { name: /^Работы/ })).toHaveAttribute('href', '/ru/work')
     expect(screen.getByRole('link', { name: /^Proof App/ })).toHaveAttribute('href', '/ru/work/proof')
     expect(deadEnd()).toHaveTextContent('/ru/rabota')
+  })
+})
+
+describe('NotFound, at an address the CMS redirects', () => {
+  const replace = vi.fn()
+  const original = window.location
+
+  afterEach(() => {
+    replace.mockReset()
+    Object.defineProperty(window, 'location', { configurable: true, value: original })
+  })
+
+  function renderRedirected(path: string, redirects: Snapshot['redirects'], locale: 'en' | 'ru' = 'en') {
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...original, replace } })
+    const base = (locale === 'en' ? en : ru) as unknown as Snapshot
+    useContent.mockReturnValue({ locale, isPreview: false, snapshot: { ...base, redirects } })
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/work/proof" element={<p>the case study</p>} />
+          <Route path="/ru/work/proof" element={<p>the case study in Russian</p>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  it('draws nothing and moves on through the router when the app draws the target', async () => {
+    const { container } = renderRedirected('/old', [{ from: '/old', to: '/work/proof', permanent: true }])
+    expect(await screen.findByText('the case study')).toBeInTheDocument()
+    expect(container).not.toHaveTextContent('404')
+    expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('tolerates a trailing slash on the address', async () => {
+    renderRedirected('/old/', [{ from: '/old', to: '/work/proof', permanent: false }])
+    expect(await screen.findByText('the case study')).toBeInTheDocument()
+  })
+
+  it('follows a Russian redirect to the Russian page', async () => {
+    renderRedirected('/ru/old', [{ from: '/ru/old', to: '/ru/work/proof', permanent: true }], 'ru')
+    expect(await screen.findByText('the case study in Russian')).toBeInTheDocument()
+  })
+
+  it('loads a target the app does not draw, such as the Lab or another site', async () => {
+    const { container, unmount } = renderRedirected('/old', [{ from: '/old', to: '/lab/', permanent: false }])
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/lab/'))
+    expect(container).toBeEmptyDOMElement()
+    unmount()
+    renderRedirected('/old', [{ from: '/old', to: 'https://example.com/new', permanent: false }])
+    await waitFor(() => expect(replace).toHaveBeenLastCalledWith('https://example.com/new'))
+  })
+
+  it('never follows a target that is not a site path or https', () => {
+    for (const to of ['javascript:alert(1)', '//evil.example', 'http://example.com']) {
+      const { unmount } = renderRedirected('/old', [{ from: '/old', to, permanent: true }])
+      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+      unmount()
+    }
+    expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('draws the not-found page for an address nothing redirects', () => {
+    renderRedirected('/elsewhere', [{ from: '/old', to: '/work/proof', permanent: true }])
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(deadEnd()).toHaveTextContent('/elsewhere')
+    expect(replace).not.toHaveBeenCalled()
   })
 })

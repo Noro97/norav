@@ -3,7 +3,7 @@ import { withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, isUniqueViolation, notFound, ok } from '@/lib/http'
-import { deleteForGood, isTrashKind, restoreFromTrash, type TrashKind } from '@/lib/trash'
+import { deleteForGood, isTrashKind, purgePage, restoreFromTrash, type TrashKind } from '@/lib/trash'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -12,6 +12,7 @@ const ENTITY: Record<TrashKind, { type: string; label: string }> = {
   section: { type: 'block', label: 'Section' },
   row: { type: 'entry', label: 'Entry' },
   post: { type: 'post', label: 'Post' },
+  page: { type: 'page', label: 'Page' },
 }
 
 type Params = { params: Promise<{ kind: string; id: string }> }
@@ -57,8 +58,10 @@ export async function DELETE(request: Request, context: Params) {
   if ('response' in auth) return auth.response
   const found = await target(context)
   if (!found) return notFound('Item in the trash')
+  if (found.kind === 'page') return purgeTrashedPage(request, found.id, auth.user.id)
 
-  const gone = await withTransaction((tx) => deleteForGood(tx, found.kind, found.id))
+  const kind = found.kind
+  const gone = await withTransaction((tx) => deleteForGood(tx, kind, found.id))
   if (!gone) return notFound(`${ENTITY[found.kind].label} in the trash`)
 
   await audit({
@@ -70,4 +73,15 @@ export async function DELETE(request: Request, context: Params) {
     diff: { was: gone },
   })
   return ok({ id: found.id, deleted: true })
+}
+
+/** A page is deleted for good only past the guards a delete always had (`purgePage`). `?unlink=1` takes its menu items too. */
+async function purgeTrashedPage(request: Request, id: string, actorId: string) {
+  const unlink = new URL(request.url).searchParams.get('unlink') === '1'
+  const outcome = await withTransaction((tx) => purgePage(tx, id, unlink))
+  if (outcome.kind === 'missing') return notFound('Page in the trash')
+  if (outcome.kind === 'refused') return conflict(outcome.message)
+
+  await audit({ actorId, action: 'page.purge', entityType: 'page', entityId: id, ip: clientIp(request), diff: { was: outcome.was } })
+  return ok({ id, deleted: true, unlinked: outcome.was.unlinked })
 }

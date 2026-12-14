@@ -47,7 +47,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const patch = parsed.data
 
   const block = await queryOne<{ id: string; type: string; page_id: string; anchor_id: string | null }>(
-    `select id, type, page_id, anchor_id from blocks where id = $1 and deleted_at is null`,
+    // A section of a page in the trash waits there with its page.
+    `select b.id, b.type, b.page_id, b.anchor_id from blocks b join pages p on p.id = b.page_id
+      where b.id = $1 and b.deleted_at is null and p.deleted_at is null`,
     [id],
   )
   if (!block) return notFound('Block')
@@ -228,7 +230,7 @@ async function resolveMove(
 ): Promise<{ destination: { id: string; position: number } } | { refused: Response }> {
   // Held until the save ends, so a section added or moved there meanwhile
   // can't slip past the one-per-page check or take the same position.
-  const target = await tx.queryOne<{ id: string }>(`select id from pages where slug = $1 for update`, [pageSlug])
+  const target = await tx.queryOne<{ id: string }>(`select id from pages where slug = $1 and deleted_at is null for update`, [pageSlug])
   if (!target) return { refused: notFound('Page') }
 
   const last = await tx.queryOne<{ last: string | null }>(
@@ -267,7 +269,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   const { id } = await context.params
   // One statement: a second delete of the same section finds nothing to do.
   const block = await queryOne<{ type: string }>(
-    `update blocks set deleted_at = now() where id = $1 and deleted_at is null returning type`,
+    `update blocks set deleted_at = now()
+      where id = $1 and deleted_at is null and page_id in (select id from pages where deleted_at is null)
+      returning type`,
     [id],
   )
   if (!block) return notFound('Block')

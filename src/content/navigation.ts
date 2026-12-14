@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useAnchorPages, useCollection, useContent } from './ContentProvider'
 import { HOME_SLUG, hrefFor, SITE_SLUG } from './routing'
+import type { NavPlacement } from '@norav/content-schema'
 
 interface NavigationRow {
   /** Localised, so it comes from the entry's content rather than its data. */
@@ -13,6 +14,8 @@ interface NavigationRow {
    */
   anchor?: string
   external: string
+  placement?: NavPlacement
+  /** Before `placement` existed: footer only. Read when `placement` is absent. */
   footerOnly?: boolean
 }
 
@@ -27,8 +30,8 @@ export interface NavItem {
   external: boolean
   /** Opens in a new tab: a full URL, which leaves the site. A path like /lab/ loads in this one. */
   newTab: boolean
-  /** Listed in the footer, and not in the menu at the top. */
-  footerOnly: boolean
+  /** Where it is listed: the menu at the top, the footer, or both. */
+  placement: NavPlacement
 }
 
 /**
@@ -90,9 +93,9 @@ export function useNavigation(): NavItem[] {
 
     for (const { id, data } of rows) {
       const { label, page, anchor, external } = data
-      const footerOnly = data.footerOnly === true
+      const placement = data.placement ?? (data.footerOnly ? 'footer' : 'both')
       if (external) {
-        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external), footerOnly })
+        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external), placement })
         continue
       }
 
@@ -102,7 +105,7 @@ export function useNavigation(): NavItem[] {
       // used to send Contact there, to a terminal; /contact is a page now.
       if (target === SITE_SLUG) continue
 
-      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, newTab: false, footerOnly })
+      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, newTab: false, placement })
     }
 
     return items

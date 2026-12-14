@@ -70,7 +70,7 @@ export function PageTree({
                 onClick={() => go({ kind: 'page', slug: page.slug })}
               >
                 <PageIcon />
-                <span className="row-name mono" style={{ fontSize: '0.875rem' }}>
+                <span className="row-name mono" style={{ fontSize: '0.875rem' }} title={pagePath(page.slug)}>
                   {pagePath(page.slug)}
                 </span>
                 {page.status !== 'published' && <span className="badge">{page.status}</span>}

@@ -26,7 +26,8 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
   const block = useBlock<SiteFooterContent, SiteFooterSettings>('site_footer', blockId)
   const { locale } = useContent()
   const here = readPath(useLocation().pathname).slug
-  const links = useNavigation()
+  // An item placed in the menu only stays out of the footer.
+  const links = useNavigation().filter((item) => item.placement !== 'header')
   if (!block) return null
   const { content, settings } = block
 

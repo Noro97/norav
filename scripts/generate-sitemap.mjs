@@ -71,9 +71,20 @@ function urlFor(site, slug, locale) {
  * empty page as an address that does not exist. Listing one would be asking a
  * search engine to index a 404, which is how a site loses the ranking of the
  * pages that do work.
+ *
+ * Nor does a page the editor kept out (`sitemap: false`), asked search to skip
+ * (`noindex`), or pointed at another address (`canonical`): the map lists the
+ * address search should count, and that page says it isn't it.
  */
 function indexable(pages) {
-  return pages.filter((page) => page.slug !== CHROME_SLUG && (page.blocks?.length ?? 0) > 0)
+  return pages.filter(
+    (page) =>
+      page.slug !== CHROME_SLUG &&
+      (page.blocks?.length ?? 0) > 0 &&
+      page.sitemap !== false &&
+      !page.noindex &&
+      !page.canonical,
+  )
 }
 
 /**

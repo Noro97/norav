@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
-import { chunkStylesheets, fileFor, fillShell, languageAssets } from '../../../scripts/prerender.mjs'
+import { chunkStylesheets, fileFor, fillShell, languageAssets, redirectStub, writeRedirects } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
 <html lang="en" class="dark">
@@ -226,6 +226,126 @@ describe('fileFor', () => {
   it('writes each address as a folder, which Vercel serves without a redirect', () => {
     expect(fileFor('dist', '/')).toBe(join('dist', 'index.html'))
     expect(fileFor('dist', '/work/proof')).toBe(join('dist', 'work', 'proof', 'index.html'))
+  })
+})
+
+describe('redirectStub', () => {
+  const stub = redirectStub({ from: '/old', to: '/work/proof', permanent: true, locale: 'en' })
+
+  it('is a document of its own, not the app', () => {
+    expect(stub).toMatch(/^<!doctype html>\n<html lang="en">/)
+    expect(stub).not.toContain('id="root"')
+    expect(stub).not.toContain('/assets/')
+  })
+
+  it('tells a crawler where the page went, and keeps itself out of the results', () => {
+    expect(stub).toContain('<link rel="canonical" href="https://norav.dev/work/proof">')
+    expect(stub).toContain('<meta name="robots" content="noindex">')
+  })
+
+  it('takes a browser there with and without script', () => {
+    expect(stub).toContain('<meta http-equiv="refresh" content="0; url=/work/proof">')
+    expect(stub).toContain('<script>location.replace("/work/proof")</script>')
+  })
+
+  it('has no words of its own: its one link says the address it leads to', () => {
+    expect(stub).toContain('<body><a href="/work/proof">/work/proof</a></body>')
+  })
+
+  it('is in the language it is written in', () => {
+    expect(redirectStub({ to: '/ru/work/proof', locale: 'ru' })).toContain('<html lang="ru">')
+  })
+
+  it('names an https address as it is', () => {
+    const away = redirectStub({ to: 'https://example.com/a?b=1&c=2' })
+    expect(away).toContain('<link rel="canonical" href="https://example.com/a?b=1&amp;c=2">')
+    expect(away).toContain('<a href="https://example.com/a?b=1&amp;c=2">')
+  })
+
+  it('writes a path that is a server\'s, as it is', () => {
+    expect(redirectStub({ to: '/lab/' })).toContain('<link rel="canonical" href="https://norav.dev/lab/">')
+  })
+
+  it('escapes the address in the script, so it can not close the tag', () => {
+    const tricky = redirectStub({ to: '/a</script><b>"' })
+    expect(tricky).toContain('location.replace("/a\\u003c/script>\\u003cb>\\"")')
+    expect(tricky.match(/<\/script>/g)).toHaveLength(1)
+    expect(tricky).toContain('href="/a&lt;/script&gt;&lt;b&gt;&quot;"')
+  })
+
+  it.each(['//example.com', '/\\example.com', '/\t/example.com', 'http://example.com', 'javascript:alert(1)', '', 'old'])(
+    'refuses to lead anywhere but this site or https: %j',
+    (to) => {
+      expect(() => redirectStub({ to })).toThrow()
+    },
+  )
+})
+
+describe('writeRedirects', () => {
+  const inDist = (run: (dist: string) => void) => {
+    const dist = mkdtempSync(join(tmpdir(), 'redirects-'))
+    try {
+      run(dist)
+    } finally {
+      rmSync(dist, { recursive: true, force: true })
+    }
+  }
+
+  it('writes a stub at each old address, as the folder a page would be', () => {
+    inDist((dist) => {
+      const written = writeRedirects(dist, [
+        { from: '/old', to: '/work/proof', permanent: true, locale: 'en' },
+        { from: '/ru/old', to: '/ru/work/proof', permanent: true, locale: 'ru' },
+      ])
+      expect(written).toBe(2)
+      expect(readFileSync(join(dist, 'old', 'index.html'), 'utf8')).toContain('location.replace("/work/proof")')
+      expect(readFileSync(join(dist, 'ru', 'old', 'index.html'), 'utf8')).toContain('<html lang="ru">')
+    })
+  })
+
+  it('never replaces a page that is already there', () => {
+    inDist((dist) => {
+      mkdirSync(join(dist, 'about'))
+      writeFileSync(join(dist, 'about', 'index.html'), 'the page')
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        expect(writeRedirects(dist, [{ from: '/about', to: '/', permanent: false }])).toBe(0)
+        expect(quiet).toHaveBeenCalledTimes(1)
+      } finally {
+        quiet.mockRestore()
+      }
+      expect(readFileSync(join(dist, 'about', 'index.html'), 'utf8')).toBe('the page')
+    })
+  })
+
+  it('never writes outside the build, and goes on to the next', () => {
+    inDist((dist) => {
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        const written = writeRedirects(dist, [
+          { from: '/../escaped', to: '/' },
+          { from: '/fine', to: '/' },
+        ])
+        expect(written).toBe(1)
+      } finally {
+        quiet.mockRestore()
+      }
+      expect(existsSync(join(dist, '..', 'escaped'))).toBe(false)
+      expect(existsSync(join(dist, 'fine', 'index.html'))).toBe(true)
+    })
+  })
+
+  it('reports a stub it can not write and leaves it out, rather than failing', () => {
+    inDist((dist) => {
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        expect(writeRedirects(dist, [{ from: '/bad', to: 'javascript:alert(1)' }])).toBe(0)
+        expect(quiet).toHaveBeenCalledWith(expect.stringContaining('/bad has no redirect'))
+      } finally {
+        quiet.mockRestore()
+      }
+      expect(existsSync(join(dist, 'bad'))).toBe(false)
+    })
   })
 })
 

@@ -172,12 +172,12 @@ export async function translationWarnings(live: unknown, next: unknown): Promise
        from blocks b
        join pages p on p.id = b.page_id
        left join block_translations t on t.block_id = b.id
-      where b.deleted_at is null and b.is_visible and p.status = 'published'
+      where b.deleted_at is null and b.is_visible and p.status = 'published' and p.deleted_at is null
       group by b.id, p.slug, b.position
       order by p.slug, b.position`,
   )
   const pages = await query<{ slug: string; seo: Record<string, Record<string, unknown> | undefined> | null }>(
-    `select slug, seo from pages where status = 'published' order by slug`,
+    `select slug, seo from pages where status = 'published' and deleted_at is null order by slug`,
   )
   const entries = await query<{
     id: string

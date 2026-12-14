@@ -204,7 +204,7 @@ async function sectionCandidates(db: Queries, like: string, query: string): Prom
        from blocks b
        join pages p on p.id = b.page_id
        left join block_translations t on t.block_id = b.id
-      where b.deleted_at is null
+      where b.deleted_at is null and p.deleted_at is null
       group by b.id, b.type, p.slug
      having bool_or(t.content::text ilike $1 escape '\\') or b.type = any($2::text[])
       limit $3`,

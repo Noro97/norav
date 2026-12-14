@@ -3420,6 +3420,102 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0063: how a page is found, shared and reached
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0063_pages_are_found_shared_and_redirected.sql'), 'utf8')
+  const placements = file.slice(file.indexOf('-- Each menu item gets the placement it already had'))
+
+  const {
+    rows: [page],
+  } = await db.query(`insert into pages (slug, status) values ('a6-page', 'published') returning *`)
+  check(
+    'a page starts live, with no canonical, listed and in the sitemap',
+    page.deleted_at === null && page.canonical === '' && page.noindex === false && page.in_sitemap === true,
+  )
+  await expectError(
+    'a canonical is at most 300 characters',
+    () => db.query(`update pages set canonical = $1 where id = $2`, [`/${'a'.repeat(300)}`, page.id]),
+    /pages_canonical_check/,
+  )
+  await db.query(`update pages set deleted_at = now() where id = $1`, [page.id])
+  await expectError(
+    'a trashed page keeps its address: no second page takes it',
+    () => db.query(`insert into pages (slug) values ('a6-page')`),
+    /pages_slug_key/,
+  )
+  const {
+    rows: [{ trashed }],
+  } = await db.query(`select count(*)::int as trashed from pages where deleted_at is not null and slug = 'a6-page'`)
+  check('a trashed page is still a row, so it can come back', trashed === 1)
+
+  await db.query(`insert into redirects (from_path, to_path) values ('/a6-old', '/a6-page')`)
+  const {
+    rows: [redirect],
+  } = await db.query(`select * from redirects where from_path = '/a6-old'`)
+  check('a redirect is permanent unless it says otherwise, with an empty note', redirect.permanent === true && redirect.note === '')
+  await expectError(
+    'two redirects can’t start at one address',
+    () => db.query(`insert into redirects (from_path, to_path) values ('/a6-old', '/elsewhere')`),
+    /redirects_from_path_key/,
+  )
+  await expectError(
+    'a redirect starts at a site path',
+    () => db.query(`insert into redirects (from_path, to_path) values ('a6-relative', '/x')`),
+    /redirects_from_path_check/,
+  )
+  await expectError(
+    'not at an address that names another host',
+    () => db.query(`insert into redirects (from_path, to_path) values ('//evil.example', '/x')`),
+    /redirects_from_path_check/,
+  )
+  await expectError(
+    'a redirect goes somewhere',
+    () => db.query(`insert into redirects (from_path, to_path) values ('/a6-nowhere', '')`),
+    /redirects_to_path_check/,
+  )
+  const {
+    rows: [before],
+  } = await db.query(`select updated_at::text as at from redirects where id = $1`, [redirect.id])
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  await db.query(`update redirects set permanent = false where id = $1`, [redirect.id])
+  const {
+    rows: [edited],
+  } = await db.query(`select updated_at::text as at from redirects where id = $1`, [redirect.id])
+  check('editing a redirect moves its updated_at', edited.at !== before.at)
+
+  const item = async (slug, data) =>
+    (
+      await db.query(
+        `insert into entries (collection, slug, position, data) values ('navigation', $1, 900, $2::jsonb) returning id`,
+        [slug, JSON.stringify(data)],
+      )
+    ).rows[0].id
+  const footer = await item('a6-footer', { page: 'writing', external: '', footerOnly: true })
+  const both = await item('a6-both', { page: 'work', external: '' })
+  const placed = await item('a6-placed', { page: 'about', external: '', placement: 'header' })
+  await db.exec(placements)
+  const dataOf = async (id) => (await db.query(`select data from entries where id = $1`, [id])).rows[0].data
+  const footerData = await dataOf(footer)
+  check(
+    'a footer-only item is placed in the footer, and keeps footerOnly for the code before A6',
+    footerData.placement === 'footer' && footerData.footerOnly === true,
+  )
+  check('an item with no footerOnly is placed in both', (await dataOf(both)).placement === 'both')
+  check('an item that has a placement keeps it', (await dataOf(placed)).placement === 'header')
+  const {
+    rows: [{ unplaced }],
+  } = await db.query(
+    `select count(*)::int as unplaced from entries where collection = 'navigation' and not (data ? 'placement')`,
+  )
+  check('afterwards every menu item has a placement', unplaced === 0)
+
+  await db.query(`delete from entries where id in ($1, $2, $3)`, [footer, both, placed])
+  await db.query(`delete from redirects where id = $1`, [redirect.id])
+  await db.query(`delete from pages where id = $1`, [page.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
