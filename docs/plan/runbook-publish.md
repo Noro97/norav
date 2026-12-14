@@ -60,9 +60,9 @@ On 2026-11-28, production had all 40 migrations in the repo applied, with conten
 ## Before any production change
 
 1. Note the current `publishedVersion`. That's your rollback point.
-2. Take a backup. This leaves out accounts, sessions, preview tokens and the audit log, so the file holds no password hashes:
+2. Take a backup. This leaves out accounts, sessions, preview tokens, two-factor recovery codes, sign-ins waiting for a code and the audit log, so the file holds no password or code hashes:
    ```bash
-   cd ~/Desktop/projects/webapp/cms && node --env-file=.env -e "require('node:child_process').execFileSync('pg_dump',[process.env.DATABASE_URL,'--format=custom','--no-owner','--no-privileges','--exclude-table-data=admin_users','--exclude-table-data=sessions','--exclude-table-data=login_attempts','--exclude-table-data=preview_tokens','--exclude-table-data=audit_log','--file='+process.env.HOME+'/Desktop/norav-content-'+new Date().toISOString().slice(0,10)+'.dump'],{stdio:'inherit'})"
+   cd ~/Desktop/projects/webapp/cms && node --env-file=.env -e "require('node:child_process').execFileSync('pg_dump',[process.env.DATABASE_URL,'--format=custom','--no-owner','--no-privileges','--exclude-table-data=admin_users','--exclude-table-data=sessions','--exclude-table-data=login_attempts','--exclude-table-data=preview_tokens','--exclude-table-data=recovery_codes','--exclude-table-data=login_challenges','--exclude-table-data=audit_log','--file='+process.env.HOME+'/Desktop/norav-content-'+new Date().toISOString().slice(0,10)+'.dump'],{stdio:'inherit'})"
    ```
    It only reads production. Keep the file outside this repo, and delete it once the change has been checked. The file is named by the UTC date, which in Yerevan is still the day before until 04:00. If a file of that name is already on the Desktop, it is a backup someone kept: change the name, as S29 and S30 did with `-s29` and `-s30`, rather than overwrite it.
 

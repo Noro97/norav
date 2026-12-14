@@ -2989,6 +2989,73 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0059: account security and the audit log
+// ---------------------------------------------------------------------------
+{
+  const { rows: [user] } = await db.query(
+    `insert into admin_users (email, password_hash) values ('two-factor@schema.test', 'x') returning id, totp_enabled_at`,
+  )
+  check('two-factor starts off', user.totp_enabled_at === null)
+  await expectError(
+    'two-factor is never on without a secret',
+    () => db.query(`update admin_users set totp_enabled_at = now() where id = $1`, [user.id]),
+    /check constraint/,
+  )
+  await db.query(`update admin_users set totp_secret = 'v1:sealed', totp_enabled_at = now(), totp_last_step = 58000000 where id = $1`, [user.id])
+
+  await db.query(
+    `insert into recovery_codes (user_id, code_hash) values ($1, 'hash-one'), ($1, 'hash-two')`,
+    [user.id],
+  )
+  await expectError(
+    'a recovery code hash is unique',
+    () => db.query(`insert into recovery_codes (user_id, code_hash) values ($1, 'hash-one')`, [user.id]),
+    /unique|duplicate/,
+  )
+  await db.query(`update recovery_codes set used_at = now() where code_hash = 'hash-one'`)
+  const { rows: [{ unused }] } = await db.query(
+    `select count(*)::int as unused from recovery_codes where user_id = $1 and used_at is null`,
+    [user.id],
+  )
+  check('a spent recovery code no longer counts', unused === 1)
+
+  await db.query(
+    `insert into login_challenges (token_hash, user_id, ip, expires_at) values ('challenge', $1, '203.0.113.9', now() + interval '5 minutes')`,
+    [user.id],
+  )
+  await expectError(
+    'a challenge never counts below zero attempts',
+    () => db.query(`update login_challenges set attempts = -1 where token_hash = 'challenge'`),
+    /check constraint/,
+  )
+
+  const { rows: [session] } = await db.query(
+    `insert into sessions (user_id, token_hash, expires_at, location) values ($1, 'sha256:b4', now() + interval '30 days', 'Yerevan, AM')
+     returning id, writes, write_window_start, location`,
+    [user.id],
+  )
+  check('a session starts with no writes counted', session.writes === 0 && session.write_window_start === null)
+  check('a session keeps where it signed in from', session.location === 'Yerevan, AM')
+  await expectError(
+    'a session never counts below zero writes',
+    () => db.query(`update sessions set writes = -1 where id = $1`, [session.id]),
+    /check constraint/,
+  )
+
+  await db.query(`delete from admin_users where id = $1`, [user.id])
+  const { rows: [{ left }] } = await db.query(
+    `select (select count(*) from recovery_codes where code_hash in ('hash-one', 'hash-two'))
+          + (select count(*) from login_challenges where token_hash = 'challenge') as left`,
+  )
+  check('codes and challenges go with their account', Number(left) === 0)
+
+  const { rows: [index] } = await db.query(
+    `select indexdef from pg_indexes where tablename = 'audit_log' and indexname = 'audit_log_entity_idx'`,
+  )
+  check('the audit log has an index for one item’s history', /\(entity_type, entity_id, created_at DESC\)/.test(index?.indexdef ?? ''), index?.indexdef)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

@@ -4,7 +4,8 @@
  *
  * Content only. The tables below are everything an editor can see in the
  * admin; what is left out is everything about *who*: `admin_users` and their
- * `sessions`, `login_attempts`, `preview_tokens`. The laptop keeps its own
+ * `sessions`, `login_attempts`, `preview_tokens`, `recovery_codes` and
+ * `login_challenges`. The laptop keeps its own
  * login, and production's password hashes never leave production. The rows
  * that point at a user — a revision's author, a publication's — keep the row
  * and lose the pointer, the same thing the schema does when a user is deleted.

@@ -14,6 +14,8 @@ import { HistoryScreen } from '@/components/site/HistoryScreen'
 import { MediaScreen } from '@/components/media/MediaScreen'
 import { PostsScreen } from '@/components/posts/PostsScreen'
 import { MissingScreen } from '@/components/shell/MissingScreen'
+import { AccountScreen } from '@/components/admin/AccountScreen'
+import { AuditScreen } from '@/components/admin/AuditScreen'
 
 /**
  * The admin is an API client, not a server-rendered page.
@@ -107,6 +109,10 @@ function Screen() {
       return <PostsScreen key="posts" />
     case 'history':
       return <HistoryScreen />
+    case 'audit':
+      return <AuditScreen />
+    case 'account':
+      return <AccountScreen />
     case 'media':
       return <MediaScreen />
     case 'collection': {

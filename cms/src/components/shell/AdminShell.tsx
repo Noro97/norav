@@ -26,6 +26,8 @@ import {
   RowsIcon,
   SignOutIcon,
   CloseIcon,
+  LogIcon,
+  ShieldIcon,
 } from '../ui/icons'
 
 const LEAVE = {
@@ -285,6 +287,7 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
         {item({ kind: 'profile' }, 'Profile', <ProfileIcon />, view.kind === 'profile')}
         {item({ kind: 'theme' }, 'Theme', <PaletteIcon />, view.kind === 'theme')}
         {item({ kind: 'history' }, 'History', <HistoryIcon />, view.kind === 'history')}
+        {item({ kind: 'audit' }, 'Audit log', <LogIcon />, view.kind === 'audit')}
         {SITE && (
           <a className="nav-item" href={SITE} target="_blank" rel="noopener noreferrer">
             <ExternalIcon />
@@ -302,9 +305,17 @@ function Navigation({ open, onClose }: { open: boolean; onClose: () => void }) {
         )}
         <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan()} onPublish={() => openPublish()} />
         <div className="mt-3 flex items-center gap-2 pl-2.5">
-          <span className="faint min-w-0 flex-1 truncate" style={{ fontSize: '0.8125rem' }} title={userEmail}>
-            {userEmail}
-          </span>
+          <button
+            type="button"
+            className="nav-account"
+            aria-current={view.kind === 'account' ? 'page' : undefined}
+            aria-label={`Account, ${userEmail}`}
+            title="Account: password, two-factor sign-in and sessions"
+            onClick={() => go({ kind: 'account' })}
+          >
+            <ShieldIcon />
+            <span className="min-w-0 flex-1 truncate">{userEmail}</span>
+          </button>
           <button type="button" className="icon-btn" aria-label="Sign out" title="Sign out" onClick={signOut}>
             <SignOutIcon />
           </button>

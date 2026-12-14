@@ -9,11 +9,11 @@ Signing in is protected by a second factor. The owner can see and end their sess
 ## Scope
 
 **Account screen**, new, under `components/admin/`
-- [ ] Change password: the current password plus a new one, with scrypt as in `password.ts`. Every other session is signed out.
-- [ ] Sessions:
+- [x] Change password: the current password plus a new one, with scrypt as in `password.ts`. Every other session is signed out.
+- [x] Sessions:
   - device or browser, coarse location from the IP if one is already stored (no lookup service), and created and last-seen times;
   - revoke one, or "sign out everywhere else".
-- [ ] Two-factor sign-in with TOTP (RFC 6238), built on `node:crypto`. Don't add a dependency.
+- [x] Two-factor sign-in with TOTP (RFC 6238), built on `node:crypto`. Don't add a dependency.
   - Enrolment shows the secret and an `otpauth://` link. A QR code is shown only if it can be drawn without a new dependency.
   - Confirm with one code before turning it on.
   - Ten recovery codes, stored hashed and shown once.
@@ -21,17 +21,17 @@ Signing in is protected by a second factor. The owner can see and end their sess
   - Login asks for the code when two-factor is on. Throttle code attempts the way passwords are throttled.
 
 **Hardening**
-- [ ] Rate-limit writes per session in the database, since serverless memory isn't shared. A generous limit is fine: the aim is to stop a runaway script, not the owner.
-- [ ] Check the session cookie's flags: `HttpOnly`, `Secure` in production, `SameSite`, and the 30-day expiry.
-- [ ] Add a content security policy for the admin that TinyMCE and the A4 preview frame still work under.
+- [x] Rate-limit writes per session in the database, since serverless memory isn't shared. A generous limit is fine: the aim is to stop a runaway script, not the owner.
+- [x] Check the session cookie's flags: `HttpOnly`, `Secure` in production, `SameSite`, and the 30-day expiry.
+- [x] Add a content security policy for the admin that TinyMCE and the A4 preview frame still work under.
 
 **Audit log screen**
-- [ ] A timeline of `audit_log`, newest first:
+- [x] A timeline of `audit_log`, newest first:
   - filter by kind (content, publish, media, auth), by date and by item;
   - each entry links to its item;
   - "what changed" comes from the matching revision, where there is one.
-- [ ] B1's failed audit and purge records appear here.
-- [ ] Auth rows show sign-ins, failures, two-factor changes and session revokes.
+- [x] B1's failed audit and purge records appear here.
+- [x] Auth rows show sign-ins, failures, two-factor changes and session revokes.
 
 **Owner step:** turning two-factor on is the owner's own action in the admin. Sessions test on `dev:local` with a local account, and never enter the owner's password or codes.
 

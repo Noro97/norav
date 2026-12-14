@@ -50,6 +50,7 @@ New Vercel project, same repository, **Root Directory `cms`**.
 | `CMS_PUBLIC_URL` | with local media | Absolute origin, used to build URLs for uploads the CMS serves itself |
 | `BLOB_READ_WRITE_TOKEN` | for uploads | Vercel Blob. Without it uploads go to the container's disk and vanish on redeploy |
 | `SITE_DEPLOY_HOOK_URL` | optional | Publishing asks the site to rebuild. Without it the site still picks up new content, one page load later |
+| `TOTP_ENCRYPTION_KEY` | for two-factor sign-in | 32 random bytes in base64 (`openssl rand -base64 32`), which encrypt the two-factor secret in the database. Without it, Account says setup is off. Changing it later makes the stored secret unreadable: sign in with a recovery code, turn two-factor off and set it up again |
 
 Give it a domain — `cms.norav.dev` — and keep it out of search: the app already
 sends `noindex`.
