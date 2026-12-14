@@ -167,6 +167,16 @@ export function usePostSaving({
     setFeedback(null)
   }, [postRef, draftRef, revisionRef, autosave, setFeedback, updatePost, updateDraft, updateSavedRevision, setConflict])
 
+  /** An earlier version's fields into the form, the body editor given them too; autosave keeps them. */
+  const takeEarlier = useCallback(
+    (part: Partial<PostDraft>) => {
+      updateDraft((current) => (current ? { ...current, ...part } : current))
+      updateRevision((count) => count + 1)
+      setBodyKey((key) => key + 1)
+    },
+    [updateDraft, updateRevision],
+  )
+
   const bringBackMine = useCallback(
     (key: keyof PostDraft) => {
       const held = conflictRef.current
@@ -191,6 +201,7 @@ export function usePostSaving({
     edit,
     saveAs,
     reload,
+    takeEarlier,
     bringBackMine,
   }
 }

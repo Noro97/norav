@@ -11,6 +11,7 @@
 @import "./styles/frame.css";
 @import "./styles/media.css";
 @import "./styles/editing.css";
+@import "./styles/versions.css";
 
 /* TinyMCE's copy is a runtime asset, not source. */
 @source not "../../public";

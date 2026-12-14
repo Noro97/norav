@@ -45,6 +45,7 @@ import { BlockHistoryDialog } from './BlockHistoryDialog'
 import { useSectionSaving, type Conflict, type Refusal } from './use-section-saving'
 import { usePageStructure, type Busy } from './use-page-structure'
 import { useRevealField } from './use-reveal-field'
+import { PageVersionMenu } from '../admin/PageVersionMenu'
 
 export type Pane = 'list' | 'editor'
 type Open = 'add' | 'settings' | 'history' | 'new-page' | null
@@ -485,6 +486,10 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
         }}
         onVisible={(visible) => edit('own', (existing) => ({ ...existing, isVisible: visible }))}
         onHistory={() => setOpen('history')}
+        onUseOwn={(own, replacedAt) => {
+          edit('own', (existing) => ({ ...existing, ...own, anchorId: own.anchorId ?? '' }))
+          setFeedback({ kind: 'warn', message: `The form holds the settings from before ${dateTime(replacedAt)}. They save on their own.` })
+        }}
         onMove={(delta) => structure.reorder(index, index + delta)}
         onDuplicate={(target) => void structure.duplicate(selected.id, target)}
         onMoveToPage={(target) => void structure.moveToPage(selected.id, target)}
@@ -530,6 +535,13 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
             </button>
           }
         >
+          <PageVersionMenu
+            slug={slug}
+            section={selected && definition ? { id: selected.id, label: definition.label } : null}
+            disabled={busy !== null}
+            unsaved={hasUnsaved || autosave.status.saving}
+            onChanged={() => void autosave.hold(() => load())}
+          />
           {blocks && blocks.length > 0 && (
             <>
               <SaveState status={autosave.status} />

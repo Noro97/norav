@@ -21,6 +21,7 @@ import { CommandPalette } from './CommandPalette'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { readSingleKeys, useShortcuts, writeSingleKeys, type ShortcutName } from './shortcuts'
 import { LiveStatus } from '../admin/LiveStatus'
+import { ScheduleStatus } from '../admin/ScheduleStatus'
 import { Brand } from '../ui/Brand'
 import { ConfirmProvider, useConfirm } from '../ui/confirm'
 import { ToastProvider, useToast } from '../ui/toast'
@@ -333,6 +334,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
             <SearchIcon size={18} />
           </button>
           <LiveStatus compact />
+          <ScheduleStatus compact />
           <PublishButton plan={plan} onOpen={() => openPublish()} compact />
         </div>
 
@@ -531,6 +533,7 @@ function SiteStatus({
               : `Unpublished changes in ${changes} ${changes === 1 ? 'place' : 'places'}.`}
       </p>
       <LiveStatus />
+      <ScheduleStatus />
       <PublishButton plan={plan} onOpen={onPublish} />
     </div>
   )

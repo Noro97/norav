@@ -5,6 +5,7 @@ import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { sanitizePostHtml } from '@/lib/sanitize-post'
+import { keepRevision } from '@/lib/revisions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -53,6 +54,31 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!post) return notFound('Post')
   return ok({ post })
 }
+
+interface MetaRow {
+  slug: string
+  status: string
+  published_at: string | Date | null
+  cover: string
+  tags: string[]
+}
+
+interface CopyRow {
+  title: string
+  excerpt: string
+  body_html: string
+  seo: unknown
+}
+
+/** A post's own fields, kept under the key `meta`; its copy is kept per language. */
+const metaState = (row: MetaRow) => ({
+  slug: row.slug,
+  status: row.status,
+  publishedAt: row.published_at ? new Date(row.published_at).toISOString() : null,
+  cover: row.cover,
+  tags: row.tags,
+})
+const copyState = (row: CopyRow) => ({ title: row.title, excerpt: row.excerpt, bodyHtml: row.body_html, seo: row.seo })
 
 const patchSchema = z.object({
   version: z.number().int().positive(),
@@ -124,7 +150,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       if (taken) return conflict(`Another post already lives at /writing/${patch.slug}.`)
     }
 
-    const updated = await tx.queryOne<{ id: string }>(
+    const before = await tx.queryOne<MetaRow>(`select slug, status, published_at, cover, tags from posts where id = $1`, [id])
+    const updated = await tx.queryOne<MetaRow>(
       `update posts
           set slug = coalesce($3, slug),
               status = $4,
@@ -133,20 +160,30 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
               tags = coalesce($7, tags),
               version = version + 1
         where id = $1 and version = $2 and deleted_at is null
-        returning id`,
+        returning slug, status, published_at, cover, tags`,
       [id, patch.version, patch.slug ?? null, status, publishedAt, patch.cover ?? null, patch.tags ?? null],
     )
     if (!updated) return staleVersion('post')
+    await keepRevision(tx, { type: 'post', id, key: 'meta' }, {
+      before: before && metaState(before),
+      after: metaState(updated),
+      authorId: auth.user.id,
+    })
 
     if (copyTouched) {
-      await tx.query(
+      const previous = await tx.queryOne<CopyRow>(
+        `select title, excerpt, body_html, seo from post_translations where post_id = $1 and locale = $2`,
+        [id, patch.locale],
+      )
+      const saved = await tx.queryOne<CopyRow>(
         `insert into post_translations (post_id, locale, title, excerpt, body_html, seo)
          values ($1, $2, coalesce($3, ''), coalesce($4, ''), coalesce($5, ''), coalesce($6::jsonb, '{}'))
          on conflict (post_id, locale) do update
             set title     = coalesce($3, post_translations.title),
                 excerpt   = coalesce($4, post_translations.excerpt),
                 body_html = coalesce($5, post_translations.body_html),
-                seo       = coalesce($6::jsonb, post_translations.seo)`,
+                seo       = coalesce($6::jsonb, post_translations.seo)
+         returning title, excerpt, body_html, seo`,
         [
           id,
           patch.locale,
@@ -156,6 +193,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           patch.seo ? JSON.stringify(patch.seo) : null,
         ],
       )
+      await keepRevision(tx, { type: 'post', id, locale: patch.locale }, {
+        before: previous && copyState(previous),
+        after: saved && copyState(saved),
+        authorId: auth.user.id,
+      })
     }
     return null
   }).catch((error: unknown) => {

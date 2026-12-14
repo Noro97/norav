@@ -27,9 +27,11 @@ export async function GET(request: Request) {
     restoredFrom: string | null
     author: string | null
     deployHook: Rebuild | null
+    scope: { pages: string[]; posts: string[] } | null
   }>(
     `select p.version::text, p.published_at as "publishedAt", p.note, p.checksum,
-            p.restored_from::text as "restoredFrom", u.email as author, p.deploy_hook as "deployHook"
+            p.restored_from::text as "restoredFrom", u.email as author, p.deploy_hook as "deployHook",
+            p.scope
        from publications p
        left join admin_users u on u.id = p.author_id
       order by p.version desc

@@ -21,6 +21,7 @@ import { MediaField } from '../form/MediaField'
 import { PostBodyEditor } from './PostBodyEditor'
 import { dateLabel, type PostDraft } from './post-draft'
 import { fetchPost, usePostSaving } from './use-post-saving'
+import { PostHistory } from '../admin/PostHistory'
 
 type Busy = 'create' | 'delete'
 
@@ -332,6 +333,15 @@ export function PostsScreen() {
                   <>
                     <span className={`badge ${draft.status === 'published' ? 'badge-live' : ''}`}>{draft.status}</span>
                     {post.publishedAt && <span className="label-mono">{dateLabel(post)}</span>}
+                    <PostHistory
+                      postId={post.id}
+                      draft={draft}
+                      disabled={disabled || autosave.status.saving}
+                      onUse={(part, replacedAt) => {
+                        saving.takeEarlier(part)
+                        setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
+                      }}
+                    />
                   </>
                 }
               />

@@ -8,7 +8,7 @@ import {
   type Snapshot,
 } from '@norav/content-schema'
 import { audit } from './audit'
-import { query, queryOne, withTransaction } from './db'
+import { query, queryOne, withTransaction, type Queries } from './db'
 import { ROOT_SLUG } from './pages'
 import { checksumOf, profileProblems, type PublicationPayload, type PublishProblem } from './publish'
 import { diffPublications } from './publish-diff'
@@ -97,6 +97,7 @@ const SHOWN = 160
  */
 export async function checkRestorable(
   payload: unknown,
+  db: Pick<Queries, 'query'> = { query },
 ): Promise<{ payload?: PublicationPayload; problems: PublishProblem[] }> {
   const problems: PublishProblem[] = []
   const where = (locale: Locale, page: string, block: string) => ({ page, block, locale })
@@ -147,7 +148,7 @@ export async function checkRestorable(
 
   // A file swept from storage is a hole in the page. Its URL can sit inside a
   // post's HTML as well as on its own, so this looks inside every string.
-  const swept = await query<{ url: string }>(`select url from media where purged_at is not null`)
+  const swept = await db.query<{ url: string }>(`select url from media where purged_at is not null`)
   if (swept.length > 0) {
     const strings: string[] = []
     const collect = (node: unknown) => {

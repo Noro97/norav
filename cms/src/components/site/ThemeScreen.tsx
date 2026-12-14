@@ -12,6 +12,8 @@ import { useDocumentScreen } from '../ui/use-document-screen'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
+import { HistoryButton } from '../admin/HistoryDrawer'
+import { dateTime } from '@/lib/format'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const STEPS = [300, 400, 500, 600, 700] as const
@@ -106,6 +108,20 @@ export function ThemeScreen() {
         <ScreenHead
           title="Theme"
           lede="Three colours. Both scales, the surfaces and the text tones are derived from them. Edits save on their own and go live with the next publish."
+          aside={
+            theme && (
+              <HistoryButton
+                target={{ type: 'settings', key: 'theme' }}
+                label="Theme"
+                current={theme}
+                disabled={autosave.status.saving}
+                onUse={(value, replacedAt) => {
+                  setTheme(value)
+                  setFeedback({ kind: 'warn', message: `The form holds the theme from before ${dateTime(replacedAt)}. It saves on its own.` })
+                }}
+              />
+            )
+          }
         />
         {recovery && (
           <RecoveryBanner drafts={recovery.drafts} what="the palette" onRestore={recovery.restore} onDiscard={recovery.discard} />

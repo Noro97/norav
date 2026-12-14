@@ -50,7 +50,8 @@
     border: 1px dashed color-mix(in srgb, var(--color-tertiary-ink) 18%, transparent);
     border-radius: var(--radius-lg);
   }
-  .empty h2 {
+  .empty h2,
+  .empty h3 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: var(--font-weight-bold);

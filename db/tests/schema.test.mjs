@@ -2921,6 +2921,74 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0058: versions, page publishes and scheduled publishes
+// ---------------------------------------------------------------------------
+{
+  const { rows: [post] } = await db.query(
+    `insert into posts (slug) values ('revisions-for-posts') returning id`,
+  )
+  const { rows: [revision] } = await db.query(
+    `insert into revisions (entity_type, entity_id, locale, data)
+     values ('post', $1, 'en', '{"title":"Before"}') returning entity_type`,
+    [post.id],
+  )
+  check('a post keeps revisions', revision.entity_type === 'post')
+  await expectError(
+    'a revision still names one of the kinds the admin saves',
+    () => db.query(`insert into revisions (entity_type, data) values ('media', '{}')`),
+    /check constraint/,
+  )
+  await db.query(`delete from revisions where entity_id = $1`, [post.id])
+  await db.query(`delete from posts where id = $1`, [post.id])
+
+  const { rows: [{ unscoped }] } = await db.query(
+    `select count(*)::int as unscoped from publications where scope is null`,
+  )
+  const { rows: [{ total }] } = await db.query(`select count(*)::int as total from publications`)
+  check('every publication from before was a publish of the whole site', unscoped === total, `${unscoped} of ${total}`)
+  const { rows: [scoped] } = await db.query(
+    `insert into publications (payload, locales, checksum, scope)
+     values ('{"pages":[]}'::jsonb, array['en'], 'sha256:one-page', '{"pages":["work"],"posts":[]}')
+     returning version, scope`,
+  )
+  check('a publication says which pages it took', scoped.scope.pages.join(',') === 'work')
+  await expectError(
+    'a publication scope is an object',
+    () => db.query(`update publications set scope = '["work"]' where version = $1`, [scoped.version]),
+    /check constraint/,
+  )
+
+  const { rows: [pending] } = await db.query(
+    `insert into publish_schedules (run_at, page_ids, note)
+     values (now() + interval '1 hour', array[gen_random_uuid()], 'Friday morning')
+     returning id, status, updated_at`,
+  )
+  check('a schedule starts pending', pending.status === 'pending')
+  const { rows: [due] } = await db.query(
+    `select count(*)::int as n from publish_schedules where status = 'pending' and run_at <= now() + interval '2 hours'`,
+  )
+  check('a pending schedule is found by its time', due.n === 1)
+  await db.query(`update publish_schedules set status = 'done', version = $2, ran_at = now() where id = $1`, [
+    pending.id,
+    scoped.version,
+  ])
+  await db.query(`delete from publications where version = $1`, [scoped.version])
+  const { rows: [kept] } = await db.query(`select status, version from publish_schedules where id = $1`, [pending.id])
+  check('a schedule outlives the publication it cut', kept.status === 'done' && kept.version === null)
+  await expectError(
+    'a schedule status is one of five',
+    () => db.query(`update publish_schedules set status = 'maybe' where id = $1`, [pending.id]),
+    /check constraint/,
+  )
+  await expectError(
+    'a schedule of pages names at least one',
+    () => db.query(`insert into publish_schedules (run_at, page_ids) values (now(), '{}')`),
+    /check constraint/,
+  )
+  await db.query(`delete from publish_schedules where id = $1`, [pending.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

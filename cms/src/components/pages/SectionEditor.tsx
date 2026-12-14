@@ -10,10 +10,18 @@ import { BlockForm, Panel, type FieldSource } from '../form/BlockForm'
 import { FieldShell, noteId } from '../form/FieldShell'
 import { IssueNotice } from '../form/IssueNotice'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
+import { HistoryButton } from '../admin/HistoryDrawer'
 import { SectionActions } from './SectionActions'
 import type { Conflict } from './use-section-saving'
 
 export const PANEL_ID = 'section-fields'
+
+/** What a section's own history keeps: the parts that are the same in every language. */
+export interface SectionOwn {
+  settings: Draft['settings']
+  isVisible: boolean
+  anchorId: string | null
+}
 
 /** The section open in the editor: its place on the page, its languages, its fields and its anchor. */
 export function SectionEditor({
@@ -41,6 +49,7 @@ export function SectionEditor({
   onLocale,
   onVisible,
   onHistory,
+  onUseOwn,
   onMove,
   onDuplicate,
   onMoveToPage,
@@ -79,6 +88,7 @@ export function SectionEditor({
   onLocale: (locale: Locale) => void
   onVisible: (visible: boolean) => void
   onHistory: () => void
+  onUseOwn: (own: SectionOwn, replacedAt: string) => void
   onMove: (delta: number) => void
   onDuplicate: (target?: string) => void
   onMoveToPage: (target: string) => void
@@ -149,6 +159,15 @@ export function SectionEditor({
               <HistoryIcon />
               Earlier versions
             </button>
+            <HistoryButton<SectionOwn>
+              target={{ type: 'block', id: block.id, key: 'settings' }}
+              label={`${definition.label}: its settings, visibility and anchor`}
+              current={{ settings: draft.settings, isVisible: draft.isVisible, anchorId: draft.anchorId || null }}
+              disabled={busy}
+              onUse={onUseOwn}
+            >
+              Earlier settings
+            </HistoryButton>
           </>
         }
       />

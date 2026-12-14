@@ -12,6 +12,7 @@ import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { anchorClash } from '@/lib/block-anchors'
+import { keepRevision, sectionState, type SectionRow } from '@/lib/revisions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -97,7 +98,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       if (clash) return { refused: clash }
     }
 
-    const updated = await tx.queryOne<{ version: number; updated_at: string }>(
+    const before = await tx.queryOne<SectionRow>(`select settings, is_visible, anchor_id from blocks where id = $1`, [id])
+    const updated = await tx.queryOne<{ version: number; updated_at: string } & SectionRow>(
       `update blocks
           set page_id    = coalesce($7::uuid, page_id),
               position   = coalesce($8::numeric, position),
@@ -106,7 +108,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
               settings   = coalesce($6::jsonb, settings),
               version    = version + 1
         where id = $1 and version = $2 and deleted_at is null
-        returning version, updated_at`,
+        returning version, updated_at, settings, is_visible, anchor_id`,
       [
         id,
         patch.version,
@@ -119,6 +121,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       ],
     )
     if (!updated) return { refused: staleVersion('section') }
+    await keepRevision(tx, { type: 'block', id, key: 'settings' }, {
+      before: before && sectionState(before),
+      after: sectionState(updated),
+      authorId: auth.user.id,
+    })
 
     for (const translation of patch.translations ?? []) {
       const stale = translation.stale === true && translation.locale !== SOURCE_LOCALE

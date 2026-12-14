@@ -35,6 +35,8 @@ import { buildEntryDrafts, type CollectionEntry, type EntryDraft } from './entry
 import { EntryTable } from './EntryTable'
 import { useEntrySaving, type EntryConflict } from './use-entry-saving'
 import { useEntryStructure, type EntryBusy } from './use-entry-structure'
+import { EntryHistory } from '../admin/EntryHistory'
+import { dateTime } from '@/lib/format'
 
 const PANEL_ID = 'entry-fields'
 
@@ -424,6 +426,24 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
                   Copy all from {sourceLocale.toUpperCase()}
                 </button>
               )}
+              <EntryHistory
+                entryId={open.id}
+                label={draft.slug || definition.label}
+                locale={locale}
+                sourceLocale={sourceLocale}
+                own={{ data: draft.data, isVisible: draft.isVisible, slug: draft.slug }}
+                content={draft.content[locale] ?? {}}
+                source={draft.content[sourceLocale] ?? {}}
+                disabled={busy !== null}
+                onUseText={(content, replacedAt) => {
+                  edit(locale, (existing) => ({ ...existing, content: { ...existing.content, [locale]: content } }))
+                  setFeedback({ kind: 'warn', message: `The form holds the text from before ${dateTime(replacedAt)}. It saves on its own.` })
+                }}
+                onUseOwn={(own, replacedAt) => {
+                  edit('own', (existing) => ({ ...existing, ...own }))
+                  setFeedback({ kind: 'warn', message: `The form holds the row as it was before ${dateTime(replacedAt)}. It saves on its own.` })
+                }}
+              />
             </div>
             <div className="field">
               <label className="field-label" htmlFor="entry-slug">

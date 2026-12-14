@@ -12,6 +12,8 @@ import { useDocumentScreen } from '../ui/use-document-screen'
 import { BlockForm } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel } from '../form/ConflictPanel'
 import { useSetting } from './use-setting'
+import { HistoryButton } from '../admin/HistoryDrawer'
+import { dateTime } from '@/lib/format'
 
 /**
  * The facts about the owner: title, years, employers, numbers. One `settings`
@@ -81,6 +83,20 @@ export function ProfileScreen() {
       <div className="screen" style={{ maxWidth: 880 }}>
         <ScreenHead
           title="Profile"
+          aside={
+            profile && (
+              <HistoryButton
+                target={{ type: 'settings', key: 'profile' }}
+                label="Profile"
+                current={profile}
+                disabled={autosave.status.saving}
+                onUse={(value, replacedAt) => {
+                  setProfile(value)
+                  setFeedback({ kind: 'warn', message: `The form holds the profile from before ${dateTime(replacedAt)}. It saves on its own.` })
+                }}
+              />
+            )
+          }
           lede={
             <>
               The facts the page metadata, the structured data and the terminal read. Change{' '}
