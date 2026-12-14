@@ -124,10 +124,17 @@ jobs:
       - name: Merge if labelled and green
         run: |
           read_state() {
+            # Past the Hobby plan's daily limit Vercel refuses previews and marks its status
+            # failed with "Deployment rate limited". That says nothing about the change, which
+            # ci and cms have built, so those statuses are left out. The rollup has no
+            # descriptions, so they are read from the commit's statuses.
+            LIMITED="$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/status" --jq '[.statuses[] | select(.state == "failure" or .state == "error") | select((.description // "") | test("rate limited"; "i")) | .context]')" \
             gh pr view "$PR" --json labels,headRefOid,state,statusCheckRollup --jq '
               [.labels[].name] as $labels
+              | (env.LIMITED | fromjson) as $limited
               | [.statusCheckRollup[]
                   | select((.name // .context) != "Merge when green")
+                  | select((.name // .context) as $name | $limited | index($name) | not)
                   | (if (.conclusion // "") != "" then .conclusion else (.state // .status // "") end)] as $checks
               | {
                   labelled: ($labels | index("merge-when-green") != null),

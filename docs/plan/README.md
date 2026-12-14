@@ -17,6 +17,7 @@ A hiring manager or tech lead spends 2–3 minutes on the site and concludes thi
 | Source | Status |
 | --- | --- |
 | This plan | Current |
+| `docs/plan/lab.md` | Current. How the Lab is built, published and checked, and its audit of 2026-12-14 |
 | `docs/plan/milestone-4.md` | Current. Milestone 4's design: the audit behind it, its principles, the home page as a business card, the order and the risks. Its decisions are D4, D5 and D14 here |
 | `docs/archive/plan/milestone-3.md` | Archived with Milestone 3, done 2026-12-13. Its design: principles, the idea for each section, the WebGL decision, ranked improvements and risks. Its decisions are D4, D5, D11 and D12 here |
 | [Redesign brief, Sep 2026](https://claude.ai/artifact/Jn3Se1kLhN6vToytzj9DvT) | Base for audit, voice, structure, copy and image prompts, except where the decisions below override it |
