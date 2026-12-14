@@ -44,7 +44,7 @@ The Vercel team is on Hobby. A day with many deployments can hit the daily limit
 
 ## Audit, 2026-12-14
 
-Live `norav.dev/lab` and every public exhibit, checked at 1440 and 375 px with the console open. Fixes are in creative-lab PR [#4](https://github.com/Noro97/creative-lab/pull/4), not merged yet: one heading in it is new copy and waits for the owner's yes.
+Live `norav.dev/lab` and every public exhibit, checked at 1440 and 375 px with the console open. Fixes are in creative-lab PR [#4](https://github.com/Noro97/creative-lab/pull/4), merged on 2026-12-14. The principles keep their published heading, "System Architecture Highlights". "How it's built" is proposed instead and waits for the owner's yes (G3).
 
 | Found | Status |
 | --- | --- |
