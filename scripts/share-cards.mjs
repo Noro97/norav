@@ -10,6 +10,9 @@
 // here to keep right. A post with no cover image shows the cover the build drew
 // from its body (src/content/post-cover.ts) where other cards have a description.
 //
+// A page with an image of its own and a focal point is drawn by drawCrop: the image cut
+// to 1200×630 round that point, which a link preview would otherwise cut round the middle.
+//
 // The shell's card, public/og.png, is the one link to the home page unfurls with,
 // and every page's fallback, so it's committed rather than drawn per build. Run
 // this file to redraw it when its copy or the palette changes:
@@ -162,6 +165,37 @@ export function shellCardTree({ palette, card = SHELL_CARD }) {
   ])
 }
 
+const IMAGE_TYPES = [
+  ['image/png', (bytes) => bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))],
+  ['image/jpeg', (bytes) => bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))],
+  ['image/gif', (bytes) => ['GIF87a', 'GIF89a'].includes(bytes.toString('latin1', 0, 6))],
+]
+
+/**
+ * A picture's bytes as a data URI of the type they are, not the type a server said.
+ * resvg draws these three and nothing else: a WebP, an AVIF or an SVG would come out as an empty card.
+ */
+export function imageUri(bytes) {
+  const type = IMAGE_TYPES.find(([, is]) => is(bytes))?.[0]
+  if (!type) throw new Error('the image is not a PNG, JPEG or GIF file, the types the card renderer draws')
+  return `data:${type};base64,${bytes.toString('base64')}`
+}
+
+/** resvg skips a picture it can't decode without saying so, so a probe draws it small and looks for any ink. */
+function assertDecodes(uri) {
+  const probe = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"><image width="16" height="16" xlink:href="${uri}"/></svg>`
+  const { pixels } = new Resvg(probe).render()
+  if (!pixels.some((value, index) => index % 4 === 3 && value > 0)) throw new Error('the image can’t be decoded, or is wholly transparent')
+}
+
+/** An image filling the card, cut round `focus`, an object-position such as "30% 20%". Exported for tests. */
+export function cropTree({ image, focus }) {
+  const size = { width: WIDTH, height: HEIGHT }
+  return h('div', { ...size, display: 'flex' }, [
+    { type: 'img', props: { src: image, ...size, style: { ...size, objectFit: 'cover', objectPosition: focus } } },
+  ])
+}
+
 async function render(tree) {
   const svg = await satori(tree, { width: WIDTH, height: HEIGHT, fonts: loadFonts() })
   return new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng()
@@ -170,6 +204,13 @@ async function render(tree) {
 /** One page's card, as PNG bytes. */
 export async function drawCard({ title, description = '', name, palette, cover }) {
   return render(cardTree({ title, description, name, palette, cover }))
+}
+
+/** A page's own image, as bytes, cut to the card's size round its focal point: PNG bytes. */
+export async function drawCrop({ image, focus }) {
+  const uri = imageUri(image)
+  assertDecodes(uri)
+  return render(cropTree({ image: uri, focus }))
 }
 
 /** The shell's card, as PNG bytes. */

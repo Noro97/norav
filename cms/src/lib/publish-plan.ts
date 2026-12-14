@@ -1,5 +1,6 @@
 import { budgetProblems, measureContent, type ContentBudget } from './content-budget'
 import { queryOne } from './db'
+import { altWarnings, type AltWarning } from './media-alt'
 import { buildPublication, type PublishProblem } from './publish'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
 import { translationWarnings, type TranslationWarning } from './translation-warnings'
@@ -24,6 +25,8 @@ export interface PublishPlan {
   budget: ContentBudget | null
   /** Where a translation is behind English. Warnings: they don't stop the publish. */
   translations: TranslationWarning[]
+  /** Pictures shown with no alt text in a language. Warnings too. */
+  alt: AltWarning[]
 }
 
 /** The same address for a problem the publish route gives it. */
@@ -65,6 +68,7 @@ export async function planPublish(): Promise<PublishPlan> {
       areas: [],
       budget: null,
       translations: [],
+      alt: [],
     }
   }
 
@@ -73,6 +77,10 @@ export async function planPublish(): Promise<PublishPlan> {
   // A warning must never stop the dialog from opening, so a fault here is no warnings.
   const translations = await translationWarnings(row?.payload, built.payload).catch((error) => {
     console.error('[publish] could not work out the translation warnings', error)
+    return []
+  })
+  const alt = await altWarnings(built.mediaUses).catch((error) => {
+    console.error('[publish] could not check the alt text', error)
     return []
   })
   return {
@@ -84,5 +92,6 @@ export async function planPublish(): Promise<PublishPlan> {
     areas: unchanged ? [] : summarizeChanges(row?.payload, built.payload),
     budget,
     translations,
+    alt,
   }
 }

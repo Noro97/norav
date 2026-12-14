@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { useBlock, useCollection } from '@/content/ContentProvider'
+import { focusBeside, focusStyle } from '@/content/focus'
 import { useHoverClip } from '@/hooks/useHoverClip'
 import { useReveal } from '@/hooks/useReveal'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -18,6 +19,8 @@ const LINK = 'text-body-small font-semibold text-primary-400 underline-offset-4 
  */
 function LabCard({ row }: { row: LabRow }) {
   const clip = useHoverClip(row.clip)
+  // The clip crossfades over the poster, so it keeps the poster's crop rather than jumping on a hover.
+  const position = focusStyle(focusBeside(row, 'poster'))
 
   return (
     <li className="group relative" {...clip.triggers}>
@@ -30,6 +33,7 @@ function LabCard({ row }: { row: LabRow }) {
           height={600}
           loading="lazy"
           decoding="async"
+          style={position}
           className="absolute inset-0 h-full w-full object-cover"
         />
         {clip.mounted && (
@@ -42,6 +46,7 @@ function LabCard({ row }: { row: LabRow }) {
             loop
             playsInline
             preload="auto"
+            style={position}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-quick ${clip.showing ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
@@ -118,7 +123,10 @@ export function LabTeaser({ blockId, chrome = false }: BlockComponentProps) {
   const shown = rows.filter(({ data }) => data.poster).slice(0, settings.count)
   // A heading and a link over no exhibits reads as a broken section.
   if (shown.length === 0) return null
-  const plate = settings.plate && content.plateCaption ? { src: settings.plate, caption: content.plateCaption } : null
+  const plate =
+    settings.plate && content.plateCaption
+      ? { src: settings.plate, caption: content.plateCaption, focus: focusBeside(settings, 'plate') }
+      : null
 
   return (
     <section className="relative px-gutter-x py-20 md:py-28">

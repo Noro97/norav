@@ -4,6 +4,7 @@ import { SiteLink } from '@/components/navigation/SiteLink'
 import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
+import { focusBeside, focusStyle } from '@/content/focus'
 import { heroPhoto, splitEyebrow } from '@/content/hero'
 import { useProfile } from '@/content/useProfile'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
@@ -98,6 +99,7 @@ export function HeroSection() {
             alt={name.length > 0 ? name.join(' ') : profile.name}
             decoding="async"
             fetchPriority="low"
+            style={focusStyle(focusBeside(content, 'photo'))}
           />
         </div>
       </PageGrid>

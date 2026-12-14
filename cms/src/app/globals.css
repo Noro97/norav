@@ -8,6 +8,7 @@
 @import "./styles/controls.css";
 @import "./styles/surfaces.css";
 @import "./styles/frame.css";
+@import "./styles/media.css";
 
 /* TinyMCE's copy is a runtime asset, not source. */
 @source not "../../public";

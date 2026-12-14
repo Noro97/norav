@@ -1,21 +1,27 @@
-import { query } from './db'
-import { mediaRefId, toMediaRef } from './media-refs'
+import { query, type Queries } from './db'
+import { mediaRefId } from './media-refs'
 import { htmlMediaIds } from './post-html'
 
 /**
- * Where a media URL can be referenced, as [table, jsonb column, id column].
+ * Where content can name a library file, as [table, jsonb column, key column].
  *
- * Four places, because a file can be named by a block's settings, a collection
- * entry's data, or either one's translated copy. Anything that walks content
- * looking for URLs has to walk all four, and forgetting one is a silent
- * half-migration — so this list has a single home.
+ * Six places: a block's settings, a collection entry's data, either one's
+ * translated copy, a page's search listing (its share image) and the site
+ * settings (the profile). Anything that walks content looking for files has to
+ * walk all six, and forgetting one is a silent half-migration, or a delete that
+ * says "not used anywhere" about the share image. So this list has one home.
+ * Posts are text, not JSON, and `findUsage` reads them on its own.
  */
 export const REFERENCE_SITES = [
-  { table: 'blocks', column: 'settings', key: 'id', translated: false },
-  { table: 'block_translations', column: 'content', key: 'block_id', translated: true },
-  { table: 'entries', column: 'data', key: 'id', translated: false },
-  { table: 'entry_translations', column: 'data', key: 'entry_id', translated: true },
+  { table: 'blocks', column: 'settings', key: 'id', translated: false, live: 'deleted_at is null' },
+  { table: 'block_translations', column: 'content', key: 'block_id', translated: true, live: null },
+  { table: 'entries', column: 'data', key: 'id', translated: false, live: 'deleted_at is null' },
+  { table: 'entry_translations', column: 'data', key: 'entry_id', translated: true, live: null },
+  { table: 'pages', column: 'seo', key: 'id', translated: false, live: null },
+  { table: 'settings', column: 'value', key: 'key', translated: false, live: null },
 ] as const
+
+type Site = (typeof REFERENCE_SITES)[number]
 
 /** Replace every occurrence of a string anywhere in a JSON value. */
 export function replaceDeep(value: unknown, from: string, to: string): unknown {
@@ -29,31 +35,33 @@ export function replaceDeep(value: unknown, from: string, to: string): unknown {
   return value
 }
 
+const where = (site: Site, extra?: string) => {
+  const clauses = [extra, site.live].filter(Boolean)
+  return clauses.length ? ` where ${clauses.join(' and ')}` : ''
+}
+
 /**
- * Point every reference to `from` at `to` instead.
+ * Point every reference to `from` at `to` instead. `db` is the connection to
+ * write through: a replacement passes its transaction.
  *
  * Returns how many rows changed, which is what tells a caller whether a
  * replacement actually reached the content or quietly matched nothing.
  */
-export async function repointReferences(from: string, to: string): Promise<number> {
+export async function repointReferences(from: string, to: string, db: Pick<Queries, 'query'> = { query }): Promise<number> {
   let changed = 0
 
   for (const site of REFERENCE_SITES) {
-    const rows = await query<{ key: string; value: unknown; locale?: string }>(
+    const rows = await db.query<{ key: string; value: unknown; locale?: string }>(
       `select ${site.key} as key, ${site.column} as value${site.translated ? ', locale' : ''}
-         from ${site.table}
-        where ${site.column}::text like $1${site.translated ? '' : ' and deleted_at is null'}`,
+         from ${site.table}${where(site, `${site.column}::text like $1`)}`,
       [`%${from}%`],
     )
 
     for (const row of rows) {
       const next = replaceDeep(row.value, from, to)
-      await query(
-        `update ${site.table} set ${site.column} = $1 where ${site.key} = $2` +
-          (site.translated ? ' and locale = $3' : ''),
-        site.translated
-          ? [JSON.stringify(next), row.key, row.locale]
-          : [JSON.stringify(next), row.key],
+      await db.query(
+        `update ${site.table} set ${site.column} = $1 where ${site.key} = $2` + (site.translated ? ' and locale = $3' : ''),
+        site.translated ? [JSON.stringify(next), row.key, row.locale] : [JSON.stringify(next), row.key],
       )
       changed++
     }
@@ -62,48 +70,68 @@ export async function repointReferences(from: string, to: string): Promise<numbe
   return changed
 }
 
+/** Every `"media:<id>"` and every quoted address in a JSON text: what it could be naming. */
+const QUOTED_REF = /"media:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/gi
+const QUOTED_ADDRESS = /"((?:https?:)?\/[^"\\]*)"/g
+
+function namedIn(text: string): { ids: string[]; addresses: string[] } {
+  return {
+    ids: [...text.matchAll(QUOTED_REF)].map((match) => match[1]!.toLowerCase()),
+    addresses: [...text.matchAll(QUOTED_ADDRESS)].map((match) => match[1]!),
+  }
+}
+
+/** How each row of a site reads to a person: "home · bento_grid", "lab · gaze", "contact · share image". */
+async function labeller(): Promise<(site: Site, key: string) => string> {
+  const blocks = await query<{ id: string; type: string; slug: string }>(
+    `select b.id, b.type, p.slug from blocks b join pages p on p.id = b.page_id`,
+  )
+  const entries = await query<{ id: string; collection: string; slug: string }>(`select id, collection, slug from entries`)
+  const pages = await query<{ id: string; slug: string }>(`select id, slug from pages`)
+  const block = new Map(blocks.map((row) => [row.id, `${row.slug} · ${row.type}`]))
+  const entry = new Map(entries.map((row) => [row.id, `${row.collection} · ${row.slug}`]))
+  const page = new Map(pages.map((row) => [row.id, `${row.slug} · share image`]))
+
+  return (site, key) => {
+    if (site.table.startsWith('block')) return block.get(key) ?? 'a block'
+    if (site.table.startsWith('entr')) return entry.get(key) ?? 'an entry'
+    if (site.table === 'pages') return page.get(key) ?? 'a page'
+    return `settings · ${key}`
+  }
+}
+
 /**
  * What names each library file, as labels a person can act on, keyed by id.
  *
- * The point is the moment before a delete: "used by Bento grid, About" is the
+ * The point is the moment before a delete: "used by home · bento_grid" is the
  * difference between removing a spare copy and removing the photo on the live
  * site. A file is named either by its `media:<id>` reference or, in content
- * written before references, by its URL — both count. Deduplicated per locale:
- * a file used in both translations of one block is one place, not two.
+ * written before references, by its URL; both count. Deduplicated per place: a
+ * file used in both translations of one block is one place, not two.
+ *
+ * One pass over the content, whatever the number of files.
  */
-export async function findUsage(
-  files: { id: string; url: string }[],
-): Promise<Map<string, string[]>> {
-  const usage = new Map<string, Set<string>>()
+export async function findUsage(files: { id: string; url: string }[]): Promise<Map<string, string[]>> {
   if (files.length === 0) return new Map()
-
-  const label = async (site: (typeof REFERENCE_SITES)[number], key: string): Promise<string> => {
-    if (site.table.startsWith('block')) {
-      const row = await query<{ type: string }>(`select type from blocks where id = $1`, [key])
-      return row[0]?.type ?? 'a block'
-    }
-    const row = await query<{ collection: string; slug: string }>(
-      `select collection, slug from entries where id = $1`,
-      [key],
-    )
-    return row[0] ? `${row[0].collection} · ${row[0].slug}` : 'an entry'
-  }
+  const wanted = new Set(files.map((file) => file.id))
+  const byAddress = new Map(files.map((file) => [file.url, file.id]))
+  const usage = new Map<string, Set<string>>()
+  const add = (id: string, place: string) => usage.set(id, (usage.get(id) ?? new Set()).add(place))
+  const label = await labeller()
 
   for (const site of REFERENCE_SITES) {
     const rows = await query<{ key: string; text: string }>(
-      `select ${site.key} as key, ${site.column}::text as text from ${site.table}
-        ${site.translated ? '' : 'where deleted_at is null'}`,
+      `select ${site.key} as key, ${site.column}::text as text from ${site.table}${where(site)}`,
     )
     for (const row of rows) {
-      for (const file of files) {
-        // Quoted, so one id or URL cannot match inside a longer one.
-        const named =
-          row.text.includes(JSON.stringify(toMediaRef(file.id))) ||
-          row.text.includes(JSON.stringify(file.url))
-        if (!named) continue
-        if (!usage.has(file.id)) usage.set(file.id, new Set())
-        usage.get(file.id)!.add(await label(site, row.key))
-      }
+      // Cheap first: most rows name no file at all.
+      if (!row.text.includes('media:') && !row.text.includes('/')) continue
+      const { ids, addresses } = namedIn(row.text)
+      const named = new Set([
+        ...ids.filter((id) => wanted.has(id)),
+        ...addresses.flatMap((address) => byAddress.get(address) ?? []),
+      ])
+      for (const id of named) add(id, label(site, row.key))
     }
   }
 
@@ -115,14 +143,9 @@ export async function findUsage(
       where p.deleted_at is null
       group by p.id`,
   )
-  const wanted = new Set(files.map((file) => file.id))
   for (const post of posts) {
     const named = [mediaRefId(post.cover), ...post.bodies.flatMap(htmlMediaIds)]
-    for (const id of named) {
-      if (!id || !wanted.has(id)) continue
-      if (!usage.has(id)) usage.set(id, new Set())
-      usage.get(id)!.add(`post · ${post.slug}`)
-    }
+    for (const id of named) if (id && wanted.has(id)) add(id, `post · ${post.slug}`)
   }
 
   return new Map([...usage].map(([id, places]) => [id, [...places].sort()]))

@@ -1,87 +1,293 @@
 'use client'
 
-import { useMemo, useRef, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import type { MediaSection } from '@/lib/admin-route'
+import type { MediaKindFilter, MediaSort } from '@/lib/media-query'
 import { useAdmin } from '../shell/admin-context'
 import { ScreenBar, ScreenHead } from '../ui/screen'
-import { Notice, type Feedback, FeedbackNotice } from '../ui/feedback'
-import { SearchIcon, UploadIcon } from '../ui/icons'
-import { MediaGrid } from './MediaGrid'
+import { Notice } from '../ui/feedback'
+import { CloseIcon, SearchIcon, TrashIcon, UploadIcon } from '../ui/icons'
+import { BulkTagDialog } from './BulkTagDialog'
+import { useMediaConfirm } from './media-confirm'
+import { DownloadIcon, RestoreIcon, SelectIcon, TagIcon } from './media-icons'
 import { MediaDetails } from './MediaDetails'
-import { mediaKind, mediaName, useMediaLibrary, type MediaItem } from './use-media'
+import { MediaGrid } from './MediaGrid'
+import { UploadQueue } from './UploadQueue'
+import {
+  bulkAction,
+  bulkActionAsking,
+  downloadFiles,
+  fetchMediaItem,
+  mediaName,
+  useMediaList,
+  useUploadQueue,
+  type MediaItem,
+} from './use-media'
 
-type Filter = 'all' | 'image' | 'video' | 'document' | 'unused'
+type Tab = 'library' | MediaSection
 
-const FILTERS: { key: Filter; label: string }[] = [
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'library', label: 'Library' },
+  { key: 'unused', label: 'Unused' },
+  { key: 'trash', label: 'Trash' },
+]
+
+const KINDS: { key: MediaKindFilter | 'all'; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'image', label: 'Images' },
   { key: 'video', label: 'Video' },
   { key: 'document', label: 'Documents' },
-  { key: 'unused', label: 'Unused' },
+]
+
+const SORTS: { key: string; label: string; sort: MediaSort; dir: 'asc' | 'desc' }[] = [
+  { key: 'date-desc', label: 'Newest first', sort: 'date', dir: 'desc' },
+  { key: 'date-asc', label: 'Oldest first', sort: 'date', dir: 'asc' },
+  { key: 'name-asc', label: 'Name, A to Z', sort: 'name', dir: 'asc' },
+  { key: 'name-desc', label: 'Name, Z to A', sort: 'name', dir: 'desc' },
+  { key: 'size-desc', label: 'Largest first', sort: 'size', dir: 'desc' },
+  { key: 'size-asc', label: 'Smallest first', sort: 'size', dir: 'asc' },
 ]
 
 const ACCEPT = 'image/*,application/pdf,video/mp4,video/webm'
 
-function matches(item: MediaItem, filter: Filter): boolean {
-  if (filter === 'all') return true
-  if (filter === 'unused') return (item.usedBy?.length ?? 0) === 0
-  return mediaKind(item) === filter
+interface Feedback {
+  kind: 'ok' | 'err'
+  message: string
+  /** Files a "move to trash" just took out, for its Undo. */
+  undo?: string[]
 }
+
+const files = (count: number) => `${count} ${count === 1 ? 'file' : 'files'}`
 
 /**
  * Everything the site is made of that is not words. The picker shows the same
- * files only to choose one; here they are looked after: what each is used by,
- * replacing a file everywhere at once, and deleting one the content is done with.
+ * files only to choose one; here they are found, described and looked after:
+ * search, tags, bulk actions, an upload queue, the files nothing needs, and a
+ * trash to take back from.
  */
 export function MediaScreen() {
-  const { refreshPlan } = useAdmin()
-  const library = useMediaLibrary()
-  const { items, storage, upload, add } = library
-  const [filter, setFilter] = useState<Filter>('all')
-  const [query, setQuery] = useState('')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const { refreshPlan, view, go } = useAdmin()
+  const routed = view.kind === 'media' ? view : { kind: 'media' as const }
+  const tab: Tab = routed.section ?? 'library'
+  const [kind, setKind] = useState<MediaKindFilter | 'all'>('all')
+  const [tag, setTag] = useState('')
+  const [order, setOrder] = useState(SORTS[0]!.key)
+  const [search, setSearch] = useState('')
+  const [q, setQ] = useState('')
+  const sort = SORTS.find((option) => option.key === order) ?? SORTS[0]!
+  const list = useMediaList({
+    status: tab,
+    q,
+    kind: kind === 'all' ? undefined : kind,
+    tag: tag || undefined,
+    sort: sort.sort,
+    dir: sort.dir,
+  })
+  const { items, counts, storage } = list
+  const [openId, setOpenId] = useState<string | null>(routed.id ?? null)
+  const [openItem, setOpenItem] = useState<MediaItem | null>(null)
+  const [selecting, setSelecting] = useState(false)
+  const [selection, setSelection] = useState<Set<string>>(new Set())
+  const [lastTicked, setLastTicked] = useState<string | null>(null)
+  const [tagging, setTagging] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const { confirm, dialog } = useMediaConfirm()
 
-  const counts = useMemo(() => {
-    const all = items ?? []
-    return Object.fromEntries(FILTERS.map(({ key }) => [key, all.filter((item) => matches(item, key)).length])) as Record<
-      Filter,
-      number
-    >
-  }, [items])
+  const afterChange = useCallback(
+    async (message?: string, undo?: string[]) => {
+      if (message) setFeedback({ kind: 'ok', message, undo })
+      await list.reload()
+      void refreshPlan()
+    },
+    [list, refreshPlan],
+  )
 
-  const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return (items ?? []).filter(
-      (item) => matches(item, filter) && (!needle || mediaName(item).toLowerCase().includes(needle)),
+  const queue = useUploadQueue(storage, () => void list.reload())
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQ(search.trim()), 250)
+    return () => window.clearTimeout(timer)
+  }, [search])
+
+  // A link to a file (the publish dialog's "Describe") opens its drawer.
+  useEffect(() => {
+    if (routed.id) setOpenId(routed.id)
+  }, [routed.id])
+
+  // A new question clears the ticks: they named files the list no longer shows.
+  useEffect(() => {
+    setSelection(new Set())
+    setLastTicked(null)
+  }, [tab, q, kind, tag, order])
+
+  const listed = items?.find((item) => item.id === openId) ?? null
+  useEffect(() => {
+    if (!openId || listed) {
+      setOpenItem(null)
+      return
+    }
+    let live = true
+    void fetchMediaItem(openId).then((item) => {
+      if (!live) return
+      if (item) setOpenItem(item)
+      else setFeedback({ kind: 'err', message: 'That file is no longer in the library.' })
+    })
+    return () => {
+      live = false
+    }
+  }, [openId, listed])
+  const open = listed ?? openItem
+
+  function closeDrawer() {
+    setOpenId(null)
+    if (routed.id) go({ kind: 'media', ...(tab === 'library' ? {} : { section: tab }) })
+  }
+
+  function toTab(next: Tab) {
+    setSelecting(false)
+    go({ kind: 'media', ...(next === 'library' ? {} : { section: next }) })
+  }
+
+  function onToggle(item: MediaItem, range: boolean) {
+    const next = new Set(selection)
+    const shown = items ?? []
+    const from = range && lastTicked ? shown.findIndex((candidate) => candidate.id === lastTicked) : -1
+    const to = shown.findIndex((candidate) => candidate.id === item.id)
+    const ticking = !selection.has(item.id)
+    const span = from >= 0 ? shown.slice(Math.min(from, to), Math.max(from, to) + 1) : [item]
+    for (const each of span) {
+      if (ticking) next.add(each.id)
+      else next.delete(each.id)
+    }
+    setSelection(next)
+    setLastTicked(item.id)
+  }
+
+  const ticked = useMemo(() => (items ?? []).filter((item) => selection.has(item.id)), [items, selection])
+
+  /** Asks before acting on files the content still uses, showing where. */
+  const askInUse = (title: string, advice: string, confirmLabel: string) => (message: string) =>
+    confirm({
+      title,
+      body: (
+        <>
+          <p className="m-0">{message}</p>
+          <p className="m-0">{advice}</p>
+        </>
+      ),
+      confirmLabel,
+      danger: true,
+    })
+
+  async function trashIds(ids: string[], force = false): Promise<void> {
+    setBusy(true)
+    const result = await bulkActionAsking(
+      { action: 'trash', ids, ...(force ? { force: true } : {}) },
+      askInUse('Some of these are in use', 'Replacing a file keeps every place that uses it. Move them anyway?', 'Move to trash'),
     )
-  }, [items, filter, query])
+    setBusy(false)
+    if (!result) return
+    if (!result.ok) {
+      setFeedback({ kind: 'err', message: result.message })
+      return
+    }
+    setSelection(new Set())
+    await afterChange(`Moved ${files(result.data.changed.length)} to the trash.`, result.data.changed)
+  }
 
-  const open = items?.find((item) => item.id === openId) ?? null
-  const inUse = (items?.length ?? 0) - counts.unused
+  async function restoreIds(ids: string[], message?: string) {
+    setBusy(true)
+    const result = await bulkAction({ action: 'restore', ids })
+    setBusy(false)
+    if (!result.ok) {
+      setFeedback({ kind: 'err', message: result.message })
+      return
+    }
+    setSelection(new Set())
+    await afterChange(message ?? `Restored ${files(result.data.changed.length)}.`)
+  }
 
-  async function addFiles(files: FileList | File[] | null) {
-    setFeedback(null)
-    const { done } = await add(files)
-    if (done > 0) setFeedback({ kind: 'ok', message: done === 1 ? 'Uploaded one file.' : `Uploaded ${done} files.` })
+  async function deleteForever(ids: string[]) {
+    const ok = await confirm({
+      title: `Delete ${files(ids.length)} for good?`,
+      body: 'Their bytes leave storage as soon as no live version of the site shows them. This can’t be undone.',
+      confirmLabel: 'Delete for good',
+      danger: true,
+    })
+    if (!ok) return
+    setBusy(true)
+    const result = await bulkActionAsking(
+      { action: 'forever', ids },
+      askInUse('Drafts still use some of these', 'Delete them for good anyway?', 'Delete for good'),
+    )
+    setBusy(false)
+    if (!result) return
+    if (!result.ok) {
+      setFeedback({ kind: 'err', message: result.message })
+      return
+    }
+    setSelection(new Set())
+    const pending = result.data.pending?.length ?? 0
+    await afterChange(
+      pending > 0
+        ? `Deleted ${files(result.data.changed.length)}. ${files(pending)} the live site still shows go once a publish stops showing them.`
+        : `Deleted ${files(result.data.changed.length)} for good.`,
+    )
+  }
+
+  async function trashAllUnused() {
+    const total = counts?.unused ?? 0
+    const ok = await confirm({
+      title: `Move all ${files(total)} to the trash?`,
+      body: `No draft and no version the site could show or restore uses them. They wait in the trash for ${list.trashDays} days.`,
+      confirmLabel: 'Move to trash',
+    })
+    if (!ok) return
+    // Every unused file, not only the page shown: the server is asked page by page.
+    const ids: string[] = []
+    for (let page = 1; ; page++) {
+      const response = await fetch(`/api/admin/media?status=unused&size=100&page=${page}`).catch(() => null)
+      if (!response?.ok) break
+      const { data } = await response.json()
+      ids.push(...data.media.map((item: MediaItem) => item.id))
+      if (ids.length >= data.total || data.media.length === 0) break
+    }
+    if (ids.length > 0) await trashIds(ids, true)
+  }
+
+  async function applyTags(add: string[], remove: string[]): Promise<string | null> {
+    const result = await bulkAction({ action: 'tag', ids: [...selection], add, remove })
+    if (!result.ok) return result.message
+    setTagging(false)
+    const skipped = result.data.skipped
+    await afterChange(
+      `Tagged ${files(result.data.changed.length)}.${skipped ? ` ${files(skipped)} would have passed 20 tags and kept theirs.` : ''}`,
+    )
+    return null
   }
 
   function onDrop(event: DragEvent) {
     event.preventDefault()
     setOver(false)
-    void addFiles(event.dataTransfer.files)
+    queue.add(event.dataTransfer.files)
   }
+
+  const shownCount = items?.length ?? 0
+  const filtered = Boolean(q || tag || kind !== 'all')
+  const lede =
+    tab === 'trash'
+      ? `Files taken out of the library, and the old bytes of replaced ones. Each stays ${list.trashDays} days, then goes once no live version of the site shows it.`
+      : tab === 'unused'
+        ? 'Files no draft uses and no version the site could show or restore names. Moving them to the trash changes nothing anyone sees.'
+        : 'Images, video and documents the content points at. Click one to describe it. Replacing a file carries every reference with it. Drop files anywhere here to upload them.'
 
   return (
     <>
       <ScreenBar crumbs={['Media']}>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={upload !== null}
-          onClick={() => inputRef.current?.click()}
-        >
+        <button type="button" className="btn btn-primary" onClick={() => inputRef.current?.click()}>
           <UploadIcon />
           Upload
         </button>
@@ -93,13 +299,13 @@ export function MediaScreen() {
         accept={ACCEPT}
         hidden
         onChange={(event) => {
-          void addFiles(event.target.files)
+          queue.add(event.target.files)
           event.target.value = ''
         }}
       />
 
       <div
-        className="screen dropzone"
+        className="screen dropzone media-screen"
         data-over={over}
         onDragOver={(event) => {
           if (!event.dataTransfer.types.includes('Files')) return
@@ -114,57 +320,123 @@ export function MediaScreen() {
       >
         <ScreenHead
           title="Media"
-          lede="Images, video and documents the content points at. Replacing a file carries every reference with it. Drop files anywhere here to upload them."
+          lede={lede}
           meta={
-            items && (
+            counts && (
               <>
-                <span className="label-mono">
-                  {items.length} {items.length === 1 ? 'file' : 'files'}
-                </span>
-                <span className="label-mono">{inUse} in use</span>
+                <span className="label-mono">{files(counts.library)}</span>
+                <span className="label-mono">{counts.library - counts.unused} in use</span>
                 <span className="label-mono">{storage === 'blob' ? 'Blob store' : 'Local disk'}</span>
               </>
             )
           }
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="segmented" role="tablist" aria-label="Show">
-            {FILTERS.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={filter === key}
-                onClick={() => setFilter(key)}
-              >
-                {label}
-                <span className="segmented-count">
-                  {counts[key]}
-                </span>
-              </button>
-            ))}
-          </div>
-          <label className="relative ml-auto block w-full sm:w-64">
-            <span className="sr-only">Search by description</span>
+        <div className="segmented media-tabs" role="tablist" aria-label="Part of the library">
+          {TABS.map(({ key, label }) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => toTab(key)}>
+              {label}
+              <span className="segmented-count">{counts ? counts[key] : ''}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="media-toolbar">
+          <label className="relative block min-w-0 grow sm:max-w-80">
+            <span className="sr-only">Search names, alt text, captions, sources and tags</span>
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary-muted" />
             <input
               className="input pl-9"
               type="search"
-              placeholder="Search by description"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search names, alt text, tags"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </label>
+          <label className="media-select">
+            <span className="sr-only">Kind</span>
+            <select className="input" value={kind} onChange={(event) => setKind(event.target.value as MediaKindFilter | 'all')}>
+              {KINDS.map(({ key, label }) => (
+                <option key={key} value={key}>
+                  {label}
+                  {key !== 'all' && tab === 'library' && counts ? ` (${counts[key]})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="media-select">
+            <span className="sr-only">Tag</span>
+            <select className="input" value={tag} onChange={(event) => setTag(event.target.value)}>
+              <option value="">Any tag</option>
+              {list.tags.map((option) => (
+                <option key={option.tag} value={option.tag}>
+                  {option.tag} ({option.count})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="media-select">
+            <span className="sr-only">Order</span>
+            <select className="input" value={order} onChange={(event) => setOrder(event.target.value)}>
+              {SORTS.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className={`btn ${selecting ? 'btn-primary' : 'btn-outline'}`}
+            aria-pressed={selecting}
+            onClick={() => {
+              setSelecting(!selecting)
+              setSelection(new Set())
+            }}
+          >
+            <SelectIcon />
+            {selecting ? 'Done' : 'Select'}
+          </button>
         </div>
 
-        {upload && (
-          <Notice kind="warn" role="status">
-            Uploading {upload.name}: <span className="mono">{upload.percent}%</span>
+        {tab === 'unused' && (counts?.unused ?? 0) > 0 && !filtered && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="field-help m-0">{files(counts!.unused)} that nothing needs.</p>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void trashAllUnused()}>
+              <TrashIcon />
+              Move all to the trash
+            </button>
+          </div>
+        )}
+        {tab === 'trash' && (counts?.trash ?? 0) > 0 && !filtered && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="field-help m-0">Select files to restore them or delete them for good.</p>
+          </div>
+        )}
+
+        <UploadQueue jobs={queue.jobs} onRetry={queue.retry} onDismiss={queue.dismiss} onClear={queue.clearFinished} />
+        {list.error && <Notice kind="err">{list.error}</Notice>}
+        {feedback && (
+          <Notice kind={feedback.kind} role="status">
+            {feedback.message}
+            {feedback.undo && feedback.undo.length > 0 && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="row-link"
+                  onClick={() => {
+                    const ids = feedback.undo!
+                    setFeedback(null)
+                    void restoreIds(ids, `Back in the library: ${files(ids.length)}.`)
+                  }}
+                >
+                  Undo
+                </button>
+              </>
+            )}
           </Notice>
         )}
-        {library.error && <Notice kind="err">{library.error}</Notice>}
-        <FeedbackNotice feedback={feedback} />
 
         {!items ? (
           <div className="media-grid" aria-busy="true" aria-label="Loading">
@@ -173,55 +445,174 @@ export function MediaScreen() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="empty">
-            <h2>No files yet</h2>
-            <p>
-              Drop images, video or PDFs here, or upload them. Images and documents go up to 12 MB, video to 50 MB as
-              mp4 or webm.
-            </p>
-            <button type="button" className="btn btn-primary" onClick={() => inputRef.current?.click()}>
-              <UploadIcon />
-              Upload files
-            </button>
-          </div>
-        ) : shown.length === 0 ? (
-          <div className="empty">
-            <h2>Nothing here</h2>
-            <p>
-              {query ? `No file’s description has “${query.trim()}” in it.` : 'No file of this kind in the library.'}
-            </p>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                setQuery('')
-                setFilter('all')
-              }}
-            >
-              Show everything
-            </button>
-          </div>
+          <EmptyState
+            tab={tab}
+            query={q}
+            filtered={filtered}
+            onUpload={() => inputRef.current?.click()}
+            onReset={() => {
+              setSearch('')
+              setQ('')
+              setKind('all')
+              setTag('')
+            }}
+          />
         ) : (
-          <MediaGrid items={shown} selectedId={openId} onPick={(item) => setOpenId(item.id)} />
+          <>
+            <MediaGrid
+              items={items}
+              selectedId={openId}
+              onPick={(item) => setOpenId(item.id)}
+              selection={selecting ? selection : undefined}
+              onToggle={selecting ? onToggle : undefined}
+            />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <span className="mono faint text-caption">
+                {shownCount} of {list.total}
+              </span>
+              {list.hasMore && (
+                <button type="button" className="btn btn-outline" disabled={list.loading} onClick={() => void list.loadMore()}>
+                  Show more
+                </button>
+              )}
+            </div>
+          </>
         )}
       </div>
 
+      {selecting && (
+        <div className="bulk-bar" role="region" aria-label="Ticked files">
+          <strong className="text-tertiary-fg" aria-live="polite">
+            {selection.size} ticked
+          </strong>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setSelection(selection.size === shownCount ? new Set() : new Set((items ?? []).map((item) => item.id)))}
+          >
+            {selection.size === shownCount && shownCount > 0 ? 'Untick all' : `Tick all ${shownCount}`}
+          </button>
+          <span className="spacer" />
+          {tab === 'trash' ? (
+            <>
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy || selection.size === 0} onClick={() => void restoreIds([...selection])}>
+                <RestoreIcon />
+                Restore
+              </button>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy || selection.size === 0} onClick={() => void deleteForever([...selection])}>
+                <TrashIcon />
+                <span className="hide-narrow">Delete for good</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy || selection.size === 0} onClick={() => setTagging(true)}>
+                <TagIcon />
+                <span className="hide-narrow">Tag</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={busy || selection.size === 0}
+                onClick={() => void downloadFiles([...selection])}
+              >
+                <DownloadIcon />
+                <span className="hide-narrow">Download</span>
+              </button>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy || selection.size === 0} onClick={() => void trashIds([...selection])}>
+                <TrashIcon />
+                <span className="hide-narrow">Trash</span>
+              </button>
+            </>
+          )}
+          <button type="button" className="icon-btn" aria-label="Stop selecting" onClick={() => setSelecting(false)}>
+            <CloseIcon />
+          </button>
+        </div>
+      )}
+
       {open && (
         <MediaDetails
+          key={open.id}
           item={open}
-          library={library}
-          onClose={() => setOpenId(null)}
-          onChanged={(message) => {
-            setFeedback({ kind: 'ok', message })
+          storage={storage}
+          tags={list.tags.map((option) => option.tag)}
+          trashDays={list.trashDays}
+          confirm={confirm}
+          onClose={closeDrawer}
+          onSaved={(item) => {
+            list.replaceItem(item)
+            setFeedback({ kind: 'ok', message: `Saved ${mediaName(item)}.` })
             void refreshPlan()
           }}
-          onDeleted={() => {
-            setOpenId(null)
-            setFeedback({ kind: 'ok', message: 'Deleted.' })
-            void refreshPlan()
+          onChanged={(message) => void afterChange(message)}
+          onTrashed={(item) => {
+            closeDrawer()
+            void afterChange(`Moved ${mediaName(item)} to the trash.`, [item.id])
           }}
         />
       )}
+      {tagging && (
+        <BulkTagDialog
+          items={ticked}
+          suggestions={list.tags.map((option) => option.tag)}
+          onApply={applyTags}
+          onClose={() => setTagging(false)}
+        />
+      )}
+      {dialog}
     </>
+  )
+}
+
+function EmptyState({
+  tab,
+  query,
+  filtered,
+  onUpload,
+  onReset,
+}: {
+  tab: Tab
+  query: string
+  filtered: boolean
+  onUpload: () => void
+  onReset: () => void
+}) {
+  if (filtered) {
+    return (
+      <div className="empty">
+        <h2>Nothing here</h2>
+        <p>{query ? `No file’s name, alt text, caption, source or tags has “${query}” in it.` : 'No file matches these filters.'}</p>
+        <button type="button" className="btn btn-outline" onClick={onReset}>
+          Show everything
+        </button>
+      </div>
+    )
+  }
+  if (tab === 'trash') {
+    return (
+      <div className="empty">
+        <h2>The trash is empty</h2>
+        <p>Files you move out of the library, and the old bytes of replaced ones, wait here before they go.</p>
+      </div>
+    )
+  }
+  if (tab === 'unused') {
+    return (
+      <div className="empty">
+        <h2>Everything is in use</h2>
+        <p>Every file is named by a draft, or by a version the site could show or restore.</p>
+      </div>
+    )
+  }
+  return (
+    <div className="empty">
+      <h2>No files yet</h2>
+      <p>Drop images, video or PDFs here, or upload them. Images and documents go up to 12 MB, video to 50 MB as mp4 or webm.</p>
+      <button type="button" className="btn btn-primary" onClick={onUpload}>
+        <UploadIcon />
+        Upload files
+      </button>
+    </div>
   )
 }

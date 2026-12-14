@@ -17,6 +17,7 @@ import {
 } from '@norav/content-schema'
 import { query, queryOne, type Queries } from './db'
 import { withFigureSizes, type PixelSize } from './figure-sizes'
+import { withMediaDetails, type FileDetails } from './media-details'
 import { resolveMediaRefs } from './media-refs'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
 
@@ -40,8 +41,21 @@ export interface PublishProblem {
   message: string
 }
 
+/**
+ * A library file the publication names, and where. The locale is the one the
+ * place is read in, or null for a place every locale reads (site settings).
+ */
+export interface MediaUse {
+  id: string
+  page: string
+  block: string
+  locale: Locale | null
+  /** The content gives the picture words of its own beside it. */
+  described: boolean
+}
+
 export type PublishResult =
-  | { ok: true; payload: PublicationPayload; checksum: string }
+  | { ok: true; payload: PublicationPayload; checksum: string; mediaUses: MediaUse[] }
   | { ok: false; problems: PublishProblem[] }
 
 interface BlockRow {
@@ -115,10 +129,28 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
 
   // Content names library files by id; the site gets the URL each has now.
   // Only live rows: a reference to a deleted file is a hole, not a URL.
-  const media = await db.query<{ id: string; url: string; width: number | null; height: number | null }>(
-    `select id, url, width, height from media where deleted_at is null`,
-  )
+  const media = await db.query<{
+    id: string
+    url: string
+    mime: string
+    width: number | null
+    height: number | null
+    focal_x: number | null
+    focal_y: number | null
+    poster_id: string | null
+  }>(`select id, url, mime, width, height, focal_x, focal_y, poster_id from media where deleted_at is null`)
   const mediaUrls = new Map(media.map((row) => [row.id, row.url]))
+  // A focal point and a video's poster are added beside the reference.
+  const mediaDetails = new Map(
+    media.map((row): [string, FileDetails] => [
+      row.id,
+      {
+        mime: row.mime,
+        focal: row.focal_x === null || row.focal_y === null ? null : { x: row.focal_x, y: row.focal_y },
+        posterId: row.poster_id,
+      },
+    ]),
+  )
   // What the library measured at upload, so a figure can hold its frame before
   // the file arrives. A file it could not measure has no entry.
   const mediaSizes = new Map(
@@ -128,9 +160,20 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   )
 
   const problems: PublishProblem[] = []
-  /** Resolves a value's references, recording any that point at nothing. */
-  const withMedia = <T>(value: T, where: Omit<PublishProblem, 'path' | 'message'>): T => {
-    const resolved = resolveMediaRefs(value, mediaUrls)
+  const mediaUses: MediaUse[] = []
+  /**
+   * Resolves a value's references, recording any that point at nothing, and
+   * every file it names. `localized` is false for a value every locale reads
+   * the same; one keyed by locale at its top, as a search listing is, says
+   * which locale each part belongs to.
+   */
+  const withMedia = <T>(value: T, where: Omit<PublishProblem, 'path' | 'message'>, localized = true): T => {
+    const detailed = withMediaDetails(value, mediaDetails, (use) => {
+      const head = use.path.split('.')[0] as Locale
+      const locale = localized ? where.locale : LOCALES.includes(head) ? head : null
+      mediaUses.push({ id: use.id, page: where.page, block: where.block, locale, described: use.described })
+    })
+    const resolved = resolveMediaRefs(detailed, mediaUrls)
     for (const miss of resolved.missing) {
       problems.push({
         ...where,
@@ -163,7 +206,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   const settings = Object.fromEntries(
     settingsRows.map((row) => [
       row.key,
-      withMedia(row.value, { page: '(site settings)', block: row.key, locale: SOURCE_LOCALE }),
+      withMedia(row.value, { page: '(site settings)', block: row.key, locale: SOURCE_LOCALE }, false),
     ]),
   )
 
@@ -186,7 +229,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
   const seoOf = new Map(
     pages.map((page) => [
       page.slug,
-      withMedia(page.seo, { page: page.slug, block: '(search listing)', locale: SOURCE_LOCALE }),
+      withMedia(page.seo, { page: page.slug, block: '(search listing)', locale: SOURCE_LOCALE }, false),
     ]),
   )
 
@@ -319,7 +362,7 @@ export async function buildPublication(db: Queries = { query, queryOne }): Promi
     if (snapshot) snapshot.checksum = checksum
   }
 
-  return { ok: true, payload, checksum }
+  return { ok: true, payload, checksum, mediaUses }
 }
 
 /**

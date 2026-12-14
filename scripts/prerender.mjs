@@ -163,6 +163,66 @@ export async function drawCards(dist, routes, { name, tokens }) {
   return drawn
 }
 
+/** How long a page's own share image may take to arrive, and the most of it the build will hold. */
+const IMAGE_WAIT_MS = 20_000
+const IMAGE_MAX_BYTES = 25 * 1024 * 1024
+
+async function fetchImage(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_WAIT_MS) })
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`)
+  const bytes = Buffer.from(await response.arrayBuffer())
+  if (bytes.length > IMAGE_MAX_BYTES) throw new Error(`${url} is over ${IMAGE_MAX_BYTES / 1024 / 1024} MB`)
+  return bytes
+}
+
+/** The first line of a failure, so each one is a single log line. */
+const reason = (error) => String(error?.message ?? error).split('\n')[0]
+
+/**
+ * Cuts the share image of each page that has its own image and a focal point, to the card's
+ * 1200×630 round that point, and points the page's og:image at the cut (src/content/share-crop.ts).
+ * Any failure (the image can't be fetched or decoded, a type that isn't drawn, such as SVG) keeps
+ * the page's own image as the CMS published it: a share image must never cost a deploy.
+ */
+export async function drawCrops(dist, routes, { fetchImage: load = fetchImage } = {}) {
+  if (!routes.some((route) => route.crop)) return routes
+  let cards
+  try {
+    cards = await import('./share-cards.mjs')
+  } catch (error) {
+    console.error(`[prerender] no share crops, every page keeps its own image: ${reason(error)}`)
+    return routes.map(({ crop, ...route }) => route)
+  }
+  // One image can be on more than one page, in more than one language.
+  const images = new Map()
+  const drawn = []
+  for (const { crop, ...route } of routes) {
+    if (!crop) {
+      drawn.push(route)
+      continue
+    }
+    try {
+      if (!images.has(crop.image)) images.set(crop.image, load(crop.image))
+      const png = await cards.drawCrop({ image: await images.get(crop.image), focus: crop.focus })
+      writeInside(dist, crop.path, png)
+      // `card`, because the cut is the card's size: fillShell keeps the size tags for it.
+      drawn.push({ ...route, image: crop.url, card: crop.path })
+    } catch (error) {
+      console.error(`[prerender] ${route.path} keeps its own share image: ${reason(error)}`)
+      drawn.push(route)
+    }
+  }
+  return drawn
+}
+
+/** Writes a file at a path of the build, never outside it, whatever the path holds. */
+function writeInside(dist, src, data) {
+  const file = resolve(dist, ...src.split('/').filter(Boolean))
+  if (!file.startsWith(resolve(dist) + sep)) throw new Error(`${src} is outside the build`)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, data)
+}
+
 /**
  * Writes the cover the build drew for each post with none uploaded, where the page
  * asks for it (src/content/posts.ts). An English post under /ru shares the English
@@ -174,10 +234,7 @@ export function writeCovers(dist, routes) {
     if (!cover || written.has(cover.src)) continue
     try {
       // The path holds a post's slug, which the CMS keeps to [a-z0-9-]; this keeps the write in dist regardless.
-      const file = resolve(dist, ...cover.src.split('/').filter(Boolean))
-      if (!file.startsWith(resolve(dist) + sep)) throw new Error(`${cover.src} is outside the build`)
-      mkdirSync(dirname(file), { recursive: true })
-      writeFileSync(file, cover.svg)
+      writeInside(dist, cover.src, cover.svg)
       written.add(cover.src)
     } catch (error) {
       console.error(`[prerender] ${path} has no cover: ${error.message}`)
@@ -240,7 +297,7 @@ async function main() {
   const theme = themeTokens()
   const russian = languageAssets(dist, 'ru')
   writeCovers(dist, routes())
-  const pages = await drawCards(dist, routes(), { name: profileName(), tokens: theme })
+  const pages = await drawCrops(dist, await drawCards(dist, routes(), { name: profileName(), tokens: theme }))
 
   const failed = []
   for (const route of pages) {

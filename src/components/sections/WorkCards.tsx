@@ -4,6 +4,7 @@ import { PAGE_TITLE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/
 import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
 import { cardFrame } from '@/content/figure-frame'
+import { focusStyle } from '@/content/focus'
 import { hrefFor } from '@/content/routing'
 import type { WorkCard, WorkPicture } from '@/content/work'
 import { Drawing } from '@/diagrams/kit/Drawing'
@@ -140,6 +141,7 @@ function CardBand({ card, picture, locale, lead }: CardBandProps) {
           loading={lead ? 'eager' : 'lazy'}
           fetchPriority={lead ? 'high' : undefined}
           decoding="async"
+          style={frame.fit === 'cover' ? focusStyle(picture.focus) : undefined}
           className={`h-full w-full ${frame.fit === 'cover' ? 'object-cover' : 'object-contain'}`}
         />
       </div>

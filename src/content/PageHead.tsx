@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { Locale, SnapshotPage } from '@norav/content-schema'
 import { useContent } from './ContentProvider'
+import { shareCropOf, type ShareCrop } from './share-crop'
 import { DEFAULT_LOCALE, HOME_SLUG, hrefFor, PUBLISHED_LOCALES } from './routing'
 
 /** Guarded against the sitemap generator's copy by a test. */
@@ -11,6 +12,7 @@ interface Seo {
   description?: string
   ogImage?: string
   ogImageAlt?: string
+  ogImageFocus?: unknown
 }
 
 export interface ResolvedSeo {
@@ -24,6 +26,8 @@ export interface ResolvedSeo {
   card?: string
   /** What that card says, when not the title: a post's own title, since the card prints the name anyway. */
   cardTitle?: string
+  /** A page's own image cut round its focal point: the build draws it and points og:image there. */
+  crop?: ShareCrop
 }
 
 /**
@@ -63,13 +67,16 @@ export function resolveSeo(page: SnapshotPage | undefined, locale: Locale): Reso
  const image = written.ogImage
  const title = written.title ?? first?.title
  const card = page && !image ? shareCardPath(page.slug, locale) : undefined
+ const absolute = image ? (ABSOLUTE.test(image) ? image : `${SITE}${image}`) : undefined
+ const crop = page && shareCropOf({ site: SITE, slug: page.slug, locale, image: absolute, focus: written.ogImageFocus })
 
  return {
  title,
  description: written.description ?? first?.description,
- image: image ? (ABSOLUTE.test(image) ? image : `${SITE}${image}`) : card && `${SITE}${card}`,
+ image: absolute ?? (card && `${SITE}${card}`),
  imageAlt: image ? written.ogImageAlt || title : card && title,
  card,
+ ...(crop ? { crop } : {}),
   }
 }
 
@@ -186,6 +193,8 @@ export function PageHead({ slug, seo, languages = PUBLISHED_LOCALES }: { slug: s
  // Destructured rather than kept as an object: resolveSeo builds a new one
  // every render, so the object is never a usable dependency and its three
  // values are what actually change. A post is not a page and brings its own.
+ // Not the share crop: only the build knows whether it drew one, and content
+ // newer than the build has none yet. The page's own image always exists.
  const { title, description, image, imageAlt } = seo ?? resolveSeo(page, locale)
 
  // Not hoistable: <html lang> is an attribute on an element React does not

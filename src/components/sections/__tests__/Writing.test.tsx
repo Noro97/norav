@@ -88,6 +88,17 @@ describe('Writing (S30)', () => {
     expect(card.querySelector('[lang]')).toBeNull()
   })
 
+  it('crops a cover round its focal point, and leaves the centre without a valid one', () => {
+    const withCover = (slug: string, cover: string, coverFocus?: unknown) => {
+      const entry = post(slug, slug, '2026-11-02T00:00:00.000Z')
+      return { ...entry, data: { ...entry.data, cover, coverFocus } }
+    }
+    withPosts([withCover('a', 'https://store.test/a.webp', '50% 10%'), withCover('b', 'https://store.test/b.webp'), withCover('c', 'https://store.test/c.webp', 'top')])
+    renderWriting()
+    const covers = screen.getAllByRole('listitem').map((card) => card.querySelector('img')!.style.objectPosition)
+    expect(covers).toEqual(['50% 10%', '', ''])
+  })
+
   it('never shows the cards the block was seeded with', () => {
     renderWriting()
     expect(screen.queryByText('Why I stopped charging hourly')).not.toBeInTheDocument()

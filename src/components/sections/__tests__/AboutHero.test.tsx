@@ -67,6 +67,16 @@ describe('AboutHero', () => {
     expect(photo.getAttribute('sizes')).toMatch(/\d+vw$/)
   })
 
+  it('crops the photo round the focal point published beside it, and keeps the stylesheet’s without one', () => {
+    renderAbout({ photoFocus: '40% 5%' })
+    expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('40% 5%')
+  })
+
+  it('leaves the stylesheet’s crop when there is no focal point', () => {
+    renderAbout()
+    expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
+  })
+
   it('shows another photo as it is, with no copies it does not have', () => {
     renderAbout({ photo: '/assets/img/another.webp' })
     const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })

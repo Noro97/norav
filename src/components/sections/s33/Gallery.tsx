@@ -4,6 +4,7 @@ import { SectionHead } from '@/components/layout/SectionHead'
 import { sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { useBlock } from '@/content/ContentProvider'
+import { focusBeside, focusStyle } from '@/content/focus'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { GalleryContent, GallerySettings } from '@norav/content-schema'
 
@@ -18,7 +19,14 @@ const IMAGE =
 function Shot({ picture, className }: { picture: Picture; className: string }) {
   const body: ReactNode = (
     <>
-      <img src={picture.image} alt={picture.alt} loading="lazy" decoding="async" className={IMAGE} />
+      <img
+        src={picture.image}
+        alt={picture.alt}
+        loading="lazy"
+        decoding="async"
+        style={focusStyle(focusBeside(picture, 'image'))}
+        className={IMAGE}
+      />
       {picture.caption && (
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-tertiary-bg/95 via-tertiary-bg/70 to-transparent px-5 pt-14 pb-4 text-body-small font-medium text-pretty text-tertiary-ink">
           {picture.caption}

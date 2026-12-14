@@ -4,6 +4,7 @@ import { SectionHead } from '@/components/layout/SectionHead'
 import { itemHeading, RAISED, sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { useBlock } from '@/content/ContentProvider'
+import { focusBeside, focusStyle } from '@/content/focus'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useReveal } from '@/hooks/useReveal'
 import type { BentoGridContent, BentoGridSettings } from '@norav/content-schema'
@@ -43,6 +44,7 @@ function TileBody({ tile, heading: Heading }: { tile: Tile; heading: 'h2' | 'h3'
             alt=""
             loading="lazy"
             decoding="async"
+            style={focusStyle(focusBeside(tile, 'image'))}
             className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-slow ease-arrive motion-safe:pointer-fine:group-hover:scale-[1.04]"
           />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-tertiary-bg via-tertiary-bg/60 to-tertiary-bg/10" />

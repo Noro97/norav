@@ -1,7 +1,6 @@
 import { extname } from 'node:path'
-import { query, queryOne } from './db'
+import { queryOne, withTransaction } from './db'
 import { repointReferences } from './content-references'
-import { purgeOrRecord } from './media-retention'
 import { inspectSvg } from './svg'
 
 /**
@@ -25,6 +24,11 @@ export interface LiveFile {
   height: number | null
   size_bytes: string | null
   alt: Record<string, string>
+  caption: Record<string, string>
+  name: string
+  source: string
+  licence: string
+  tags: string[]
 }
 
 /**
@@ -55,24 +59,24 @@ export async function inspectFile(
   }
 }
 
-/** A readable default for the alt text: the file's name without its extension. */
-function basename(name: string): string {
-  return name.slice(0, name.length - extname(name).length).replace(/[-_]+/g, ' ').trim()
+/** A readable name for a new file: the one it was uploaded under, without its extension or dashes. */
+export function displayName(name: string): string {
+  return name
+    .slice(0, name.length - extname(name).length)
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .slice(0, 200)
 }
 
+/**
+ * A new file has a name and no alt text: a file name says nothing about what
+ * a picture shows, and an empty alt is what makes the library ask for one.
+ */
 export async function addFile(upload: StoredUpload, name: string): Promise<string | undefined> {
   const created = await queryOne<{ id: string }>(
-    `insert into media (storage_key, url, mime, width, height, size_bytes, alt)
+    `insert into media (storage_key, url, mime, width, height, size_bytes, name)
      values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-    [
-      upload.key,
-      upload.url,
-      upload.mime,
-      upload.width,
-      upload.height,
-      upload.bytes,
-      JSON.stringify({ en: basename(name) }),
-    ],
+    [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, displayName(name)],
   )
   return created?.id
 }
@@ -80,7 +84,7 @@ export async function addFile(upload: StoredUpload, name: string): Promise<strin
 export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
   return (
     (await queryOne<LiveFile>(
-      `select url, storage_key, mime, width, height, size_bytes::text, alt
+      `select url, storage_key, mime, width, height, size_bytes::text, alt, caption, name, source, licence, tags
          from media where id = $1 and deleted_at is null`,
       [id],
     )) ?? undefined
@@ -98,37 +102,45 @@ export async function findLiveFile(id: string): Promise<LiveFile | undefined> {
  * Returns how many places in the content now point at the new file.
  */
 export async function swapFile(id: string, existing: LiveFile, upload: StoredUpload): Promise<number> {
-  await query(
-    `update media set storage_key = $1, url = $2, mime = $3, width = $4, height = $5, size_bytes = $6
-      where id = $7`,
-    [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, id],
-  )
+  return withTransaction(async (tx) => {
+    // A focal point was chosen on the old picture, and a new one may frame its
+    // subject anywhere, so it starts again from the centre.
+    await tx.query(
+      `update media set storage_key = $1, url = $2, mime = $3, width = $4, height = $5, size_bytes = $6,
+                        focal_x = null, focal_y = null
+        where id = $7`,
+      [upload.key, upload.url, upload.mime, upload.width, upload.height, upload.bytes, id],
+    )
 
-  const repointed = await repointReferences(existing.url, upload.url)
+    const repointed = await repointReferences(existing.url, upload.url, tx)
 
-  // The old bytes outlive the drafts that named them: the live publication,
-  // and the snapshot baked into the site, still do until the next publish. So
-  // they become a retired row of their own — deleted, not yet purged — and go
-  // now only if nothing published names them; otherwise the publish sweep
-  // takes them. Only after the drafts are repointed, so a failure above leaves
-  // the old file in place and the entry pointing at it, which is a state you
-  // can retry from.
-  const retired = await queryOne<{ id: string }>(
-    `insert into media (storage_key, url, mime, width, height, size_bytes, alt, deleted_at)
-     values ($1, $2, $3, $4, $5, $6, $7, now()) returning id`,
-    [
-      existing.storage_key,
-      existing.url,
-      existing.mime,
-      existing.width,
-      existing.height,
-      existing.size_bytes,
-      JSON.stringify(existing.alt),
-    ],
-  )
-  if (retired) {
-    await purgeOrRecord({ id: retired.id, storage_key: existing.storage_key, url: existing.url }, 'replace')
-  }
+    // The old bytes outlive the drafts that named them: the live publication,
+    // and the snapshot baked into the site, still do until the next publish. So
+    // they become a row of their own in the trash, an earlier version of this
+    // entry, restorable until the sweep after the trash window takes them. All
+    // in one transaction, so a failure leaves the entry and the content as they
+    // were.
+    await tx.query(
+      `insert into media (storage_key, url, mime, width, height, size_bytes, alt, caption, name, source, licence,
+                          tags, replaced_by, deleted_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, now())`,
+      [
+        existing.storage_key,
+        existing.url,
+        existing.mime,
+        existing.width,
+        existing.height,
+        existing.size_bytes,
+        JSON.stringify(existing.alt),
+        JSON.stringify(existing.caption),
+        existing.name,
+        existing.source,
+        existing.licence,
+        existing.tags,
+        id,
+      ],
+    )
 
-  return repointed
+    return repointed
+  })
 }

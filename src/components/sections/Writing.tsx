@@ -4,6 +4,7 @@ import { joinedTitle } from '@/components/layout/section'
 import { Arrow } from '@/components/ui/ArrowLink'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
+import { focusStyle } from '@/content/focus'
 import { postCoverOf, postDate, postsOf, WRITING_SLUG, type Post } from '@/content/posts'
 import { hrefFor } from '@/content/routing'
 import { BAND, listHeading } from './WorkCards'
@@ -83,6 +84,7 @@ function PostCard({ post, locale, cta, CardHeading }: PostCardProps) {
           height={cover.height}
           loading="lazy"
           decoding="async"
+          style={focusStyle(cover.focus)}
           className="absolute inset-0 h-full w-full object-cover"
           onError={(event) => {
             const band = event.currentTarget.parentElement
