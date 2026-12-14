@@ -1,6 +1,8 @@
+import { budgetProblems, measureContent, type ContentBudget } from './content-budget'
 import { queryOne } from './db'
 import { buildPublication, type PublishProblem } from './publish'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
+import { translationWarnings, type TranslationWarning } from './translation-warnings'
 
 /**
  * What pressing Publish would do now, without doing it: the version it would
@@ -18,12 +20,19 @@ export interface PublishPlan {
   unchanged: boolean
   problems: { path: string; message: string }[]
   areas: ChangeArea[]
+  /** Each language's next snapshot against the site's limit. Null when the drafts don't build. */
+  budget: ContentBudget | null
+  /** Where a translation is behind English. Warnings: they don't stop the publish. */
+  translations: TranslationWarning[]
 }
 
 /** The same address for a problem the publish route gives it. */
 export function problemPath(problem: PublishProblem): string {
   return `${problem.page}/${problem.block}/${problem.locale}/${problem.path}`
 }
+
+const addressed = (problems: PublishProblem[]) =>
+  problems.map((problem) => ({ path: problemPath(problem), message: problem.message }))
 
 export async function planPublish(): Promise<PublishPlan> {
   const built = await buildPublication()
@@ -52,17 +61,28 @@ export async function planPublish(): Promise<PublishPlan> {
       live,
       next,
       unchanged: false,
-      problems: built.problems.map((problem) => ({ path: problemPath(problem), message: problem.message })),
+      problems: addressed(built.problems),
       areas: [],
+      budget: null,
+      translations: [],
     }
   }
 
   const unchanged = row?.checksum === built.checksum
+  const budget = measureContent(built.payload, next)
+  // A warning must never stop the dialog from opening, so a fault here is no warnings.
+  const translations = await translationWarnings(row?.payload, built.payload).catch((error) => {
+    console.error('[publish] could not work out the translation warnings', error)
+    return []
+  })
   return {
     live,
     next,
     unchanged,
-    problems: [],
+    // Unchanged content is already on the site, whatever it weighs.
+    problems: unchanged ? [] : addressed(budgetProblems(budget)),
     areas: unchanged ? [] : summarizeChanges(row?.payload, built.payload),
+    budget,
+    translations,
   }
 }

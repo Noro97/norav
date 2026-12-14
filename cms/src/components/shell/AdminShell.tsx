@@ -7,6 +7,7 @@ import type { PublishPlan } from '@/lib/publish-plan'
 import { timeAgo } from '@/lib/format'
 import { AdminContext, useAdmin, type Admin, type Boot, type PageSummary, type PublishOptions } from './admin-context'
 import { PublishDialog } from './PublishDialog'
+import { LiveStatus } from '../admin/LiveStatus'
 import { Brand } from '../ui/Brand'
 import {
   ExternalIcon,
@@ -146,6 +147,7 @@ export function AdminShell({
           </button>
           <Brand />
           <span className="flex-1" />
+          <LiveStatus compact />
           <PublishButton plan={plan} onOpen={() => openPublish()} compact />
         </div>
 
@@ -281,6 +283,7 @@ function SiteStatus({ plan, onPublish }: { plan: PublishPlan | null; onPublish: 
               ? `The site shows a restore of v${plan.live.restoredFrom}.`
               : `Unpublished changes in ${changes} ${changes === 1 ? 'place' : 'places'}.`}
       </p>
+      <LiveStatus />
       <PublishButton plan={plan} onOpen={onPublish} />
     </div>
   )

@@ -8,13 +8,14 @@ import {
   type Snapshot,
 } from '@norav/content-schema'
 import { audit } from './audit'
-import { query, queryOne } from './db'
+import { query, queryOne, withTransaction } from './db'
 import { ROOT_SLUG } from './pages'
 import { checksumOf, profileProblems, type PublicationPayload, type PublishProblem } from './publish'
 import { diffPublications } from './publish-diff'
 import {
   afterPublication,
   livePublication,
+  lockPublications,
   recordPublication,
   type LivePublication,
   type Rebuild,
@@ -202,7 +203,9 @@ export async function planRestore(version: number): Promise<RestorePlan | null> 
  *
  * `expectLive` is the version the confirmation was shown against. If anything
  * was published since, the list of changes on screen is no longer true, so
- * nothing happens.
+ * nothing happens. That is checked again under the publications lock, in the
+ * transaction that writes the row, so a publish landing between the check and
+ * the write can't slip past it.
  */
 export async function restorePublication(options: {
   version: number
@@ -222,14 +225,28 @@ export async function restorePublication(options: {
     const snapshot = plan.payload.locales[locale]
     if (snapshot) Object.assign(snapshot, { publishedAt, checksum: plan.checksum })
   }
+  const payload = plan.payload
 
-  const recorded = await recordPublication({
-    payload: plan.payload,
-    checksum: plan.checksum,
-    note: options.note?.trim() || `Restored version ${options.version}`,
-    actorId: options.actorId,
-    restoredFrom: options.version,
+  const locked = await withTransaction(async (tx) => {
+    await lockPublications(tx)
+    const live = await livePublication(tx)
+    if (live?.version !== options.expectLive) return { kind: 'moved' as const, live: live?.version ?? 0 }
+    if (live.checksum === plan.checksum) return { kind: 'unchanged' as const, version: live.version }
+    const recorded = await recordPublication(
+      {
+        payload,
+        checksum: plan.checksum,
+        note: options.note?.trim() || `Restored version ${options.version}`,
+        actorId: options.actorId,
+        restoredFrom: options.version,
+      },
+      tx,
+    )
+    return { kind: 'recorded' as const, ...recorded }
   })
+  if (locked.kind === 'moved') return { ok: false, reason: 'moved', live: locked.live }
+  if (locked.kind === 'unchanged') return { ok: true, unchanged: true, version: locked.version }
+  const recorded = locked
 
   await audit({
     actorId: options.actorId,
@@ -251,7 +268,7 @@ export async function restorePublication(options: {
     restoredFrom: options.version,
     checksum: plan.checksum,
     publishedAt: recorded.publishedAt,
-    ...(await afterPublication()),
+    ...(await afterPublication(recorded.version)),
   }
 }
 

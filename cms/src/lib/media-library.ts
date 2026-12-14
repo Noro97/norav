@@ -1,7 +1,7 @@
 import { extname } from 'node:path'
 import { query, queryOne } from './db'
 import { repointReferences } from './content-references'
-import { purgeIfUnpublished } from './media-retention'
+import { purgeOrRecord } from './media-retention'
 import { inspectSvg } from './svg'
 
 /**
@@ -127,9 +127,7 @@ export async function swapFile(id: string, existing: LiveFile, upload: StoredUpl
     ],
   )
   if (retired) {
-    await purgeIfUnpublished({ id: retired.id, storage_key: existing.storage_key, url: existing.url }).catch((error) =>
-      console.warn('[media] could not remove the replaced file', error),
-    )
+    await purgeOrRecord({ id: retired.id, storage_key: existing.storage_key, url: existing.url }, 'replace')
   }
 
   return repointed

@@ -1,5 +1,6 @@
-import { audit } from '@/lib/audit'
-import { queryOne } from '@/lib/db'
+import { audit, errorMessage, recordQuietFailure } from '@/lib/audit'
+import { budgetProblems, measureContent } from '@/lib/content-budget'
+import { query, queryOne, withTransaction, type Queries } from '@/lib/db'
 import { purgeRetired } from '@/lib/media-retention'
 import {
   buildPublication,
@@ -32,9 +33,25 @@ export interface LivePublication {
   restoredFrom: number | null
 }
 
+/**
+ * One key for every write to `publications`, publish and restore alike. Held
+ * with `pg_advisory_xact_lock`, so it lets go when the transaction ends, commit
+ * or rollback, and a crashed request can't leave it held.
+ */
+const PUBLICATIONS_LOCK = 7_314_001
+
+/**
+ * Takes the publications lock inside `tx`. A second publish waits here until
+ * the first commits, then reads the version it wrote, so two at once give one
+ * version and one "unchanged" rather than two versions of the same content.
+ */
+export async function lockPublications(tx: Queries): Promise<void> {
+  await tx.query('select pg_advisory_xact_lock($1)', [PUBLICATIONS_LOCK])
+}
+
 /** What the site shows now: the newest publication. */
-export async function livePublication(): Promise<LivePublication | null> {
-  const row = await queryOne<{ version: string; checksum: string; restored_from: string | null }>(
+export async function livePublication(db: Queries = { query, queryOne }): Promise<LivePublication | null> {
+  const row = await db.queryOne<{ version: string; checksum: string; restored_from: string | null }>(
     `select version::text, checksum, restored_from::text from publications
      order by publications.version desc limit 1`,
   )
@@ -45,6 +62,12 @@ export async function livePublication(): Promise<LivePublication | null> {
     restoredFrom: row.restored_from === null ? null : Number(row.restored_from),
   }
 }
+
+type Locked =
+  | { kind: 'problems'; problems: PublishProblem[] }
+  | { kind: 'unchanged'; version: number; checksum: string }
+  | { kind: 'restore_live'; version: number; restoredFrom: number }
+  | { kind: 'recorded'; version: number; checksum: string; publishedAt: string | undefined }
 
 /** The CMS's Publish button and `npm run release` both land here, so they can't drift apart. */
 export async function publishDrafts(options: {
@@ -58,51 +81,70 @@ export async function publishDrafts(options: {
    */
   replaceRestore?: boolean
 }): Promise<PublishOutcome> {
-  const built = await buildPublication()
-  if (!built.ok) return { ok: false, problems: built.problems }
+  // Built under the lock, from the drafts as they are once it's held: a save
+  // that lands while another publish waits is in the version that publish cuts.
+  const locked = await withTransaction(async (tx): Promise<Locked> => {
+    await lockPublications(tx)
+    const built = await buildPublication(tx)
+    if (!built.ok) return { kind: 'problems', problems: built.problems }
 
-  const live = await livePublication()
-  if (live?.checksum === built.checksum) {
-    return { ok: true, unchanged: true, version: live.version, checksum: built.checksum }
-  }
-  if (live?.restoredFrom != null && !options.replaceRestore) {
-    return { ok: false, restoreLive: { version: live.version, restoredFrom: live.restoredFrom } }
-  }
+    const live = await livePublication(tx)
+    if (live?.checksum === built.checksum) {
+      return { kind: 'unchanged', version: live.version, checksum: built.checksum }
+    }
+    if (live?.restoredFrom != null && !options.replaceRestore) {
+      return { kind: 'restore_live', version: live.version, restoredFrom: live.restoredFrom }
+    }
 
-  const recorded = await recordPublication({
-    payload: built.payload,
-    checksum: built.checksum,
-    note: options.note,
-    actorId: options.actorId,
+    const overBudget = budgetProblems(measureContent(built.payload, (live?.version ?? 0) + 1))
+    if (overBudget.length > 0) return { kind: 'problems', problems: overBudget }
+
+    const recorded = await recordPublication(
+      { payload: built.payload, checksum: built.checksum, note: options.note, actorId: options.actorId },
+      tx,
+    )
+    return { kind: 'recorded', ...recorded, checksum: built.checksum }
   })
+
+  if (locked.kind === 'problems') return { ok: false, problems: locked.problems }
+  if (locked.kind === 'unchanged') return { ok: true, unchanged: true, version: locked.version, checksum: locked.checksum }
+  if (locked.kind === 'restore_live') {
+    return { ok: false, restoreLive: { version: locked.version, restoredFrom: locked.restoredFrom } }
+  }
 
   await audit({
     actorId: options.actorId,
     action: 'publish',
     entityType: 'page',
     ip: options.ip,
-    diff: { version: recorded.version, checksum: built.checksum, note: options.note },
+    diff: { version: locked.version, checksum: locked.checksum, note: options.note },
   })
 
   return {
     ok: true,
     unchanged: false,
-    version: recorded.version,
-    checksum: built.checksum,
-    publishedAt: recorded.publishedAt,
-    ...(await afterPublication()),
+    version: locked.version,
+    checksum: locked.checksum,
+    publishedAt: locked.publishedAt,
+    ...(await afterPublication(locked.version)),
   }
 }
 
-/** Writes one publication row, publish or restore. */
-export async function recordPublication(options: {
-  payload: PublicationPayload
-  checksum: string
-  note?: string
-  actorId: string | null
-  restoredFrom?: number
-}): Promise<{ version: number; publishedAt: string | undefined }> {
-  const row = await queryOne<{ version: string; published_at: string }>(
+/**
+ * Writes one publication row, publish or restore. `db` is the caller's
+ * transaction, which holds the publications lock.
+ */
+export async function recordPublication(
+  options: {
+    payload: PublicationPayload
+    checksum: string
+    note?: string
+    actorId: string | null
+    restoredFrom?: number
+  },
+  db: Queries,
+): Promise<{ version: number; publishedAt: string | undefined }> {
+  const row = await db.queryOne<{ version: string; published_at: string }>(
     `insert into publications (payload, locales, checksum, note, author_id, restored_from)
      values ($1, $2, $3, $4, $5, $6)
      returning version::text, published_at`,
@@ -118,23 +160,31 @@ export async function recordPublication(options: {
 
   const version = Number(row?.version ?? 0)
   // The version is only known after the insert, so it is stamped into the
-  // stored document in a second write rather than guessed beforehand.
-  await queryOne(`update publications set payload = $2 where version = $1`, [
+  // stored document in a second write, in the same transaction.
+  await db.query(`update publications set payload = $2 where version = $1`, [
     version,
     JSON.stringify(stampVersion(options.payload, version)),
   ])
   return { version, publishedAt: row?.published_at }
 }
 
-/** What follows any new publication: the file sweep, and the site's rebuild. */
-export async function afterPublication(): Promise<{ purged: number; rebuild: Rebuild }> {
+/**
+ * What follows any new publication: the file sweep, and the site's rebuild,
+ * whose outcome is kept with the publication for History and the live status.
+ */
+export async function afterPublication(version: number): Promise<{ purged: number; rebuild: Rebuild }> {
   // Files retired since the last publish may have just stopped being shown.
   // A failed sweep costs storage, not the publish, and is retried next time.
-  const purged = await purgeRetired().catch((error) => {
+  const purged = await purgeRetired().catch(async (error) => {
     console.warn('[media] purge after publish failed', error)
+    await recordQuietFailure('media.purge.failed', { mediaId: null, during: 'sweep', error: errorMessage(error) })
     return 0
   })
-  return { purged, rebuild: await triggerSiteRebuild() }
+  const rebuild = await triggerSiteRebuild()
+  await query(`update publications set deploy_hook = $2 where version = $1`, [version, rebuild]).catch((error) =>
+    console.error(`[publish] could not keep the deploy hook result for version ${version}`, error),
+  )
+  return { purged, rebuild }
 }
 
 /**

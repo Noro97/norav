@@ -1,3 +1,4 @@
+import { errorMessage, recordQuietFailure } from './audit'
 import { query, queryOne } from './db'
 import { getStorage, mayRemoveFiles } from './storage'
 
@@ -44,6 +45,32 @@ export async function purgeIfUnpublished(row: {
   return true
 }
 
+/** What a purge was part of, for the record a failed one leaves. */
+export type PurgeContext = 'delete' | 'replace' | 'sweep'
+
+/**
+ * `purgeIfUnpublished` for a caller whose own work is already done: the file is
+ * retired either way. A failure is kept as a `media.purge.failed` audit row
+ * rather than thrown, and the sweep after the next publish tries again.
+ */
+export async function purgeOrRecord(
+  row: { id: string; storage_key: string; url: string },
+  during: PurgeContext,
+): Promise<boolean> {
+  try {
+    return await purgeIfUnpublished(row)
+  } catch (error) {
+    console.warn('[media] could not purge a retired file', row.storage_key, error)
+    await recordQuietFailure('media.purge.failed', {
+      mediaId: row.id,
+      storageKey: row.storage_key,
+      during,
+      error: errorMessage(error),
+    })
+    return false
+  }
+}
+
 /**
  * The sweep, run after each publish: every retired file whose URL the recent
  * publications have stopped naming loses its bytes. Best-effort — a file that
@@ -57,11 +84,7 @@ export async function purgeRetired(): Promise<number> {
 
   let purged = 0
   for (const row of retired) {
-    try {
-      if (await purgeIfUnpublished(row)) purged++
-    } catch (error) {
-      console.warn('[media] could not purge a retired file', row.storage_key, error)
-    }
+    if (await purgeOrRecord(row, 'sweep')) purged++
   }
   return purged
 }
