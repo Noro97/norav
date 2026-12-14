@@ -9,8 +9,12 @@ import { query } from './db'
 export const QUIET_FAILURES = ['audit.failed', 'media.purge.failed'] as const
 export type QuietFailure = (typeof QUIET_FAILURES)[number]
 
+/** Enough to tell one failure from another. A message can quote the value that failed, which may be anything. */
+const MESSAGE_LIMIT = 300
+
 export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
+  return message.length > MESSAGE_LIMIT ? `${message.slice(0, MESSAGE_LIMIT)}…` : message
 }
 
 /**

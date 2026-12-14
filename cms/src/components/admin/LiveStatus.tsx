@@ -20,19 +20,32 @@ export function announcePublished(): void {
 const store = {
   status: null as Status | null,
   pending: null as Promise<void> | null,
+  /** Asked again while a read was on its way, after a publish say, whose answer may predate it. */
+  again: false,
   listeners: new Set<() => void>(),
 }
 
 function read(): Promise<void> {
-  store.pending ??= fetch('/api/admin/live-status')
+  if (store.pending) {
+    store.again = true
+    return store.pending
+  }
+  store.pending = fetch('/api/admin/live-status')
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null)
     .then((body) => {
-      store.status = (body?.data as Status | undefined) ?? null
+      // A failed read keeps the last answer: one blip shouldn't blank the line.
+      const status = body?.data as Status | undefined
+      if (!status) return
+      store.status = status
       store.listeners.forEach((listener) => listener())
     })
     .finally(() => {
       store.pending = null
+      if (store.again) {
+        store.again = false
+        void read()
+      }
     })
   return store.pending
 }
@@ -63,8 +76,9 @@ function useLiveStatus(): Status | null {
 
   useEffect(() => {
     if (status?.state !== 'building') return
-    const timer = window.setTimeout(() => void read(), BUILDING_POLL_MS)
-    return () => window.clearTimeout(timer)
+    // An interval, not a timeout per answer, so a failed read doesn't end the polling.
+    const timer = window.setInterval(() => void read(), BUILDING_POLL_MS)
+    return () => window.clearInterval(timer)
   }, [status])
 
   return status

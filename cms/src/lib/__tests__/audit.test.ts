@@ -6,7 +6,7 @@ import { migratedPglite } from '@/test/pglite-db'
 const pg = vi.hoisted(() => ({ db: null as PGlite | null }))
 vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => pg.db!))
 
-const { audit, recordQuietFailure } = await import('../audit')
+const { audit, errorMessage, recordQuietFailure } = await import('../audit')
 
 const rows = async (action: string) =>
   (
@@ -59,5 +59,12 @@ describe('audit', () => {
       pg.db = live
     }
     expect(error).toHaveBeenCalledWith('[audit] could not record a failure either', 'audit.failed', expect.anything(), expect.anything())
+  })
+})
+
+describe('errorMessage', () => {
+  it('keeps a short message whole and cuts a long one, which may quote any value', () => {
+    expect(errorMessage(new Error('boom'))).toBe('boom')
+    expect(errorMessage('x'.repeat(1000))).toBe(`${'x'.repeat(300)}…`)
   })
 })
