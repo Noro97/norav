@@ -90,6 +90,114 @@
           }
         },
         {
+          "id": "68e7e21a-867c-4016-a827-b2d8cdc71622",
+          "type": "bento_grid",
+          "content": {
+            "intro": "",
+            "tiles": [
+              {
+                "body": "Since August 2018, from frontend developer to lead and founder.",
+                "href": "",
+                "live": false,
+                "size": "large",
+                "image": "",
+                "title": "years of JavaScript and TypeScript",
+                "value": "8+"
+              },
+              {
+                "body": "At remote product companies in the EU and the US.",
+                "href": "/contact",
+                "live": true,
+                "size": "wide",
+                "image": "",
+                "title": "Open to senior fullstack roles",
+                "value": ""
+              },
+              {
+                "body": "Remote, with EU and US hours overlapping.",
+                "href": "",
+                "live": false,
+                "size": "small",
+                "image": "",
+                "title": "Yerevan, Armenia",
+                "value": "UTC+4"
+              },
+              {
+                "body": "Armenian (native), Russian (fluent), English (professional).",
+                "href": "",
+                "live": false,
+                "size": "small",
+                "image": "",
+                "title": "languages",
+                "value": "3"
+              },
+              {
+                "body": "Proof App: the Mini App, the Postgres backend and 16 Edge Functions.",
+                "href": "/work/proof",
+                "live": false,
+                "size": "wide",
+                "image": "",
+                "title": "product built alone, to a closed beta",
+                "value": "1"
+              },
+              {
+                "body": "Armenian State University of Economics.",
+                "href": "",
+                "live": false,
+                "size": "wide",
+                "image": "",
+                "title": "Computer Science",
+                "value": "BSc"
+              }
+            ],
+            "title": "At a glance."
+          },
+          "anchorId": "at-a-glance",
+          "settings": {}
+        },
+        {
+          "id": "02563e08-73d5-4739-a0b4-8def6eee6afd",
+          "type": "metrics",
+          "content": {
+            "intro": "",
+            "items": [
+              {
+                "label": "components in a design system used by 15+ teams",
+                "value": "200+",
+                "source": "MTS Web Services"
+              },
+              {
+                "label": "LCP of a multi-tenant AI SaaS module",
+                "value": "4.1s → 1.3s",
+                "source": "Vizogen"
+              },
+              {
+                "label": "unit-test coverage, in three months",
+                "value": "22% → 78%",
+                "source": "Vizogen"
+              },
+              {
+                "label": "bundle size of a high-load iGaming portal",
+                "value": "−62%",
+                "source": "Appfox"
+              },
+              {
+                "label": "LCP on 3 flagship products, 3.5s to 1.1s",
+                "value": "−68%",
+                "source": "TIRSoft"
+              },
+              {
+                "label": "developers mentored, 2 promoted to senior",
+                "value": "5",
+                "source": "TIRSoft"
+              }
+            ],
+            "title": "Numbers from each role."
+          },
+          "anchorId": "by-role",
+          "settings": {}
+        },
+        {
           "id": "1a9770ce-1b12-4ac5-bb01-7c4b72b120d4",
           "type": "experience",
           "content": {
@@ -149,6 +257,23 @@
           "settings": {
             "accent": ""
           }
+        },
+        {
+          "id": "d6968891-c209-4875-8953-ce4bc5a4d116",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "about-cta",
+          "settings": {
+            "tone": "coral",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
         }
       ]
     },
@@ -203,6 +328,45 @@
             "cvHref": "/cv",
             "showAvailability": true
           }
+        },
+        {
+          "id": "195bf975-4241-4e84-acc4-3e397d5e7ab6",
+          "type": "bento_grid",
+          "content": {
+            "intro": "",
+            "tiles": [
+              {
+                "body": "At remote product companies in the EU and the US.",
+                "href": "",
+                "live": true,
+                "size": "wide",
+                "image": "",
+                "title": "Open to senior fullstack roles",
+                "value": ""
+              },
+              {
+                "body": "Remote, with EU and US hours overlapping.",
+                "href": "",
+                "live": false,
+                "size": "small",
+                "image": "",
+                "title": "Yerevan, Armenia",
+                "value": "UTC+4"
+              },
+              {
+                "body": "Armenian (native), Russian (fluent), English (professional).",
+                "href": "",
+                "live": false,
+                "size": "small",
+                "image": "",
+                "title": "languages",
+                "value": "3"
+              }
+            ],
+            "title": ""
+          },
+          "anchorId": "reach",
+          "settings": {}
         }
       ]
     },
@@ -517,6 +681,77 @@
           "settings": {}
         },
         {
+          "id": "5b905b8d-cd6e-4eaf-8923-d8b0e109bf3c",
+          "type": "tech_marquee",
+          "content": {
+            "items": [
+              {
+                "name": "TypeScript"
+              },
+              {
+                "name": "React 19"
+              },
+              {
+                "name": "Next.js"
+              },
+              {
+                "name": "Node.js"
+              },
+              {
+                "name": "PostgreSQL"
+              },
+              {
+                "name": "NestJS"
+              },
+              {
+                "name": "Fastify"
+              },
+              {
+                "name": "Supabase"
+              },
+              {
+                "name": "Drizzle"
+              },
+              {
+                "name": "GraphQL"
+              },
+              {
+                "name": "Vite"
+              },
+              {
+                "name": "Tailwind CSS"
+              },
+              {
+                "name": "TanStack Query"
+              },
+              {
+                "name": "WebSockets"
+              },
+              {
+                "name": "Docker"
+              },
+              {
+                "name": "Vercel"
+              },
+              {
+                "name": "Turborepo"
+              },
+              {
+                "name": "Vitest"
+              },
+              {
+                "name": "Playwright"
+              },
+              {
+                "name": "Cloudflare Workers"
+              }
+            ],
+            "label": "Tools I work with"
+          },
+          "anchorId": "tools",
+          "settings": {}
+        },
+        {
           "id": "7e0bf102-f743-432b-a456-42ecc8ec29c7",
           "type": "work_index",
           "content": {
@@ -585,6 +820,42 @@
             ]
           },
           "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "b1304cd6-4d7f-40f6-a99a-aed419bcddc5",
+          "type": "capabilities",
+          "content": {
+            "cards": [
+              {
+                "body": "Component libraries that many teams build on, and the tests that keep them stable.",
+                "icon": "layers",
+                "proof": "MTS Web Services: 200+ components, 15+ teams · Fendr: 35 components, 24 patterns",
+                "title": "Design systems"
+              },
+              {
+                "body": "Postgres schemas with row-level security, job queues and typed API contracts.",
+                "icon": "database",
+                "proof": "Proof App: 40+ tables, 70+ migrations, 16 Edge Functions · Nova Prism: 70 REST operations",
+                "title": "Backends and data"
+              },
+              {
+                "body": "First paint, bundle size and the requests behind a screen, measured before and after.",
+                "icon": "gauge",
+                "proof": "Vizogen: LCP 4.1s → 1.3s · TIRSoft: LCP 3.5s → 1.1s · Appfox: bundle −62%",
+                "title": "Performance"
+              },
+              {
+                "body": "Leading frontend work, mentoring, and the workflows a team ships with.",
+                "icon": "users",
+                "proof": "TIRSoft: mentored 5 developers, 2 promoted to senior · Vizogen: team-wide AI-assisted workflows",
+                "title": "Teams and delivery"
+              }
+            ],
+            "intro": "",
+            "title": "What I do."
+          },
+          "anchorId": "what-i-do",
           "settings": {}
         },
         {
@@ -749,6 +1020,21 @@
       "slug": "work",
       "blocks": [
         {
+          "id": "d3692245-3257-407e-8cac-69f3af292285",
+          "type": "projects_intro",
+          "content": {
+            "body": "The case studies are products I built end to end, with their decisions and numbers. The demos run in your browser, on sample data.",
+            "title": "Three products, four demos.",
+            "imageAlt": "Nova Prism's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage.",
+            "linkLabel": "Four demos you can run in the browser"
+          },
+          "anchorId": "work-intro",
+          "settings": {
+            "image": "/assets/case-studies/nova-prism/trading-v1.webp",
+            "linkHref": "/work#demos"
+          }
+        },
+        {
           "id": "49c765b7-b092-4a6a-a240-84f0efc758b8",
           "type": "work_index",
           "content": {
@@ -773,6 +1059,86 @@
           "settings": {
             "layout": "cards"
           }
+        },
+        {
+          "id": "b15db63d-a6bd-4ff5-9787-114a9994a10a",
+          "type": "gallery",
+          "content": {
+            "intro": "",
+            "title": "Screens from the work.",
+            "images": [
+              {
+                "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
+                "href": "/work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
+                "caption": "Nova Prism: the trading screen, on a seeded sample account."
+              },
+              {
+                "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
+                "href": "/work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
+                "caption": "Nova Prism: the landing site, with simulated prices."
+              },
+              {
+                "alt": "The portfolio: equity, floating P/L, margin level and the P/L of two open positions.",
+                "href": "/work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
+                "caption": "Nova Prism: equity, P/L and margin level move with every tick."
+              },
+              {
+                "alt": "The CMS editor open on this case study. Above the form, \"Validation failed\" names one field, translations.en.decisions.3.body, as too short.",
+                "href": "/work/norav",
+                "image": "/assets/case-studies/norav/validation-v1.webp",
+                "caption": "norav.dev: the CMS refusing to save a decision with no reasoning."
+              }
+            ]
+          },
+          "anchorId": "screens",
+          "settings": {
+            "layout": "strip"
+          }
+        },
+        {
+          "id": "63c6ab75-159f-4ff1-8bef-15263cf02b40",
+          "type": "metrics",
+          "content": {
+            "intro": "",
+            "items": [
+              {
+                "label": "Postgres tables with row-level security",
+                "value": "40+",
+                "source": "Proof App"
+              },
+              {
+                "label": "Edge Functions, with 3 pgmq job queues",
+                "value": "16",
+                "source": "Proof App"
+              },
+              {
+                "label": "REST operations in the contract, each called in a test",
+                "value": "70",
+                "source": "Nova Prism"
+              },
+              {
+                "label": "typed Socket.IO events",
+                "value": "25",
+                "source": "Nova Prism"
+              },
+              {
+                "label": "SQL migrations, append-only",
+                "value": "35+",
+                "source": "norav.dev"
+              },
+              {
+                "label": "automated tests: site, CMS and schema",
+                "value": "590+",
+                "source": "norav.dev"
+              }
+            ],
+            "title": "The work in numbers."
+          },
+          "anchorId": "in-numbers",
+          "settings": {}
         },
         {
           "id": "cc67df01-d817-4a77-acc6-a40cf18bab09",
@@ -801,6 +1167,75 @@
           "anchorId": "demos",
           "settings": {
             "layout": "tiles"
+          }
+        },
+        {
+          "id": "d55d424b-b1e9-4934-8816-a73c56f9ffb9",
+          "type": "tool_stack",
+          "content": {
+            "intro": "",
+            "title": "What the case studies are built with.",
+            "tools": [
+              {
+                "mark": "Pg",
+                "name": "PostgreSQL",
+                "note": "Proof App's 40+ tables, and the CMS with no ORM"
+              },
+              {
+                "mark": "Sb",
+                "name": "Supabase",
+                "note": "Edge Functions, row-level security and pgmq in Proof App"
+              },
+              {
+                "mark": "Gm",
+                "name": "Gemini 2.5 Flash",
+                "note": "One pass judges reps, form and liveness"
+              },
+              {
+                "mark": "Fy",
+                "name": "Fastify",
+                "note": "Nova Prism's API, validated against OpenAPI"
+              },
+              {
+                "mark": "Io",
+                "name": "Socket.IO",
+                "note": "25 typed events in Nova Prism"
+              },
+              {
+                "mark": "Dz",
+                "name": "Drizzle",
+                "note": "Nova Prism's data, on SQLite"
+              },
+              {
+                "mark": "Nx",
+                "name": "Next.js",
+                "note": "The CMS behind this site"
+              },
+              {
+                "mark": "Vi",
+                "name": "Vite",
+                "note": "This site, prerendered at build time"
+              }
+            ]
+          },
+          "anchorId": "built-with",
+          "settings": {}
+        },
+        {
+          "id": "6149bdd4-3333-4776-a5c1-c571af9ffff1",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "work-cta",
+          "settings": {
+            "tone": "coral",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
           }
         }
       ]
@@ -908,6 +1343,106 @@
           },
           "anchorId": null,
           "settings": {}
+        },
+        {
+          "id": "bb5acfa2-9258-494f-b585-f34626905428",
+          "type": "process",
+          "content": {
+            "intro": "",
+            "steps": [
+              {
+                "body": "A copy of the production database, taken before anything changes.",
+                "title": "Backup"
+              },
+              {
+                "body": "The migrations run first on a copy restored from that backup.",
+                "title": "Rehearsal"
+              },
+              {
+                "body": "The release lists every change it would publish, and changes nothing.",
+                "title": "Dry run"
+              },
+              {
+                "body": "The migrations and the publish, on production.",
+                "title": "Release"
+              },
+              {
+                "body": "The health endpoint and the live pages confirm the new version.",
+                "title": "Check"
+              }
+            ],
+            "title": "Every release, the same five steps."
+          },
+          "anchorId": "release",
+          "settings": {}
+        },
+        {
+          "id": "0011bb3c-3342-4512-bc77-e6a805707573",
+          "type": "compare_table",
+          "content": {
+            "no": "No",
+            "yes": "Yes",
+            "rows": [
+              {
+                "a": true,
+                "b": false,
+                "label": "Vite and React 19"
+              },
+              {
+                "a": false,
+                "b": true,
+                "label": "Next.js App Router"
+              },
+              {
+                "a": true,
+                "b": false,
+                "label": "Every route prerendered to HTML"
+              },
+              {
+                "a": false,
+                "b": true,
+                "label": "Reads PostgreSQL"
+              },
+              {
+                "a": false,
+                "b": true,
+                "label": "Checks every write against the block registry"
+              },
+              {
+                "a": true,
+                "b": true,
+                "label": "Uses the shared block schemas"
+              },
+              {
+                "a": true,
+                "b": true,
+                "label": "Deployed on Vercel"
+              }
+            ],
+            "intro": "",
+            "title": "Two deployables, one schema package.",
+            "columnA": "Site",
+            "columnB": "CMS"
+          },
+          "anchorId": "site-and-cms",
+          "settings": {}
+        },
+        {
+          "id": "b8111d93-3a51-461a-9551-48d6548d8d14",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "norav-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
         }
       ]
     },
@@ -1034,6 +1569,23 @@
           },
           "anchorId": null,
           "settings": {}
+        },
+        {
+          "id": "2d066e18-3f9b-4292-9664-027c82e1f620",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "nova-prism-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
         }
       ]
     },
@@ -1130,6 +1682,55 @@
           },
           "anchorId": null,
           "settings": {}
+        },
+        {
+          "id": "f437b0c1-f9ef-433c-9e5b-508686258291",
+          "type": "process",
+          "content": {
+            "intro": "",
+            "steps": [
+              {
+                "body": "A random gesture at the start shows the clip is live, not a replay.",
+                "title": "Film the set"
+              },
+              {
+                "body": "FFmpeg.wasm turns the clip into 480p at one frame a second, aiming under 1 MB.",
+                "title": "Compress on the phone"
+              },
+              {
+                "body": "The phone inserts a pending row, and a trigger puts a job on a pgmq queue.",
+                "title": "Queue the job"
+              },
+              {
+                "body": "A worker calls Gemini 2.5 Flash, which counts only the reps with acceptable form.",
+                "title": "Judge with Gemini"
+              },
+              {
+                "body": "Over Realtime, with polling if that drops. Points are computed in the worker, never on the phone.",
+                "title": "Return the verdict"
+              }
+            ],
+            "title": "How a set gets judged."
+          },
+          "anchorId": "judging",
+          "settings": {}
+        },
+        {
+          "id": "5f1c909d-fa63-4eac-9e9e-d93d365afb30",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "proof-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
         }
       ]
     },
@@ -1175,8 +1776,8 @@
     }
   ],
   "locale": "en",
-  "version": 46,
-  "checksum": "bb7ba5a85648315a71478775b004bee947cc2458d9f9b22db2b061f4885f197e",
+  "version": 47,
+  "checksum": "317a013f246955b7a60aa71f07601dcb61585aca0c60e77e94614b60094baf5f",
   "settings": {
     "site": {},
     "theme": {
@@ -1913,5 +2514,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-13T20:28:08.986Z"
+  "publishedAt": "2026-12-14T02:44:45.375Z"
 }

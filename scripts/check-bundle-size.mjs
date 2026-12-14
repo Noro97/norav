@@ -49,6 +49,10 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * English. The limit rose to 76 and 25, the same headroom as before. Past it, a post's
  * body should load with its page rather than with every page.
  *
+ * Raised to 92 KB raw and 28.5 KB gzip on 2026-12-14 (S33): the owner asked for fuller
+ * pages, and version 47 adds 17 sections in both languages. Russian is 86.1 KB raw and
+ * 26.0 KB gzip, English 67.0 and 21.5; the limit keeps about the same headroom again.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -60,7 +64,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
 export const LIMITS = {
   js: { raw: 322_500, gzip: 104_600 },
   css: { raw: 127_000, gzip: 17_500 },
-  content: { raw: 76_000, gzip: 25_000 },
+  content: { raw: 92_000, gzip: 28_500 },
 }
 
 const KINDS = ['js', 'css', 'content']
