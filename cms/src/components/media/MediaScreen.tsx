@@ -5,10 +5,10 @@ import type { MediaSection } from '@/lib/admin-route'
 import type { MediaKindFilter, MediaSort } from '@/lib/media-query'
 import { useAdmin } from '../shell/admin-context'
 import { ScreenBar, ScreenHead } from '../ui/screen'
+import { useConfirm } from '../ui/confirm'
 import { Notice } from '../ui/feedback'
 import { CloseIcon, SearchIcon, TrashIcon, UploadIcon } from '../ui/icons'
 import { BulkTagDialog } from './BulkTagDialog'
-import { useMediaConfirm } from './media-confirm'
 import { DownloadIcon, RestoreIcon, SelectIcon, TagIcon } from './media-icons'
 import { MediaDetails } from './MediaDetails'
 import { MediaGrid } from './MediaGrid'
@@ -84,6 +84,7 @@ export function MediaScreen() {
     dir: sort.dir,
   })
   const { items, counts, storage } = list
+  // The file in the drawer, kept as last known while the list reloads around it.
   const [openId, setOpenId] = useState<string | null>(routed.id ?? null)
   const [openItem, setOpenItem] = useState<MediaItem | null>(null)
   const [selecting, setSelecting] = useState(false)
@@ -94,7 +95,7 @@ export function MediaScreen() {
   const [over, setOver] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const { confirm, dialog } = useMediaConfirm()
+  const confirm = useConfirm()
 
   const afterChange = useCallback(
     async (message?: string, undo?: string[]) => {
@@ -123,26 +124,53 @@ export function MediaScreen() {
     setLastTicked(null)
   }, [tab, q, kind, tag, order])
 
-  const listed = items?.find((item) => item.id === openId) ?? null
+  // A reload keeps only the ticks on files still listed, so counts and actions match what's shown.
   useEffect(() => {
-    if (!openId || listed) {
-      setOpenItem(null)
+    if (!items) return
+    const shown = new Set(items.map((item) => item.id))
+    setSelection((current) => {
+      const kept = [...current].filter((id) => shown.has(id))
+      return kept.length === current.size ? current : new Set(kept)
+    })
+  }, [items])
+
+  // A tag taken off every file leaves the filter naming nothing: show everything again.
+  useEffect(() => {
+    if (tag && counts && !list.tags.some((option) => option.tag === tag)) setTag('')
+  }, [tag, counts, list.tags])
+
+  const listed = items?.find((item) => item.id === openId)
+  useEffect(() => {
+    if (!openId) return
+    if (listed) {
+      setOpenItem((current) => (current?.id === listed.id ? current : listed))
       return
     }
+    if (!items) return
     let live = true
     void fetchMediaItem(openId).then((item) => {
       if (!live) return
-      if (item) setOpenItem(item)
-      else setFeedback({ kind: 'err', message: 'That file is no longer in the library.' })
+      if (item) {
+        setOpenItem((current) => (current?.id === item.id ? current : item))
+        return
+      }
+      setOpenId(null)
+      setFeedback({ kind: 'err', message: 'That file is no longer in the library.' })
     })
     return () => {
       live = false
     }
-  }, [openId, listed])
-  const open = listed ?? openItem
+  }, [openId, listed, items])
+  const open = openItem?.id === openId ? openItem : null
+
+  function openFile(item: MediaItem) {
+    setOpenItem(item)
+    setOpenId(item.id)
+  }
 
   function closeDrawer() {
     setOpenId(null)
+    setOpenItem(null)
     if (routed.id) go({ kind: 'media', ...(tab === 'library' ? {} : { section: tab }) })
   }
 
@@ -259,7 +287,7 @@ export function MediaScreen() {
   }
 
   async function applyTags(add: string[], remove: string[]): Promise<string | null> {
-    const result = await bulkAction({ action: 'tag', ids: [...selection], add, remove })
+    const result = await bulkAction({ action: 'tag', ids: ticked.map((item) => item.id), add, remove })
     if (!result.ok) return result.message
     setTagging(false)
     const skipped = result.data.skipped
@@ -332,9 +360,9 @@ export function MediaScreen() {
           }
         />
 
-        <div className="segmented media-tabs" role="tablist" aria-label="Part of the library">
+        <div className="segmented media-tabs" role="group" aria-label="Part of the library">
           {TABS.map(({ key, label }) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => toTab(key)}>
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => toTab(key)}>
               {label}
               <span className="segmented-count">{counts ? counts[key] : ''}</span>
             </button>
@@ -462,7 +490,7 @@ export function MediaScreen() {
             <MediaGrid
               items={items}
               selectedId={openId}
-              onPick={(item) => setOpenId(item.id)}
+              onPick={openFile}
               selection={selecting ? selection : undefined}
               onToggle={selecting ? onToggle : undefined}
             />
@@ -483,43 +511,43 @@ export function MediaScreen() {
       {selecting && (
         <div className="bulk-bar" role="region" aria-label="Ticked files">
           <strong className="text-tertiary-fg" aria-live="polite">
-            {selection.size} ticked
+            {ticked.length} ticked
           </strong>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => setSelection(selection.size === shownCount ? new Set() : new Set((items ?? []).map((item) => item.id)))}
+            onClick={() => setSelection(ticked.length === shownCount ? new Set() : new Set((items ?? []).map((item) => item.id)))}
           >
-            {selection.size === shownCount && shownCount > 0 ? 'Untick all' : `Tick all ${shownCount}`}
+            {ticked.length === shownCount && shownCount > 0 ? 'Untick all' : `Tick all ${shownCount}`}
           </button>
           <span className="spacer" />
           {tab === 'trash' ? (
             <>
-              <button type="button" className="btn btn-outline btn-sm" disabled={busy || selection.size === 0} onClick={() => void restoreIds([...selection])}>
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy || ticked.length === 0} onClick={() => void restoreIds(ticked.map((item) => item.id))}>
                 <RestoreIcon />
                 Restore
               </button>
-              <button type="button" className="btn btn-danger btn-sm" disabled={busy || selection.size === 0} onClick={() => void deleteForever([...selection])}>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy || ticked.length === 0} onClick={() => void deleteForever(ticked.map((item) => item.id))}>
                 <TrashIcon />
                 <span className="hide-narrow">Delete for good</span>
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="btn btn-outline btn-sm" disabled={busy || selection.size === 0} onClick={() => setTagging(true)}>
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy || ticked.length === 0} onClick={() => setTagging(true)}>
                 <TagIcon />
                 <span className="hide-narrow">Tag</span>
               </button>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                disabled={busy || selection.size === 0}
-                onClick={() => void downloadFiles([...selection])}
+                disabled={busy || ticked.length === 0}
+                onClick={() => void downloadFiles(ticked.map((item) => item.id))}
               >
                 <DownloadIcon />
                 <span className="hide-narrow">Download</span>
               </button>
-              <button type="button" className="btn btn-danger btn-sm" disabled={busy || selection.size === 0} onClick={() => void trashIds([...selection])}>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy || ticked.length === 0} onClick={() => void trashIds(ticked.map((item) => item.id))}>
                 <TrashIcon />
                 <span className="hide-narrow">Trash</span>
               </button>
@@ -538,7 +566,6 @@ export function MediaScreen() {
           storage={storage}
           tags={list.tags.map((option) => option.tag)}
           trashDays={list.trashDays}
-          confirm={confirm}
           onClose={closeDrawer}
           onSaved={(item) => {
             list.replaceItem(item)
@@ -560,7 +587,6 @@ export function MediaScreen() {
           onClose={() => setTagging(false)}
         />
       )}
-      {dialog}
     </>
   )
 }

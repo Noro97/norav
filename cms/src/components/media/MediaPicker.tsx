@@ -41,25 +41,9 @@ export function MediaPicker({
   }, [search])
 
   const items = list.items
+  // The file input sits outside the dialog, so the dialog's focus starts on a control a person can use.
   return (
-    <Dialog
-      title={title ?? (accept === 'video' ? 'Choose a video' : 'Choose a file')}
-      subtitle="From the media library. Uploading here adds to it."
-      wide
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="btn btn-outline" disabled={queue.busy} onClick={() => inputRef.current?.click()}>
-            <UploadIcon />
-            {queue.busy ? 'Uploading…' : 'Upload'}
-          </button>
-          <span className="spacer" />
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
-        </>
-      }
-    >
+    <>
       <input
         ref={inputRef}
         type="file"
@@ -71,61 +55,79 @@ export function MediaPicker({
           event.target.value = ''
         }}
       />
-
-      <div className="grid gap-4">
-        {list.error && <Notice kind="err">{list.error}</Notice>}
-        <div className="flex flex-wrap items-center gap-3">
-          {!accept && (
-            <div className="segmented" role="tablist" aria-label="Show">
-              {(['image', 'document'] as const).map((option) => (
-                <button key={option} type="button" role="tab" aria-selected={kind === option} onClick={() => setKind(option)}>
-                  {option === 'image' ? 'Images' : 'Documents'}
-                  <span className="segmented-count">{list.counts?.[option] ?? ''}</span>
-                </button>
+      <Dialog
+        title={title ?? (accept === 'video' ? 'Choose a video' : 'Choose a file')}
+        subtitle="From the media library. Uploading here adds to it."
+        wide
+        onClose={onClose}
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" disabled={queue.busy} onClick={() => inputRef.current?.click()}>
+              <UploadIcon />
+              {queue.busy ? 'Uploading…' : 'Upload'}
+            </button>
+            <span className="spacer" />
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
+              Cancel
+            </button>
+          </>
+        }
+      >
+        <div className="grid gap-4">
+          {list.error && <Notice kind="err">{list.error}</Notice>}
+          <div className="flex flex-wrap items-center gap-3">
+            {!accept && (
+              <div className="segmented" role="group" aria-label="Show">
+                {(['image', 'document'] as const).map((option) => (
+                  <button key={option} type="button" aria-pressed={kind === option} onClick={() => setKind(option)}>
+                    {option === 'image' ? 'Images' : 'Documents'}
+                    <span className="segmented-count">{list.counts?.[option] ?? ''}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <label className="relative ml-auto block w-full sm:w-64">
+              <span className="sr-only">Search names, alt text, captions and tags</span>
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary-muted" />
+              <input
+                className="input pl-9"
+                type="search"
+                placeholder="Search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+          </div>
+          <UploadQueue jobs={queue.jobs} onRetry={queue.retry} onDismiss={queue.dismiss} onClear={queue.clearFinished} />
+          {!items ? (
+            <div className="media-grid" aria-busy="true">
+              {Array.from({ length: 6 }, (_, index) => (
+                <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
               ))}
             </div>
+          ) : items.length === 0 ? (
+            <div className="empty">
+              <h2>{q ? 'Nothing matches' : kind === 'video' ? 'No videos yet' : kind === 'image' ? 'No images yet' : 'No documents yet'}</h2>
+              <p>
+                {q
+                  ? 'Try another word, or clear the search.'
+                  : kind === 'video'
+                    ? 'Upload an mp4 or webm, up to 50 MB.'
+                    : 'Upload one, up to 12 MB.'}
+              </p>
+            </div>
+          ) : (
+            <>
+              <MediaGrid items={items} onPick={onSelect} showUse={false} />
+              {list.hasMore && (
+                <button type="button" className="btn btn-outline justify-self-center" disabled={list.loading} onClick={() => void list.loadMore()}>
+                  Show more · {list.total - items.length} left
+                </button>
+              )}
+            </>
           )}
-          <label className="relative ml-auto block w-full sm:w-64">
-            <span className="sr-only">Search names, alt text, captions and tags</span>
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary-muted" />
-            <input
-              className="input pl-9"
-              type="search"
-              placeholder="Search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
         </div>
-        <UploadQueue jobs={queue.jobs} onRetry={queue.retry} onDismiss={queue.dismiss} onClear={queue.clearFinished} />
-        {!items ? (
-          <div className="media-grid" aria-busy="true">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="empty">
-            <h2>{q ? 'Nothing matches' : kind === 'video' ? 'No videos yet' : kind === 'image' ? 'No images yet' : 'No documents yet'}</h2>
-            <p>
-              {q
-                ? 'Try another word, or clear the search.'
-                : kind === 'video'
-                  ? 'Upload an mp4 or webm, up to 50 MB.'
-                  : 'Upload one, up to 12 MB.'}
-            </p>
-          </div>
-        ) : (
-          <>
-            <MediaGrid items={items} onPick={onSelect} showUse={false} />
-            {list.hasMore && (
-              <button type="button" className="btn btn-outline justify-self-center" disabled={list.loading} onClick={() => void list.loadMore()}>
-                Show more · {list.total - items.length} left
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </Dialog>
+      </Dialog>
+    </>
   )
 }

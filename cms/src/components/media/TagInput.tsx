@@ -28,6 +28,7 @@ export function TagInput({
   const [problem, setProblem] = useState<string | null>(null)
   const listId = useId()
   const inputId = useId()
+  const hintId = useId()
 
   function add(raw: string) {
     const tags = raw.split(',').map(normalizeTag).filter(Boolean)
@@ -84,6 +85,8 @@ export function TagInput({
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => draft.trim() && add(draft)}
+          aria-describedby={hintId}
+          aria-invalid={problem ? true : undefined}
         />
         <datalist id={listId}>
           {offered.map((tag) => (
@@ -91,7 +94,15 @@ export function TagInput({
           ))}
         </datalist>
       </div>
-      {problem ? <p className="field-error m-0">{problem}</p> : <p className="field-help m-0">Enter or a comma adds a tag.</p>}
+      {problem ? (
+        <p id={hintId} className="field-error m-0" role="alert">
+          {problem}
+        </p>
+      ) : (
+        <p id={hintId} className="field-help m-0">
+          Enter or a comma adds a tag.
+        </p>
+      )}
     </div>
   )
 }

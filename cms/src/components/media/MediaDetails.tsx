@@ -6,12 +6,12 @@ import { dateTime, fileSize } from '@/lib/format'
 import { toMediaRef } from '@/lib/media-refs'
 import { uploadMedia } from '@/lib/upload-media'
 import { useAdmin } from '../shell/admin-context'
+import { useConfirm } from '../ui/confirm'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
 import { CopyIcon, ReplaceIcon, TrashIcon } from '../ui/icons'
-import { LocaleSwitch } from '../ui/screen'
+import { LocalePanel, LocaleSwitch } from '../ui/screen'
 import { FocalPoint, type Focal } from './FocalPoint'
-import type { Confirm } from './media-confirm'
 import { DownloadIcon, RestoreIcon } from './media-icons'
 import { MediaPicker } from './MediaPicker'
 import { MediaPreview } from './MediaGrid'
@@ -45,6 +45,7 @@ function draftOf(item: MediaItem): Draft {
 const same = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b)
 const places = (count: number) => `${count} ${count === 1 ? 'place' : 'places'}`
 const DAY = 24 * 60 * 60 * 1000
+const WORDS_PANEL_ID = 'media-words'
 
 /**
  * One file: what it shows and in which words, where it came from, what uses
@@ -56,7 +57,6 @@ export function MediaDetails({
   storage,
   tags: knownTags,
   trashDays,
-  confirm,
   onClose,
   onSaved,
   onChanged,
@@ -66,7 +66,6 @@ export function MediaDetails({
   storage: string
   tags: string[]
   trashDays: number
-  confirm: Confirm
   onClose: () => void
   /** The file as the server now has it. */
   onSaved: (item: MediaItem) => void
@@ -75,6 +74,7 @@ export function MediaDetails({
   onTrashed: (item: MediaItem) => void
 }) {
   const { locales, sourceLocale } = useAdmin()
+  const confirm = useConfirm()
   const [item, setItem] = useState(initial)
   const [draft, setDraft] = useState(() => draftOf(initial))
   const [locale, setLocale] = useState<Locale>(sourceLocale)
@@ -110,25 +110,33 @@ export function MediaDetails({
     onClose()
   }
 
-  async function reloadItem() {
+  /**
+   * Reads the file again. `keepWords` keeps what was typed and not yet saved,
+   * as after a replace, which changes the bytes and the focal point but none
+   * of the words.
+   */
+  async function reloadItem(keepWords = false) {
     const fresh = await fetchMediaItem(item.id)
     if (!fresh) {
       setError({ message: 'That file is no longer in the library.' })
       return
     }
+    const freshDraft = draftOf(fresh)
     setItem(fresh)
-    setDraft(draftOf(fresh))
+    setDraft((current) => (keepWords ? { ...current, focal: freshDraft.focal, posterId: freshDraft.posterId } : freshDraft))
     setError(null)
     onSaved(fresh)
   }
 
   async function save() {
+    if (busy || !dirty) return
     setBusy(true)
     setError(null)
+    const sent = draft
     const before = draftOf(item)
     const patch: Record<string, unknown> = { version: item.version }
-    for (const key of Object.keys(draft) as (keyof Draft)[]) {
-      if (JSON.stringify(draft[key]) !== JSON.stringify(before[key])) patch[key] = draft[key]
+    for (const key of Object.keys(sent) as (keyof Draft)[]) {
+      if (JSON.stringify(sent[key]) !== JSON.stringify(before[key])) patch[key] = sent[key]
     }
     const response = await fetch(`/api/admin/media/${item.id}`, {
       method: 'PATCH',
@@ -146,7 +154,8 @@ export function MediaDetails({
       return
     }
     setItem(body.data)
-    setDraft(draftOf(body.data))
+    // Words typed while the save was on its way stay, still to be saved.
+    setDraft((current) => (same(current, sent) ? draftOf(body.data) : current))
     onSaved(body.data)
   }
 
@@ -182,7 +191,7 @@ export function MediaDetails({
       setError({ message: result.message })
       return
     }
-    await reloadItem()
+    await reloadItem(true)
     const repointed = result.repointed ?? 0
     onChanged(
       used.length > 0
@@ -292,32 +301,20 @@ export function MediaDetails({
       <button type="button" className="icon-btn" aria-label="Download" title="Download" onClick={() => void downloadFiles([item.id])}>
         <DownloadIcon />
       </button>
-      <button type="button" className="btn btn-outline" disabled={busy} onClick={() => replaceRef.current?.click()}>
+      <button type="button" className="btn btn-outline" aria-disabled={busy} onClick={() => !busy && replaceRef.current?.click()}>
         <ReplaceIcon />
         {progress !== null ? `${progress}%` : 'Replace'}
       </button>
-      <button type="button" className="btn btn-primary" disabled={busy || !dirty} onClick={() => void save()}>
+      {/* aria-disabled, not disabled: a disabled button drops the focus it holds, out of the drawer. */}
+      <button type="button" className="btn btn-primary" aria-disabled={busy || !dirty} onClick={() => void save()}>
         {busy && progress === null && dirty ? 'Saving…' : dirty ? 'Save' : 'Saved'}
       </button>
     </>
   )
 
+  // The file input sits outside the drawer, so the drawer's focus starts on a control a person can use.
   return (
-    <Dialog
-      drawer
-      title={mediaName(item)}
-      subtitle={
-        inTrash
-          ? item.replaced_by
-            ? 'An earlier version, replaced. Restoring makes it a file of its own.'
-            : 'In the trash'
-          : used.length
-            ? `Used in ${places(used.length)}`
-            : 'Not used anywhere'
-      }
-      onClose={() => void close()}
-      footer={footer}
-    >
+    <>
       <input
         ref={replaceRef}
         type="file"
@@ -328,175 +325,193 @@ export function MediaDetails({
           event.target.value = ''
         }}
       />
-      <div className="grid gap-6">
-        {kind === 'image' && !inTrash ? (
-          <FocalPoint src={item.url} value={draft.focal} onChange={(focal) => set('focal', focal)} />
-        ) : (
-          <div className="overflow-hidden rounded-[var(--radius-lg)] border border-tertiary-line">
-            <MediaPreview item={{ ...item, poster_id: draft.posterId }} />
-          </div>
-        )}
-
-        {error && (
-          <Notice kind="err">
-            {error.message}
-            {error.stale && (
-              <>
-                {' '}
-                <button type="button" className="row-link" onClick={() => void reloadItem()}>
-                  Reload this file
-                </button>
-              </>
-            )}
-          </Notice>
-        )}
-
-        {kind === 'video' && !inTrash && (
-          <div className="field">
-            <span className="field-label">Poster</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className="btn btn-outline" onClick={() => setPickingPoster(true)}>
-                {draft.posterId ? 'Choose another' : 'Choose from the library'}
-              </button>
-              {draft.posterId && (
-                <button type="button" className="btn btn-ghost" onClick={() => set('posterId', null)}>
-                  Remove
-                </button>
-              )}
-            </div>
-            <p className="field-help">
-              Shown until the video plays. Content that names this video and leaves its picture or poster empty gets it
-              when published.
-            </p>
-          </div>
-        )}
-
-        <fieldset className="media-fieldset grid gap-4" disabled={inTrash || busy}>
-          <label className="field">
-            <span className="field-label">Name</span>
-            <input className="input" value={draft.name} maxLength={200} onChange={(event) => set('name', event.target.value)} />
-            <span className="field-help">What the library calls it. Visitors never see it.</span>
-          </label>
-
-          <div className="grid gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="label-mono">In each language</span>
-              <LocaleSwitch locales={locales} locale={locale} onChange={setLocale} />
-            </div>
-            {kind !== 'document' && (
-              <label className="field">
-                <span className="field-label">
-                  Alt text <span className="faint mono">{locale.toUpperCase()}</span>
-                </span>
-                <textarea
-                  className="input"
-                  rows={2}
-                  maxLength={300}
-                  value={draft.alt[locale] ?? ''}
-                  onChange={(event) => setLocaleText('alt', event.target.value)}
-                />
-                <span className="field-help">
-                  What it shows, for someone who can’t see it. Posts use it when you insert the picture, and the publish
-                  dialog asks about any picture placed without it.
-                  {kind === 'image' && missingAlt.length > 0 && (
-                    <> Still missing in {missingAlt.map((code) => code.toUpperCase()).join(' and ')}.</>
-                  )}
-                </span>
-              </label>
-            )}
-            <label className="field">
-              <span className="field-label">
-                Caption <span className="faint mono">{locale.toUpperCase()}</span>
-              </span>
-              <textarea
-                className="input"
-                rows={2}
-                maxLength={500}
-                value={draft.caption[locale] ?? ''}
-                onChange={(event) => setLocaleText('caption', event.target.value)}
-              />
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="field">
-              <span className="field-label">Source</span>
-              <input
-                className="input"
-                value={draft.source}
-                maxLength={500}
-                placeholder="Screenshot of the demo, or a link"
-                onChange={(event) => set('source', event.target.value)}
-              />
-            </label>
-            <label className="field">
-              <span className="field-label">Licence</span>
-              <input
-                className="input"
-                value={draft.licence}
-                maxLength={200}
-                placeholder="Own work, CC0…"
-                onChange={(event) => set('licence', event.target.value)}
-              />
-            </label>
-          </div>
-          <p className="field-help -mt-2">A generated image or a 3D model records both (D12).</p>
-
-          <TagInput value={draft.tags} onChange={(tags) => set('tags', tags)} suggestions={knownTags} disabled={inTrash} />
-        </fieldset>
-
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-body-small">
-          {facts.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="muted">{label}</dt>
-              <dd className="mono m-0 text-tertiary-fg">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {!inTrash && (
-          <div className="field">
-            <span className="field-label">Reference</span>
-            <div className="flex gap-2">
-              <input className="input input-mono" readOnly value={toMediaRef(item.id)} aria-label="Reference" />
-              <button type="button" className="btn btn-outline" onClick={() => void copy()}>
-                <CopyIcon />
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <p className="field-help">
-              What content stores. Publishing turns it into the file’s address, so a replaced file is followed everywhere.
-            </p>
-          </div>
-        )}
-
-        <div className="grid gap-2">
-          <span className="field-label">Used by</span>
-          {used.length === 0 ? (
-            <p className="field-help">Nothing points at this file. Moving it to the trash changes nothing on the site.</p>
+      <Dialog
+        drawer
+        title={mediaName(item)}
+        subtitle={
+          inTrash
+            ? item.replaced_by
+              ? 'An earlier version, replaced. Restoring makes it a file of its own.'
+              : 'In the trash'
+            : used.length
+              ? `Used in ${places(used.length)}`
+              : 'Not used anywhere'
+        }
+        onClose={() => void close()}
+        footer={footer}
+      >
+        <div className="grid gap-6">
+          {kind === 'image' && !inTrash ? (
+            <FocalPoint src={item.url} value={draft.focal} onChange={(focal) => set('focal', focal)} />
           ) : (
-            <ul className="m-0 grid list-none gap-1.5 p-0">
-              {used.map((place) => (
-                <li key={place} className="mono text-caption text-tertiary-fg">
-                  {place}
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-tertiary-line">
+              <MediaPreview item={{ ...item, poster_id: draft.posterId }} />
+            </div>
           )}
-        </div>
-      </div>
 
-      {pickingPoster && (
-        <MediaPicker
-          accept="image"
-          title="Choose a poster"
-          onClose={() => setPickingPoster(false)}
-          onSelect={(poster) => {
-            set('posterId', poster.id)
-            setPickingPoster(false)
-          }}
-        />
-      )}
-    </Dialog>
+          {error && (
+            <Notice kind="err">
+              {error.message}
+              {error.stale && (
+                <>
+                  {' '}
+                  <button type="button" className="row-link" onClick={() => void reloadItem()}>
+                    Reload this file
+                  </button>
+                </>
+              )}
+            </Notice>
+          )}
+
+          {kind === 'video' && !inTrash && (
+            <div className="field">
+              <span className="field-label">Poster</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className="btn btn-outline" onClick={() => setPickingPoster(true)}>
+                  {draft.posterId ? 'Choose another' : 'Choose from the library'}
+                </button>
+                {draft.posterId && (
+                  <button type="button" className="btn btn-ghost" onClick={() => set('posterId', null)}>
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="field-help">
+                Shown until the video plays. Content that names this video and leaves its picture or poster empty gets it
+                when published.
+              </p>
+            </div>
+          )}
+
+          <fieldset className="media-fieldset grid gap-4" disabled={inTrash}>
+            <label className="field">
+              <span className="field-label">Name</span>
+              <input className="input" value={draft.name} maxLength={200} onChange={(event) => set('name', event.target.value)} />
+              <span className="field-help">What the library calls it. Visitors never see it.</span>
+            </label>
+
+            <div className="grid gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="label-mono">In each language</span>
+                <LocaleSwitch locales={locales} locale={locale} panelId={WORDS_PANEL_ID} onChange={setLocale} />
+              </div>
+              <LocalePanel id={WORDS_PANEL_ID} locale={locale} className="grid gap-3">
+                {kind !== 'document' && (
+                  <label className="field">
+                    <span className="field-label">
+                      Alt text <span className="faint mono">{locale.toUpperCase()}</span>
+                    </span>
+                    <textarea
+                      className="input"
+                      rows={2}
+                      maxLength={300}
+                      value={draft.alt[locale] ?? ''}
+                      onChange={(event) => setLocaleText('alt', event.target.value)}
+                    />
+                    <span className="field-help">
+                      What it shows, for someone who can’t see it. Posts use it when you insert the picture, and the publish
+                      dialog asks about any picture placed without it.
+                      {kind === 'image' && missingAlt.length > 0 && (
+                        <> Still missing in {missingAlt.map((code) => code.toUpperCase()).join(' and ')}.</>
+                      )}
+                    </span>
+                  </label>
+                )}
+                <label className="field">
+                  <span className="field-label">
+                    Caption <span className="faint mono">{locale.toUpperCase()}</span>
+                  </span>
+                  <textarea
+                    className="input"
+                    rows={2}
+                    maxLength={500}
+                    value={draft.caption[locale] ?? ''}
+                    onChange={(event) => setLocaleText('caption', event.target.value)}
+                  />
+                </label>
+              </LocalePanel>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="field">
+                <span className="field-label">Source</span>
+                <input
+                  className="input"
+                  value={draft.source}
+                  maxLength={500}
+                  placeholder="Screenshot of the demo, or a link"
+                  onChange={(event) => set('source', event.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Licence</span>
+                <input
+                  className="input"
+                  value={draft.licence}
+                  maxLength={200}
+                  placeholder="Own work, CC0…"
+                  onChange={(event) => set('licence', event.target.value)}
+                />
+              </label>
+            </div>
+            <p className="field-help -mt-2">A generated image or a 3D model records both (D12).</p>
+
+            <TagInput value={draft.tags} onChange={(tags) => set('tags', tags)} suggestions={knownTags} disabled={inTrash} />
+          </fieldset>
+
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-body-small">
+            {facts.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="muted">{label}</dt>
+                <dd className="mono m-0 text-tertiary-fg">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {!inTrash && (
+            <div className="field">
+              <span className="field-label">Reference</span>
+              <div className="flex gap-2">
+                <input className="input input-mono" readOnly value={toMediaRef(item.id)} aria-label="Reference" />
+                <button type="button" className="btn btn-outline" onClick={() => void copy()}>
+                  <CopyIcon />
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <p className="field-help">
+                What content stores. Publishing turns it into the file’s address, so a replaced file is followed everywhere.
+              </p>
+            </div>
+          )}
+
+          <div className="grid gap-2">
+            <span className="field-label">Used by</span>
+            {used.length === 0 ? (
+              <p className="field-help">Nothing points at this file. Moving it to the trash changes nothing on the site.</p>
+            ) : (
+              <ul className="m-0 grid list-none gap-1.5 p-0">
+                {used.map((place) => (
+                  <li key={place} className="mono text-caption text-tertiary-fg">
+                    {place}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {pickingPoster && (
+          <MediaPicker
+            accept="image"
+            title="Choose a poster"
+            onClose={() => setPickingPoster(false)}
+            onSelect={(poster) => {
+              set('posterId', poster.id)
+              setPickingPoster(false)
+            }}
+          />
+        )}
+      </Dialog>
+    </>
   )
 }

@@ -24,7 +24,7 @@ export interface MediaItem {
   replaced_by?: string | null
   created_at?: string
   deleted_at?: string | null
-  /** The row's last change, exact: a save names it so a stale one is refused. */
+  /** A fingerprint of the description: a save names it, so a stale one is refused. */
   version?: string
   /** Blocks, entries, share images, settings and posts whose content names this file. */
   usedBy?: string[]
@@ -42,8 +42,22 @@ export function mediaName(item: MediaItem): string {
   if (item.name?.trim()) return item.name.trim()
   const alt = Object.values(item.alt ?? {}).find((text) => typeof text === 'string' && text.trim())
   if (alt) return alt
-  const tail = decodeURIComponent(item.url.split('?')[0]?.split('/').pop() ?? '')
-  return tail || 'Untitled'
+  const raw = item.url.split('?')[0]?.split('/').pop() ?? ''
+  return safeDecode(raw) || 'Untitled'
+}
+
+function safeDecode(text: string): string {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
+/** Joins pages of a list, keeping the first copy of a file that moved between pages while they loaded. */
+function uniqueById(items: MediaItem[]): MediaItem[] {
+  const seen = new Set<string>()
+  return items.filter((item) => !seen.has(item.id) && Boolean(seen.add(item.id)))
 }
 
 /** The crop's `object-position` for a file, or undefined for the centre. */
@@ -98,13 +112,14 @@ function searchOf(query: MediaQuery, page: number): string {
 /**
  * One view of the library, a page at a time from the server: search, kind,
  * tag and order are the server's to apply, so the list has no cap. A new
- * question starts again from the first page; an answer to an older one that
- * arrives late is dropped.
+ * question starts again from the first page. Each load, a reload of every
+ * page shown included, is one operation: a later one supersedes it whole, and
+ * its answer, arriving late, is dropped rather than mixed in.
  */
 export function useMediaList(query: MediaQuery): MediaList {
   const [items, setItems] = useState<MediaItem[] | null>(null)
   const [total, setTotal] = useState(0)
-  const [page, setPage] = useState(1)
+  const shownPages = useRef(1)
   const [counts, setCounts] = useState<MediaCounts | null>(null)
   const [tags, setTags] = useState<{ tag: string; count: number }[]>([])
   const [storage, setStorage] = useState('')
@@ -114,44 +129,49 @@ export function useMediaList(query: MediaQuery): MediaList {
   const asked = useRef(0)
   const key = searchOf(query, 1)
 
-  const fetchPage = useCallback(
-    async (wanted: number, append: boolean) => {
+  /** Pages `from` to `to`, read in order and shown together, after what is shown when `from` is past the first. */
+  const load = useCallback(
+    async (from: number, to: number) => {
       const ticket = ++asked.current
       setLoading(true)
-      const params = new URLSearchParams(key)
-      params.set('page', String(wanted))
-      const response = await fetch(`/api/admin/media?${params}`).catch(() => null)
-      if (ticket !== asked.current) return
-      setLoading(false)
-      if (!response?.ok) {
-        setError('The library did not load. Try again in a moment.')
-        setItems((current) => current ?? [])
-        return
+      const answers: { media: MediaItem[]; total: number; counts: MediaCounts; tags: MediaList['tags']; storage: string; trashDays: number }[] = []
+      for (let page = from; page <= to; page++) {
+        const params = new URLSearchParams(key)
+        params.set('page', String(page))
+        const response = await fetch(`/api/admin/media?${params}`).catch(() => null)
+        const body = response?.ok ? await response.json().catch(() => null) : null
+        if (ticket !== asked.current) return
+        if (!body?.data) {
+          setLoading(false)
+          setError('The library did not load. Try again in a moment.')
+          setItems((current) => current ?? [])
+          return
+        }
+        answers.push(body.data)
       }
-      const { data } = await response.json()
+      const last = answers[answers.length - 1]!
+      const fetched = answers.flatMap((answer) => answer.media)
+      setLoading(false)
       setError(null)
-      setItems((current) => (append && current ? [...current, ...data.media] : data.media))
-      setTotal(data.total)
-      setPage(wanted)
-      setCounts(data.counts)
-      setTags(data.tags)
-      setStorage(data.storage)
-      setTrashDays(data.trashDays)
+      setItems((current) => (from > 1 && current ? uniqueById([...current, ...fetched]) : uniqueById(fetched)))
+      shownPages.current = to
+      setTotal(last.total)
+      setCounts(last.counts)
+      setTags(last.tags)
+      setStorage(last.storage)
+      setTrashDays(last.trashDays)
     },
     [key],
   )
 
   useEffect(() => {
-    void fetchPage(1, false)
-  }, [fetchPage])
+    shownPages.current = 1
+    void load(1, 1)
+  }, [load])
 
-  const loadMore = useCallback(() => fetchPage(page + 1, true), [fetchPage, page])
+  const loadMore = useCallback(() => load(shownPages.current + 1, shownPages.current + 1), [load])
   /** Reads every page shown so far again, so a change keeps the reader where they were. */
-  const reload = useCallback(async () => {
-    const shown = page
-    await fetchPage(1, false)
-    for (let next = 2; next <= shown; next++) await fetchPage(next, true)
-  }, [fetchPage, page])
+  const reload = useCallback(() => load(1, shownPages.current), [load])
   const replaceItem = useCallback(
     (item: MediaItem) => setItems((current) => current?.map((candidate) => (candidate.id === item.id ? item : candidate)) ?? null),
     [],
@@ -175,9 +195,10 @@ export function useMediaList(query: MediaQuery): MediaList {
 
 /** Reads one file, for a drawer opened from a link to a file not on the page shown. */
 export async function fetchMediaItem(id: string): Promise<MediaItem | null> {
-  const response = await fetch(`/api/admin/media/${id}`).catch(() => null)
+  const response = await fetch(`/api/admin/media/${encodeURIComponent(id)}`).catch(() => null)
   if (!response?.ok) return null
-  return (await response.json()).data
+  const body = await response.json().catch(() => null)
+  return body?.data ?? null
 }
 
 export type UploadStatus = 'queued' | 'uploading' | 'done' | 'failed'
@@ -205,9 +226,13 @@ export function useUploadQueue(storage: string, onDone: (job: UploadJob) => void
   const running = useRef(false)
   const jobsRef = useRef<UploadJob[]>([])
   const onDoneRef = useRef(onDone)
+  // Read when each file starts, not when the queue does: files dropped before
+  // the library first answers still go to the right store.
+  const storageRef = useRef(storage)
   useEffect(() => {
     onDoneRef.current = onDone
-  }, [onDone])
+    storageRef.current = storage
+  }, [onDone, storage])
 
   const update = useCallback((key: string, patch: Partial<UploadJob>) => {
     jobsRef.current = jobsRef.current.map((job) => (job.key === key ? { ...job, ...patch } : job))
@@ -222,7 +247,7 @@ export function useUploadQueue(storage: string, onDone: (job: UploadJob) => void
       if (!next) break
       update(next.key, { status: 'uploading', percent: 0, error: undefined })
       const result = await uploadMedia(next.file, {
-        storage,
+        storage: storageRef.current,
         replaces: next.replaces,
         onProgress: (percent) => update(next.key, { percent }),
       })
@@ -234,7 +259,7 @@ export function useUploadQueue(storage: string, onDone: (job: UploadJob) => void
       }
     }
     running.current = false
-  }, [storage, update])
+  }, [update])
 
   const add = useCallback(
     (files: FileList | File[] | null, replaces?: string) => {

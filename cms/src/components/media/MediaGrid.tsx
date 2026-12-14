@@ -1,7 +1,7 @@
 'use client'
 
 import { fileSize } from '@/lib/format'
-import { CheckIcon } from '../ui/icons'
+import { CheckIcon } from './media-icons'
 import { focusOf, mediaKind, mediaName, type MediaItem } from './use-media'
 
 /**
@@ -64,8 +64,8 @@ export function MediaGrid({
             <button
               type="button"
               className="media-tile"
-              aria-pressed={selecting ? ticked : selectedId === item.id}
-              aria-label={selecting ? `${ticked ? 'Untick' : 'Tick'} ${mediaName(item)}` : undefined}
+              aria-pressed={selecting ? ticked : undefined}
+              aria-current={!selecting && selectedId === item.id ? 'true' : undefined}
               onClick={(event) => (selecting ? onToggle!(item, event.shiftKey) : onPick(item))}
             >
               <MediaPreview item={item} />
@@ -94,7 +94,7 @@ export function MediaGrid({
               </span>
               {selecting && (
                 <span className="media-check" data-ticked={ticked || undefined} aria-hidden="true">
-                  {ticked && <CheckIcon size={14} />}
+                  {ticked && <CheckIcon />}
                 </span>
               )}
             </button>

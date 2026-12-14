@@ -51,3 +51,9 @@ export const SelectIcon = () => (
     <path d="m8.5 12 2.5 2.5 4.5-5" />
   </Icon>
 )
+
+export const CheckIcon = () => (
+  <Icon>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+)

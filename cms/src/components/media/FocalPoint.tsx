@@ -8,7 +8,8 @@ export interface Focal {
 }
 
 const CENTRE: Focal = { x: 0.5, y: 0.5 }
-const clamp = (share: number) => Math.min(1, Math.max(0, share))
+/** Held inside the picture, to a tenth of a percent, so steps of 1% don't gather float noise. */
+const clamp = (share: number) => Math.round(Math.min(1, Math.max(0, share)) * 1000) / 1000
 const percent = (share: number) => `${Math.round(share * 100)}%`
 
 /** The frames the site crops pictures to, so the choice can be judged where it matters. */
@@ -65,7 +66,9 @@ export function FocalPoint({
       <div
         ref={frameRef}
         className="focal-frame"
-        role="group"
+        // An application region, so a screen reader passes the arrow keys through rather than reading on.
+        role="application"
+        aria-roledescription="focal point picker"
         tabIndex={disabled ? -1 : 0}
         aria-label={`Focal point, ${percent(point.x)} from the left and ${percent(point.y)} from the top. Click the picture, or use the arrow keys.`}
         aria-disabled={disabled || undefined}
@@ -87,7 +90,7 @@ export function FocalPoint({
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="mono faint text-caption">
+        <span className="mono faint text-caption" aria-live="polite">
           {value ? `Focus ${percent(point.x)} × ${percent(point.y)}` : 'No focal point: crops keep the centre'}
         </span>
         {value && !disabled && (
