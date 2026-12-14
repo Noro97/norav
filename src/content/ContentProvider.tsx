@@ -8,6 +8,7 @@ import { bakedSnapshots, findBlock, findBlockById } from './index'
 import { setCurrentSnapshots } from './current'
 import { applyTheme } from './theme'
 import type { PreviewNoticesProps } from './PreviewNotices'
+import type { PreviewEmbedProps } from './embed/PreviewEmbed'
 
 /**
  * Serves the published content to the tree, and quietly catches up with the CMS.
@@ -40,6 +41,9 @@ const PreviewNotices = lazy<ComponentType<PreviewNoticesProps>>(() =>
   import('./PreviewNotices').catch(() => ({ default: () => null })),
 )
 
+/** The preview framed beside the CMS's editor: only with a key, only in a frame. */
+const PreviewEmbed = lazy<ComponentType<PreviewEmbedProps>>(() => import('./embed/PreviewEmbed'))
+
 /**
  * Where the published content comes from.
  *
@@ -50,7 +54,7 @@ const PreviewNotices = lazy<ComponentType<PreviewNoticesProps>>(() =>
  */
 const DEV_CMS_URL = 'http://localhost:3300'
 
-function cmsOrigin(): string | undefined {
+export function cmsOrigin(): string | undefined {
  const configured = import.meta.env.VITE_CMS_URL
  const origin = configured ?? (import.meta.env.DEV ? DEV_CMS_URL : undefined)
  return origin?.replace(/\/$/, '')
@@ -81,7 +85,7 @@ export interface PreviewRefusal {
  fields: { page: string; block: string; locale: string; path: string; message: string }[]
 }
 
-async function fetchPreview(baseUrl: string, locale: Locale, token: string): Promise<Snapshot> {
+export async function fetchPreview(baseUrl: string, locale: Locale, token: string): Promise<Snapshot> {
  const response = await fetch(
     `${baseUrl}/api/public/preview?locale=${locale}&token=${encodeURIComponent(token)}`,
     { cache: 'no-store' },
@@ -163,6 +167,7 @@ export function ContentProvider({
  const [isRefreshing, setIsRefreshing] = useState(false)
  const [isPreview, setIsPreview] = useState(false)
  const [refusal, setRefusal] = useState<PreviewRefusal | null>(null)
+ const [embedded, setEmbedded] = useState(false)
 
   useEffect(() => {
  const configured = cmsOrigin()
@@ -176,6 +181,8 @@ export function ContentProvider({
  async function revalidate() {
  try {
  const token = previewToken()
+ // Framed, the embed reads the draft itself and asks the parent whether it is the CMS.
+ if (token && window.parent !== window) return setEmbedded(true)
  if (token) {
  // Straight to the draft: there is no manifest for unpublished content,
  // and nothing to compare a checksum against.
@@ -265,7 +272,12 @@ export function ContentProvider({
 
  return (
     <ContentContext.Provider value={value}>
-      {(isPreview || refusal) && (
+      {embedded && (
+        <Suspense fallback={null}>
+          <PreviewEmbed setSnapshots={setSnapshots} setPreview={setIsPreview} />
+        </Suspense>
+      )}
+      {(isPreview || refusal) && !embedded && (
         <Suspense fallback={null}>
           <PreviewNotices snapshot={value.snapshot} preview={isPreview} refusal={refusal} />
         </Suspense>

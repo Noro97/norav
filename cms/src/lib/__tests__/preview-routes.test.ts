@@ -30,7 +30,7 @@ const call = {
   draft: async (token: string) => draftFor(new Request(`https://cms.test/api/public/preview?locale=en&token=${encodeURIComponent(token)}`)),
 }
 
-const scopeOf = async (token: string) =>
+const scopeOf = async () =>
   (await sql<{ scope: string | null; minutes: number }>(
     `select scope, (extract(epoch from (expires_at - now())) / 60)::float8 as minutes from preview_tokens order by created_at desc limit 1`,
   ))[0]
@@ -53,7 +53,7 @@ describe('the panel’s key', () => {
     const minted = await call.mint({ panel: true, page: 'work/merch' })
     expect(minted.status).toBe(200)
     expect(minted.body.data).toMatchObject({ path: '/work/merch', token: expect.any(String), site: expect.stringMatching(/^https?:\/\//) })
-    const row = await scopeOf(minted.body.data.token)
+    const row = await scopeOf()
     expect(row?.scope).toBe('work/merch')
     expect(row?.minutes).toBeGreaterThan(9)
     expect(row?.minutes).toBeLessThanOrEqual(10)
@@ -62,19 +62,19 @@ describe('the panel’s key', () => {
   it('opens the home page for an address that is not a slug, and hands out no key in the Preview button’s answer', async () => {
     const panel = await call.mint({ panel: true, page: '../admin' })
     expect(panel.body.data.path).toBe('')
-    expect((await scopeOf(panel.body.data.token))?.scope).toBe('home')
+    expect((await scopeOf())?.scope).toBe('home')
 
     const button = await call.mint({ page: 'about' })
     expect(button.body.data.token).toBeUndefined()
     expect(button.body.data.url).toMatch(/\/about\/#preview=/)
-    expect((await scopeOf(''))?.scope).toBeNull()
+    expect((await scopeOf())?.scope).toBeNull()
   })
 
   it('opens the page that lists a collection, and the home page for one nothing lists', async () => {
     expect(typesReading('experience')).toContain('experience')
     expect(typesReading('navigation')).toEqual([])
-    const menu = await call.mint({ panel: true, collection: 'navigation' })
-    expect((await scopeOf(menu.body.data.token))?.scope).toBe('home')
+    await call.mint({ panel: true, collection: 'navigation' })
+    expect((await scopeOf())?.scope).toBe('home')
   })
 
   it('renews while the panel is open, for the person who opened it only, and is refused by the site once revoked', async () => {

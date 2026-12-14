@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     url: `${site}${path}/#preview=${token}`,
     expiresAt: expiresAt.toISOString(),
     // The panel frames the page in either language, and renews the key by itself.
-    ...(panel ? { token, site, path } : {}),
+    ...(panel ? { token, site, path, scope } : {}),
   })
 }
 

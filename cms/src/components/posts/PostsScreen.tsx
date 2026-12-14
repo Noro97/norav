@@ -15,6 +15,8 @@ import { useConfirm } from '../ui/confirm'
 import { UNDO_WINDOW, useToast } from '../ui/toast'
 import { RecoveryBanner } from '../ui/kept-drafts'
 import { useDocumentScreen } from '../ui/use-document-screen'
+import { PreviewToggle } from '../preview/PreviewSplit'
+import { ScreenPreview } from '../preview/ScreenPreview'
 import { Panel } from '../form/BlockForm'
 import { ConflictNotice, ConflictPanel, type ConflictLine } from '../form/ConflictPanel'
 import { MediaField } from '../form/MediaField'
@@ -270,137 +272,140 @@ export function PostsScreen() {
         )}
       </aside>
 
-      <div className="editor-pane min-w-0">
-        <ScreenBar
-          crumbs={['Posts', ...(draft ? [draft.title || 'Untitled'] : [])]}
-          lead={
-            <button type="button" className="icon-btn mobile-back" aria-label="Back to the posts" onClick={() => setPane('list')}>
-              <ChevronLeftIcon size={18} />
-            </button>
-          }
-        >
-          {post && draft && (
-            <>
-              <SaveState status={autosave.status} />
-              {draft.status !== 'published' && (
-                <button type="button" className="btn btn-outline" onClick={publishPost} disabled={disabled}>
-                  Publish post
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={saveAll}
-                disabled={disabled || autosave.status.saving || !dirty}
-                title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
-              >
-                Save
+      <ScreenPreview ask={{ page: post ? `writing/${post.slug}` : 'writing' }} saved={post}>
+        <div className="editor-pane min-w-0">
+          <ScreenBar
+            crumbs={['Posts', ...(draft ? [draft.title || 'Untitled'] : [])]}
+            lead={
+              <button type="button" className="icon-btn mobile-back" aria-label="Back to the posts" onClick={() => setPane('list')}>
+                <ChevronLeftIcon size={18} />
               </button>
-            </>
-          )}
-        </ScreenBar>
-
-        <div className="screen">
-          {loading && !draft ? (
-            <Skeleton lines={3} />
-          ) : (!post || !draft) && listFailed ? (
-            <>
-              <ScreenHead title="Posts" />
-              <FeedbackNotice feedback={feedback} />
-              <Notice kind="err">
-                <p className="m-0">The posts did not load, so there is nothing to open yet.</p>
-              </Notice>
-            </>
-          ) : !post || !draft ? (
-            <>
-              <ScreenHead title="Posts" />
-              <FeedbackNotice feedback={feedback} />
-              <div className="empty">
-                <h2>Nothing written yet</h2>
-                <p>A post gets its own page at /writing/address and a card in the Writing section of the site.</p>
-                <button type="button" className="btn btn-primary" onClick={() => setCreating('')}>
-                  <PenIcon />
-                  Write the first post
+            }
+          >
+            {post && draft && (
+              <>
+                <SaveState status={autosave.status} />
+                <PreviewToggle />
+                {draft.status !== 'published' && (
+                  <button type="button" className="btn btn-outline" onClick={publishPost} disabled={disabled}>
+                    Publish post
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={saveAll}
+                  disabled={disabled || autosave.status.saving || !dirty}
+                  title="Save now (Ctrl/⌘ S). It saves on its own once you pause."
+                >
+                  Save
                 </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <ScreenHead
-                title={draft.title || 'Untitled'}
-                lede={<span className="mono">/writing/{draft.slug}</span>}
-                meta={
-                  <>
-                    <span className={`badge ${draft.status === 'published' ? 'badge-live' : ''}`}>{draft.status}</span>
-                    {post.publishedAt && <span className="label-mono">{dateLabel(post)}</span>}
-                    <PostHistory
-                      postId={post.id}
-                      draft={draft}
-                      disabled={disabled || autosave.status.saving}
-                      onUse={(part, replacedAt) => {
-                        saving.takeEarlier(part)
-                        setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
-                      }}
-                    />
-                  </>
-                }
-              />
-              {recovery && (
-                <RecoveryBanner drafts={recovery.drafts} what="this post" onRestore={recovery.restore} onDiscard={recovery.discard} />
-              )}
-              <FeedbackNotice feedback={feedback} />
-              {conflict?.kind === 'refused' && (
-                <ConflictNotice what="post" busy={saving.reloading} onReload={() => void saving.reload()} />
-              )}
-              {conflict?.kind === 'reloaded' && (
-                <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />
-              )}
+              </>
+            )}
+          </ScreenBar>
 
-              <div className="posts-layout">
-                <Panel title="Text">
-                  <div className="field">
-                    <label className="field-label" htmlFor="post-title">
-                      Title
-                    </label>
-                    <input
-                      id="post-title"
-                      className="input"
-                      value={draft.title}
-                      onChange={(event) => set('title', event.target.value)}
-                      disabled={disabled}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="field-label" htmlFor="post-excerpt">
-                      Excerpt
-                    </label>
-                    <textarea
-                      id="post-excerpt"
-                      className="input"
-                      rows={2}
-                      value={draft.excerpt}
-                      onChange={(event) => set('excerpt', event.target.value)}
-                      disabled={disabled}
-                    />
-                    <p className="field-help">One or two sentences for the card in the Writing section.</p>
-                  </div>
-                  <div className="field">
-                    <span className="field-label">Body</span>
-                    <PostBodyEditor
-                      key={`${post.id}:${bodyKey}`}
-                      initialHtml={draft.bodyHtml}
-                      onChange={(html) => set('bodyHtml', html)}
-                      disabled={disabled}
-                    />
-                  </div>
-                </Panel>
+          <div className="screen">
+            {loading && !draft ? (
+              <Skeleton lines={3} />
+            ) : (!post || !draft) && listFailed ? (
+              <>
+                <ScreenHead title="Posts" />
+                <FeedbackNotice feedback={feedback} />
+                <Notice kind="err">
+                  <p className="m-0">The posts did not load, so there is nothing to open yet.</p>
+                </Notice>
+              </>
+            ) : !post || !draft ? (
+              <>
+                <ScreenHead title="Posts" />
+                <FeedbackNotice feedback={feedback} />
+                <div className="empty">
+                  <h2>Nothing written yet</h2>
+                  <p>A post gets its own page at /writing/address and a card in the Writing section of the site.</p>
+                  <button type="button" className="btn btn-primary" onClick={() => setCreating('')}>
+                    <PenIcon />
+                    Write the first post
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <ScreenHead
+                  title={draft.title || 'Untitled'}
+                  lede={<span className="mono">/writing/{draft.slug}</span>}
+                  meta={
+                    <>
+                      <span className={`badge ${draft.status === 'published' ? 'badge-live' : ''}`}>{draft.status}</span>
+                      {post.publishedAt && <span className="label-mono">{dateLabel(post)}</span>}
+                      <PostHistory
+                        postId={post.id}
+                        draft={draft}
+                        disabled={disabled || autosave.status.saving}
+                        onUse={(part, replacedAt) => {
+                          saving.takeEarlier(part)
+                          setFeedback({ kind: 'warn', message: `The form holds the post as it was before ${dateTime(replacedAt)}. It saves on its own.` })
+                        }}
+                      />
+                    </>
+                  }
+                />
+                {recovery && (
+                  <RecoveryBanner drafts={recovery.drafts} what="this post" onRestore={recovery.restore} onDiscard={recovery.discard} />
+                )}
+                <FeedbackNotice feedback={feedback} />
+                {conflict?.kind === 'refused' && (
+                  <ConflictNotice what="post" busy={saving.reloading} onReload={() => void saving.reload()} />
+                )}
+                {conflict?.kind === 'reloaded' && (
+                  <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />
+                )}
 
-                <PostAside draft={draft} disabled={disabled} set={set} onDelete={() => void remove()} />
-              </div>
-            </>
-          )}
+                <div className="posts-layout">
+                  <Panel title="Text">
+                    <div className="field">
+                      <label className="field-label" htmlFor="post-title">
+                        Title
+                      </label>
+                      <input
+                        id="post-title"
+                        className="input"
+                        value={draft.title}
+                        onChange={(event) => set('title', event.target.value)}
+                        disabled={disabled}
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="field-label" htmlFor="post-excerpt">
+                        Excerpt
+                      </label>
+                      <textarea
+                        id="post-excerpt"
+                        className="input"
+                        rows={2}
+                        value={draft.excerpt}
+                        onChange={(event) => set('excerpt', event.target.value)}
+                        disabled={disabled}
+                      />
+                      <p className="field-help">One or two sentences for the card in the Writing section.</p>
+                    </div>
+                    <div className="field">
+                      <span className="field-label">Body</span>
+                      <PostBodyEditor
+                        key={`${post.id}:${bodyKey}`}
+                        initialHtml={draft.bodyHtml}
+                        onChange={(html) => set('bodyHtml', html)}
+                        disabled={disabled}
+                      />
+                    </div>
+                  </Panel>
+
+                  <PostAside draft={draft} disabled={disabled} set={set} onDelete={() => void remove()} />
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      </ScreenPreview>
 
       {creating !== null && (
         <Dialog

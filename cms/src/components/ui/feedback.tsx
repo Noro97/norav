@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { SOURCE_LOCALE, type Locale } from '@norav/content-schema'
 import { apiFetch, jsonInit } from '@/lib/api-client'
+import { localizedPreviewUrl } from '@/lib/preview-url'
 import { clockTime, failureReason } from '@/lib/save-outcome'
 import { shownFailure, type SaveStatus } from './autosave'
-import { EyeIcon } from './icons'
 
 export interface Feedback {
   kind: 'ok' | 'err' | 'warn'
@@ -93,9 +94,10 @@ export function SaveState({ status }: { status: SaveStatus }) {
  * Opens the draft in the real site, in a new tab: the site renders it, so the
  * preview is the page, not an approximation of it. Resolves to what went
  * wrong, or null. Called from a click or a key, so the tab it opens first
- * counts as the person's and isn't blocked as a popup.
+ * counts as the person's and isn't blocked as a popup. The page opens in the
+ * language asked for, the source language unless told otherwise.
  */
-export async function openPreview(slug?: string): Promise<string | null> {
+export async function openPreview(slug?: string, locale: Locale = SOURCE_LOCALE): Promise<string | null> {
   const tab = window.open('', '_blank')
   try {
     const response = await apiFetch('/api/admin/preview', jsonInit('POST', { page: slug }))
@@ -104,48 +106,10 @@ export async function openPreview(slug?: string): Promise<string | null> {
       tab?.close()
       return body?.error?.message ?? 'Could not open a preview.'
     }
-    if (tab) tab.location.href = body.data.url
+    if (tab) tab.location.href = localizedPreviewUrl(body.data.url, locale, SOURCE_LOCALE)
     return null
   } catch {
     tab?.close()
     return 'Could not reach the server.'
   }
-}
-
-export function PreviewButton({ slug, disabled }: { slug?: string; disabled?: boolean }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!error) return
-    const timer = window.setTimeout(() => setError(null), 6000)
-    return () => window.clearTimeout(timer)
-  }, [error])
-
-  async function open() {
-    setBusy(true)
-    setError(null)
-    setError(await openPreview(slug))
-    setBusy(false)
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-ghost"
-        disabled={disabled || busy}
-        onClick={() => void open()}
-        title="Open the saved draft on the site, in a new tab (P)"
-      >
-        <EyeIcon />
-        {busy ? 'Opening…' : 'Preview'}
-      </button>
-      {error && (
-        <span className="badge badge-danger" role="alert">
-          {error}
-        </span>
-      )}
-    </>
-  )
 }

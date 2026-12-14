@@ -36,6 +36,9 @@ import { EntryTable } from './EntryTable'
 import { useEntrySaving, type EntryConflict } from './use-entry-saving'
 import { useEntryStructure, type EntryBusy } from './use-entry-structure'
 import { EntryHistory } from '../admin/EntryHistory'
+import { PreviewToggle } from '../preview/PreviewSplit'
+import { ScreenPreview } from '../preview/ScreenPreview'
+import { togglePreview } from '../preview/preview-settings'
 import { dateTime } from '@/lib/format'
 
 const PANEL_ID = 'entry-fields'
@@ -238,7 +241,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
 
   const saveAll = useCallback(() => void autosave.saveNow(), [autosave])
   useSaveShortcut(saveAll, true)
-  const commands = useMemo(() => ({ saveAll }), [saveAll])
+  const commands = useMemo(() => ({ saveAll, preview: togglePreview }), [saveAll])
   useScreenCommands(commands)
 
   /** After a refused save: the server's row into the form, the person's draft kept beside it. */
@@ -327,61 +330,64 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
 
   return (
     <>
-      <ScreenBar crumbs={['Content', definition.label]}>
-        {entries && <SaveState status={autosave.status} />}
-        <button type="button" className="btn btn-outline" onClick={() => void structure.add()} disabled={busy !== null || !entries}>
-          <PlusIcon />
-          Add a row
-        </button>
-        {saveAllButton}
-      </ScreenBar>
-      <div className="screen">
-        <ScreenHead
-          title={definition.label}
-          lede={definition.description}
-          meta={entries && <span className="label-mono">{entries.length} {entries.length === 1 ? 'row' : 'rows'}</span>}
-        />
-        {recovery && (
-          <RecoveryBanner drafts={recovery.drafts} what={recovery.what} onRestore={recovery.restore} onDiscard={recovery.discard} />
-        )}
-        {!open && <FeedbackNotice feedback={feedback} />}
-
-        {!entries ? (
-          loadFailed ? (
-            <Notice kind="err">
-              <p className="m-0">This collection did not load.</p>
-              <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => void load()}>
-                Try again
-              </button>
-            </Notice>
-          ) : (
-            <Skeleton lines={2} />
-          )
-        ) : entries.length === 0 ? (
-          <div className="empty">
-            <h2>No rows yet</h2>
-            <p>Add the first one. It appears wherever the site shows {definition.label.toLowerCase()}.</p>
-            <button type="button" className="btn btn-primary" onClick={() => void structure.add()} disabled={busy !== null}>
-              <PlusIcon />
-              Add a row
-            </button>
-          </div>
-        ) : (
-          <EntryTable
-            entries={entries}
-            drafts={drafts}
-            unsaved={(id) => isDirty(dirty[id])}
-            locales={locales}
-            label={definition.label}
-            busy={busy !== null}
-            title={(entry) => titleOf(entry.id)}
-            onOpen={openRow}
-            onMove={structure.reorder}
-            onDuplicate={(id) => void structure.duplicate(id)}
-            onRemove={(id) => void structure.remove(id)}
+      <ScreenPreview ask={{ collection: definition.key }} saved={entries}>
+        <ScreenBar crumbs={['Content', definition.label]}>
+          {entries && <SaveState status={autosave.status} />}
+          <PreviewToggle />
+          <button type="button" className="btn btn-outline" onClick={() => void structure.add()} disabled={busy !== null || !entries}>
+            <PlusIcon />
+            Add a row
+          </button>
+          {saveAllButton}
+        </ScreenBar>
+        <div className="screen">
+          <ScreenHead
+            title={definition.label}
+            lede={definition.description}
+            meta={entries && <span className="label-mono">{entries.length} {entries.length === 1 ? 'row' : 'rows'}</span>}
           />
-        )}
-      </div>
+          {recovery && (
+            <RecoveryBanner drafts={recovery.drafts} what={recovery.what} onRestore={recovery.restore} onDiscard={recovery.discard} />
+          )}
+          {!open && <FeedbackNotice feedback={feedback} />}
+
+          {!entries ? (
+            loadFailed ? (
+              <Notice kind="err">
+                <p className="m-0">This collection did not load.</p>
+                <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => void load()}>
+                  Try again
+                </button>
+              </Notice>
+            ) : (
+              <Skeleton lines={2} />
+            )
+          ) : entries.length === 0 ? (
+            <div className="empty">
+              <h2>No rows yet</h2>
+              <p>Add the first one. It appears wherever the site shows {definition.label.toLowerCase()}.</p>
+              <button type="button" className="btn btn-primary" onClick={() => void structure.add()} disabled={busy !== null}>
+                <PlusIcon />
+                Add a row
+              </button>
+            </div>
+          ) : (
+            <EntryTable
+              entries={entries}
+              drafts={drafts}
+              unsaved={(id) => isDirty(dirty[id])}
+              locales={locales}
+              label={definition.label}
+              busy={busy !== null}
+              title={(entry) => titleOf(entry.id)}
+              onOpen={openRow}
+              onMove={structure.reorder}
+              onDuplicate={(id) => void structure.duplicate(id)}
+              onRemove={(id) => void structure.remove(id)}
+            />
+          )}
+        </div>
+      </ScreenPreview>
 
       {open && draft && (
         <Dialog

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getAtPath, setAtPath, type Locale } from '@norav/content-schema'
+import { getAtPath, sectionPatch, setAtPath, type Locale } from '@norav/content-schema'
 import { HOME_VIEW } from '@/lib/admin-route'
 import { ROOT_SLUG } from '@/lib/pages'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
@@ -26,7 +26,7 @@ import { fieldLabel, leafDifferences, otherLocalesWithDifferences, reloaded } fr
 import { blockIssues, problemLines } from '@/lib/form-errors'
 import { dateTime } from '@/lib/format'
 import { pagePath, useAdmin, useScreenCommands, useUnsaved } from '../shell/admin-context'
-import { FeedbackNotice, openPreview, PreviewButton, SaveState, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, SaveState, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
 import { ChevronLeftIcon, PlusIcon, SettingsIcon } from '../ui/icons'
 import { useConfirm } from '../ui/confirm'
@@ -37,7 +37,7 @@ import { RecoveryBanner } from '../ui/kept-drafts'
 import type { FieldSource } from '../form/BlockForm'
 import type { ConflictLine } from '../form/ConflictPanel'
 import { PageTree } from './PageTree'
-import { SectionEditor } from './SectionEditor'
+import { PANEL_ID, SectionEditor } from './SectionEditor'
 import { AddSectionDialog } from './AddSectionDialog'
 import { NewPageDialog } from './NewPageDialog'
 import { PageSettingsDialog } from './PageSettingsDialog'
@@ -46,12 +46,20 @@ import { useSectionSaving, type Conflict, type Refusal } from './use-section-sav
 import { usePageStructure, type Busy } from './use-page-structure'
 import { useRevealField } from './use-reveal-field'
 import { PageVersionMenu } from '../admin/PageVersionMenu'
+import { ScreenPreview } from '../preview/ScreenPreview'
+import { PreviewToggle } from '../preview/PreviewSplit'
+import { closePreview, SIDE_BY_SIDE, togglePreview } from '../preview/preview-settings'
 
 export type Pane = 'list' | 'editor'
 type Open = 'add' | 'settings' | 'history' | 'new-page' | null
 
+/** What a click in the preview focuses: the open section's first field. */
+const FIRST_FIELD =
+  'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable="true"]'
+
 export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; onPane: (pane: Pane) => void }) {
-  const { definitions, locales, sourceLocale, pages, go, reloadPages, refreshPlan, revealing, revealed } = useAdmin()
+  const { definitions, locales, sourceLocale, pages, go, reloadPages, plan, refreshPlan, reveal, revealing, revealed } =
+    useAdmin()
   const confirm = useConfirm()
   const toast = useToast()
   const definitionsByType = useMemo(() => new Map(definitions.map((d) => [d.type, d])), [definitions])
@@ -70,6 +78,8 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   const [open, setOpen] = useState<Open>(null)
   const [refocus, setRefocus] = useState<{ element: Element | null } | null>(null)
   const { request: requestReveal, path: revealPath } = useRevealField()
+  /** A section picked in the preview, whose first field takes the focus once it is drawn. */
+  const [focusFirst, setFocusFirst] = useState<string | null>(null)
 
   const { drafts, dirty } = work
   const page = pages.find((candidate) => candidate.slug === slug)
@@ -386,15 +396,52 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   const commands = useMemo(
     () => ({
       saveAll,
-      preview: () => void openPreview(slug),
+      preview: togglePreview,
       addSection: () => setOpen('add'),
       newPage: () => setOpen('new-page'),
       nextSection: () => step(1),
       previousSection: () => step(-1),
     }),
-    [saveAll, slug, step],
+    [saveAll, step],
   )
   useScreenCommands(commands)
+
+  /** The open section's form values in a language, while it has unsaved edits there, for the preview to draw as typed. */
+  const patchFor = useCallback(
+    (code: Locale) => {
+      if (!selected || !draft || !definition) return null
+      const text = mark?.locales.includes(code) ? (draft.content[code] ?? {}) : null
+      const own = mark?.own ? draft.settings : null
+      return text || own ? sectionPatch(selected.id, definition.form, text ?? {}, own ?? {}) : null
+    },
+    [selected, draft, definition, mark],
+  )
+  // A save, a move or a reload changes the sections; a write the server confirmed changes the plan.
+  const saved = useMemo(() => ({ blocks, plan }), [blocks, plan])
+
+  const pick = useCallback(
+    (id: string, page: string) => {
+      // Over the form on a narrow screen: out of the way of the field it opens.
+      if (!window.matchMedia(SIDE_BY_SIDE).matches) closePreview()
+      if (page !== slug) {
+        reveal({ kind: 'section', slug: page, id })
+        return
+      }
+      select(id)
+      setFocusFirst(id)
+    },
+    [slug, reveal, select],
+  )
+  useEffect(() => {
+    if (!focusFirst || focusFirst !== selectedId) return
+    const frame = window.requestAnimationFrame(() => {
+      const field = document.getElementById(PANEL_ID)?.querySelector<HTMLElement>(FIRST_FIELD)
+      field?.focus({ preventScroll: true })
+      field?.scrollIntoView?.({ block: 'nearest' })
+      setFocusFirst(null)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [focusFirst, selectedId])
 
   // A search hit or the palette asked for a section here: open it, in its language, at its field.
   useEffect(() => {
@@ -526,50 +573,60 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
         onSettings={() => setOpen('settings')}
       />
 
-      <div className="editor-pane min-w-0">
-        <ScreenBar
-          crumbs={['Pages', pageName, ...(definition ? [definition.label] : [])]}
-          lead={
-            <button type="button" className="icon-btn mobile-back" aria-label="Back to the sections" onClick={() => onPane('list')}>
-              <ChevronLeftIcon size={18} />
-            </button>
-          }
-        >
-          <PageVersionMenu
-            slug={slug}
-            section={selected && definition ? { id: selected.id, label: definition.label } : null}
-            disabled={busy !== null}
-            unsaved={hasUnsaved || autosave.status.saving}
-            onChanged={() => void autosave.hold(() => load())}
-          />
-          {blocks && blocks.length > 0 && (
-            <>
-              <SaveState status={autosave.status} />
-              <PreviewButton slug={slug} disabled={busy !== null} />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={saveAll}
-                disabled={busy !== null || dirtyCount === 0 || autosave.status.saving}
-                title="Save every section with unsaved edits now (Ctrl/⌘ S). Edits also save on their own."
-              >
-                {dirtyCount > 1 ? `Save all (${dirtyCount})` : 'Save all'}
+      <ScreenPreview
+        ask={{ page: slug }}
+        editable
+        selected={selectedId || null}
+        patchFor={patchFor}
+        saved={saved}
+        locale={locale}
+        onPick={pick}
+      >
+        <div className="editor-pane min-w-0">
+          <ScreenBar
+            crumbs={['Pages', pageName, ...(definition ? [definition.label] : [])]}
+            lead={
+              <button type="button" className="icon-btn mobile-back" aria-label="Back to the sections" onClick={() => onPane('list')}>
+                <ChevronLeftIcon size={18} />
               </button>
-            </>
-          )}
-        </ScreenBar>
-        <div className="screen">
-          {saving.recovery && (
-            <RecoveryBanner
-              drafts={saving.recovery.drafts}
-              what={saving.recovery.what}
-              onRestore={saving.recovery.restore}
-              onDiscard={saving.recovery.discard}
+            }
+          >
+            <PageVersionMenu
+              slug={slug}
+              section={selected && definition ? { id: selected.id, label: definition.label } : null}
+              disabled={busy !== null}
+              unsaved={hasUnsaved || autosave.status.saving}
+              onChanged={() => void autosave.hold(() => load())}
             />
-          )}
-          {body}
+            {blocks && blocks.length > 0 && (
+              <>
+                <SaveState status={autosave.status} />
+                <PreviewToggle />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={saveAll}
+                  disabled={busy !== null || dirtyCount === 0 || autosave.status.saving}
+                  title="Save every section with unsaved edits now (Ctrl/⌘ S). Edits also save on their own."
+                >
+                  {dirtyCount > 1 ? `Save all (${dirtyCount})` : 'Save all'}
+                </button>
+              </>
+            )}
+          </ScreenBar>
+          <div className="screen">
+            {saving.recovery && (
+              <RecoveryBanner
+                drafts={saving.recovery.drafts}
+                what={saving.recovery.what}
+                onRestore={saving.recovery.restore}
+                onDiscard={saving.recovery.discard}
+              />
+            )}
+            {body}
+          </div>
         </div>
-      </div>
+      </ScreenPreview>
 
       {open === 'add' && (
         <AddSectionDialog

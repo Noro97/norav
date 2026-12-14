@@ -222,7 +222,7 @@ function fixedEntries(admin: Admin, commands: ScreenCommands | null, onRun: Pale
 
   const actions: Entry[] = [
     commands?.saveAll && action('save', 'Save all', commands.saveAll),
-    commands?.preview && action('preview', 'Preview this page', commands.preview, 'draft open site'),
+    commands?.preview && action('preview', 'Show or hide the preview', commands.preview, 'draft open site live split'),
     commands?.addSection && action('add', 'Add a section here', commands.addSection, 'block new'),
     action('new-page', 'New page', () => onRun('newPage', HOME_VIEW), 'create add'),
     action('publish', 'Publish', () => openPublish(), 'release deploy go live'),

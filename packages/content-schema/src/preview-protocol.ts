@@ -28,8 +28,8 @@ export interface SectionPatch {
   settings: PatchLeaf[]
 }
 
-/** What the admin sends the framed site. */
-export type AdminMessage = { channel: typeof PREVIEW_CHANNEL } & (
+/** What the admin sends the framed site, without the channel each message carries. */
+export type AdminMessageBody =
   | {
       type: 'hello'
       /** Each block type's name, for the label on hover. */
@@ -44,10 +44,11 @@ export type AdminMessage = { channel: typeof PREVIEW_CHANNEL } & (
   | { type: 'patch'; patch: SectionPatch | null }
   /** A save landed: read the draft again. A new key comes along when the old one ran out. */
   | { type: 'refresh'; token?: string }
-)
 
-/** What the framed site sends the admin. */
-export type SiteMessage = { channel: typeof PREVIEW_CHANNEL } & (
+export type AdminMessage = AdminMessageBody & { channel: typeof PREVIEW_CHANNEL }
+
+/** What the framed site sends the admin, without the channel. */
+export type SiteMessageBody =
   | { type: 'ready' }
   /** A draft is on screen. */
   | { type: 'shown' }
@@ -55,7 +56,8 @@ export type SiteMessage = { channel: typeof PREVIEW_CHANNEL } & (
   | { type: 'pick'; id: string; page: string }
   /** The CMS would not render the draft; the last one that rendered stays on screen. */
   | { type: 'refused'; message: string; fields: { path: string; message: string }[] }
-)
+
+export type SiteMessage = SiteMessageBody & { channel: typeof PREVIEW_CHANNEL }
 
 /** Whether a posted message is this protocol's: anything else on the window is ignored. */
 export function isPreviewMessage(data: unknown): data is { channel: typeof PREVIEW_CHANNEL; type: string } {

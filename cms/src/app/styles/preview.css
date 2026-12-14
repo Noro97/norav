@@ -1,0 +1,210 @@
+/* ===== The preview beside the work (components/preview) =====
+   The screen's work, a divider, and the site framed at a device's width on a
+   canvas, scaled to fit. Below 1100 px there is no room for both: the preview
+   covers the work, under the app's bar, until it is closed. */
+.preview-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.preview-split[data-open] {
+  /* The form keeps 420 px whatever width was remembered (PreviewSplit.tsx says the same). */
+  grid-template-columns: minmax(0, 1fr) 0 min(var(--preview-width), calc(100% - 420px));
+}
+.preview-split-main {
+  min-width: 0;
+}
+.preview-split[data-dragging] {
+  cursor: col-resize;
+  user-select: none;
+}
+/* While dragging, the frame would take the pointer and the drag would stop at its edge. */
+.preview-split[data-dragging] .preview-frame {
+  pointer-events: none;
+}
+
+.preview-divider {
+  position: sticky;
+  top: 0;
+  z-index: 26;
+  width: 12px;
+  height: 100dvh;
+  margin-left: -6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.preview-divider::before {
+  content: '';
+  position: absolute;
+  inset: 0 5px;
+  background: transparent;
+  transition: background-color var(--motion-duration-quick) ease;
+}
+.preview-divider:hover::before,
+.preview-split[data-dragging] .preview-divider::before {
+  background: color-mix(in srgb, var(--color-primary-500) 70%, transparent);
+}
+.preview-divider:focus-visible {
+  outline: none;
+}
+.preview-divider:focus-visible::before {
+  inset: 0 4px;
+  background: var(--color-primary-500);
+}
+
+.preview-pane {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-width: 0;
+  border-left: 1px solid var(--color-tertiary-line);
+  background: var(--color-tertiary-card);
+}
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px 12px 10px 14px;
+  border-bottom: 1px solid var(--color-tertiary-line);
+}
+.preview-toolbar .segmented button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0 9px;
+}
+.preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-left: 4px;
+  overflow: hidden;
+  color: var(--color-tertiary-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.preview-status[data-status='live'] {
+  color: var(--color-tertiary-fg);
+}
+.preview-refusal {
+  display: grid;
+  gap: 4px;
+  margin: 12px 14px 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-status-warning) 45%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--color-tertiary-fg);
+  font-size: var(--text-caption);
+  line-height: 1.45;
+}
+.preview-refusal strong {
+  color: var(--color-status-warning);
+}
+.preview-refusal-field {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-tertiary-muted);
+}
+
+/* A canvas of dots, so a phone's width reads as a device on a desk and not as a narrow page. */
+.preview-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 18px 18px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--color-tertiary-bg) 70%, var(--color-tertiary-shade));
+}
+.preview-device {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: var(--color-tertiary-shade);
+  box-shadow:
+    0 0 0 1px var(--color-tertiary-line),
+    0 30px 60px -30px color-mix(in srgb, var(--color-tertiary-shade) 90%, transparent);
+  transition: width var(--motion-duration-base) var(--motion-easing-arrive);
+}
+.preview-frame {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  background: transparent;
+}
+.preview-veil {
+  position: absolute;
+  inset: 18px 18px 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--color-tertiary-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+.preview-veil p {
+  margin: 0;
+  max-width: 36ch;
+}
+.preview-veil-pulse {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  animation: preview-pulse 1.6s ease-in-out infinite;
+}
+@keyframes preview-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-veil-pulse {
+    animation: none;
+  }
+  .preview-device {
+    transition: none;
+  }
+}
+.preview-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 9px 18px 11px;
+  border-top: 1px solid var(--color-tertiary-line);
+  color: var(--color-tertiary-muted);
+  font-size: 0.6875rem;
+}
+.preview-caption .mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .preview-split[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preview-divider {
+    display: none;
+  }
+  .preview-pane {
+    position: fixed;
+    inset: var(--app-bar-h) 0 0 0;
+    z-index: 60;
+    height: auto;
+    border-left: 0;
+  }
+}

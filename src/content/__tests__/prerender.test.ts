@@ -265,8 +265,14 @@ describe('vercel.json', () => {
       expect.arrayContaining([
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self' https://cms.norav.dev" },
       ]),
     )
+  })
+
+  it('lets only the site and the live CMS frame it, the CMS for its preview beside the editor', () => {
+    const everywhere = config.headers.find((header) => header.source === '/(.*)')!
+    expect(everywhere.headers.some((header) => header.key === 'X-Frame-Options')).toBe(false)
+    expect(JSON.stringify(config.headers)).not.toContain('localhost')
   })
 })
