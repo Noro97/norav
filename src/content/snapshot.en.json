@@ -975,6 +975,30 @@
     {
       "seo": {
         "en": {
+          "title": "Lift & Drag Tunnel — Lab",
+          "description": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer."
+        }
+      },
+      "slug": "lab/aero",
+      "blocks": [
+        {
+          "id": "023e457e-93e8-4862-87e5-0c3da49e8525",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "aero"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Voice State Cloud — Lab",
           "description": "Is the assistant hearing you, thinking or talking? A particle cloud shows which by its shape, driven by your microphone. Your voice never leaves the browser."
         }
@@ -1095,6 +1119,30 @@
     {
       "seo": {
         "en": {
+          "title": "Hands-free — Lab",
+          "description": "Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser."
+        }
+      },
+      "slug": "lab/hands-free",
+      "blocks": [
+        {
+          "id": "37bdd56d-359f-47e5-99b3-50b02438415b",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "hands-free"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Adaptive AI Legal OS — Lab",
           "description": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live."
         }
@@ -1112,6 +1160,30 @@
           "anchorId": null,
           "settings": {
             "exhibit": "legal"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Modular Type Poster — Lab",
+          "description": "Will the poster print as it looks? Type a word and export an A4 page in millimetres: every letter an outline, no font to go missing at the printer."
+        }
+      },
+      "slug": "lab/modulor",
+      "blocks": [
+        {
+          "id": "0fa00727-9d80-43dc-b65d-f33dee4a8d08",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "modulor"
           }
         }
       ]
@@ -2371,8 +2443,8 @@
     }
   ],
   "locale": "en",
-  "version": 52,
-  "checksum": "1434849b509c8099227f72873c1f46e88797fb9805b5dff5e255fff4c9d0702a",
+  "version": 53,
+  "checksum": "16e550a78cbda6fcc48058f0e15597032743a667584103492a4816d5ab6455b3",
   "settings": {
     "site": {},
     "theme": {
@@ -2777,6 +2849,42 @@
           "poster": "/assets/lab/qr-tree-v1.webp"
         },
         "slug": "qr-tree"
+      },
+      {
+        "id": "efa1cb14-b61b-4e2a-ab3c-8e50acab6553",
+        "data": {
+          "clip": "",
+          "href": "/lab/modulor",
+          "line": "Will the poster print as it looks? Type a word and export an A4 page in millimetres: every letter an outline, no font to go missing at the printer.",
+          "group": "projects",
+          "title": "Modular Type Poster",
+          "poster": "/assets/lab/modulor-v1.webp"
+        },
+        "slug": "modulor"
+      },
+      {
+        "id": "fc09179a-e9a7-4370-bfb6-57f991e5b0de",
+        "data": {
+          "clip": "",
+          "href": "/lab/aero",
+          "line": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer.",
+          "group": "projects",
+          "title": "Lift & Drag Tunnel",
+          "poster": "/assets/lab/aero-v1.webp"
+        },
+        "slug": "aero"
+      },
+      {
+        "id": "6b65f130-377e-4487-9d4d-c05859308653",
+        "data": {
+          "clip": "",
+          "href": "/lab/hands-free",
+          "line": "Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser.",
+          "group": "projects",
+          "title": "Hands-free",
+          "poster": "/assets/lab/hands-free-v1.webp"
+        },
+        "slug": "hands-free"
       },
       {
         "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
@@ -3214,5 +3322,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T12:27:17.139Z"
+  "publishedAt": "2026-12-15T14:24:00.674Z"
 }
