@@ -3670,7 +3670,7 @@ await expectError(
     ),
     JSON.stringify({ qr: after['qr-tree'], web3: after.web3 }),
   )
-  check('web3 comes before tactile-glitch and qr-tree after legal', after.web3.position === 5500 && after['qr-tree'].position === 7500)
+  check('web3 is placed at 5500, between avatar and tactile-glitch, and qr-tree at 7500, between legal and 2048', after.web3.position === 5500 && after['qr-tree'].position === 7500)
 
   await db.exec(file)
   const again = await lab()
