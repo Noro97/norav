@@ -2443,8 +2443,8 @@
     }
   ],
   "locale": "en",
-  "version": 53,
-  "checksum": "16e550a78cbda6fcc48058f0e15597032743a667584103492a4816d5ab6455b3",
+  "version": 54,
+  "checksum": "3dccb4ab06d30b4ea1252e9811284a646975c9994835edfd50d7389d9c8c9aa4",
   "settings": {
     "site": {},
     "theme": {
@@ -3322,5 +3322,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T14:24:00.674Z"
+  "publishedAt": "2026-12-15T16:13:53.854Z"
 }
