@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import en from '@/content/snapshot.en.json'
 import type { Snapshot } from '@norav/content-schema'
+import { isLabSlug } from '@norav/content-schema/lab-pages'
+import { isRedirectedByServer } from '@norav/content-schema/redirects'
+import ru from '@/content/snapshot.ru.json'
 import { postCoverOf, postsOf } from '../posts'
 
 const posts = postsOf(en as unknown as Snapshot)
@@ -28,6 +31,22 @@ describe('the routes the build prerenders', () => {
     const paths = routes().map((route) => route.path)
     expect(paths).toContain('/work')
     expect(paths.filter((path) => /(^|\/)site$/.test(path))).toEqual([])
+  })
+})
+
+describe('the routes and vercel.json’s redirects', () => {
+  it('give no page, and name as no alternate, an address vercel.json redirects, such as /ru/lab', async () => {
+    const { routes } = await import('@/entry-server')
+    const all = routes()
+    expect(all.filter((route) => isRedirectedByServer(route.path)).map((route) => route.path)).toEqual([])
+    const named = all.flatMap((route) => route.alternates.map((alternate) => new URL(alternate.href).pathname))
+    expect(named.filter((path) => isRedirectedByServer(path))).toEqual([])
+  })
+
+  it('agree with isLabSlug, the part of the rule the entry carries for the menu and the head', async () => {
+    const { hrefFor } = await import('@/content/routing')
+    const slugs = [...(ru as unknown as Snapshot).pages.map((page) => page.slug), 'lab', 'lab/globe', 'laboratory', 'work/lab']
+    for (const slug of slugs) expect(isLabSlug(slug), slug).toBe(isRedirectedByServer(hrefFor(slug, 'ru')))
   })
 })
 

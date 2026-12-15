@@ -26,6 +26,8 @@ import {
 import { caseStudyBlock } from './case-study-story'
 import { testimonialsBlock } from './testimonials'
 import { labTeaserBlock } from './lab-teaser'
+import { labIndexBlock } from './lab-index'
+import { labExhibitBlock } from './lab-exhibit'
 import { ctaBannerBlock } from './cta-banner'
 import { metricsBlock } from './metrics'
 import { techMarqueeBlock } from './tech-marquee'
@@ -66,6 +68,9 @@ export const BLOCK_REGISTRY = {
   terminal_footer: terminalFooterBlock,
   site_footer: siteFooterBlock,
   lab_teaser: labTeaserBlock,
+  // The Lab's own pages: its index and one exhibit's page, which runs the exhibit in a frame.
+  lab_index: labIndexBlock,
+  lab_exhibit: labExhibitBlock,
 
   // Not a singleton: usable on any page, more than once.
   testimonials: testimonialsBlock,
@@ -159,6 +164,8 @@ export {
   workIndexBlock,
   stackBlock,
   labTeaserBlock,
+  labIndexBlock,
+  labExhibitBlock,
 }
 export { kitFaqBlock } from './kit/extra'
 export { kitWritingBlock } from './kit/more'
@@ -177,6 +184,8 @@ export type { CaseStudyStoryContent } from './case-study-story'
 export type { TerminalFooterContent, TerminalFooterSettings } from './terminal-footer'
 export type { TestimonialsContent, TestimonialsSettings } from './testimonials'
 export type { LabTeaserContent, LabTeaserSettings } from './lab-teaser'
+export type { LabIndexContent } from './lab-index'
+export type { LabExhibitContent, LabExhibitSettings } from './lab-exhibit'
 export { KIT_GROUP } from './kit/shared'
 export { isLinkTarget, LINK_TARGET_MESSAGE, linkTarget, isPicture, optionalPicture, SITE_PATH } from './shared'
 export type { KitFaqContent } from './kit/extra'

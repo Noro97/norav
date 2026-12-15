@@ -155,7 +155,7 @@ describe('HeroSection', () => {
     expect(screen.getByTestId('where').textContent).toBe('/work')
   })
 
-  // The CV is a redirect to a file and the Lab another project: the router would draw NotFound.
+  // The CV is a redirect to a file, and this copy has no Lab page: the router would draw NotFound.
   it.each(['/cv', '/lab/', '//example.com/x'])('leaves a button to %s to the browser', (href) => {
     renderHero({ primaryHref: href })
     const main = screen.getByRole('link', { name: 'See the work' })

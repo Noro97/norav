@@ -25,8 +25,8 @@ export type NavPlacement = (typeof NAV_PLACEMENTS)[number]
  *
  * `external` wins when set, for the links that leave: a CV, a profile, a repo.
  * A full URL opens in a new tab. A path on this domain that the site's router
- * has no page for, like /lab/ (another project, behind a rewrite), loads in the
- * same tab and is written as it is in every language.
+ * may have no page for, like /lab/ (English only: vercel.json sends /ru/lab
+ * there), loads in the same tab and is written as it is in every language.
  *
  * `placement` says where an item is listed: the menu at the top, the footer,
  * or both. Footer only suits a page worth a link from every page that isn't

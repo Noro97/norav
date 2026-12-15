@@ -109,9 +109,9 @@ describe('NotFound, at an address the CMS redirects', () => {
     expect(await screen.findByText('the case study in Russian')).toBeInTheDocument()
   })
 
-  it('loads a target the app does not draw, such as the Lab or another site', async () => {
-    const { container, unmount } = renderRedirected('/old', [{ from: '/old', to: '/lab/', permanent: false }])
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/lab/'))
+  it('loads a target the app does not draw, such as the CV or another site', async () => {
+    const { container, unmount } = renderRedirected('/old', [{ from: '/old', to: '/cv', permanent: false }])
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/cv'))
     expect(container).toBeEmptyDOMElement()
     unmount()
     renderRedirected('/old', [{ from: '/old', to: 'https://example.com/new', permanent: false }])

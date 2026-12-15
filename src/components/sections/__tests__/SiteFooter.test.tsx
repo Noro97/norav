@@ -92,7 +92,7 @@ describe('SiteFooter', () => {
     expect(lab).toHaveAttribute('href', '/lab/')
     expect(lab).not.toHaveAttribute('target')
     expect(lab).not.toHaveAttribute('rel')
-    // A Link would stop the click and draw NotFound: /lab/ is another project behind a rewrite.
+    // A Link would stop the click and draw NotFound where this copy has no Lab page; useRouterLinks routes it where it has one.
     // App's own listener, which lets the click through, is useRouterLinks's to test.
     expect(followed(lab)).toBe(true)
     expect(followed(screen.getByRole('link', { name: 'Writing' }))).toBe(false)

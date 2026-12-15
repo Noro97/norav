@@ -18,10 +18,10 @@ afterEach(() => {
   document.head.innerHTML = ''
 })
 
-const head = (page: Record<string, unknown>, locale = 'en') => {
+const head = (page: Record<string, unknown>, locale = 'en', slug = 'contact') => {
   content.page = page
   content.locale = locale
-  render(<PageHead slug="contact" languages={['en', 'ru']} />)
+  render(<PageHead slug={slug} languages={['en', 'ru']} />)
 }
 
 describe('PageHead', () => {
@@ -48,6 +48,12 @@ describe('PageHead', () => {
     head({ canonical: 'https://example.com/elsewhere' })
     expect(canonical()).toBe('https://example.com/elsewhere')
     expect(ogUrl()).toBe('https://example.com/elsewhere')
+    expect(alternates()).toBe(0)
+  })
+
+  it('names no alternates on the Lab’s pages, which are English only', () => {
+    head({}, 'en', 'lab/globe')
+    expect(canonical()).toBe(`${SITE}/lab/globe`)
     expect(alternates()).toBe(0)
   })
 

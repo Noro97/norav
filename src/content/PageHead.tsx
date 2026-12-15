@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { Locale, SnapshotPage } from '@norav/content-schema'
+import { isLabSlug } from '@norav/content-schema/lab-pages'
 import { useContent } from './ContentProvider'
 import { shareCropOf, type ShareCrop } from './share-crop'
 import { DEFAULT_LOCALE, HOME_SLUG, hrefFor, PUBLISHED_LOCALES } from './routing'
@@ -218,8 +219,9 @@ export function PageHead({ slug, seo, languages = PUBLISHED_LOCALES }: { slug: s
     write('property', 'og:url', here)
   }, [here])
 
-  // A page counted as another address is no translation of it: it names no alternates.
-  const languageKey = canonical ? '' : languages.join()
+  // A page counted as another address is no translation of it, and the Lab's pages are
+  // English only: neither names alternates, as the prerendered head doesn't.
+  const languageKey = canonical || isLabSlug(slug) ? '' : languages.join()
   useEffect(() => {
     writeAlternates(
       languageKey

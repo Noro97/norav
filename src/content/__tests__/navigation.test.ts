@@ -83,7 +83,7 @@ describe('useNavigation', () => {
   })
 
   it("loads a path this site doesn't route in the same tab, as written in either language", () => {
-    // /lab/ is another project behind a rewrite, in English only.
+    // /lab/ is English only: vercel.json sends /ru/lab to it.
     expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false, placement: 'footer' })
     expect(item('/lab/', 'ru')).toMatchObject({ href: '/lab/', external: true, newTab: false })
   })

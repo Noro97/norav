@@ -49,6 +49,14 @@ describe('LanguageSwitch', () => {
     expect(link).toHaveAttribute('lang', 'ru')
   })
 
+  it('leads from the Lab’s pages, which are English only, to the Russian home', () => {
+    for (const slug of ['lab', 'lab/globe']) {
+      const { unmount } = render(<LanguageSwitch slug={slug} locale="en" className="" />)
+      expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('href', '/ru')
+      unmount()
+    }
+  })
+
   it('spells the language out in the footer', () => {
     render(<LanguageSwitch slug="home" locale="ru" className="" full />)
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/')

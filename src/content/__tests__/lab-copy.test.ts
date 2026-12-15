@@ -71,3 +71,43 @@ describe('the Lab cards in migration 0065', () => {
     expect(existsSync(join(ROOT, 'public', data.poster!))).toBe(true)
   })
 })
+
+describe('the Lab pages in migration 0067', () => {
+  const sql = readFileSync(join(ROOT, 'db/migrations/0067_the_lab_pages_are_pages_of_the_site.sql'), 'utf8')
+  const json = [...sql.matchAll(/\$json\$([\s\S]*?)\$json\$::jsonb/g)].map(([, body]) => JSON.parse(body!) as Record<string, unknown>)
+  const [listing, index] = json
+  const exhibit = JSON.parse(/'(\{"backLabel"[^']*\})'::jsonb/.exec(sql)![1]!) as unknown
+
+  it('writes an index the lab_index block accepts, under the teaser’s approved heading', () => {
+    expect(validateBlockContent('lab_index', index)).toMatchObject({ ok: true })
+    expect(validateBlockSettings('lab_index', {})).toMatchObject({ ok: true })
+    expect(index).toMatchObject({ title: 'Experiments I build to learn.' })
+    expect(listing).toMatchObject({ en: { title: 'Lab — Norayr Avetisyan' } })
+  })
+
+  it('writes exhibit pages the lab_exhibit block accepts', () => {
+    expect(validateBlockContent('lab_exhibit', exhibit)).toMatchObject({ ok: true })
+    expect(validateBlockSettings('lab_exhibit', { exhibit: 'tactile-glitch' })).toMatchObject({ ok: true })
+  })
+
+  it('files every visible exhibit under a group the collection accepts', () => {
+    const grouped = [...sql.matchAll(/\('([a-z0-9-]+)', '(projects|webgl|games)'\)/g)].map(([, slug, group]) => ({ slug: slug!, group: group! }))
+    expect(grouped.map((row) => row.slug).sort()).toEqual(
+      ['2048', 'avatar', 'axiom', 'bomber', 'camera', 'globe', 'legal', 'qr-tree', 'tactile-glitch', 'thermal'].sort(),
+    )
+    for (const { slug, group } of grouped) {
+      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '', group })).toMatchObject({ ok: true })
+    }
+  })
+
+  it('points every rebuilt exhibit at a poster this site ships, and keeps the old one for version 51', () => {
+    const list = /rebuilt\(slug\) as \(\s*values ([^)]*(?:\)[^)]*)*?)\s*\)\s*update/.exec(sql)?.[1] ?? ''
+    const rebuilt = [...list.matchAll(/\('([a-z0-9-]+)'\)/g)].map(([, slug]) => slug!)
+    expect(rebuilt.sort()).toEqual(['2048', 'avatar', 'axiom', 'bomber', 'camera', 'globe', 'legal', 'tactile-glitch', 'thermal'])
+    for (const slug of rebuilt) {
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v2.webp`)), slug).toBe(true)
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v1.webp`)), slug).toBe(true)
+      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp`, clip: '' })).toMatchObject({ ok: true })
+    }
+  })
+})

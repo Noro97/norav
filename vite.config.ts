@@ -7,7 +7,7 @@ import { CONTENT_VERSION_FILE, contentVersion } from './scripts/content-version.
 import { inlineStylesheet } from './scripts/inline-stylesheet.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
 import { profilePlugin } from './vite-profile-plugin'
-import { previewLikeVercelPlugin } from './vite-preview-plugin'
+import { LAB_DEPLOYMENT, LAB_SERVED, previewLikeVercelPlugin } from './vite-preview-plugin'
 
 /**
  * Preloads the baked snapshot beside the entry script. The snapshot is a chunk of its
@@ -104,6 +104,21 @@ function chunkGraphPlugin(): Plugin {
  */
 const LOCAL_FRAMING = { 'Content-Security-Policy': "frame-ancestors 'self' http://localhost:3300" }
 
+/**
+ * The Lab's frame and files, sent where vercel.json's rewrites send them, so a Lab exhibit's
+ * page runs its exhibit on this machine too. `LAB_ORIGIN` points them at a local build of the
+ * Lab instead, such as its `vite preview` on http://localhost:4180.
+ */
+function labProxy(origin: string) {
+  return {
+    [LAB_SERVED.source]: {
+      target: origin,
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(/^\/lab\/embed(?=\?|$)/, '/lab/'),
+    },
+  }
+}
+
 export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
   // Load .env so ANTHROPIC_API_KEY is available in process.env for the dev plugin
   const env = loadEnv(mode, process.cwd(), '')
@@ -122,8 +137,8 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
     chunkGraphPlugin(),
     contentVersionPlugin(),
   ],
-  server: { headers: LOCAL_FRAMING },
-  preview: { headers: LOCAL_FRAMING },
+  server: { headers: LOCAL_FRAMING, proxy: labProxy(process.env.LAB_ORIGIN || LAB_DEPLOYMENT) },
+  preview: { headers: LOCAL_FRAMING, proxy: labProxy(process.env.LAB_ORIGIN || LAB_DEPLOYMENT) },
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(__dirname, './src') },

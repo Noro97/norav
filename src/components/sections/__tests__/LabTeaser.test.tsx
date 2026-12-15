@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LabTeaser } from '../LabTeaser'
 
@@ -220,9 +221,20 @@ describe('LabTeaser', () => {
   })
 
   describe('in the footer', () => {
+    /** The footer card reads the address, to leave itself out of the Lab's own pages. */
+    const inFooter = (path = '/work') =>
+      render(<LabTeaser blockId="lab" chrome />, {
+        wrapper: ({ children }) => <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>,
+      })
+
+    it.each(['/lab', '/lab/', '/lab/globe'])('leaves itself out of the Lab’s own page %s', (path) => {
+      useCollection.mockReturnValue([])
+      expect(inFooter(path).container).toBeEmptyDOMElement()
+    })
+
     it('is one plain link into the Lab, in the teaser\'s own words, over a still poster', () => {
       useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])
-      const { container } = render(<LabTeaser blockId="lab" chrome />)
+      const { container } = inFooter()
 
       const link = screen.getByRole('link', { name: 'Open the Lab' })
       expect(link).toHaveAttribute('href', '/lab/')
@@ -237,19 +249,19 @@ describe('LabTeaser', () => {
 
     it('needs no exhibit with a poster, since it shows none', () => {
       useCollection.mockReturnValue([])
-      render(<LabTeaser blockId="lab" chrome />)
+      inFooter()
       expect(screen.getByRole('link', { name: 'Open the Lab' })).toBeInTheDocument()
     })
 
     it('takes the last four of the twelve columns on a wide screen, beside the footer\'s own', () => {
       useCollection.mockReturnValue([])
-      const { container } = render(<LabTeaser blockId="lab" chrome />)
+      const { container } = inFooter()
       expect(container.firstElementChild).toHaveClass('col-span-full', 'xl:col-span-4', 'xl:col-start-9', 'xl:row-start-1')
     })
 
     it('lays the poster and the words on the footer\'s own columns below that', () => {
       useCollection.mockReturnValue([])
-      const { container } = render(<LabTeaser blockId="lab" chrome />)
+      const { container } = inFooter()
       const card = container.firstElementChild as HTMLElement
       expect(card).toHaveClass('grid-cols-subgrid')
       const [poster, words] = Array.from(card.children)

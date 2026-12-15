@@ -88,17 +88,33 @@ function indexable(pages) {
 }
 
 /**
+ * Whether one of vercel.json's redirects answers an address before any page does:
+ * an exact source, or a source ending in `/(.*)` or `/:path*` for what's under it.
+ * `isRedirectedByServer` in packages/content-schema/src/redirects.ts says the same for
+ * the prerender, from the list vercel-redirects.test.ts keeps equal to vercel.json's.
+ */
+export function redirectedBy(redirects, path) {
+  return redirects.some(({ source }) => {
+    const under = /^(.*)\/(?:\(\.\*\)|:path\*)$/.exec(source)
+    if (!under) return path === source
+    return path.startsWith(`${under[1]}/`) || (source.endsWith(':path*') && path === under[1])
+  })
+}
+
+/**
  * `postLanguages` names the languages each post is written in. A post not yet
  * translated is listed only in its own language: its address in another language
  * shows the English copy, and its canonical points at the English address.
  */
-export function buildSitemap(snapshot, site = SITE, locales = LOCALES, postLanguages = {}) {
+export function buildSitemap(snapshot, site = SITE, locales = LOCALES, postLanguages = {}, redirects = []) {
   const lastmod = (snapshot.publishedAt ?? new Date().toISOString()).slice(0, 10)
+  // An address vercel.json redirects has no page to list: /ru/lab goes to /lab/.
+  const served = (slug) => locales.filter((locale) => !redirectedBy(redirects, addressOf(slug, locale)))
 
   // Posts are not pages in the CMS, but each has an address of its own under
   // the Writing page, and its own date to report.
   const entries = [
-    ...indexable(snapshot.pages ?? []).map((page) => ({ slug: page.slug, lastmod, locales })),
+    ...indexable(snapshot.pages ?? []).map((page) => ({ slug: page.slug, lastmod, locales: served(page.slug) })),
     ...(snapshot.collections?.posts ?? []).map((post) => ({
       slug: `writing/${post.slug}`,
       lastmod: String(post.data?.publishedAt ?? lastmod).slice(0, 10),
@@ -171,7 +187,8 @@ function main() {
     }
   }
 
-  writeFileSync(join(root, 'public', 'sitemap.xml'), buildSitemap(snapshot, SITE, locales, postLanguages))
+  const { redirects = [] } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'))
+  writeFileSync(join(root, 'public', 'sitemap.xml'), buildSitemap(snapshot, SITE, locales, postLanguages, redirects))
   const posts = snapshot.collections?.posts?.length ?? 0
   console.log(`[sitemap] ${indexable(snapshot.pages ?? []).length} pages, ${posts} posts × ${locales.join(', ')}.`)
 }

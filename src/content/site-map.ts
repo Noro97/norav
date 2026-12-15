@@ -1,4 +1,5 @@
 import type { Locale, Snapshot } from '@norav/content-schema'
+import { isRedirectedByServer } from '@norav/content-schema/redirects'
 import { postsOf, WRITING_SLUG } from './posts'
 import { HOME_SLUG, hrefFor, readPath, SITE_SLUG } from './routing'
 
@@ -25,7 +26,10 @@ interface Listed {
  * a Telegram fitness app I built alone": words the page already publishes.
  */
 export function siteMap(snapshot: Snapshot, locale: Locale, order: readonly string[], isPreview = false): MapNode | undefined {
-  const pages = snapshot.pages.filter((page) => page.slug !== SITE_SLUG && (page.blocks.length > 0 || isPreview))
+  // Not a page whose address vercel.json redirects: the Russian copies of the Lab's pages.
+  const pages = snapshot.pages.filter(
+    (page) => page.slug !== SITE_SLUG && (page.blocks.length > 0 || isPreview) && !isRedirectedByServer(hrefFor(page.slug, locale)),
+  )
   if (!pages.some((page) => page.slug === HOME_SLUG)) return undefined
 
   const listings = pages.map((page) => ({
