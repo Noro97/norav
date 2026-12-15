@@ -9,6 +9,13 @@ describe('preview addresses', () => {
     expect(localizedPath('/work/merch', 'ru', 'en')).toBe('/ru/work/merch')
   })
 
+  it('keeps a Lab page at its English address, which is all a Russian reader is shown', () => {
+    expect(localizedPath('/lab', 'ru', 'en')).toBe('/lab')
+    expect(localizedPath('/lab/globe', 'ru', 'en')).toBe('/lab/globe')
+    expect(localizedPath('/laboratory', 'ru', 'en')).toBe('/ru/laboratory')
+    expect(localizedPreviewUrl('https://norav.dev/lab/globe/#preview=k', 'ru', 'en')).toBe('https://norav.dev/lab/globe/#preview=k')
+  })
+
   it('frames the page with the key in the fragment, where no server sees it', () => {
     expect(framedUrl('https://norav.dev', '/about', 'ru', 'en', 'a+b')).toBe('https://norav.dev/ru/about/#preview=a%2Bb')
     expect(framedUrl('http://localhost:5173', '', 'en', 'en', 'k')).toBe('http://localhost:5173/#preview=k')

@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { getBlockDefinition, labIndexBlock } from '@norav/content-schema'
 import { migratedPglite } from '@/test/pglite-db'
 
 /**
@@ -262,5 +263,56 @@ describe('the profile in Russian', () => {
     expect((await stored())?.headline).toBeUndefined()
     const { en, ru } = await ruProfile()
     expect(ru.headline).toBe(en.headline)
+  })
+})
+
+describe('the Lab’s pages, which are English only', () => {
+  const labSlugs = (pages: readonly { slug: string }[]) => pages.map((page) => page.slug).filter((slug) => slug === 'lab' || slug.startsWith('lab/'))
+  let exhibit: string
+
+  // As migration 0067 writes them on a site with content: the index and one exhibit's page.
+  const addPage = async (slug: string, type: string, settings: Record<string, unknown>) => {
+    const [page] = await sql<{ id: string }>(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])
+    const [block] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position, settings) values ($1, $2, 1000, $3) returning id`,
+      [page!.id, type, JSON.stringify(settings)],
+    )
+    await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [
+      block!.id,
+      JSON.stringify(getBlockDefinition(type)!.defaults.content),
+    ])
+    return block!.id
+  }
+
+  beforeAll(async () => {
+    await addPage('lab', 'lab_index', labIndexBlock.defaults.settings)
+    exhibit = await addPage('lab/globe', 'lab_exhibit', { exhibit: 'globe' })
+  })
+
+  it('publish in English and not in Russian, where no address shows them', async () => {
+    const built = await buildPublication()
+    if (!built.ok) throw new Error(JSON.stringify(built.problems.slice(0, 3)))
+    const { en, ru } = built.payload.locales
+    expect(labSlugs(en.pages)).toEqual(expect.arrayContaining(['lab', 'lab/globe']))
+    expect(labSlugs(ru.pages)).toEqual([])
+    expect(ru.pages.map((page) => page.slug)).toEqual(en.pages.map((page) => page.slug).filter((slug) => !labSlugs([{ slug }]).length))
+    // The footer's Lab teaser draws the cards in every language, so the collection stays.
+    expect(ru.collections.lab?.length).toBe(en.collections.lab?.length)
+  })
+
+  it('keep a Russian line written for one of their sections when the whole site is copied back', async () => {
+    const block = exhibit
+    const published = await publishDrafts({ actorId: owner, note: 'with the Lab' })
+    if (!published.ok) throw new Error(JSON.stringify(published))
+    await sql(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'ru', $2, 'ready')
+       on conflict (block_id, locale) do update set content = excluded.content`,
+      [block, JSON.stringify({ backLabel: 'Назад в Lab' })],
+    )
+    const copied = await copyIntoDrafts({ version: published.version, scope: { kind: 'site' }, actorId: owner })
+    if (!copied.ok) throw new Error(JSON.stringify(copied))
+    expect(copied.report.skipped).toEqual([])
+    const [ru] = await sql<{ content: unknown }>(`select content from block_translations where block_id = $1 and locale = 'ru'`, [block])
+    expect(ru!.content).toEqual({ backLabel: 'Назад в Lab' })
   })
 })

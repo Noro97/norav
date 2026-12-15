@@ -1,4 +1,5 @@
 import {
+  carriesPage,
   getBlockDefinition,
   getCollectionDefinition,
   LOCALES,
@@ -139,9 +140,10 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
     source: unknown,
     translationOf: (locale: Locale) => { document: unknown; status: StoredStatus | null },
     context: { collection?: string; slug?: string } = {},
+    targets: readonly Locale[] = TARGETS,
   ): Partial<Record<Locale, TranslationCell>> => {
     const cells: Partial<Record<Locale, TranslationCell>> = {}
-    for (const locale of TARGETS) {
+    for (const locale of targets) {
       const { document, status } = translationOf(locale)
       const review = reviews.get(`${unit.type}:${unit.id}:${locale}`)
       const ownStatus = unit.type === 'block' || unit.type === 'entry' ? status : (review?.status ?? null)
@@ -164,6 +166,9 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
 
   const items: TranslationItem[] = []
   for (const page of pages) {
+    // The Lab's pages are English only: no other language publishes them, so nothing there is to translate.
+    const targets = TARGETS.filter((locale) => carriesPage(locale, page.slug))
+    if (targets.length === 0) continue
     const group = pagePath(page.slug)
     const draftPage = page.status !== 'published'
     const english = page.seo?.[SOURCE_LOCALE]
@@ -178,7 +183,7 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
         cells: cellsOf(unit, 'seo', english, (locale) => {
           const listing = page.seo?.[locale]
           return { document: listing && Object.keys(listing).length > 0 ? listing : undefined, status: null }
-        }, { slug: page.slug }),
+        }, { slug: page.slug }, targets),
       })
     }
     for (const block of blocks.filter((row) => row.page_id === page.id)) {
@@ -194,7 +199,7 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
         cells: cellsOf(unit, block.type, block.translations[SOURCE_LOCALE]?.content ?? {}, (locale) => ({
           document: block.translations[locale]?.content,
           status: block.translations[locale]?.status ?? null,
-        })),
+        }), {}, targets),
       })
     }
   }

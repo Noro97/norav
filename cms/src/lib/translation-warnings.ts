@@ -1,4 +1,5 @@
 import {
+  carriesPage,
   getAtPath,
   getBlockDefinition,
   getCollectionDefinition,
@@ -196,7 +197,7 @@ export async function translationWarnings(live: unknown, next: unknown): Promise
   )
 
   for (const locale of targets) {
-    for (const page of pages) {
+    for (const page of pages.filter((candidate) => carriesPage(locale, candidate.slug))) {
       for (const block of blocks.filter((row) => row.slug === page.slug)) {
         const definition = getBlockDefinition(block.type)
         const label = definition?.label ?? block.type

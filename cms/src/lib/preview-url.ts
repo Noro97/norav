@@ -1,12 +1,14 @@
-import type { Locale } from '@norav/content-schema'
+import { carriesPage, type Locale } from '@norav/content-schema'
 
 /**
  * A page's address on the site in a language: the source language has no
  * prefix (`/about`), every other its code (`/ru/about`, `/ru` for the home
- * page). `path` is the source language's, `''` for the home page.
+ * page). `path` is the source language's, `''` for the home page. A page the
+ * language doesn't carry, as the Lab's in Russian, has only its English address.
  */
 export function localizedPath(path: string, locale: Locale, sourceLocale: Locale): string {
-  return locale === sourceLocale ? path : `/${locale}${path}`
+  if (locale === sourceLocale || !carriesPage(locale, path.replace(/^\//, ''))) return path
+  return `/${locale}${path}`
 }
 
 /** The address the panel frames: the page, in a language, with the key in the fragment. */

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import {
+  carriesPage,
   DEFAULT_THEME,
   deriveThemeTokens,
   getBlockDefinition,
@@ -338,7 +339,8 @@ export async function assemblePublication(
   for (const locale of LOCALES) {
     // A card names a page, a post or a row by id; each language gets what that item says in it.
     const lookup = referenceLookup({ pages, posts, entries }, locale)
-    const pageDocs: SnapshotPage[] = pages.map((page) => {
+    // The Lab's pages are English only: no other language's snapshot carries them.
+    const pageDocs: SnapshotPage[] = pages.filter((page) => carriesPage(locale, page.slug)).map((page) => {
       const pageBlocks: SnapshotBlock[] = []
       const draftPage = page.status !== 'published'
 

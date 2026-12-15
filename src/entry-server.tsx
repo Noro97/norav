@@ -94,8 +94,9 @@ export function routes(): PrerenderRoute[] {
     const pages = copy.pages
       // An empty page renders as not found. `site` is the chrome every page ends with,
       // not a page: nothing links to it, and vercel.json sends its address home. Nor does
-      // a page whose address vercel.json redirects get a file: the Russian copies of the
-      // Lab's pages, which carry English, since /ru/lab goes to /lab/.
+      // a page whose address vercel.json redirects get a file. The CMS now leaves the Lab's
+      // pages out of the Russian snapshot (`carriesPage`); this keeps a snapshot published
+      // before that from writing /ru/lab, which goes to /lab/.
       .filter((page) => page.blocks.length > 0 && page.slug !== SITE_SLUG && !isRedirectedByServer(hrefFor(page.slug, locale)))
       .map((page) => ({
         path: hrefFor(page.slug, locale),
