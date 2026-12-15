@@ -26,12 +26,13 @@ describe('lab collection', () => {
     expect(validateEntryData('lab', { ...row, href: '' })).toMatchObject({ ok: false })
   })
 
-  it('files a row under one of the index\'s three groups, and reads a row written before groups as unfiled', () => {
-    for (const group of ['projects', 'webgl', 'games']) expect(validateEntryData('lab', { ...row, group })).toMatchObject({ ok: true })
-    expect(validateEntryData('lab', { ...row, group: 'tools' })).toMatchObject({ ok: false })
+  it('files a row under one of the index\'s two groups, and reads a row written before groups as unfiled', () => {
+    for (const group of ['projects', 'games']) expect(validateEntryData('lab', { ...row, group })).toMatchObject({ ok: true })
+    // WebGL went on 2026-12-15, and migration 0069 moved its rows.
+    for (const group of ['tools', 'webgl']) expect(validateEntryData('lab', { ...row, group })).toMatchObject({ ok: false })
     // The v51 rows have no group: they must still save, or no one could edit them before migration 0067.
     expect(validateEntryData('lab', row)).toMatchObject({ ok: true })
-    expect(labCollection.form.find((field) => field.field === 'group')?.options?.map((option) => option.value)).toEqual(['projects', 'webgl', 'games'])
+    expect(labCollection.form.find((field) => field.field === 'group')?.options?.map((option) => option.value)).toEqual(['projects', 'games'])
   })
 
   it('needs a title and its one line', () => {

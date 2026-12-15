@@ -106,7 +106,7 @@ describe('a publication, on every migration’s content and a Lab', () => {
       sectionLabel: 'Lab',
       title: 'Experiments I build to learn.',
       description: 'Simulations, 3D and games that run in the browser.',
-      groups: { projects: 'Projects', webgl: 'WebGL', games: 'Games' },
+      groups: { projects: 'Projects', games: 'Games' },
     })
     await page('lab/globe', 'lab_exhibit', { exhibit: 'globe' }, {
       backLabel: 'Lab',

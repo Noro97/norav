@@ -68,7 +68,6 @@ export const labCollection = defineCollection({
       localized: false,
       options: [
         { value: 'projects', label: 'Projects' },
-        { value: 'webgl', label: 'WebGL' },
         { value: 'games', label: 'Games' },
       ],
       help: 'Where the Lab’s index lists it.',

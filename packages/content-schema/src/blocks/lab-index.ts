@@ -4,14 +4,16 @@ import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
 
 /**
  * The Lab's index, `/lab`: its heading, and every exhibit in the `lab` collection as a card,
- * under the heading of its group, in the order docs/plan/lab.md agreed: Projects, WebGL, Games.
+ * under the heading of its group, in the order docs/plan/lab.md agreed: Projects, then Games.
  * A card leads to the exhibit's own page. The exhibits are edited in the collection.
  */
 const content = sectionHeader.extend({
-  /** Each group's heading. A group with no exhibit draws nothing. */
+  /**
+   * Each group's heading. A group with no exhibit draws nothing. Versions 52 to 54 also
+   * carry a WebGL heading, a group the owner dropped on 2026-12-15, which reading drops.
+   */
   groups: z.object({
     projects: z.string().min(1).max(60),
-    webgl: z.string().min(1).max(60),
     games: z.string().min(1).max(60),
   }),
 })
@@ -31,7 +33,7 @@ export const labIndexBlock = defineBlock({
       sectionLabel: 'Lab',
       title: 'Experiments',
       description: '',
-      groups: { projects: 'Projects', webgl: 'WebGL', games: 'Games' },
+      groups: { projects: 'Projects', games: 'Games' },
     },
     settings: {},
   },
@@ -43,7 +45,6 @@ export const labIndexBlock = defineBlock({
       label: 'Group headings',
       fields: [
         { field: 'projects', control: 'text', label: 'Projects' },
-        { field: 'webgl', control: 'text', label: 'WebGL' },
         { field: 'games', control: 'text', label: 'Games' },
       ],
     },

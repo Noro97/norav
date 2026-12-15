@@ -56,6 +56,11 @@
       "source": "/ru/lab/(.*)",
       "destination": "/lab/",
       "permanent": false
+    },
+    {
+      "source": "/lab/tactile-glitch",
+      "destination": "/lab/",
+      "permanent": false
     }
   ],
   "rewrites": [

@@ -95,9 +95,11 @@ describe('the Lab pages in migration 0067', () => {
     expect(grouped.map((row) => row.slug).sort()).toEqual(
       ['2048', 'avatar', 'axiom', 'bomber', 'camera', 'globe', 'legal', 'qr-tree', 'tactile-glitch', 'thermal'].sort(),
     )
-    for (const { slug, group } of grouped) {
+    // 0069 trashed tactile-glitch, the one row 0067 filed under WebGL, and dropped the group.
+    for (const { slug, group } of grouped.filter((row) => row.group !== 'webgl')) {
       expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '', group })).toMatchObject({ ok: true })
     }
+    expect(grouped.filter((row) => row.group === 'webgl').map((row) => row.slug)).toEqual(['tactile-glitch'])
   })
 
   it('points every rebuilt exhibit at a poster this site ships, and keeps the old one for version 51', () => {

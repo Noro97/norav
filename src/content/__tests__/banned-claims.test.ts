@@ -52,12 +52,13 @@ const BANNED: Record<string, RegExp[]> = {
 /**
  * Migrations that name the Lab's web3 exhibit, let off that one pattern and no
  * other. 0065 published its card in version 50, and has run on production, so it
- * can't be edited. 0066 names the row to hide it, and version 51's snapshot has
- * no Web3 in it. The snapshots and everything else are still checked.
+ * can't be edited. 0066 names the row to hide it, and 0069 to move it to the Trash;
+ * version 51's snapshot and every one since have no Web3 in them. The snapshots and everything else are still checked.
  */
 const NAMES_THE_HIDDEN_CARD: Record<string, string> = {
   'db/migrations/0065_the_lab_cards_match_the_lab_catalog.sql': /\bweb3\b/i.source,
   'db/migrations/0066_the_web3_card_is_hidden.sql': /\bweb3\b/i.source,
+  'db/migrations/0069_the_lab_has_no_webgl_group.sql': /\bweb3\b/i.source,
 }
 
 const TEXT = /\.(ts|tsx|js|jsx|mjs|mts|json|css|html|md|sql|svg)$/

@@ -53,8 +53,14 @@ describe('lab_index block', () => {
   })
 
   it('needs a heading for every group', () => {
-    const content = { ...labIndexBlock.defaults.content, groups: { projects: 'Projects', webgl: '', games: 'Games' } }
+    const content = { ...labIndexBlock.defaults.content, groups: { projects: 'Projects', games: '' } }
     expect(validateBlockContent('lab_index', content)).toMatchObject({ ok: false })
+  })
+
+  it('reads the WebGL heading of versions 52 to 54 and drops it', () => {
+    const content = { ...labIndexBlock.defaults.content, groups: { projects: 'Projects', webgl: 'WebGL', games: 'Games' } }
+    expect(validateBlockContent('lab_index', content)).toMatchObject({ ok: true, data: { groups: { projects: 'Projects', games: 'Games' } } })
+    expect(labIndexBlock.form.find((field) => field.field === 'groups')?.fields?.map((field) => field.field)).toEqual(['projects', 'games'])
   })
 })
 
