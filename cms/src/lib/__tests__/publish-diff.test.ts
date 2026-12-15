@@ -38,4 +38,23 @@ describe('what a publish would change', () => {
     ])
     expect(diffPublications({ list: [1, 2] }, { list: [1] })).toEqual([{ path: 'list[1]', before: 2, after: undefined }])
   })
+
+  it('compares a language’s pages by slug, so one left out mid-list is one change and not a shift', () => {
+    const page = (slug: string, title = slug) => ({ slug, seo: { en: { title } }, blocks: [] })
+    const before = { locales: { ru: { pages: [page('home'), page('lab'), page('lab/globe'), page('work')] } } }
+    const after = { locales: { ru: { pages: [page('home'), page('work', 'Работы')] } } }
+    expect(diffPublications(before, after)).toEqual([
+      { path: 'locales.ru.pages[lab]', before: page('lab'), after: undefined },
+      { path: 'locales.ru.pages[lab/globe]', before: page('lab/globe'), after: undefined },
+      { path: 'locales.ru.pages[work].seo.en.title', before: 'work', after: 'Работы' },
+    ])
+  })
+
+  it('keeps every other list by position, where order is content', () => {
+    const rows = (...slugs: string[]) => ({ locales: { en: { collections: { navigation: slugs.map((slug) => ({ slug })) } } } })
+    expect(diffPublications(rows('work', 'about'), rows('about', 'work')).map((change) => change.path)).toEqual([
+      'locales.en.collections.navigation[0].slug',
+      'locales.en.collections.navigation[1].slug',
+    ])
+  })
 })

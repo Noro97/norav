@@ -162,6 +162,11 @@ describe('answeredRedirects', () => {
     expect(kept).toEqual(['/ru/a', '/ru/b', '/ru/c', '/ru/d'])
   })
 
+  it('keeps one to an address vercel.json redirects itself, whose page the language doesn’t carry', () => {
+    const toLab = { redirects: [{ from: '/ru/g', to: '/ru/lab/globe', permanent: true }] }
+    expect(answeredRedirects(toLab, [], [], 'ru').map((redirect) => redirect.from)).toEqual(['/ru/g'])
+  })
+
   it('has none when the drafts have none', () => {
     expect(answeredRedirects({}, [], [], 'en')).toEqual([])
   })

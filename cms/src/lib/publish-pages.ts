@@ -22,6 +22,7 @@ import {
 } from './publish'
 import { checkRestorable, summarizeChanges, type ChangeArea } from './publish-restore'
 import { afterPublication, lockPublications, recordPublication, type Rebuild } from './publish-run'
+import { isServedIn } from './served-pages'
 import { translationWarnings, type TranslationWarning } from './translation-warnings'
 
 /**
@@ -212,8 +213,11 @@ export function danglingReferences(
     if (!doc) continue
     const slugs = new Set(doc.pages.map((page) => page.slug))
     const rows = new Set(Object.values(doc.collections).flatMap((list) => list.map((row) => row.id)))
+    // A page this language never carries (`isServedIn`) is not missing from it:
+    // English's pass says whether the page is still on the site.
+    const pagePresent = (slug: string) => slugs.has(slug) || !isServedIn(slug, locale)
     const present = (kind: string, id: string) =>
-      kind === 'page' ? slugs.has(pageSlugById.get(id) ?? '') : rows.has(id)
+      kind === 'page' ? pagePresent(pageSlugById.get(id) ?? '') : rows.has(id)
 
     for (const page of doc.pages) {
       for (const block of page.blocks) {
