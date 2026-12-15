@@ -100,6 +100,72 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/2048</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/2048"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/2048"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/avatar</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/avatar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/avatar"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/axiom</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/axiom"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/axiom"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/bomber</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/bomber"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/bomber"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/camera</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/camera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/camera"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/globe</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/globe"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/globe"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/legal</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/legal"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/qr-tree</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/qr-tree"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/qr-tree"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/tactile-glitch</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/tactile-glitch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/tactile-glitch"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/thermal</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/thermal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/thermal"/>
+  </url>
+  <url>
     <loc>https://norav.dev/work</loc>
     <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work"/>
