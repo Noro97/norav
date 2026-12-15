@@ -7,8 +7,17 @@ import type { LabExhibitContent, LabExhibitSettings } from '@norav/content-schem
 import { LAB_INDEX_PATH, labFrameSrc, readLabMessage } from '@norav/content-schema/lab-pages'
 import type { LabRow } from './LabCard'
 
-/** What the frame may use: avatar's microphone and an exhibit's own full screen. Hands-free adds the camera when it comes. */
+/** What every frame may use: avatar's microphone and an exhibit's own full screen. */
 const ALLOW = 'microphone; fullscreen; autoplay; clipboard-write'
+
+/** The exhibits that watch through the camera. */
+const WATCHES = new Set(['hands-free'])
+
+/**
+ * The frame's `allow`. A frame from the page's own origin gets the camera unless `allow` refuses
+ * it, so every frame but a watching exhibit's says `camera 'none'`.
+ */
+const allowFor = (id: string) => `${ALLOW}; ${WATCHES.has(id) ? 'camera' : "camera 'none'"}`
 
 /**
  * How long the poster waits for the exhibit to say it has drawn once the frame has loaded.
@@ -239,7 +248,7 @@ export function LabExhibit({ blockId }: BlockComponentProps) {
               key={id}
               src={labFrameSrc(id)}
               title={row.title}
-              allow={ALLOW}
+              allow={allowFor(id)}
               onLoad={onFrameLoad}
               className="absolute inset-0 h-full w-full"
             />
