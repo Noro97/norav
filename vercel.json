@@ -70,14 +70,6 @@
     {
       "source": "/lab/posters/(.*)",
       "destination": "https://creative-lab-rho.vercel.app/lab/posters/$1"
-    },
-    {
-      "source": "/lab",
-      "destination": "https://creative-lab-rho.vercel.app/lab/"
-    },
-    {
-      "source": "/lab/(.*)",
-      "destination": "https://creative-lab-rho.vercel.app/lab/$1"
     }
   ],
   "headers": [

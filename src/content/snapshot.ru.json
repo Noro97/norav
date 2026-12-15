@@ -922,6 +922,273 @@
       ]
     },
     {
+      "seo": {
+        "en": {
+          "title": "Lab — Norayr Avetisyan",
+          "description": "Simulations, 3D and games that run in the browser. They live in a separate app, so none of their code loads until you open one."
+        }
+      },
+      "slug": "lab",
+      "blocks": [
+        {
+          "id": "8c2dc066-4e18-437c-b9db-ffd5ab6fa535",
+          "type": "lab_index",
+          "content": {
+            "title": "Experiments I build to learn.",
+            "groups": {
+              "games": "Games",
+              "webgl": "WebGL",
+              "projects": "Projects"
+            },
+            "description": "Simulations, 3D and games that run in the browser. They live in a separate app, so none of their code loads until you open one.",
+            "sectionLabel": "Lab"
+          },
+          "anchorId": null,
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "2048 3D — Lab",
+          "description": "The sliding-number puzzle on a 3D board, with sound and keyboard or swipe controls."
+        }
+      },
+      "slug": "lab/2048",
+      "blocks": [
+        {
+          "id": "52d236c4-c383-4f8a-abaa-fb8d192a00b4",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "2048"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Voice State Cloud — Lab",
+          "description": "Is the assistant hearing you, thinking or talking? A particle cloud shows which by its shape, driven by your microphone. Your voice never leaves the browser."
+        }
+      },
+      "slug": "lab/avatar",
+      "blocks": [
+        {
+          "id": "811ea70c-fc77-4a56-8c2c-4578430784f9",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "avatar"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "AXIOM//GRID — Lab",
+          "description": "A dashboard of 3,000 nodes fed about 250 changes every 16 ms, drawn on the GPU. Render them as DOM for five seconds and compare the frame time your browser measures."
+        }
+      },
+      "slug": "lab/axiom",
+      "blocks": [
+        {
+          "id": "018024b9-5d04-41f9-a452-b6af1b0e11fc",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "axiom"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Blast Haulers — Lab",
+          "description": "An arcade game: drive a bomb cart through a generated arena and clear it before the fuse runs out."
+        }
+      },
+      "slug": "lab/bomber",
+      "blocks": [
+        {
+          "id": "1c652dd2-37fe-4aa1-93da-7033c148b9a1",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "bomber"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Optic Lab — Lab",
+          "description": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder."
+        }
+      },
+      "slug": "lab/camera",
+      "blocks": [
+        {
+          "id": "e35a4d92-ce08-4e87-90d5-93bc4b34608d",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Bottleneck Globe — Lab",
+          "description": "Which lane limits the whole network? Pick two hubs, close one on the way, and watch the bottleneck move. The maximum flow is computed in your browser."
+        }
+      },
+      "slug": "lab/globe",
+      "blocks": [
+        {
+          "id": "b3a6779c-5db7-4215-92d2-cb9ce4bc74b5",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "globe"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Adaptive AI Legal OS — Lab",
+          "description": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live."
+        }
+      },
+      "slug": "lab/legal",
+      "blocks": [
+        {
+          "id": "f1ca74e4-c7fc-4867-ab8c-87d3a8354e82",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "legal"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "QR Tree — Lab",
+          "description": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link."
+        }
+      },
+      "slug": "lab/qr-tree",
+      "blocks": [
+        {
+          "id": "9ceb8333-ed98-48b2-8dc4-db616ea64464",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "qr-tree"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Tactile Type · Glitch — Lab",
+          "description": "Inflated 3D letters that react to the pointer, over a glitch field, for an imaginary studio's home page."
+        }
+      },
+      "slug": "lab/tactile-glitch",
+      "blocks": [
+        {
+          "id": "712b6623-828c-4ffd-ae72-c752e21a58e5",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "tactile-glitch"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Heat Island Sandbox — Lab",
+          "description": "Light roofs, trees or a wind corridor: which cools which street? Paint them on a generated district and watch the model's surface temperature answer in seconds."
+        }
+      },
+      "slug": "lab/thermal",
+      "blocks": [
+        {
+          "id": "a6d635b4-6228-46ae-bc36-fa21e561f70f",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "thermal"
+          }
+        }
+      ]
+    },
+    {
       "seo": {},
       "slug": "site",
       "blocks": [
@@ -2104,8 +2371,8 @@
     }
   ],
   "locale": "ru",
-  "version": 51,
-  "checksum": "3f062212c9a595533d7c172068664b28f2109f516b689710e5b1006d7f7b40b0",
+  "version": 52,
+  "checksum": "1434849b509c8099227f72873c1f46e88797fb9805b5dff5e255fff4c9d0702a",
   "settings": {
     "site": {},
     "theme": {
@@ -2418,33 +2685,36 @@
       {
         "id": "a2e5fe28-9227-4a5f-8a93-546072c85880",
         "data": {
-          "clip": "/assets/lab/thermal-v1.mp4",
-          "href": "/lab/#thermal",
+          "clip": "",
+          "href": "/lab/thermal",
           "line": "Тепло и воздушные потоки города, смоделированные в браузере, а сам город генерируется в Web Worker.",
+          "group": "projects",
           "title": "Heat Island Sandbox",
-          "poster": "/assets/lab/thermal-v1.webp"
+          "poster": "/assets/lab/thermal-v2.webp"
         },
         "slug": "thermal"
       },
       {
         "id": "96f472cc-cbe3-4dd5-b812-d2bba635f667",
         "data": {
-          "clip": "/assets/lab/globe-v1.mp4",
-          "href": "/lab/#globe",
+          "clip": "",
+          "href": "/lab/globe",
           "line": "Глобус, нарисованный по данным береговых линий, с дугами перелётов между хабами и подписями поверх.",
+          "group": "projects",
           "title": "Bottleneck Globe",
-          "poster": "/assets/lab/globe-v1.webp"
+          "poster": "/assets/lab/globe-v2.webp"
         },
         "slug": "globe"
       },
       {
         "id": "a104740f-856b-4d61-bdfd-3493e79f92b5",
         "data": {
-          "clip": "/assets/lab/axiom-v1.mp4",
-          "href": "/lab/#axiom",
+          "clip": "",
+          "href": "/lab/axiom",
           "line": "Дашборд инфраструктуры: 3D-сеть узлов, вид сверху и синтетическая телеметрия с тревогами.",
+          "group": "projects",
           "title": "AXIOM//GRID",
-          "poster": "/assets/lab/axiom-v1.webp"
+          "poster": "/assets/lab/axiom-v2.webp"
         },
         "slug": "axiom"
       },
@@ -2452,10 +2722,11 @@
         "id": "5500c851-8ea3-4324-9cde-60c9f2932113",
         "data": {
           "clip": "",
-          "href": "/lab/#camera",
+          "href": "/lab/camera",
           "line": "Камера на верстаке: фокусное расстояние, диафрагма и фокус управляют моделью тонкой линзы и живой глубиной резкости.",
+          "group": "projects",
           "title": "Optic Lab",
-          "poster": "/assets/lab/camera-v1.webp"
+          "poster": "/assets/lab/camera-v2.webp"
         },
         "slug": "camera"
       },
@@ -2463,10 +2734,11 @@
         "id": "e47050f1-08b2-4b22-8aac-a7176f55cc84",
         "data": {
           "clip": "",
-          "href": "/lab/#avatar",
+          "href": "/lab/avatar",
           "line": "Облако GPU-частиц, которое меняет форму под звук, анализируемый на лету через Web Audio.",
+          "group": "projects",
           "title": "Voice State Cloud",
-          "poster": "/assets/lab/avatar-v1.webp"
+          "poster": "/assets/lab/avatar-v2.webp"
         },
         "slug": "avatar"
       },
@@ -2474,10 +2746,11 @@
         "id": "74c7706d-68d4-4e1c-a786-ad4f47c3f79f",
         "data": {
           "clip": "",
-          "href": "/lab/#tactile-glitch",
+          "href": "/lab/tactile-glitch",
           "line": "Надутые 3D-буквы, которые реагируют на курсор, поверх глитч-поля, для главной страницы вымышленной студии.",
+          "group": "webgl",
           "title": "Tactile Type · Glitch",
-          "poster": "/assets/lab/tactile-glitch-v1.webp"
+          "poster": "/assets/lab/tactile-glitch-v2.webp"
         },
         "slug": "tactile-glitch"
       },
@@ -2485,10 +2758,11 @@
         "id": "84b26305-b725-4fe3-9e5e-3fcb9638e7ab",
         "data": {
           "clip": "",
-          "href": "/lab/#legal",
+          "href": "/lab/legal",
           "line": "Интерфейсный этюд рабочего пространства для проверки договоров, с живым потоком hex-данных и раскладкой, которая упаковывает себя сама.",
+          "group": "projects",
           "title": "Adaptive AI Legal OS",
-          "poster": "/assets/lab/legal-v1.webp"
+          "poster": "/assets/lab/legal-v2.webp"
         },
         "slug": "legal"
       },
@@ -2496,8 +2770,9 @@
         "id": "7ce42b19-b1a0-4969-917b-f1c9a50606a6",
         "data": {
           "clip": "",
-          "href": "/lab/#qr-tree",
+          "href": "/lab/qr-tree",
           "line": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.",
+          "group": "projects",
           "title": "QR Tree",
           "poster": "/assets/lab/qr-tree-v1.webp"
         },
@@ -2507,10 +2782,11 @@
         "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
         "data": {
           "clip": "",
-          "href": "/lab/#2048",
+          "href": "/lab/2048",
           "line": "Головоломка со сдвигающимися числами на 3D-доске, со звуком и управлением с клавиатуры или свайпами.",
+          "group": "games",
           "title": "2048 3D",
-          "poster": "/assets/lab/2048-v1.webp"
+          "poster": "/assets/lab/2048-v2.webp"
         },
         "slug": "2048"
       },
@@ -2518,10 +2794,11 @@
         "id": "116c7714-8831-4a31-8e21-73aa885b83fe",
         "data": {
           "clip": "",
-          "href": "/lab/#bomber",
+          "href": "/lab/bomber",
           "line": "Аркада: проведите тележку с бомбой через сгенерированную арену и расчистите её, пока не догорел фитиль.",
+          "group": "games",
           "title": "Blast Haulers",
-          "poster": "/assets/lab/bomber-v1.webp"
+          "poster": "/assets/lab/bomber-v2.webp"
         },
         "slug": "bomber"
       }
@@ -2937,5 +3214,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T10:56:04.443Z"
+  "publishedAt": "2026-12-15T12:27:17.139Z"
 }

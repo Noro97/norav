@@ -361,15 +361,12 @@ describe('vercel.json', () => {
 
   const LAB = `${LAB_DEPLOYMENT}/lab/`
   const FRAME = ['/lab/embed', '/lab/assets/(.*)', '/lab/posters/(.*)']
-  // Until a snapshot with the Lab's pages is baked, /lab still goes to the Lab's own deploy (G7).
-  // Vercel serves a real file before a rewrite, so the baked pages win as soon as they exist.
-  const TRANSITION = ['/lab', '/lab/(.*)']
-  const bakedLab = (en as { pages: { slug: string }[] }).pages.some((page) => page.slug === 'lab')
 
   it('rewrites only the Lab frame and its files, so an unknown address is a real 404', () => {
     const rewrites = config.rewrites ?? []
-    // `/lab/(.*)` rather than `/lab/:path*`: the named form does not match `/lab/` itself, which 404ed on the live site.
-    expect(rewrites.map((rewrite) => rewrite.source)).toEqual(bakedLab ? FRAME : [...FRAME, ...TRANSITION])
+    // The site draws /lab and every exhibit's page itself (G7), from the baked snapshot.
+    expect((en as { pages: { slug: string }[] }).pages.some((page) => page.slug === 'lab')).toBe(true)
+    expect(rewrites.map((rewrite) => rewrite.source)).toEqual(FRAME)
     expect(rewrites[0]).toEqual({ source: '/lab/embed', destination: LAB })
     for (const rewrite of rewrites) expect(rewrite.destination.startsWith(LAB)).toBe(true)
   })
