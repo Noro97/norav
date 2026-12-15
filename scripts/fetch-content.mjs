@@ -9,6 +9,11 @@
 // With --check it writes nothing and instead exits 1 when the published content
 // differs from what is committed — the committed copy is the offline fallback
 // and the one `npm run dev` and the tests render, so it should not lag by weeks.
+//
+// The CDN keeps "latest" for up to ten minutes (stale-while-revalidate), so the
+// request carries its own query to miss the cache, and a reply older than the
+// committed snapshot is never baked: on 2026-12-15 a build eight minutes after a
+// release got the version before it and served /lab as a 404.
 // =============================================================================
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -19,6 +24,7 @@ const LOCALES = ['en', 'ru']
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content')
 const base = process.env.CMS_URL?.replace(/\/$/, '')
 const check = process.argv.includes('--check')
+const committedVersion = (locale) => JSON.parse(readFileSync(join(OUT_DIR, `snapshot.${locale}.json`), 'utf8')).version
 
 if (!base) {
   if (check) {
@@ -32,7 +38,7 @@ if (!base) {
 try {
   const documents = await Promise.all(
     LOCALES.map(async (locale) => {
-      const response = await fetch(`${base}/api/public/content?locale=${locale}`, {
+      const response = await fetch(`${base}/api/public/content?locale=${locale}&fresh=${Date.now()}`, {
         signal: AbortSignal.timeout(10_000),
       })
       if (!response.ok) throw new Error(`${locale}: HTTP ${response.status}`)
@@ -53,11 +59,18 @@ try {
       console.log(`[content] committed snapshots match version ${version}.`)
       process.exit(0)
     }
-    const committedVersion = JSON.parse(readFileSync(join(OUT_DIR, 'snapshot.en.json'), 'utf8')).version
     console.error(
-      `[content] committed snapshots are version ${committedVersion}; ${base} publishes ${version} — run \`npm run content:pull\`.`,
+      `[content] committed snapshots are version ${committedVersion('en')}; ${base} publishes ${version} — run \`npm run content:pull\`.`,
     )
     process.exit(1)
+  }
+
+  const behind = documents.filter(([locale, snapshot]) => snapshot.version < committedVersion(locale))
+  if (behind.length > 0) {
+    console.warn(
+      `[content] ${base} answered version ${version}, older than the committed ${committedVersion('en')} — keeping the committed snapshots.`,
+    )
+    process.exit(0)
   }
 
   for (const [locale, snapshot] of documents) {
