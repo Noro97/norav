@@ -31,7 +31,8 @@ const data = z.object({
 
 const content = z.object({
   title: z.string().min(1).max(80),
-  line: z.string().min(1).max(160),
+  /** Room for the Lab catalog's lines, which this collection copies: the longest is 165 characters. */
+  line: z.string().min(1).max(200),
 })
 
 export const labCollection = defineCollection({
