@@ -3918,6 +3918,174 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0068: three more Lab exhibits have pages
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0068_three_more_lab_exhibits_have_pages.sql'), 'utf8')
+  const NEW = ['modulor', 'aero', 'hands-free']
+  const { rows: heroes } = await db.query(`select id from blocks where type = 'hero' and deleted_at is null`)
+  let hero = null
+  if (heroes.length === 0) {
+    const {
+      rows: [home],
+    } = await db.query(
+      `insert into pages (slug, status) values ('home', 'published')
+       on conflict (slug) do update set status = 'published' returning id`,
+    )
+    hero = (await db.query(`insert into blocks (page_id, type, position) values ($1, 'hero', 100) returning id`, [home.id])).rows[0].id
+  }
+  // The collection as version 52 has it, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const clearPages = () => db.query(`delete from pages where slug = any($1::text[])`, [NEW.map((slug) => `lab/${slug}`)])
+  await clearPages()
+  const {
+    rows: [qrTree],
+  } = await db.query(
+    `insert into entries (collection, slug, position, is_visible, data)
+     values ('lab', 'qr-tree', 7500, true, '{"href":"/lab/qr-tree","poster":"/assets/lab/qr-tree-v1.webp","clip":"","group":"projects"}'::jsonb)
+     returning id`,
+  )
+  const ours = () => db.query(`select id from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+
+  const rows = async () => {
+    const { rows } = await db.query(
+      `select e.slug, e.position, e.is_visible, e.version, e.data, t.locale, t.data as copy, t.status
+         from entries e
+         left join entry_translations t on t.entry_id = e.id
+        where e.collection = 'lab' and e.deleted_at is null and e.slug = any($1::text[])
+        order by e.slug, t.locale`,
+      [NEW],
+    )
+    const by = {}
+    for (const row of rows) {
+      by[row.slug] ??= { ...row, locales: [] }
+      if (row.locale) by[row.slug].locales.push(row.locale)
+    }
+    return by
+  }
+  const pages = async () => {
+    const { rows } = await db.query(
+      `select p.slug, p.status, p.seo, b.type, b.settings, t.locale, t.content
+         from pages p
+         left join blocks b on b.page_id = p.id and b.deleted_at is null
+         left join block_translations t on t.block_id = b.id
+        where p.slug = any($1::text[]) and p.deleted_at is null
+        order by p.slug, t.locale`,
+      [NEW.map((slug) => `lab/${slug}`)],
+    )
+    const by = {}
+    for (const page of rows) {
+      by[page.slug] ??= { status: page.status, seo: page.seo, blocks: [], settings: page.settings, locales: [] }
+      if (page.type) by[page.slug].blocks.push(page.type)
+      if (page.locale) by[page.slug].locales.push(page.locale)
+      if (page.locale === 'en') by[page.slug].en = page.content
+    }
+    return by
+  }
+
+  await db.exec(file)
+  const after = await rows()
+  check(
+    "each new exhibit joins the collection with the Lab catalog's name and line, in English only",
+    after.modulor?.copy.title === 'Modular Type Poster' &&
+      after.aero?.copy.title === 'Lift & Drag Tunnel' &&
+      after['hands-free']?.copy.line ===
+        'Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser.' &&
+      NEW.every((slug) => after[slug].locales.join() === 'en' && after[slug].status === 'ready'),
+    JSON.stringify(after),
+  )
+  check(
+    'each leads to its page, under Projects, with its -v1 poster and no clip, between QR Tree and the games',
+    NEW.every((slug) => {
+      const row = after[slug]
+      return (
+        row.is_visible &&
+        row.data.href === `/lab/${slug}` &&
+        row.data.group === 'projects' &&
+        row.data.poster === `/assets/lab/${slug}-v1.webp` &&
+        row.data.clip === '' &&
+        Number(row.position) > 7500 &&
+        Number(row.position) < 8000
+      )
+    }) &&
+      Number(after.modulor.position) < Number(after.aero.position) &&
+      Number(after.aero.position) < Number(after['hands-free'].position),
+  )
+  const made = await pages()
+  check(
+    'each gets a published page with one lab_exhibit section naming it, and a listing of its name and line',
+    NEW.every((slug) => {
+      const page = made[`lab/${slug}`]
+      return (
+        page?.status === 'published' &&
+        page.blocks.join() === 'lab_exhibit' &&
+        page.settings.exhibit === slug &&
+        page.locales.join() === 'en' &&
+        page.en.exitLabel === 'Exit full screen' &&
+        page.seo.en.title === `${after[slug].copy.title} — Lab` &&
+        page.seo.en.description === after[slug].copy.line
+      )
+    }),
+    JSON.stringify(made),
+  )
+
+  await db.exec(file)
+  const again = await rows()
+  const madeAgain = await pages()
+  check(
+    'a second run changes nothing',
+    NEW.every((slug) => again[slug].locales.length === 1 && again[slug].version === after[slug].version) &&
+      Object.values(madeAgain).every((page) => page.blocks.length === 1 && page.locales.length === 1),
+  )
+
+  // A row someone made by hand, hidden, and the database again without the three.
+  await clearPages()
+  await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  await db.query(
+    `with row as (
+       insert into entries (collection, slug, position, is_visible, data)
+       values ('lab', 'aero', 100, false, '{"href":"/lab/#aero","poster":"/assets/lab/aero-chosen.webp","clip":""}'::jsonb)
+       returning id
+     )
+     insert into entry_translations (entry_id, locale, data, status)
+     select id, 'en', '{"title":"A name someone wrote","line":"A line someone wrote."}'::jsonb, 'ready' from row`,
+  )
+  await db.exec(file)
+  const byHand = await rows()
+  const pagesByHand = await pages()
+  check(
+    'a row made by hand keeps its copy, its place and its link, and a hidden one gets no page',
+    byHand.aero.copy.title === 'A name someone wrote' &&
+      Number(byHand.aero.position) === 100 &&
+      byHand.aero.data.href === '/lab/#aero' &&
+      !byHand.aero.is_visible &&
+      !pagesByHand['lab/aero'] &&
+      Boolean(pagesByHand['lab/modulor']) &&
+      Boolean(pagesByHand['lab/hands-free']),
+    JSON.stringify([byHand.aero, Object.keys(pagesByHand)]),
+  )
+
+  const { rows: offHeroes } = await db.query(
+    `update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`,
+  )
+  await clearPages()
+  await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  await db.exec(file)
+  check(
+    'a database without the site gets no rows and no pages',
+    Object.keys(await rows()).length === 0 && Object.keys(await pages()).length === 0,
+  )
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
+
+  await clearPages()
+  await db.query(`delete from entries where id = any($1::uuid[])`, [[qrTree.id, ...(await ours()).rows.map((entry) => entry.id)]])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+  if (hero) await db.query(`delete from blocks where id = $1`, [hero])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

@@ -69,10 +69,23 @@ describe('LabExhibit', () => {
     expect(screen.getByRole('link', { name: 'Lab' })).toHaveAttribute('href', '/lab')
     expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#globe')
     expect(frame).toHaveAttribute('title', 'Bottleneck Globe')
-    // Avatar listens and an exhibit may go full screen on its own; no exhibit watches yet.
+    // Avatar listens and an exhibit may go full screen on its own; only Hands-free watches.
     for (const feature of ['microphone', 'fullscreen']) expect(frame?.getAttribute('allow')).toContain(feature)
-    expect(frame?.getAttribute('allow')).not.toContain('camera')
+    expect(frame?.getAttribute('allow')).toContain("camera 'none'")
     expect(frame).not.toHaveAttribute('sandbox')
+  })
+
+  it('lets only the exhibit that watches use the camera', () => {
+    useBlock.mockReturnValue(page('hands-free'))
+    useCollection.mockReturnValue([
+      globe,
+      { id: 'hands-free', slug: 'hands-free', data: { ...globe.data, title: 'Hands-free', href: '/lab/hands-free' } },
+    ])
+    const { frame } = show()
+    const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
+    expect(allow).toContain('camera')
+    expect(allow).toContain('microphone')
+    expect(allow).not.toContain("camera 'none'")
   })
 
   it('keeps the poster over the frame until that exhibit says it has drawn', () => {
