@@ -22,7 +22,7 @@ export interface FigureFrame {
 
 const isSide = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
 
-// `auto` lets a file that turns out to differ keep its own ratio once it loads.
+// A guess: `auto` lets a file that turns out to differ keep its own ratio once it loads.
 const LANDSCAPE = 'auto 16 / 9'
 const PORTRAIT = 'auto 9 / 16'
 
@@ -32,8 +32,10 @@ const PORTRAIT = 'auto 9 / 16'
  *
  * A library file's size comes with the figure: publish copies it from the library.
  * A file in the site's own folder is found in `image-sizes.json`, which
- * `npm run images:sizes` writes. Anything else keeps the old guess: 16:9, or 9:16
- * for phone footage.
+ * `npm run images:sizes` writes. Either is the file's own ratio, so the frame is set
+ * to it with no `auto`: Chrome counts a lazy image as sized only when its CSS fixes
+ * the ratio, and Tailwind's `height: auto` sets the `width` and `height` attributes
+ * aside. Anything else keeps the old guess: 16:9, or 9:16 for phone footage.
  */
 export function figureFrame(
   figure: SizedFigure,
@@ -44,7 +46,7 @@ export function figureFrame(
   const published = isSide(figure.width) && isSide(figure.height)
   const size = published ? { width: figure.width as number, height: figure.height as number } : measured
   if (!size) return { aspectRatio: figure.portrait ? PORTRAIT : LANDSCAPE }
-  return { ...size, aspectRatio: `auto ${size.width} / ${size.height}` }
+  return { ...size, aspectRatio: `${size.width} / ${size.height}` }
 }
 
 /** A work card's picture: where it is, and its size when publish measured it. */

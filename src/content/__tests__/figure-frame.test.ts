@@ -9,17 +9,17 @@ describe('the frame a figure holds before its file arrives', () => {
     expect(figureFrame({ ...still, image: 'https://blob.example/x.webp', width: 1080, height: 1920 }, sizes)).toEqual({
       width: 1080,
       height: 1920,
-      aspectRatio: 'auto 1080 / 1920',
+      aspectRatio: '1080 / 1920',
     })
   })
 
   it('is the size of the site\'s own file, found by its path', () => {
-    expect(figureFrame(still, sizes)).toEqual({ width: 1600, height: 1000, aspectRatio: 'auto 1600 / 1000' })
+    expect(figureFrame(still, sizes)).toEqual({ width: 1600, height: 1000, aspectRatio: '1600 / 1000' })
   })
 
   it('reads the committed sizes unless told otherwise', () => {
     expect(figureFrame({ image: '/assets/case-studies/norav/validation-v1.webp', portrait: false }).aspectRatio).toBe(
-      'auto 1600 / 1000',
+      '1600 / 1000',
     )
   })
 
