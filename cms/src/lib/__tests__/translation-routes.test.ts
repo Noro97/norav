@@ -406,6 +406,26 @@ describe('the Translations screen', () => {
     expect(full.body.data.needsWork).toBeGreaterThanOrEqual(needing)
   })
 
+  it('leaves out the Lab’s pages, which no Russian address shows', async () => {
+    await sql(`delete from pages where slug = 'lab/a5-check'`)
+    const [page] = await sql<{ id: string }>(
+      `insert into pages (slug, status, seo) values ('lab/a5-check', 'published', '{"en":{"title":"Check — Lab"}}') returning id`,
+    )
+    const [block] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position, settings) values ($1, 'lab_exhibit', 1000, '{"exhibit":"globe"}') returning id`,
+      [page!.id],
+    )
+    await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [
+      block!.id,
+      JSON.stringify({ backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' }),
+    ])
+    const translatable = await addSection(null)
+
+    const items = (await call.matrix()).body.data.items as { unit: { id: string }; group: string }[]
+    expect(items.filter((item) => item.group === '/lab/a5-check')).toEqual([])
+    expect(items.some((item) => item.unit.id === translatable)).toBe(true)
+  })
+
   it('refuses an id that names nothing translatable', async () => {
     expect((await call.review('block', 'not-a-uuid')).status).toBe(422)
     expect((await call.review('block', '00000000-0000-4000-8000-000000000000')).status).toBe(404)

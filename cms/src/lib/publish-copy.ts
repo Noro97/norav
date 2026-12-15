@@ -12,6 +12,7 @@ import {
 import { audit } from './audit'
 import { queryOne, withTransaction, type Queries } from './db'
 import { assemblePublication, type PublicationPayload } from './publish'
+import { isServedIn } from './served-pages'
 import {
   draftBlockContent,
   draftBlockSettings,
@@ -388,7 +389,10 @@ async function writeBlock(
     )
   }
 
-  for (const locale of LOCALES) {
+  // A language whose snapshot doesn't carry the page (the Lab's, in Russian) says nothing of
+  // the section, so its translation stays as the drafts have it.
+  const page = locate(ctx.docs.en, block.id)?.page
+  for (const locale of LOCALES.filter((candidate) => !page || isServedIn(page.slug, candidate))) {
     const previous = await ctx.tx.queryOne<{ content: unknown }>(
       `select content from block_translations where block_id = $1 and locale = $2`,
       [block.id, locale],

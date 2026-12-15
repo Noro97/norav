@@ -7,17 +7,23 @@ import type { LabExhibitContent, LabExhibitSettings } from '@norav/content-schem
 import { LAB_INDEX_PATH, labFrameSrc, readLabMessage } from '@norav/content-schema/lab-pages'
 import type { LabRow } from './LabCard'
 
-/** What every frame may use: avatar's microphone and an exhibit's own full screen. */
-const ALLOW = 'microphone; fullscreen; autoplay; clipboard-write'
+/** What every frame may use: an exhibit's own full screen, sound and the clipboard. */
+const ALLOW = 'fullscreen; autoplay; clipboard-write'
+
+/** The exhibits that listen through the microphone. */
+const LISTENS = new Set(['avatar'])
 
 /** The exhibits that watch through the camera. */
 const WATCHES = new Set(['hands-free'])
 
+const device = (feature: 'microphone' | 'camera', granted: boolean) => (granted ? feature : `${feature} 'none'`)
+
 /**
- * The frame's `allow`. A frame from the page's own origin gets the camera unless `allow` refuses
- * it, so every frame but a watching exhibit's says `camera 'none'`.
+ * The frame's `allow`. A frame from the page's own origin gets the microphone and the camera
+ * unless `allow` refuses them, so each goes only to the exhibit that uses it, and every other
+ * frame says `'none'`.
  */
-const allowFor = (id: string) => `${ALLOW}; ${WATCHES.has(id) ? 'camera' : "camera 'none'"}`
+const allowFor = (id: string) => `${ALLOW}; ${device('microphone', LISTENS.has(id))}; ${device('camera', WATCHES.has(id))}`
 
 /**
  * How long the poster waits for the exhibit to say it has drawn once the frame has loaded.

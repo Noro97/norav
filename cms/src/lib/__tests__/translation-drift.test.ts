@@ -92,6 +92,13 @@ describe('translationDrift', () => {
     expect(translationDrift(live, next).map((unit) => unit.where)).toEqual(['(experience)/fendr', 'about/(search listing)'])
   })
 
+  it('says nothing of a Lab page, which Russian doesn’t carry, even where an old version had it', () => {
+    const lab = (title: string) => [{ slug: 'lab/globe', seo: { en: { title }, ru: { title: 'Глобус' } }, blocks: [hero({ title }, 'b9')] }]
+    const live = payload({ pages: lab('Globe') }, { pages: [{ slug: 'lab/globe', blocks: [hero({ title: 'Глобус' }, 'b9')] }] })
+    const next = payload({ pages: lab('Bottleneck Globe') }, {})
+    expect(translationDrift(live, next)).toEqual([])
+  })
+
   it('names a post written in Russian, and not one whose English stands in under /ru', () => {
     const post = (title: string, lang: string) => ({ posts: [{ id: 'p1', slug: 'baked', data: { title, lang } }] })
     const english = payload({ collections: post('Old', 'en') }, { collections: post('Old', 'en') })

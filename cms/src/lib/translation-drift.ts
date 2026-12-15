@@ -1,4 +1,5 @@
 import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
+import { isServedIn } from './served-pages'
 
 /** One place where English moved on and a translation stayed where it was. */
 export interface DriftPlace {
@@ -50,8 +51,9 @@ function unitsOf(payload: unknown, locale: Locale): Map<string, Unit> {
       if (isRecord(block)) targetBlocks.set(block.id, block.content)
     }
   }
+  // A page the language doesn't carry, as the Lab's in Russian, has nothing there to fall behind.
   for (const page of list(source.pages)) {
-    if (!isRecord(page)) continue
+    if (!isRecord(page) || !isServedIn(String(page.slug), locale)) continue
     for (const block of list(page.blocks)) {
       if (!isRecord(block)) continue
       units.set(`block:${String(block.id)}`, {
@@ -78,7 +80,7 @@ function unitsOf(payload: unknown, locale: Locale): Map<string, Unit> {
 
   // A page's search listing holds every language at once, so English's snapshot has both sides.
   for (const page of list(source.pages)) {
-    if (!isRecord(page) || !isRecord(page.seo)) continue
+    if (!isRecord(page) || !isRecord(page.seo) || !isServedIn(String(page.slug), locale)) continue
     units.set(`seo:${String(page.slug)}`, {
       where: `${String(page.slug)}/(search listing)`,
       source: page.seo[SOURCE_LOCALE],
