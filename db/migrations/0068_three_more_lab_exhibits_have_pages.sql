@@ -8,7 +8,7 @@
 -- copy the same day. Each joins the site as 0065 and 0067 added the others:
 --
 --   1. A row in the Lab collection: its name and card line from the Lab's
---      catalog (packages/catalog/src/catalog.ts on its main, CATALOG_COMMIT), byte for
+--      catalog (packages/catalog/src/catalog.ts on its main, 4f9fd3f), byte for
 --      byte, in English only; a poster from the Lab's build
 --      (apps/portfolio/public/posters), copied to public/assets/lab as -v1; no
 --      clip; the Projects group; and its page for an address. All three go
