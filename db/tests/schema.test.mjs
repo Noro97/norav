@@ -3516,6 +3516,70 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0064: the axiom card says what to try
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0064_the_axiom_card_says_what_to_try.sql'), 'utf8')
+  const oldLine = 'An infrastructure dashboard: a 3D network of nodes, a plan view, and synthetic telemetry with alarms.'
+  const newLine =
+    'A dashboard of 3,000 nodes fed about 250 changes every 16 ms, drawn on the GPU. Render them as DOM for five seconds and compare the frame time your browser measures.'
+  const ruLine = 'Дашборд инфраструктуры: 3D-сеть узлов, вид сверху и синтетическая телеметрия с тревогами.'
+
+  // The row as version 48 has it, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now()
+      where collection = 'lab' and slug = 'axiom' and deleted_at is null returning id`,
+  )
+  const axiom = async (en) => {
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, data) values ('lab', 'axiom', 3000, '{"href":"/lab/#axiom"}'::jsonb)
+       returning id`,
+    )
+    await db.query(
+      `insert into entry_translations (entry_id, locale, data, status)
+       values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [row.id, JSON.stringify({ title: 'AXIOM//GRID', line: en }), JSON.stringify({ title: 'AXIOM//GRID', line: ruLine })],
+    )
+    return row.id
+  }
+  const stateOf = async (id) => {
+    const { rows } = await db.query(
+      `select e.version, t.locale, t.data, t.status
+         from entries e join entry_translations t on t.entry_id = e.id
+        where e.id = $1`,
+      [id],
+    )
+    const by = Object.fromEntries(rows.map((row) => [row.locale, row]))
+    return { version: rows[0].version, en: by.en, ru: by.ru }
+  }
+
+  const row = await axiom(oldLine)
+  await db.exec(file)
+  const after = await stateOf(row)
+  check('the axiom card has the line the owner approved', after.en.data.line === newLine && after.en.data.title === 'AXIOM//GRID')
+  check('Russian keeps its words and is behind English', after.ru.data.line === ruLine && after.ru.status === 'stale')
+  check("the row's version goes up by one", after.version === 2)
+
+  await db.exec(file)
+  const again = await stateOf(row)
+  check('a second run changes nothing', again.version === 2 && again.en.data.line === newLine)
+
+  await db.query(`update entries set deleted_at = now() where id = $1`, [row])
+  const edited = await axiom('A line someone wrote since.')
+  await db.exec(file)
+  const keptEdit = await stateOf(edited)
+  check(
+    'a line edited since is kept, and Russian stays as it was',
+    keptEdit.en.data.line === 'A line someone wrote since.' && keptEdit.ru.status === 'ready' && keptEdit.version === 1,
+  )
+
+  await db.query(`delete from entries where id in ($1, $2)`, [row, edited])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = $1`, [kept[0].id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
