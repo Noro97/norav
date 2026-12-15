@@ -937,7 +937,6 @@
             "title": "Experiments I build to learn.",
             "groups": {
               "games": "Games",
-              "webgl": "WebGL",
               "projects": "Projects"
             },
             "description": "Simulations, 3D and games that run in the browser. They live in a separate app, so none of their code loads until you open one.",
@@ -1208,30 +1207,6 @@
           "anchorId": null,
           "settings": {
             "exhibit": "qr-tree"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Tactile Type · Glitch — Lab",
-          "description": "Inflated 3D letters that react to the pointer, over a glitch field, for an imaginary studio's home page."
-        }
-      },
-      "slug": "lab/tactile-glitch",
-      "blocks": [
-        {
-          "id": "712b6623-828c-4ffd-ae72-c752e21a58e5",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "tactile-glitch"
           }
         }
       ]
@@ -2443,8 +2418,8 @@
     }
   ],
   "locale": "en",
-  "version": 54,
-  "checksum": "3dccb4ab06d30b4ea1252e9811284a646975c9994835edfd50d7389d9c8c9aa4",
+  "version": 55,
+  "checksum": "bec71bca6ef7e85eec4a6667e73545cf31c012a82d04ffaf3bef41bcd183b363",
   "settings": {
     "site": {},
     "theme": {
@@ -2813,18 +2788,6 @@
           "poster": "/assets/lab/avatar-v2.webp"
         },
         "slug": "avatar"
-      },
-      {
-        "id": "74c7706d-68d4-4e1c-a786-ad4f47c3f79f",
-        "data": {
-          "clip": "",
-          "href": "/lab/tactile-glitch",
-          "line": "Inflated 3D letters that react to the pointer, over a glitch field, for an imaginary studio's home page.",
-          "group": "webgl",
-          "title": "Tactile Type · Glitch",
-          "poster": "/assets/lab/tactile-glitch-v2.webp"
-        },
-        "slug": "tactile-glitch"
       },
       {
         "id": "84b26305-b725-4fe3-9e5e-3fcb9638e7ab",
@@ -3322,5 +3285,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T16:13:53.854Z"
+  "publishedAt": "2026-12-15T18:17:24.299Z"
 }
