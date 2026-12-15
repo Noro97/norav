@@ -2104,8 +2104,8 @@
     }
   ],
   "locale": "ru",
-  "version": 48,
-  "checksum": "42cf9cdacd1241eb719c91693ad31c6564010c79cef9dd6b45bc931414adb86c",
+  "version": 49,
+  "checksum": "dd73920846d6dad86aa2f89223244ffad3e81a0e8e91107688c19f84cd5839ca",
   "settings": {
     "site": {},
     "theme": {
@@ -2877,7 +2877,8 @@
         "data": {
           "page": "work",
           "label": "Работы",
-          "external": ""
+          "external": "",
+          "placement": "both"
         },
         "slug": "overview"
       },
@@ -2886,7 +2887,8 @@
         "data": {
           "page": "about",
           "label": "Обо мне",
-          "external": ""
+          "external": "",
+          "placement": "both"
         },
         "slug": "about"
       },
@@ -2895,7 +2897,8 @@
         "data": {
           "page": "contact",
           "label": "Контакты",
-          "external": ""
+          "external": "",
+          "placement": "both"
         },
         "slug": "contact"
       },
@@ -2905,6 +2908,7 @@
           "page": "writing",
           "label": "Заметки",
           "external": "",
+          "placement": "footer",
           "footerOnly": true
         },
         "slug": "writing"
@@ -2915,11 +2919,12 @@
           "page": "",
           "label": "Lab",
           "external": "/lab/",
+          "placement": "footer",
           "footerOnly": true
         },
         "slug": "lab"
       }
     ]
   },
-  "publishedAt": "2026-12-14T18:53:36.821Z"
+  "publishedAt": "2026-12-15T08:39:41.323Z"
 }
