@@ -19,7 +19,7 @@ const index = {
     sectionLabel: 'Lab',
     title: 'Experiments.',
     description: 'Simulations, 3D and games.',
-    groups: { projects: 'Projects', webgl: 'WebGL', games: 'Games' },
+    groups: { projects: 'Projects', games: 'Games' },
   },
   settings: {},
 }
@@ -58,7 +58,9 @@ describe('LabIndex', () => {
     show()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Experiments.' })).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Projects', 'WebGL', 'Games'])
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Projects', 'Games'])
+    // Version 54 still files tactile-glitch under WebGL, a group the index no longer has.
+    expect(screen.queryByText('tactile-glitch title')).toBeNull()
     // A row written before the index had groups is a project.
     const projects = screen.getByRole('region', { name: 'Projects' })
     expect([...projects.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/lab/legal', '/lab/globe'])

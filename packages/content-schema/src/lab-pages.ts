@@ -30,8 +30,8 @@ export const LAB_RESERVED_IDS: readonly string[] = ['embed', 'assets', 'posters'
 /** What every message from the frame carries, so a page can tell the Lab's from any other. */
 export const LAB_CHANNEL = 'norav-lab'
 
-/** The groups of the Lab's index, in the order it lists them (docs/plan/lab.md, "Three groups"). */
-export const LAB_GROUPS = ['projects', 'webgl', 'games'] as const
+/** The groups of the Lab's index, in the order it lists them (docs/plan/lab.md, "Two groups"). */
+export const LAB_GROUPS = ['projects', 'games'] as const
 
 export type LabGroup = (typeof LAB_GROUPS)[number]
 

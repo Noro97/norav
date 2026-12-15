@@ -4086,6 +4086,128 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0069: the Lab has no WebGL group
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0069_the_lab_has_no_webgl_group.sql'), 'utf8')
+  // The Lab as version 54 has it, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const clearLabPages = () => db.query(`delete from pages where slug = 'lab' or slug like 'lab/%'`)
+  await clearLabPages()
+  const ids = {}
+  const row = async (slug, { visible = true, group } = {}) => {
+    const data = { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp`, clip: '', ...(group ? { group } : {}) }
+    const {
+      rows: [entry],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', $1, 1000, $2, $3::jsonb) returning id`,
+      [slug, visible, JSON.stringify(data)],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      entry.id,
+      JSON.stringify({ title: `${slug} title`, line: `${slug} line.` }),
+    ])
+    ids[slug] = entry.id
+  }
+  await row('globe', { group: 'projects' })
+  await row('tactile-glitch', { group: 'webgl' })
+  await row('web3', { visible: false })
+  await row('filed-by-hand', { group: 'webgl' })
+  await row('2048', { group: 'games' })
+  const page = async (slug, type, settings, content) => {
+    const {
+      rows: [made],
+    } = await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])
+    const {
+      rows: [section],
+    } = await db.query(`insert into blocks (page_id, type, position, settings) values ($1, $2, 1000, $3::jsonb) returning id`, [
+      made.id,
+      type,
+      JSON.stringify(settings),
+    ])
+    await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      section.id,
+      JSON.stringify(content),
+    ])
+  }
+  const exhibitLabels = { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' }
+  await page('lab', 'lab_index', {}, {
+    sectionLabel: 'Lab',
+    title: 'Experiments I build to learn.',
+    description: 'Simulations, 3D and games.',
+    groups: { projects: 'Projects', webgl: 'WebGL', games: 'Games' },
+  })
+  await page('lab/globe', 'lab_exhibit', { exhibit: 'globe' }, exhibitLabels)
+  await page('lab/tactile-glitch', 'lab_exhibit', { exhibit: 'tactile-glitch' }, exhibitLabels)
+
+  const state = async () => {
+    const { rows: entries } = await db.query(
+      `select slug, deleted_at is not null as trashed, version, data from entries where id = any($1::uuid[]) order by slug`,
+      [Object.values(ids)],
+    )
+    const { rows: pages } = await db.query(
+      `select p.slug, p.deleted_at is not null as trashed, b.deleted_at is not null as section_trashed, t.content
+         from pages p
+         join blocks b on b.page_id = p.id
+         join block_translations t on t.block_id = b.id
+        where p.slug = 'lab' or p.slug like 'lab/%'
+        order by p.slug`,
+    )
+    return {
+      entries: Object.fromEntries(entries.map((entry) => [entry.slug, entry])),
+      pages: Object.fromEntries(pages.map((lab) => [lab.slug, lab])),
+    }
+  }
+
+  await db.exec(file)
+  const after = await state()
+  check(
+    "tactile-glitch's page goes to the Trash with its section on it, and the other pages stay",
+    after.pages['lab/tactile-glitch'].trashed &&
+      !after.pages['lab/tactile-glitch'].section_trashed &&
+      !after.pages['lab/globe'].trashed &&
+      !after.pages.lab.trashed,
+    JSON.stringify(after.pages),
+  )
+  check(
+    'the tactile-glitch and web3 rows go to the Trash with their copy and posters, one version on',
+    ['tactile-glitch', 'web3'].every(
+      (slug) =>
+        after.entries[slug].trashed && after.entries[slug].version === 2 && after.entries[slug].data.poster === `/assets/lab/${slug}-v2.webp`,
+    ) &&
+      !after.entries.globe.trashed &&
+      after.entries.globe.version === 1 &&
+      !after.entries['2048'].trashed,
+    JSON.stringify(after.entries),
+  )
+  check(
+    'the index keeps its Projects and Games headings and loses WebGL',
+    Object.keys(after.pages.lab.content.groups).sort().join() === 'games,projects' &&
+      after.pages.lab.content.groups.projects === 'Projects' &&
+      after.pages.lab.content.groups.games === 'Games' &&
+      after.pages.lab.content.title === 'Experiments I build to learn.',
+    JSON.stringify(after.pages.lab.content),
+  )
+  check(
+    'a row filed under WebGL by hand moves to Projects, one version on, and the others keep their groups',
+    after.entries['filed-by-hand'].data.group === 'projects' &&
+      after.entries['filed-by-hand'].version === 2 &&
+      !after.entries['filed-by-hand'].trashed &&
+      after.entries.globe.data.group === 'projects' &&
+      after.entries['2048'].data.group === 'games',
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await clearLabPages()
+  await db.query(`delete from entries where id = any($1::uuid[])`, [Object.values(ids)])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

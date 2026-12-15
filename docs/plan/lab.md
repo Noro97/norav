@@ -7,7 +7,7 @@ How `norav.dev/lab` is built, the contract by which the site's pages embed the L
 - **The site draws the Lab's pages (G7, owner, 2026-12-15).** `/lab` and `/lab/<id>` are pages of this site, in the CMS page tree, under the site's own `Navigation` and footer. Each exhibit runs inside its page, in a frame, from the Lab's deployment in embed mode. Until then the Lab served its own pages behind a rewrite, with copies of the site's header and footer, and the copies drifted: A6 changed the menu and the Lab's did not follow. The contract between the two is "The embed contract" below.
 - **Its own repo and deployment (D7, D18).** The Lab is `Noro97/creative-lab`, a private pnpm and turbo monorepo. It deploys to `creative-lab-rho.vercel.app`, and Vite builds it with `base: "/lab/"` into `dist/lab`. This repo's `vercel.json` rewrites only the paths the frame needs to that deployment (below). The site loads none of the Lab's code: the frame does, on an exhibit's page only.
 - **Routing.** In the Lab, one page with hash routes (`#thermal`). On the site, `/lab` is the index and `/lab/<id>` an exhibit, where `<id>` is the Lab's catalog id. The old addresses `/lab/#<id>` reach the index, which sends them on to `/lab/<id>`.
-- **What is public (D8).** Fourteen exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, qr-tree, modulor, aero, hands-free, 2048 and bomber. D8 said ten; the plan of 2026-12-14 adds each project as it passes its brief, and the Lab's checks now allow up to 15. MODULOR, aero and Hands-free joined on 2026-12-15 (creative-lab#20, #21, #22), and the site's pages for them on the same day (0068). `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 19 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials. Web3 is public in the Lab but hidden in the CMS (0066), so the site has no page for it.
+- **What is public (D8).** Twelve exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, avatar, globe, axiom, legal, qr-tree, modulor, aero, hands-free, 2048 and bomber. The site has a page and a `lab` row for each. D8 said ten; the plan of 2026-12-14 adds each project as it passes its brief, and the Lab's checks allow up to 15. MODULOR, aero and Hands-free joined on 2026-12-15 (creative-lab#20, #21, #22), and the site's pages for them on the same day (0068). On 2026-12-15 the owner took tactile-glitch and web3 off the list: they stay in the Lab repo as development-only exhibits, migration 0069 moved their rows and tactile-glitch's page to the CMS Trash, and `vercel.json` sends `/lab/tactile-glitch` to `/lab/`. `pnpm build:lab` builds only the public ones. `pnpm check:lab` fails if anything of the others reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos, made-up testimonials, or no goal that can be justified.
 - **English only (D8, D13).** `/ru/lab` and `/ru/lab/(.*)` redirect to `/lab/` in `vercel.json`, because no Russian Lab exists. The prerender and the sitemap leave out any address `vercel.json` redirects, and since 2026-12-15 so does the CMS's publication: a translation's snapshot carries no page whose address in it `vercel.json` redirects (`cms/src/lib/served-pages.ts`), so the Russian one has none of the Lab's pages, which freed about 2.3 KB of its gzip budget. It keeps the `lab` rows, which the footer's Lab teaser reads, and English keeps every page. The rest of the CMS follows the same rule (`isServedIn`): the Translations screen, the publish dialog's warnings and the drift check list nothing of those pages for Russian, copying a version back leaves their Russian translations as the drafts have them, and a Russian preview of one opens its English address. A Lab page names no Russian alternate, and its language switch leads to `/ru`.
 - **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab", which leads to `/lab/`. The footer's menu lists "Lab" at `/lab/`, the same address in every language. The CMS `lab` collection holds a row per exhibit: its name, its approved card line, a poster under `/assets/lab/`, its group and its address, `/lab/<id>`.
 - **Design.** The site's pages are the site's. Inside the frame the Lab still copies the site's tokens rather than importing them, because the two deploy separately.
@@ -68,19 +68,21 @@ The owner's aim: every project in the Lab is finished and shows something real, 
 
 **For whom.** People hiring or commissioning frontend and creative work.
 
-**Three groups.** The index lists them in this order, under these names:
+**What enters the Lab (owner, 2026-12-15).** Only work whose goal can be justified and that can grow until it solves a real problem. Graphics for their own sake don't enter. The briefs and the decisions behind them are in creative-lab#23.
+
+**Two groups.** The index lists them in this order, under these names:
 
 - **Projects:** each one solves a problem a visitor can name and lets them test the solution in 10 seconds.
-- **WebGL:** graphics as a craft.
 - **Games.**
+
+The WebGL group is gone (2026-12-15): Tactile Type and Shader Carousel don't enter the Lab, and Black Hole and Organic Pattern, which were to be WebGL, are Projects.
 
 | Group | Exhibits |
 | --- | --- |
-| Projects | legal (streamed AI output of unknown length without a jumping layout), axiom (live telemetry on the GPU where DOM dashboards choke), thermal (which cooling measure helps which streets, before the money is spent), camera (depth of field from the real optics), globe (where a global network's bottleneck is), avatar (a voice assistant's state without words), QR Tree (a branded QR code that still scans, exported as SVG or PNG), Hands-free (control without touching, with a webcam only, all on the device), Aero (how shape changes lift and drag, a 2D teaching model), MODULOR (a print poster from a modular alphabet) |
-| WebGL | Tactile Type (tactile-glitch, web3 and tactile-material as one exhibit with switchable finishes), Shader Carousel (gallery and fashion as one), Black Hole, Organic Portrait. Later: echoes, CELLFORGE, vehicle-showroom, neon-masks |
-| Games | Arcade (the prizma games, 2048, bomber and hyper-conduit in one lobby with a daily seed), Yerevan Hood, Cyber City |
+| Projects | legal (streamed AI output of unknown length without a jumping layout), axiom (live telemetry on the GPU where DOM dashboards choke), thermal (which cooling measure helps which streets, before the money is spent), camera (depth of field from the real optics), globe (where a global network's bottleneck is), avatar (a voice assistant's state without words), QR Tree (a branded QR code that still scans, exported as SVG or PNG), Hands-free (control without touching, with a webcam only, all on the device), Aero (how shape changes lift and drag, a 2D teaching model), MODULOR (a print poster from a modular alphabet). Coming: Black Hole (a teaching model), Organic Pattern (a pattern in the shape of a logo or drawing, as a PNG up to 4096 px for print) |
+| Games | 2048, bomber. Coming: Arcade (Blast Haulers, Echo and CryoGrid in one lobby; 2048 and bomber leave when it arrives), Cyber City (a transport game: residents and the average trip, three seeded maps) |
 
-Everything else stays in the Lab repo as development-only, not deleted. The README there says why for each: a fictional brand page, a copy of someone else's game, a server needed, or private work.
+Echoes, CELLFORGE, vehicle-showroom and neon-masks wait for briefs of their own, through the same rule. Yerevan Hood is the owner's own project, not an exhibit: it gets a work page instead. Everything else stays in the Lab repo as development-only, not deleted. The README there says why for each: a fictional brand page, a copy of someone else's game, a server needed, private work, or no goal that can be justified.
 
 **Done means.**
 
@@ -117,10 +119,12 @@ At most three sessions run at once. Skills by stage:
 
 **Order.**
 
-1. Pilots: legal and QR Tree. Both merged on 2026-12-14 with the owner's yes on their copy: legal in creative-lab #9, QR Tree in #10. Legal is live. Vercel refused #10's deploy because the account had reached its deployment limit, so QR Tree reaches `norav.dev/lab` with the Lab's next deploy.
-2. The other Projects.
-3. The WebGL merges.
-4. Games.
+1. Pilots: legal and QR Tree. Both merged on 2026-12-14 with the owner's yes on their copy: legal in creative-lab #9, QR Tree in #10.
+2. The other Projects: MODULOR, aero and Hands-free, live as version 53.
+3. tactile-glitch and web3 leave the public list, and `/lab` loses its WebGL group (2026-12-15, version 55): 12 public.
+4. Black Hole and Organic Pattern.
+5. Arcade, which replaces 2048 and bomber: `/lab/2048` and `/lab/bomber` then redirect to `/lab/arcade`.
+6. Cyber City: 14 public, under the limit of 15.
 
 The site's own work pages get the same treatment in a separate stage: each case study gets desktop and phone screenshots and a link, and Yerkir Real Estate gets a case study.
 

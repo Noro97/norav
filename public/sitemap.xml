@@ -172,12 +172,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/qr-tree"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/tactile-glitch</loc>
-    <lastmod>2026-12-15</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/tactile-glitch"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/tactile-glitch"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/thermal</loc>
     <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/thermal"/>

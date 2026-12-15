@@ -31,11 +31,13 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
   { from: '/site', to: '/', permanent: false },
   { from: '/ru/lab', to: '/lab/', permanent: false },
   { from: '/ru/lab/(.*)', to: '/lab/', permanent: false },
+  { from: '/lab/tactile-glitch', to: '/lab/', permanent: false },
 ]
 
 /**
  * Whether one of vercel.json's own redirects answers an address, before any
- * file the build writes: `/ru/lab`, or anything under `/ru/lab/`. The build
+ * file the build writes: `/ru/lab`, anything under `/ru/lab/`, or a retired
+ * exhibit such as `/lab/tactile-glitch`. The build
  * gives such an address no page and the sitemap leaves it out.
  */
 export function isRedirectedByServer(path: string): boolean {
