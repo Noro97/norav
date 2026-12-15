@@ -24,6 +24,7 @@ import { missingReferenceMessage, referenceLookup, referencePaths, resolveRefere
 import { pagePath } from './pages'
 import { readingMinutes, resolveHtmlMedia } from './post-html'
 import { canonicalIn, listRedirects, publishedRedirects, readAddressBook, type AddressBook } from './redirects'
+import { servedPages } from './served-pages'
 import { TRANSLATED_SETTINGS } from './translation-state'
 
 /**
@@ -338,7 +339,8 @@ export async function assemblePublication(
   for (const locale of LOCALES) {
     // A card names a page, a post or a row by id; each language gets what that item says in it.
     const lookup = referenceLookup({ pages, posts, entries }, locale)
-    const pageDocs: SnapshotPage[] = pages.map((page) => {
+    // Not a page vercel.json redirects in this language: the Lab's under /ru.
+    const pageDocs: SnapshotPage[] = servedPages(pages, locale).map((page) => {
       const pageBlocks: SnapshotBlock[] = []
       const draftPage = page.status !== 'published'
 
