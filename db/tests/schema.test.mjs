@@ -4036,8 +4036,8 @@ await expectError(
   const madeAgain = await pages()
   check(
     'a second run changes nothing',
-    NEW.every((slug) => again[slug].locales.length === 1 && again[slug].version === after[slug].version) &&
-      Object.values(madeAgain).every((page) => page.blocks.length === 1 && page.locales.length === 1),
+    JSON.stringify(again) === JSON.stringify(after) && JSON.stringify(madeAgain) === JSON.stringify(made),
+    JSON.stringify([again, madeAgain]),
   )
 
   // A row someone made by hand, hidden, and the database again without the three.

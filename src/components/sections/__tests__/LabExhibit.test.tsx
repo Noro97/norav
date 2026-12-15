@@ -88,6 +88,25 @@ describe('LabExhibit', () => {
     expect(allow).not.toContain("camera 'none'")
   })
 
+  it('gives the next exhibit a new frame with its own policy, so the camera stays with the one that watches', () => {
+    const handsFree = { id: 'hands-free', slug: 'hands-free', data: { ...globe.data, title: 'Hands-free', href: '/lab/hands-free' } }
+    useBlock.mockReturnValue(page('hands-free'))
+    useCollection.mockReturnValue([globe, handsFree])
+    const view = show()
+    useBlock.mockReturnValue(page('globe'))
+    view.rerender(
+      <MemoryRouter initialEntries={['/lab/globe']}>
+        <main className="relative z-10">
+          <LabExhibit blockId="exhibit" first />
+        </main>
+      </MemoryRouter>,
+    )
+    const next = view.container.querySelector('iframe')
+    expect(next).not.toBe(view.frame)
+    expect(next).toHaveAttribute('src', '/lab/embed?embed=1#globe')
+    expect(next?.getAttribute('allow')).toContain("camera 'none'")
+  })
+
   it('keeps the poster over the frame until that exhibit says it has drawn', () => {
     const { frame, poster } = show()
     expect(poster()).toHaveAttribute('src', '/assets/lab/globe-v1.webp')
