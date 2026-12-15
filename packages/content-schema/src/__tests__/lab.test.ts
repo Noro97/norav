@@ -29,7 +29,8 @@ describe('lab collection', () => {
   it('needs a title and its one line', () => {
     expect(validateEntryContent('lab', { title: 'Optic Lab', line: 'A camera on the bench.' })).toMatchObject({ ok: true })
     expect(validateEntryContent('lab', { title: '', line: 'A camera on the bench.' })).toMatchObject({ ok: false })
-    expect(validateEntryContent('lab', { title: 'Optic Lab', line: 'x'.repeat(161) })).toMatchObject({ ok: false })
+    expect(validateEntryContent('lab', { title: 'Optic Lab', line: 'x'.repeat(200) })).toMatchObject({ ok: true })
+    expect(validateEntryContent('lab', { title: 'Optic Lab', line: 'x'.repeat(201) })).toMatchObject({ ok: false })
   })
 
   it('keeps the link and the media out of translation', () => {

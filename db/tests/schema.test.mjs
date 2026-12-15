@@ -3580,6 +3580,160 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0065: the Lab cards match the Lab's catalog
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0065_the_lab_cards_match_the_lab_catalog.sql'), 'utf8')
+  // The rows as version 49 has them, in place of whatever the replays above left.
+  const was = {
+    thermal: ['Aeris Thermal Zero', "A city's heat and airflow, simulated in the browser, with the city generated in a Web Worker."],
+    globe: ['Logistics 3D Globe', 'A globe drawn from coastline data, with flight arcs between hubs and labels laid over it.'],
+    camera: ['Optic Lab', 'A camera on a workbench: focal length, aperture and focus drive a thin-lens model and a live depth of field.'],
+    avatar: ['Holographic Avatar', 'A cloud of GPU particles that changes shape with sound, analysed live with Web Audio.'],
+    legal: ['Adaptive AI Legal OS', 'An interface study for a contract-review workspace, with a live hex data stream and a layout that packs itself.'],
+    'tactile-glitch': ['Tactile Type · Glitch', "Inflated 3D letters that react to the pointer, over a glitch field, for an imaginary studio's home page."],
+  }
+  const { rows: existing } = await db.query(`select id from entries where collection = 'lab'`)
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const card = async (slug, title, line) => {
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, data) values ('lab', $1, 1000, $2::jsonb) returning id`,
+      [slug, JSON.stringify({ href: `/lab/#${slug}`, poster: '', clip: '' })],
+    )
+    await db.query(
+      `insert into entry_translations (entry_id, locale, data, status)
+       values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [row.id, JSON.stringify({ title, line }), JSON.stringify({ line: `RU ${slug}` })],
+    )
+    return row.id
+  }
+  const ids = {}
+  for (const [slug, [title, line]] of Object.entries(was)) ids[slug] = await card(slug, title, line)
+  const lab = async () => {
+    const { rows } = await db.query(
+      `select e.id, e.slug, e.version, e.position, e.data, t.locale, t.data as copy, t.status
+         from entries e left join entry_translations t on t.entry_id = e.id
+        where e.collection = 'lab' and e.deleted_at is null
+        order by e.position, e.slug, t.locale`,
+    )
+    const by = {}
+    for (const row of rows) {
+      by[row.slug] ??= { id: row.id, version: row.version, position: Number(row.position), data: row.data }
+      if (row.locale) by[row.slug][row.locale] = { copy: row.copy, status: row.status }
+    }
+    return by
+  }
+
+  await db.exec(file)
+  const after = await lab()
+  const renamed = {
+    thermal: 'Heat Island Sandbox',
+    globe: 'Bottleneck Globe',
+    avatar: 'Voice State Cloud',
+    camera: 'Optic Lab',
+    legal: 'Adaptive AI Legal OS',
+  }
+  check(
+    'five cards take the names and lines of the Lab catalog',
+    Object.entries(renamed).every(([slug, title]) => after[slug].en.copy.title === title && after[slug].en.copy.line !== was[slug][1]),
+    JSON.stringify(Object.fromEntries(Object.keys(renamed).map((slug) => [slug, after[slug].en.copy]))),
+  )
+  check(
+    'the camera card has the line the owner approved, longer than the old limit of 160',
+    after.camera.en.copy.line ===
+      'How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder.',
+  )
+  check(
+    'their Russian keeps its words and is behind English, and their versions go up by one',
+    Object.keys(renamed).every(
+      (slug) => after[slug].ru.copy.line === `RU ${slug}` && after[slug].ru.status === 'stale' && after[slug].version === 2,
+    ),
+  )
+  check(
+    'tactile-glitch is left as it was',
+    after['tactile-glitch'].en.copy.line === was['tactile-glitch'][1] &&
+      after['tactile-glitch'].ru.status === 'ready' &&
+      after['tactile-glitch'].version === 1,
+  )
+  check(
+    'qr-tree and web3 are added in English only, leading into the Lab, with a poster',
+    ['qr-tree', 'web3'].every(
+      (slug) =>
+        after[slug]?.en?.status === 'ready' &&
+        after[slug].ru === undefined &&
+        after[slug].data.href === `/lab/#${slug}` &&
+        existsSync(join(root, '..', 'public', after[slug].data.poster)),
+    ),
+    JSON.stringify({ qr: after['qr-tree'], web3: after.web3 }),
+  )
+  check('web3 is placed at 5500, between avatar and tactile-glitch, and qr-tree at 7500, between legal and 2048', after.web3.position === 5500 && after['qr-tree'].position === 7500)
+
+  await db.exec(file)
+  const again = await lab()
+  check(
+    'a second run changes nothing',
+    Object.keys(again).length === Object.keys(after).length &&
+      Object.keys(renamed).every((slug) => again[slug].version === 2) &&
+      again['qr-tree'].id === after['qr-tree'].id,
+  )
+
+  await db.query(`update entries set deleted_at = now() where id = $1`, [ids.thermal])
+  await card('thermal', 'Aeris Thermal Zero', 'A line someone wrote since.')
+  await db.exec(file)
+  const keptEdit = (await lab()).thermal
+  check(
+    'a line edited since is kept, and Russian stays as it was',
+    keptEdit.en.copy.line === 'A line someone wrote since.' && keptEdit.ru.status === 'ready' && keptEdit.version === 1,
+  )
+
+  await db.query(`update entries set deleted_at = now() where collection = 'lab' and deleted_at is null`)
+  await db.exec(file)
+  check('a database with no Lab rows gets none', Object.keys(await lab()).length === 0)
+
+  const before = existing.map((row) => row.id)
+  await db.query(`delete from entries where collection = 'lab' and not (id = any($1::uuid[]))`, [before])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+}
+
+// ---------------------------------------------------------------------------
+// 0066: the web3 card is hidden
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0066_the_web3_card_is_hidden.sql'), 'utf8')
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and slug in ('web3', 'qr-tree') and deleted_at is null returning id`,
+  )
+  const add = async (slug) =>
+    (
+      await db.query(
+        `insert into entries (collection, slug, position, data) values ('lab', $1, 5500, $2::jsonb) returning id`,
+        [slug, JSON.stringify({ href: `/lab/#${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '' })],
+      )
+    ).rows[0].id
+  const web3 = await add('web3')
+  const qrTree = await add('qr-tree')
+  const state = async (id) =>
+    (await db.query(`select is_visible, version, data from entries where id = $1`, [id])).rows[0]
+
+  await db.exec(file)
+  const hidden = await state(web3)
+  check('the web3 card is hidden, and kept with its poster', hidden.is_visible === false && hidden.data.poster === '/assets/lab/web3-v1.webp')
+  check("the row's version goes up by one", hidden.version === 2)
+  const other = await state(qrTree)
+  check('the other cards stay as they were', other.is_visible === true && other.version === 1)
+
+  await db.exec(file)
+  check('a second run changes nothing', (await state(web3)).version === 2)
+
+  await db.query(`delete from entries where id = any($1::uuid[])`, [[web3, qrTree]])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

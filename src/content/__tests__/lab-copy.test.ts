@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { validateBlockContent, validateBlockSettings, validateEntryContent, validateEntryData } from '@norav/content-schema'
 
 /**
- * What migration 0036 writes passes the schemas the CMS saves and publishes with.
+ * What migrations 0036 and 0065 write passes the schemas the CMS saves and publishes with.
  *
  * Collection rows aren't validated at publish, only when the admin saves them, so
  * a row the migration wrote wrong would publish and then fail the first time
@@ -42,5 +42,32 @@ describe('the Lab in migration 0036', () => {
   it('writes a teaser that passes the lab_teaser block', () => {
     expect(validateBlockContent('lab_teaser', teaserContent)).toMatchObject({ ok: true })
     expect(validateBlockSettings('lab_teaser', teaserSettings)).toMatchObject({ ok: true })
+  })
+})
+
+describe('the Lab cards in migration 0065', () => {
+  const sql = readFileSync(join(ROOT, 'db/migrations/0065_the_lab_cards_match_the_lab_catalog.sql'), 'utf8')
+  const cards = [...sql.matchAll(/\('([a-z0-9-]+)',\s*(?:\$was\$[\s\S]*?\$was\$,\s*\$was\$[\s\S]*?\$was\$,\s*)?\$title\$([\s\S]*?)\$title\$,\s*\$line\$([\s\S]*?)\$line\$\)/g)].map(
+    ([, slug, title, line]) => ({ slug: slug!, content: { title, line } }),
+  )
+  const added = [...sql.matchAll(/\('([a-z0-9-]+)', +\d+, '(\{[^']*\})'\)/g)].map(([, slug, data]) => ({
+    slug: slug!,
+    data: JSON.parse(data!) as Record<string, string>,
+  }))
+
+  it('writes five changed cards and two new ones', () => {
+    expect(cards.slice(0, 5).map((card) => card.slug)).toEqual(['thermal', 'globe', 'camera', 'avatar', 'legal'])
+    expect(added.map((row) => row.slug)).toEqual(cards.slice(5).map((card) => card.slug))
+    expect(added).toHaveLength(2)
+  })
+
+  it.each(cards)('$slug has copy the CMS can save', ({ content }) => {
+    expect(validateEntryContent('lab', content)).toMatchObject({ ok: true })
+  })
+
+  it.each(added)('$slug leads into the Lab, with a poster in the public folder', ({ slug, data }) => {
+    expect(validateEntryData('lab', data)).toMatchObject({ ok: true })
+    expect(data.href).toBe(`/lab/#${slug}`)
+    expect(existsSync(join(ROOT, 'public', data.poster!))).toBe(true)
   })
 })

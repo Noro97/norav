@@ -2104,8 +2104,8 @@
     }
   ],
   "locale": "en",
-  "version": 49,
-  "checksum": "dd73920846d6dad86aa2f89223244ffad3e81a0e8e91107688c19f84cd5839ca",
+  "version": 51,
+  "checksum": "3f062212c9a595533d7c172068664b28f2109f516b689710e5b1006d7f7b40b0",
   "settings": {
     "site": {},
     "theme": {
@@ -2420,8 +2420,8 @@
         "data": {
           "clip": "/assets/lab/thermal-v1.mp4",
           "href": "/lab/#thermal",
-          "line": "A city's heat and airflow, simulated in the browser, with the city generated in a Web Worker.",
-          "title": "Aeris Thermal Zero",
+          "line": "Light roofs, trees or a wind corridor: which cools which street? Paint them on a generated district and watch the model's surface temperature answer in seconds.",
+          "title": "Heat Island Sandbox",
           "poster": "/assets/lab/thermal-v1.webp"
         },
         "slug": "thermal"
@@ -2431,8 +2431,8 @@
         "data": {
           "clip": "/assets/lab/globe-v1.mp4",
           "href": "/lab/#globe",
-          "line": "A globe drawn from coastline data, with flight arcs between hubs and labels laid over it.",
-          "title": "Logistics 3D Globe",
+          "line": "Which lane limits the whole network? Pick two hubs, close one on the way, and watch the bottleneck move. The maximum flow is computed in your browser.",
+          "title": "Bottleneck Globe",
           "poster": "/assets/lab/globe-v1.webp"
         },
         "slug": "globe"
@@ -2453,7 +2453,7 @@
         "data": {
           "clip": "",
           "href": "/lab/#camera",
-          "line": "A camera on a workbench: focal length, aperture and focus drive a thin-lens model and a live depth of field.",
+          "line": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder.",
           "title": "Optic Lab",
           "poster": "/assets/lab/camera-v1.webp"
         },
@@ -2464,8 +2464,8 @@
         "data": {
           "clip": "",
           "href": "/lab/#avatar",
-          "line": "A cloud of GPU particles that changes shape with sound, analysed live with Web Audio.",
-          "title": "Holographic Avatar",
+          "line": "Is the assistant hearing you, thinking or talking? A particle cloud shows which by its shape, driven by your microphone. Your voice never leaves the browser.",
+          "title": "Voice State Cloud",
           "poster": "/assets/lab/avatar-v1.webp"
         },
         "slug": "avatar"
@@ -2486,11 +2486,22 @@
         "data": {
           "clip": "",
           "href": "/lab/#legal",
-          "line": "An interface study for a contract-review workspace, with a live hex data stream and a layout that packs itself.",
+          "line": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live.",
           "title": "Adaptive AI Legal OS",
           "poster": "/assets/lab/legal-v1.webp"
         },
         "slug": "legal"
+      },
+      {
+        "id": "7ce42b19-b1a0-4969-917b-f1c9a50606a6",
+        "data": {
+          "clip": "",
+          "href": "/lab/#qr-tree",
+          "line": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.",
+          "title": "QR Tree",
+          "poster": "/assets/lab/qr-tree-v1.webp"
+        },
+        "slug": "qr-tree"
       },
       {
         "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
@@ -2926,5 +2937,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T08:39:41.323Z"
+  "publishedAt": "2026-12-15T10:56:04.443Z"
 }

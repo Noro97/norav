@@ -2104,8 +2104,8 @@
     }
   ],
   "locale": "ru",
-  "version": 49,
-  "checksum": "dd73920846d6dad86aa2f89223244ffad3e81a0e8e91107688c19f84cd5839ca",
+  "version": 51,
+  "checksum": "3f062212c9a595533d7c172068664b28f2109f516b689710e5b1006d7f7b40b0",
   "settings": {
     "site": {},
     "theme": {
@@ -2421,7 +2421,7 @@
           "clip": "/assets/lab/thermal-v1.mp4",
           "href": "/lab/#thermal",
           "line": "Тепло и воздушные потоки города, смоделированные в браузере, а сам город генерируется в Web Worker.",
-          "title": "Aeris Thermal Zero",
+          "title": "Heat Island Sandbox",
           "poster": "/assets/lab/thermal-v1.webp"
         },
         "slug": "thermal"
@@ -2432,7 +2432,7 @@
           "clip": "/assets/lab/globe-v1.mp4",
           "href": "/lab/#globe",
           "line": "Глобус, нарисованный по данным береговых линий, с дугами перелётов между хабами и подписями поверх.",
-          "title": "Logistics 3D Globe",
+          "title": "Bottleneck Globe",
           "poster": "/assets/lab/globe-v1.webp"
         },
         "slug": "globe"
@@ -2465,7 +2465,7 @@
           "clip": "",
           "href": "/lab/#avatar",
           "line": "Облако GPU-частиц, которое меняет форму под звук, анализируемый на лету через Web Audio.",
-          "title": "Holographic Avatar",
+          "title": "Voice State Cloud",
           "poster": "/assets/lab/avatar-v1.webp"
         },
         "slug": "avatar"
@@ -2491,6 +2491,17 @@
           "poster": "/assets/lab/legal-v1.webp"
         },
         "slug": "legal"
+      },
+      {
+        "id": "7ce42b19-b1a0-4969-917b-f1c9a50606a6",
+        "data": {
+          "clip": "",
+          "href": "/lab/#qr-tree",
+          "line": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.",
+          "title": "QR Tree",
+          "poster": "/assets/lab/qr-tree-v1.webp"
+        },
+        "slug": "qr-tree"
       },
       {
         "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
@@ -2926,5 +2937,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T08:39:41.323Z"
+  "publishedAt": "2026-12-15T10:56:04.443Z"
 }
