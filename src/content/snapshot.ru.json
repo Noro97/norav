@@ -2104,8 +2104,8 @@
     }
   ],
   "locale": "ru",
-  "version": 54,
-  "checksum": "3dccb4ab06d30b4ea1252e9811284a646975c9994835edfd50d7389d9c8c9aa4",
+  "version": 55,
+  "checksum": "bec71bca6ef7e85eec4a6667e73545cf31c012a82d04ffaf3bef41bcd183b363",
   "settings": {
     "site": {},
     "theme": {
@@ -2474,18 +2474,6 @@
           "poster": "/assets/lab/avatar-v2.webp"
         },
         "slug": "avatar"
-      },
-      {
-        "id": "74c7706d-68d4-4e1c-a786-ad4f47c3f79f",
-        "data": {
-          "clip": "",
-          "href": "/lab/tactile-glitch",
-          "line": "Надутые 3D-буквы, которые реагируют на курсор, поверх глитч-поля, для главной страницы вымышленной студии.",
-          "group": "webgl",
-          "title": "Tactile Type · Glitch",
-          "poster": "/assets/lab/tactile-glitch-v2.webp"
-        },
-        "slug": "tactile-glitch"
       },
       {
         "id": "84b26305-b725-4fe3-9e5e-3fcb9638e7ab",
@@ -2983,5 +2971,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T16:13:53.854Z"
+  "publishedAt": "2026-12-15T18:17:24.299Z"
 }
