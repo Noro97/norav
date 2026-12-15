@@ -266,8 +266,7 @@ describe('the profile in Russian', () => {
   })
 })
 
-describe('the Lab’s pages, which are English only', () => {
-  const labSlugs = (pages: readonly { slug: string }[]) => pages.map((page) => page.slug).filter((slug) => slug === 'lab' || slug.startsWith('lab/'))
+describe('copying back the Lab’s pages, which the Russian snapshot doesn’t carry', () => {
   let exhibit: string
 
   // As migration 0067 writes them on a site with content: the index and one exhibit's page.
@@ -289,18 +288,7 @@ describe('the Lab’s pages, which are English only', () => {
     exhibit = await addPage('lab/globe', 'lab_exhibit', { exhibit: 'globe' })
   })
 
-  it('publish in English and not in Russian, where no address shows them', async () => {
-    const built = await buildPublication()
-    if (!built.ok) throw new Error(JSON.stringify(built.problems.slice(0, 3)))
-    const { en, ru } = built.payload.locales
-    expect(labSlugs(en.pages)).toEqual(expect.arrayContaining(['lab', 'lab/globe']))
-    expect(labSlugs(ru.pages)).toEqual([])
-    expect(ru.pages.map((page) => page.slug)).toEqual(en.pages.map((page) => page.slug).filter((slug) => !labSlugs([{ slug }]).length))
-    // The footer's Lab teaser draws the cards in every language, so the collection stays.
-    expect(ru.collections.lab?.length).toBe(en.collections.lab?.length)
-  })
-
-  it('keep a Russian line written for one of their sections when the whole site is copied back', async () => {
+  it('keeps a Russian line written for one of their sections when the whole site is copied back', async () => {
     const block = exhibit
     const published = await publishDrafts({ actorId: owner, note: 'with the Lab' })
     if (!published.ok) throw new Error(JSON.stringify(published))

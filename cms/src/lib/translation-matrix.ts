@@ -1,5 +1,4 @@
 import {
-  carriesPage,
   getBlockDefinition,
   getCollectionDefinition,
   LOCALES,
@@ -8,6 +7,7 @@ import {
 } from '@norav/content-schema'
 import { query, queryOne, type Queries } from './db'
 import { pagePath } from './pages'
+import { isServedIn } from './served-pages'
 import { liveSource } from './translation-drift'
 import { SEARCH_LISTING } from './translation-warnings'
 import {
@@ -167,7 +167,7 @@ export async function translationMatrix(options: { withChanges?: boolean } = {},
   const items: TranslationItem[] = []
   for (const page of pages) {
     // The Lab's pages are English only: no other language publishes them, so nothing there is to translate.
-    const targets = TARGETS.filter((locale) => carriesPage(locale, page.slug))
+    const targets = TARGETS.filter((locale) => isServedIn(page.slug, locale))
     if (targets.length === 0) continue
     const group = pagePath(page.slug)
     const draftPage = page.status !== 'published'

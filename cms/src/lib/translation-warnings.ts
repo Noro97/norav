@@ -1,5 +1,4 @@
 import {
-  carriesPage,
   getAtPath,
   getBlockDefinition,
   getCollectionDefinition,
@@ -13,6 +12,7 @@ import {
 } from '@norav/content-schema'
 import { query } from './db'
 import { ROOT_SLUG } from './pages'
+import { isServedIn } from './served-pages'
 import { translationDrift } from './translation-drift'
 
 /**
@@ -197,7 +197,7 @@ export async function translationWarnings(live: unknown, next: unknown): Promise
   )
 
   for (const locale of targets) {
-    for (const page of pages.filter((candidate) => carriesPage(locale, candidate.slug))) {
+    for (const page of pages.filter((candidate) => isServedIn(candidate.slug, locale))) {
       for (const block of blocks.filter((row) => row.slug === page.slug)) {
         const definition = getBlockDefinition(block.type)
         const label = definition?.label ?? block.type

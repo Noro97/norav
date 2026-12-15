@@ -1,4 +1,6 @@
-import { carriesPage, type Locale } from '@norav/content-schema'
+import type { Locale } from '@norav/content-schema'
+import { ROOT_SLUG } from './pages'
+import { isServedIn } from './served-pages'
 
 /**
  * A page's address on the site in a language: the source language has no
@@ -7,7 +9,7 @@ import { carriesPage, type Locale } from '@norav/content-schema'
  * language doesn't carry, as the Lab's in Russian, has only its English address.
  */
 export function localizedPath(path: string, locale: Locale, sourceLocale: Locale): string {
-  if (locale === sourceLocale || !carriesPage(locale, path.replace(/^\//, ''))) return path
+  if (locale === sourceLocale || !isServedIn(path.slice(1) || ROOT_SLUG, locale)) return path
   return `/${locale}${path}`
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { labExhibitBlock, labIndexBlock, validateBlockContent, validateBlockSettings } from '../blocks'
-import { carriesPage, LAB_CHANNEL, LAB_EMBED_PATH, LAB_RESERVED_IDS, labFrameSrc, readLabMessage } from '../lab-pages'
+import { LAB_CHANNEL, LAB_EMBED_PATH, LAB_RESERVED_IDS, labFrameSrc, readLabMessage } from '../lab-pages'
 import { isRedirectedByServer, isServerPath } from '../redirects'
 
 describe('the frame an exhibit runs in', () => {
@@ -77,23 +77,6 @@ describe('lab_exhibit block', () => {
   it('needs each of its three labels', () => {
     for (const key of ['backLabel', 'fullscreenLabel', 'exitLabel']) {
       expect(validateBlockContent('lab_exhibit', { ...labExhibitBlock.defaults.content, [key]: '' }), key).toMatchObject({ ok: false })
-    }
-  })
-})
-
-describe('carriesPage', () => {
-  it('leaves the Lab’s pages out of every language but English, the addresses vercel.json sends to /lab/', () => {
-    for (const slug of ['lab', 'lab/globe', 'lab/hands-free']) {
-      expect(carriesPage('en', slug), slug).toBe(true)
-      expect(carriesPage('ru', slug), slug).toBe(false)
-      expect(isRedirectedByServer(`/ru/${slug}`), slug).toBe(true)
-    }
-  })
-
-  it('keeps every other page in both', () => {
-    for (const slug of ['home', 'about', 'work/merch', 'laboratory', 'work/lab']) {
-      expect(carriesPage('en', slug), slug).toBe(true)
-      expect(carriesPage('ru', slug), slug).toBe(true)
     }
   })
 })

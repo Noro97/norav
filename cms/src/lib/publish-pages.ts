@@ -1,9 +1,7 @@
 import {
-  carriesPage,
   isResolvedReference,
   LOCALES,
   parseReference,
-  SOURCE_LOCALE,
   type Locale,
   type Snapshot,
   type SnapshotEntry,
@@ -24,6 +22,7 @@ import {
 } from './publish'
 import { checkRestorable, summarizeChanges, type ChangeArea } from './publish-restore'
 import { afterPublication, lockPublications, recordPublication, type Rebuild } from './publish-run'
+import { isServedIn } from './served-pages'
 import { translationWarnings, type TranslationWarning } from './translation-warnings'
 
 /**
@@ -209,18 +208,16 @@ export function danglingReferences(
   pageSlugById: ReadonlyMap<string, string>,
 ): PublishProblem[] {
   const problems: PublishProblem[] = []
-  const sourceSlugs = new Set((payload.locales[SOURCE_LOCALE]?.pages ?? []).map((page) => page.slug))
   for (const locale of LOCALES) {
     const doc = payload.locales[locale]
     if (!doc) continue
     const slugs = new Set(doc.pages.map((page) => page.slug))
     const rows = new Set(Object.values(doc.collections).flatMap((list) => list.map((row) => row.id)))
-    const present = (kind: string, id: string) => {
-      if (kind !== 'page') return rows.has(id)
-      const slug = pageSlugById.get(id) ?? ''
-      // A page this language doesn't carry, as the Lab's in Russian, is on the site in English.
-      return slugs.has(slug) || (!carriesPage(locale, slug) && sourceSlugs.has(slug))
-    }
+    // A page this language never carries (`isServedIn`) is not missing from it:
+    // English's pass says whether the page is still on the site.
+    const pagePresent = (slug: string) => slugs.has(slug) || !isServedIn(slug, locale)
+    const present = (kind: string, id: string) =>
+      kind === 'page' ? pagePresent(pageSlugById.get(id) ?? '') : rows.has(id)
 
     for (const page of doc.pages) {
       for (const block of page.blocks) {

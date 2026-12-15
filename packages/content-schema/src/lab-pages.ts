@@ -5,7 +5,6 @@
  *
  * No zod: the site's Lab sections import this, and the schemas must not come with them.
  */
-import { SOURCE_LOCALE, type Locale } from './locales'
 
 /** The Lab's index, a page of this site. English only: vercel.json sends /ru/lab here. */
 export const LAB_INDEX_PATH = '/lab'
@@ -17,16 +16,6 @@ export const LAB_INDEX_PATH = '/lab'
  */
 export function isLabSlug(slug: string): boolean {
   return slug === 'lab' || slug.startsWith('lab/')
-}
-
-/**
- * Whether a language's snapshot carries a page. The Lab's pages are English only and no
- * Russian address shows them, so only the source language's does: the Russian snapshot
- * would otherwise spend its gzip budget on English nobody reads there (2.2 KB at version 53).
- * The CMS publishes by this and lists translations by it.
- */
-export function carriesPage(locale: Locale, slug: string): boolean {
-  return locale === SOURCE_LOCALE || !isLabSlug(slug)
 }
 
 /** The address vercel.json rewrites to the Lab's index.html, for the frame. */
