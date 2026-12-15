@@ -49,6 +49,17 @@ const BANNED: Record<string, RegExp[]> = {
   '42 KB bundle, sub-millisecond': [/\b42 ?KB\b/i, /sub-millisecond/i],
 }
 
+/**
+ * Migrations that name the Lab's web3 exhibit, let off that one pattern and no
+ * other. 0065 published its card in version 50, and has run on production, so it
+ * can't be edited. 0066 names the row to hide it, and version 51's snapshot has
+ * no Web3 in it. The snapshots and everything else are still checked.
+ */
+const NAMES_THE_HIDDEN_CARD: Record<string, string> = {
+  'db/migrations/0065_the_lab_cards_match_the_lab_catalog.sql': /\bweb3\b/i.source,
+  'db/migrations/0066_the_web3_card_is_hidden.sql': /\bweb3\b/i.source,
+}
+
 const TEXT = /\.(ts|tsx|js|jsx|mjs|mts|json|css|html|md|sql|svg)$/
 
 function filesUnder(path: string): string[] {
@@ -89,6 +100,7 @@ describe('claims from "Do not use" in docs/plan/facts.md', () => {
       const text = readFileSync(join(ROOT, file), 'utf8')
       for (const [claim, patterns] of Object.entries(BANNED)) {
         for (const pattern of patterns) {
+          if (NAMES_THE_HIDDEN_CARD[file] === pattern.source) continue
           if (pattern.test(text)) hits.push(`${relative('.', file)}: ${claim}`)
         }
       }

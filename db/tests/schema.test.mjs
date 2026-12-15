@@ -3700,6 +3700,40 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0066: the web3 card is hidden
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0066_the_web3_card_is_hidden.sql'), 'utf8')
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and slug in ('web3', 'qr-tree') and deleted_at is null returning id`,
+  )
+  const add = async (slug) =>
+    (
+      await db.query(
+        `insert into entries (collection, slug, position, data) values ('lab', $1, 5500, $2::jsonb) returning id`,
+        [slug, JSON.stringify({ href: `/lab/#${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '' })],
+      )
+    ).rows[0].id
+  const web3 = await add('web3')
+  const qrTree = await add('qr-tree')
+  const state = async (id) =>
+    (await db.query(`select is_visible, version, data from entries where id = $1`, [id])).rows[0]
+
+  await db.exec(file)
+  const hidden = await state(web3)
+  check('the web3 card is hidden, and kept with its poster', hidden.is_visible === false && hidden.data.poster === '/assets/lab/web3-v1.webp')
+  check("the row's version goes up by one", hidden.version === 2)
+  const other = await state(qrTree)
+  check('the other cards stay as they were', other.is_visible === true && other.version === 1)
+
+  await db.exec(file)
+  check('a second run changes nothing', (await state(web3)).version === 2)
+
+  await db.query(`delete from entries where id = any($1::uuid[])`, [[web3, qrTree]])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

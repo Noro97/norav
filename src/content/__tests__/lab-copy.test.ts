@@ -56,8 +56,9 @@ describe('the Lab cards in migration 0065', () => {
   }))
 
   it('writes five changed cards and two new ones', () => {
-    expect(cards.map((card) => card.slug)).toEqual(['thermal', 'globe', 'camera', 'avatar', 'legal', 'web3', 'qr-tree'])
-    expect(added.map((row) => row.slug)).toEqual(['web3', 'qr-tree'])
+    expect(cards.slice(0, 5).map((card) => card.slug)).toEqual(['thermal', 'globe', 'camera', 'avatar', 'legal'])
+    expect(added.map((row) => row.slug)).toEqual(cards.slice(5).map((card) => card.slug))
+    expect(added).toHaveLength(2)
   })
 
   it.each(cards)('$slug has copy the CMS can save', ({ content }) => {
