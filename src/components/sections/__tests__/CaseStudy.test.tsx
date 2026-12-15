@@ -204,7 +204,7 @@ describe('CaseStudy', () => {
 
     for (const name of ['Library', 'Site file']) {
       const still = screen.getByRole('img', { name })
-      expect(still.style.aspectRatio).toBe('auto 1600 / 1000')
+      expect(still.style.aspectRatio).toBe('1600 / 1000')
       expect(still).toHaveAttribute('width', '1600')
       expect(still).toHaveAttribute('height', '1000')
     }
