@@ -22,6 +22,12 @@
 --      keeps its link, which lands on /lab. Its version goes up by
 --      one, so an editor holding it from before gets a conflict rather than
 --      writing the old link back.
+--   4. Every card shows its exhibit as the Lab builds it now. The site's
+--      posters were captured before the exhibits were rebuilt; the new ones
+--      are the Lab's own (apps/portfolio/public/posters at its main e9c64bc),
+--      copied to public/assets/lab as -v2, and -v1 stays for version 51. The
+--      hover clips showed the old exhibits too, and the Lab has none newer,
+--      so they go. qr-tree's poster is the Lab's already.
 --
 -- English only: vercel.json sends /ru/lab and everything under it to /lab/, so
 -- no Russian copy is written. The Russian snapshot carries the English, which
@@ -141,3 +147,21 @@ update entries e
    and e.slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
    and e.slug not in ('embed', 'assets', 'posters')
    and exists (select 1 from pages p where p.slug = 'lab/' || e.slug and p.deleted_at is null);
+
+-- 4. Each card shows the exhibit as it is now -------------------------------------
+-- Only a row still showing its first poster: a picture an editor has chosen since
+-- is kept, and a second run finds nothing.
+with rebuilt(slug) as (
+  values ('thermal'), ('globe'), ('axiom'), ('camera'), ('avatar'), ('legal'), ('tactile-glitch'), ('2048'), ('bomber')
+)
+update entries e
+   set data = e.data
+         || jsonb_build_object('poster', '/assets/lab/' || e.slug || '-v2.webp')
+         || case when e.data ->> 'clip' = '/assets/lab/' || e.slug || '-v1.mp4' then '{"clip": ""}'::jsonb else '{}'::jsonb end,
+       version = e.version + 1
+  from rebuilt r
+ where e.collection = 'lab'
+   and e.deleted_at is null
+   and e.slug = r.slug
+   and e.data ->> 'poster' = '/assets/lab/' || e.slug || '-v1.webp'
+   and exists (select 1 from blocks where type = 'hero' and deleted_at is null);

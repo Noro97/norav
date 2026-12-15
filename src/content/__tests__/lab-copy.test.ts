@@ -99,4 +99,15 @@ describe('the Lab pages in migration 0067', () => {
       expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '', group })).toMatchObject({ ok: true })
     }
   })
+
+  it('points every rebuilt exhibit at a poster this site ships, and keeps the old one for version 51', () => {
+    const list = /rebuilt\(slug\) as \(\s*values ([^)]*(?:\)[^)]*)*?)\s*\)\s*update/.exec(sql)?.[1] ?? ''
+    const rebuilt = [...list.matchAll(/\('([a-z0-9-]+)'\)/g)].map(([, slug]) => slug!)
+    expect(rebuilt.sort()).toEqual(['2048', 'avatar', 'axiom', 'bomber', 'camera', 'globe', 'legal', 'tactile-glitch', 'thermal'])
+    for (const slug of rebuilt) {
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v2.webp`)), slug).toBe(true)
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v1.webp`)), slug).toBe(true)
+      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp`, clip: '' })).toMatchObject({ ok: true })
+    }
+  })
 })

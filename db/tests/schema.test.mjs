@@ -3758,9 +3758,9 @@ await expectError(
   await clearLabPages()
   const ids = {}
   let position = 1000
-  const row = async (slug, { visible = true, href = `/lab/#${slug}`, group } = {}) => {
+  const row = async (slug, { visible = true, href = `/lab/#${slug}`, group, poster = `/assets/lab/${slug}-v1.webp`, clip = '' } = {}) => {
     position += 1000
-    const data = { href, poster: `/assets/lab/${slug}-v1.webp`, clip: '', ...(group ? { group } : {}) }
+    const data = { href, poster, clip, ...(group ? { group } : {}) }
     const {
       rows: [entry],
     } = await db.query(
@@ -3773,11 +3773,11 @@ await expectError(
     ])
     ids[slug] = entry.id
   }
-  await row('globe')
+  await row('globe', { clip: '/assets/lab/globe-v1.mp4' })
   await row('legal')
-  await row('axiom', { group: 'webgl' })
+  await row('axiom', { group: 'webgl', clip: '/assets/lab/axiom-v1.mp4' })
   await row('tactile-glitch')
-  await row('2048')
+  await row('2048', { poster: '/assets/lab/2048-chosen.webp' })
   await row('hidden', { visible: false })
   await row('elsewhere', { href: 'https://example.com/elsewhere' })
   // An id the frame's own paths take, and one whose page sits in the Trash.
@@ -3846,10 +3846,9 @@ await expectError(
 
   const rows = await entries()
   check(
-    "every row that led to the Lab's hash route leads to its page, under its group, its version up by one",
+    "every row that led to the Lab's hash route leads to its page, under its group",
     rows.globe.data.href === '/lab/globe' &&
       rows.globe.data.group === 'projects' &&
-      rows.globe.version === 2 &&
       rows['tactile-glitch'].data.group === 'webgl' &&
       rows['2048'].data.group === 'games',
     JSON.stringify(rows),
@@ -3862,6 +3861,24 @@ await expectError(
     JSON.stringify([rows.hidden, rows.embed, rows.trashed]),
   )
   check('a row already in a group keeps it', rows.axiom.data.group === 'webgl' && rows.axiom.data.href === '/lab/axiom')
+  check(
+    "a rebuilt exhibit's card shows the Lab's poster of it now, without its old clip, its version up once per change",
+    rows.globe.data.poster === '/assets/lab/globe-v2.webp' &&
+      rows.globe.data.clip === '' &&
+      rows.globe.version === 3 &&
+      rows.axiom.data.poster === '/assets/lab/axiom-v2.webp' &&
+      rows.axiom.data.clip === '' &&
+      rows.legal.data.poster === '/assets/lab/legal-v2.webp',
+    JSON.stringify([rows.globe, rows.axiom, rows.legal]),
+  )
+  check(
+    'a poster chosen since, and a row the Lab did not rebuild, keep theirs',
+    rows['2048'].data.poster === '/assets/lab/2048-chosen.webp' &&
+      rows['2048'].version === 2 &&
+      rows.hidden.data.poster === '/assets/lab/hidden-v1.webp' &&
+      rows.elsewhere.data.poster === '/assets/lab/elsewhere-v1.webp',
+    JSON.stringify([rows['2048'], rows.hidden, rows.elsewhere]),
+  )
   check(
     'a row leading off the site is left as it was',
     rows.elsewhere.data.href === 'https://example.com/elsewhere' && rows.elsewhere.version === 1 && !('group' in rows.elsewhere.data),
@@ -3883,11 +3900,14 @@ await expectError(
     `update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`,
   )
   await clearLabPages()
-  await db.query(`update entries set data = data || '{"href": "/lab/#globe"}'::jsonb where id = $1`, [ids.globe])
+  await db.query(`update entries set data = data || '{"href": "/lab/#globe", "poster": "/assets/lab/globe-v1.webp"}'::jsonb where id = $1`, [
+    ids.globe,
+  ])
   await db.exec(file)
+  const bare = (await entries()).globe.data
   check(
-    'a database without the site gets no Lab pages, and its rows keep their links',
-    Object.keys(await pages()).length === 0 && (await entries()).globe.data.href === '/lab/#globe',
+    'a database without the site gets no Lab pages, and its rows keep their links and posters',
+    Object.keys(await pages()).length === 0 && bare.href === '/lab/#globe' && bare.poster === '/assets/lab/globe-v1.webp',
   )
   await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
 
