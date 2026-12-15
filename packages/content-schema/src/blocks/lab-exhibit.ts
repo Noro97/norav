@@ -1,0 +1,57 @@
+import { z } from 'zod'
+import { defineBlock } from '../define-block'
+import { SLUG } from '../field-values'
+import { LAB_RESERVED_IDS } from '../lab-pages'
+
+/**
+ * One Lab exhibit's page, `/lab/<id>`: a link back to the index, the exhibit's name, a button
+ * for full screen, the exhibit running in a frame from the Lab's deployment, and its card line.
+ * The name, the line and the poster the stage shows until the exhibit has drawn come from the
+ * exhibit's row in the `lab` collection. "How it works" stays inside the exhibit
+ * (docs/plan/lab.md, "The embed contract").
+ */
+const content = z.object({
+  /** The link to the Lab's index, above the stage. */
+  backLabel: z.string().min(1).max(40),
+  /** The button that puts the stage in full screen. */
+  fullscreenLabel: z.string().min(1).max(40),
+  /** The same button while the stage is in full screen. */
+  exitLabel: z.string().min(1).max(40),
+})
+
+const settings = z.object({
+  /** The exhibit's id in the Lab's catalog, which is also its row's slug in the Lab collection. */
+  exhibit: z
+    .string()
+    .regex(SLUG, 'Lowercase words separated by -')
+    .refine((id) => !LAB_RESERVED_IDS.includes(id), { message: 'embed, assets and posters are the Lab’s own paths' }),
+})
+
+export const labExhibitBlock = defineBlock({
+  type: 'lab_exhibit',
+  label: 'Lab exhibit',
+  tier: 1,
+  singleton: true,
+  description: 'One Lab exhibit, running on this page. Its name, line and poster come from its row in the Lab collection.',
+  content,
+  settings,
+  defaults: {
+    content: { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' },
+    settings: { exhibit: 'globe' },
+  },
+  form: [
+    {
+      field: 'exhibit',
+      control: 'text',
+      label: 'Exhibit',
+      source: 'settings',
+      help: 'Its id in the Lab, the same as its row’s slug in the Lab collection: globe, avatar, legal…',
+    },
+    { field: 'backLabel', control: 'text', label: 'Link to the index' },
+    { field: 'fullscreenLabel', control: 'text', label: 'Full-screen button' },
+    { field: 'exitLabel', control: 'text', label: 'Leave full screen' },
+  ],
+})
+
+export type LabExhibitContent = z.infer<typeof content>
+export type LabExhibitSettings = z.infer<typeof settings>

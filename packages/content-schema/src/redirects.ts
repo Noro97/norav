@@ -34,13 +34,27 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
 ]
 
 /**
- * First segments the app never draws: the Lab, another project behind a
- * rewrite; the build's own folders; and the languages' prefixes, which a
- * redirect gets on its own (one in English is written in every language).
+ * Whether one of vercel.json's own redirects answers an address, before any
+ * file the build writes: `/ru/lab`, or anything under `/ru/lab/`. The build
+ * gives such an address no page and the sitemap leaves it out.
+ */
+export function isRedirectedByServer(path: string): boolean {
+  return FIXED_REDIRECTS.some(({ from }) => (from.endsWith('/(.*)') ? path.startsWith(from.slice(0, -4)) : path === from))
+}
+
+/**
+ * First segments a redirect may not start from: the Lab, whose pages are
+ * this site's but whose frame and files the Lab's deployment answers (D7);
+ * the build's own folders; and the languages' prefixes, which a redirect gets
+ * on its own (one in English is written in every language).
  */
 const RESERVED = new Set(['lab', 'assets', 'og', 'covers', 'api', 'ru'])
 
-/** Where the server answers rather than the app: a "to" may point here, as a menu item may. */
+/**
+ * An address a "to" may point at, as a menu item may, without a page behind it
+ * in the CMS: the Lab's, taken as given since its exhibits' frames and files
+ * are the Lab deployment's, and vercel.json's own redirects.
+ */
 export function isServerPath(path: string): boolean {
   return path === '/lab' || path.startsWith('/lab/') || FIXED_REDIRECTS.some((fixed) => fixed.from === path)
 }

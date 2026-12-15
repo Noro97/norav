@@ -3734,6 +3734,170 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0067: the Lab's pages are pages of the site
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0067_the_lab_pages_are_pages_of_the_site.sql'), 'utf8')
+  // A site with content has a hero; the tests above may have taken theirs off.
+  const { rows: heroes } = await db.query(`select id from blocks where type = 'hero' and deleted_at is null`)
+  let hero = null
+  if (heroes.length === 0) {
+    const {
+      rows: [home],
+    } = await db.query(
+      `insert into pages (slug, status) values ('home', 'published')
+       on conflict (slug) do update set status = 'published' returning id`,
+    )
+    hero = (await db.query(`insert into blocks (page_id, type, position) values ($1, 'hero', 100) returning id`, [home.id])).rows[0].id
+  }
+  // The rows as version 51 has them, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const clearLabPages = () => db.query(`delete from pages where slug = 'lab' or slug like 'lab/%'`)
+  await clearLabPages()
+  const ids = {}
+  let position = 1000
+  const row = async (slug, { visible = true, href = `/lab/#${slug}`, group } = {}) => {
+    position += 1000
+    const data = { href, poster: `/assets/lab/${slug}-v1.webp`, clip: '', ...(group ? { group } : {}) }
+    const {
+      rows: [entry],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', $1, $2, $3, $4::jsonb) returning id`,
+      [slug, position, visible, JSON.stringify(data)],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      entry.id,
+      JSON.stringify({ title: `${slug} title`, line: `${slug} line.` }),
+    ])
+    ids[slug] = entry.id
+  }
+  await row('globe')
+  await row('legal')
+  await row('axiom', { group: 'webgl' })
+  await row('tactile-glitch')
+  await row('2048')
+  await row('hidden', { visible: false })
+  await row('elsewhere', { href: 'https://example.com/elsewhere' })
+  // An id the frame's own paths take, and one whose page sits in the Trash.
+  await row('embed')
+  await row('trashed')
+  await db.query(`insert into pages (slug, status, deleted_at) values ('lab/trashed', 'published', now())`)
+
+  const pages = async () => {
+    const { rows } = await db.query(
+      `select p.slug, p.status, p.seo, b.type, b.settings, t.locale, t.content
+         from pages p
+         left join blocks b on b.page_id = p.id and b.deleted_at is null
+         left join block_translations t on t.block_id = b.id
+        where (p.slug = 'lab' or p.slug like 'lab/%') and p.deleted_at is null
+        order by p.slug, t.locale`,
+    )
+    const by = {}
+    for (const page of rows) {
+      by[page.slug] ??= { status: page.status, seo: page.seo, blocks: new Set(), settings: page.settings, locales: [] }
+      if (page.type) by[page.slug].blocks.add(page.type)
+      if (page.locale) by[page.slug].locales.push(page.locale)
+      if (page.locale === 'en') by[page.slug].en = page.content
+    }
+    return by
+  }
+  const entries = async () => {
+    const { rows } = await db.query(`select slug, version, data from entries where id = any($1::uuid[])`, [Object.values(ids)])
+    return Object.fromEntries(rows.map((entry) => [entry.slug, entry]))
+  }
+
+  await db.exec(file)
+  const after = await pages()
+  const index = after.lab
+  check(
+    '/lab is a published page with one lab_index section, in English only',
+    index?.status === 'published' &&
+      [...index.blocks].join() === 'lab_index' &&
+      index.locales.join() === 'en' &&
+      index.en.title === 'Experiments I build to learn.' &&
+      index.en.groups.webgl === 'WebGL' &&
+      index.seo.en.title === 'Lab — Norayr Avetisyan',
+    JSON.stringify(index),
+  )
+  const shown = ['2048', 'axiom', 'globe', 'legal', 'tactile-glitch']
+  check(
+    'each visible exhibit that leads into the Lab has a page with one lab_exhibit section naming it',
+    Object.keys(after).sort().join() === ['lab', ...shown.map((slug) => `lab/${slug}`)].join() &&
+      shown.every((slug) => {
+        const page = after[`lab/${slug}`]
+        return (
+          page.status === 'published' &&
+          [...page.blocks].join() === 'lab_exhibit' &&
+          page.settings.exhibit === slug &&
+          page.locales.join() === 'en' &&
+          page.en.fullscreenLabel === 'Full screen' &&
+          page.seo.en.title === `${slug} title — Lab` &&
+          page.seo.en.description === `${slug} line.`
+        )
+      }),
+    Object.keys(after).join(),
+  )
+  check(
+    'the hidden row, a row leading off the site, a reserved id and a row whose page is in the Trash get no page',
+    !after['lab/hidden'] && !after['lab/elsewhere'] && !after['lab/embed'] && !after['lab/trashed'],
+  )
+
+  const rows = await entries()
+  check(
+    "every row that led to the Lab's hash route leads to its page, under its group, its version up by one",
+    rows.globe.data.href === '/lab/globe' &&
+      rows.globe.data.group === 'projects' &&
+      rows.globe.version === 2 &&
+      rows['tactile-glitch'].data.group === 'webgl' &&
+      rows['2048'].data.group === 'games',
+    JSON.stringify(rows),
+  )
+  check(
+    'a row with no live page keeps its link and its version',
+    ['hidden', 'embed', 'trashed'].every(
+      (slug) => rows[slug].data.href === `/lab/#${slug}` && rows[slug].version === 1 && !('group' in rows[slug].data),
+    ),
+    JSON.stringify([rows.hidden, rows.embed, rows.trashed]),
+  )
+  check('a row already in a group keeps it', rows.axiom.data.group === 'webgl' && rows.axiom.data.href === '/lab/axiom')
+  check(
+    'a row leading off the site is left as it was',
+    rows.elsewhere.data.href === 'https://example.com/elsewhere' && rows.elsewhere.version === 1 && !('group' in rows.elsewhere.data),
+  )
+
+  await db.query(`update pages set seo = '{"en":{"title":"A listing someone wrote"}}'::jsonb where slug = 'lab/globe'`)
+  await db.exec(file)
+  const again = await pages()
+  const rowsAgain = await entries()
+  check(
+    'a second run changes nothing, and keeps a listing edited since',
+    Object.keys(again).length === Object.keys(after).length &&
+      Object.values(again).every((page) => page.blocks.size === 1 && page.locales.length === 1) &&
+      again['lab/globe'].seo.en.title === 'A listing someone wrote' &&
+      Object.values(rowsAgain).every((entry) => entry.version === rows[entry.slug].version),
+  )
+
+  const { rows: offHeroes } = await db.query(
+    `update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`,
+  )
+  await clearLabPages()
+  await db.query(`update entries set data = data || '{"href": "/lab/#globe"}'::jsonb where id = $1`, [ids.globe])
+  await db.exec(file)
+  check(
+    'a database without the site gets no Lab pages, and its rows keep their links',
+    Object.keys(await pages()).length === 0 && (await entries()).globe.data.href === '/lab/#globe',
+  )
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
+
+  await clearLabPages()
+  await db.query(`delete from entries where id = any($1::uuid[])`, [Object.values(ids)])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+  if (hero) await db.query(`delete from blocks where id = $1`, [hero])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

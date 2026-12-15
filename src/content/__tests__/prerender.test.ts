@@ -2,6 +2,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { LAB_RESERVED_IDS } from '@norav/content-schema'
+import en from '@/content/snapshot.en.json'
+import ru from '@/content/snapshot.ru.json'
+import { LAB_DEPLOYMENT, LAB_SERVED } from '../../../vite-preview-plugin'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
 import { chunkStylesheets, fileFor, fillShell, languageAssets, redirectStub, writeRedirects } from '../../../scripts/prerender.mjs'
 
@@ -355,12 +359,36 @@ describe('vercel.json', () => {
     headers: { source: string; headers: { key: string; value: string }[] }[]
   }
 
-  it('has no catch-all, so an unknown address is a real 404', () => {
-    // The only rewrites hand /lab to the Creative-Lab deployment (D7); nothing else is rewritten.
+  const LAB = `${LAB_DEPLOYMENT}/lab/`
+  const FRAME = ['/lab/embed', '/lab/assets/(.*)', '/lab/posters/(.*)']
+  // Until a snapshot with the Lab's pages is baked, /lab still goes to the Lab's own deploy (G7).
+  // Vercel serves a real file before a rewrite, so the baked pages win as soon as they exist.
+  const TRANSITION = ['/lab', '/lab/(.*)']
+  const bakedLab = (en as { pages: { slug: string }[] }).pages.some((page) => page.slug === 'lab')
+
+  it('rewrites only the Lab frame and its files, so an unknown address is a real 404', () => {
     const rewrites = config.rewrites ?? []
     // `/lab/(.*)` rather than `/lab/:path*`: the named form does not match `/lab/` itself, which 404ed on the live site.
-    expect(rewrites.map((rewrite) => rewrite.source)).toEqual(['/lab', '/lab/(.*)'])
-    for (const rewrite of rewrites) expect(rewrite.destination).toMatch(/^https:\/\/creative-lab-rho\.vercel\.app\/lab\//)
+    expect(rewrites.map((rewrite) => rewrite.source)).toEqual(bakedLab ? FRAME : [...FRAME, ...TRANSITION])
+    expect(rewrites[0]).toEqual({ source: '/lab/embed', destination: LAB })
+    for (const rewrite of rewrites) expect(rewrite.destination.startsWith(LAB)).toBe(true)
+  })
+
+  it('sends the same paths to the Lab from the dev and preview servers', () => {
+    for (const path of ['/lab/embed', '/lab/embed?embed=1', '/lab/assets/index-x.js', '/lab/posters/globe.webp']) {
+      expect(LAB_SERVED.test(path), path).toBe(true)
+    }
+    for (const path of ['/lab', '/lab/', '/lab/globe', '/lab/embedded', '/lab/assets-x', '/ru/lab/embed']) {
+      expect(LAB_SERVED.test(path), path).toBe(false)
+    }
+  })
+
+  it('leaves the frame paths to the Lab: no page takes one', () => {
+    const taken = LAB_RESERVED_IDS.map((id) => `lab/${id}`)
+    for (const snapshot of [en, ru] as { pages: { slug: string }[] }[]) {
+      expect(snapshot.pages.filter((page) => taken.includes(page.slug))).toEqual([])
+    }
+    expect(FRAME.map((source) => source.split('/')[2])).toEqual([...LAB_RESERVED_IDS])
   })
 
   const rule = config.headers.find((header) => header.source.startsWith('/assets/'))!

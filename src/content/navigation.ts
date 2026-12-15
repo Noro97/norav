@@ -35,9 +35,9 @@ export interface NavItem {
 }
 
 /**
- * A path on this domain that the router has no page for: /lab/ is another
- * project, behind a rewrite in vercel.json. It is written as it is in every
- * language, since nothing here can know whether that project has one.
+ * A path on this domain, written as it is in every language: /lab/, whose pages
+ * are English only (vercel.json sends /ru/lab there), or /cv, a redirect to a
+ * file. useRouterLinks keeps it in the app where the app draws it.
  */
 function isSitePath(href: string): boolean {
   // Browsers read //host and /\host as another host, and drop a tab or a newline

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 // after the snapshot is baked and before vite sees it. Its address logic is
 // tested here, next to the routing it has to agree with.
 import { readFileSync } from 'node:fs'
-import { addressOf, buildSitemap, LOCALES, SITE } from '../../../scripts/generate-sitemap.mjs'
+import { addressOf, buildSitemap, LOCALES, redirectedBy, SITE } from '../../../scripts/generate-sitemap.mjs'
 import { SITE as SITE_IN_THE_APP } from '../PageHead'
 import { hrefFor } from '../routing'
 
@@ -102,6 +102,37 @@ describe('buildSitemap with pages that keep themselves out', () => {
   it('keeps a page that says `sitemap` is true or says nothing', () => {
     const kept = buildSitemap({ pages: [{ slug: 'about', blocks: [{}], sitemap: true, noindex: false }] }, SITE)
     expect(kept).toContain(`<loc>${SITE}/about</loc>`)
+  })
+})
+
+describe('buildSitemap with the Lab, whose Russian addresses vercel.json redirects', () => {
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as { redirects: { source: string }[] }
+  const xml = buildSitemap(
+    {
+      publishedAt: '2026-12-15T00:00:00.000Z',
+      pages: [
+        { slug: 'home', blocks: [{}] },
+        { slug: 'lab', blocks: [{}] },
+        { slug: 'lab/globe', blocks: [{}] },
+      ],
+    },
+    SITE,
+    LOCALES,
+    {},
+    vercel.redirects,
+  )
+
+  it('lists the Lab and its exhibits in English only, with no Russian alternate', () => {
+    expect(xml).toContain(`<loc>${SITE}/lab</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/lab/globe</loc>`)
+    expect(xml).not.toContain('/ru/lab')
+    expect(xml).toContain(`<loc>${SITE}/ru</loc>`)
+  })
+
+  it('reads a redirect source as vercel.json does', () => {
+    const redirects = [{ source: '/ru/lab' }, { source: '/ru/lab/(.*)' }, { source: '/old/:path*' }]
+    for (const path of ['/ru/lab', '/ru/lab/globe', '/old', '/old/a/b']) expect(redirectedBy(redirects, path), path).toBe(true)
+    for (const path of ['/lab', '/lab/globe', '/ru/laboratory', '/older']) expect(redirectedBy(redirects, path), path).toBe(false)
   })
 })
 

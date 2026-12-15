@@ -36,8 +36,10 @@ export function resolveSlug(snapshot: Snapshot, slug: string, isPreview: boolean
 /**
  * Whether this app can draw an address itself, with the copy it holds.
  *
- * Anything else belongs to the server: the Lab at /lab/, another project
- * behind a rewrite; the CV at /cv, a redirect to a file; the other language,
+ * Anything else belongs to the server: the Lab's frame and files under
+ * /lab/embed, /lab/assets and /lab/posters, rewritten to the Lab's deployment,
+ * and the Lab itself until its pages are published; the CV at /cv, a redirect
+ * to a file; the other language,
  * whose snapshot this page hasn't loaded; and an address with nothing behind
  * it, which the server answers with a real 404 rather than a NotFound drawn
  * over a 200.

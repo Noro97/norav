@@ -1,70 +1,16 @@
 import { useRef } from 'react'
+import { useLocation } from 'react-router'
 import { useBlock, useCollection } from '@/content/ContentProvider'
-import { focusBeside, focusStyle } from '@/content/focus'
-import { useHoverClip } from '@/hooks/useHoverClip'
+import { focusBeside } from '@/content/focus'
 import { useReveal } from '@/hooks/useReveal'
 import type { BlockComponentProps } from '@/content/blocks'
-import type { LabContent, LabData, LabTeaserContent, LabTeaserSettings } from '@norav/content-schema'
+import type { LabTeaserContent, LabTeaserSettings } from '@norav/content-schema'
+import { LAB_INDEX_PATH } from '@norav/content-schema/lab-pages'
+import { LabCard, type LabRow } from './lab/LabCard'
 import { LabSpecimen } from './lab-specimen/LabSpecimen'
 import { SpecimenPoster } from './lab-specimen/SpecimenPoster'
 
-type LabRow = LabData & LabContent
-
 const LINK = 'text-body-small font-semibold text-primary-400 underline-offset-4 hover:underline'
-
-/**
- * One exhibit: its poster, its name and its line, the whole card one plain link
- * into the Lab. A clip, if it has one, is not on the page until someone points
- * at the card or tabs to it, and it stops when they leave (`useHoverClip`).
- */
-function LabCard({ row }: { row: LabRow }) {
-  const clip = useHoverClip(row.clip)
-  // The clip crossfades over the poster, so it keeps the poster's crop rather than jumping on a hover.
-  const position = focusStyle(focusBeside(row, 'poster'))
-
-  return (
-    <li className="group relative" {...clip.triggers}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-card">
-        {/* The title names the link, so the picture adds nothing for a screen reader. */}
-        <img
-          src={row.poster}
-          alt=""
-          width={960}
-          height={600}
-          loading="lazy"
-          decoding="async"
-          style={position}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        {clip.mounted && (
-          <video
-            {...clip.video}
-            src={row.clip}
-            aria-hidden="true"
-            tabIndex={-1}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            style={position}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-quick ${clip.showing ? 'opacity-100' : 'opacity-0'}`}
-          />
-        )}
-      </div>
-      <h3 className="mt-5 text-body-large font-semibold text-tertiary-ink break-words">
-        {/* A plain link: the Lab is another app, and a router link would land on this one's 404. */}
-        <a href={row.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
-          {row.title}
-        </a>
-      </h3>
-      <p className="mt-2 text-body-small text-tertiary-ink/70 leading-relaxed break-words">{row.line}</p>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 rounded-2xl opacity-0 outline outline-2 outline-primary-400 group-has-[:focus-visible]:opacity-100"
-      />
-    </li>
-  )
-}
 
 /**
  * The Lab in the footer: the drawn specimen, still and small, the teaser's line,
@@ -75,16 +21,19 @@ function LabCard({ row }: { row: LabRow }) {
  * (migration 0051), which is where it reads. From 1280 px it takes the last four
  * of the footer's twelve columns, in the first row, beside the links' eight;
  * below that it runs the full width under them, the poster and the words on the
- * links' own columns from 640 px.
+ * links' own columns from 640 px. The Lab's own pages leave it out: it would
+ * invite the reader to where they are.
  */
 function LabFooterCard({ content, href }: { content: LabTeaserContent; href: string }) {
+  const { pathname } = useLocation()
+  if (pathname === LAB_INDEX_PATH || pathname.startsWith(`${LAB_INDEX_PATH}/`)) return null
   return (
     <div className="group relative col-span-full grid grid-cols-subgrid content-start gap-y-4 xl:col-span-4 xl:col-start-9 xl:row-start-1">
       <SpecimenPoster className="col-span-full h-auto w-full max-w-48 text-tertiary-muted sm:col-span-6 lg:col-span-4 xl:col-span-full transition-colors duration-quick group-hover:text-primary-500 group-has-[:focus-visible]:text-primary-500" />
       <div className="col-span-full sm:col-span-6 lg:col-span-8 xl:col-span-full">
         <p className="font-display text-heading-small text-tertiary-ink text-balance">{content.title}</p>
         {content.description && <p className="mt-2 max-w-[34.8em] text-body-small text-tertiary-muted">{content.description}</p>}
-        {/* A plain link: the Lab is another app, and a router link would land on this one's 404. */}
+        {/* A plain link, which useRouterLinks routes: the Lab's index is a page of this site. */}
         <a
           href={href}
           className="mt-3 inline-flex items-center gap-1.5 text-body-small font-semibold text-primary-500 underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
@@ -110,7 +59,7 @@ function LabFooterCard({ content, href }: { content: LabTeaserContent; href: str
  * the direction (docs/plan, Goal).
  *
  * Nothing here runs an exhibit. The posters are lazy and below the fold, a clip
- * waits for a pointer, and the Lab's own code loads only in the Lab.
+ * waits for a pointer, and the Lab's own code loads only on an exhibit's page.
  */
 export function LabTeaser({ blockId, chrome = false }: BlockComponentProps) {
   const block = useBlock<LabTeaserContent, LabTeaserSettings>('lab_teaser', blockId)

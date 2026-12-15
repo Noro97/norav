@@ -5,6 +5,7 @@ import { useContent } from '@/content/ContentProvider'
 import { activeNavItem, useNavigation, type NavItem } from '@/content/navigation'
 import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
 import type { Locale } from '@norav/content-schema'
+import { isLabSlug } from '@norav/content-schema/lab-pages'
 import { Logo } from '@/components/brand/Logo'
 import { PageGrid } from '@/components/layout/PageGrid'
 
@@ -38,15 +39,16 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 /**
  * The same page in the other language. A plain link rather than a route: the other
  * language's copy is a snapshot this page hasn't loaded, so the switch loads that
- * page whole, prerendered, with its own. The accessible name starts with the visible
- * code, so voice control finds it by what it says.
+ * page whole, prerendered, with its own. The Lab's pages are English only, so from
+ * them it leads to the other language's home. The accessible name starts with the
+ * visible code, so voice control finds it by what it says.
  */
 export function LanguageSwitch({ slug, locale, className, full = false }: { slug: string; locale: Locale; className: string; full?: boolean }) {
   const other: Locale = locale === 'ru' ? 'en' : 'ru'
   const name = other === 'ru' ? 'Русский' : 'English'
   return (
     <a
-      href={hrefFor(slug, other)}
+      href={hrefFor(isLabSlug(slug) ? HOME_SLUG : slug, other)}
       hrefLang={other}
       lang={other}
       aria-label={full ? undefined : `${other.toUpperCase()}, ${name}`}

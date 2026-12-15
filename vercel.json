@@ -60,6 +60,18 @@
   ],
   "rewrites": [
     {
+      "source": "/lab/embed",
+      "destination": "https://creative-lab-rho.vercel.app/lab/"
+    },
+    {
+      "source": "/lab/assets/(.*)",
+      "destination": "https://creative-lab-rho.vercel.app/lab/assets/$1"
+    },
+    {
+      "source": "/lab/posters/(.*)",
+      "destination": "https://creative-lab-rho.vercel.app/lab/posters/$1"
+    },
+    {
       "source": "/lab",
       "destination": "https://creative-lab-rho.vercel.app/lab/"
     },

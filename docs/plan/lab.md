@@ -1,19 +1,66 @@
 # The Lab
 
-How `norav.dev/lab` is built, the plan agreed with the owner on 2026-12-14, how an exhibit is added or updated, which checks to run, and the audit of the same day.
+How `norav.dev/lab` is built, the contract by which the site's pages embed the Lab's exhibits (2026-12-15), the plan agreed with the owner on 2026-12-14, how an exhibit is added or updated, which checks to run, and the audit of 2026-12-14.
 
 ## How it is built
 
-- **Its own repo and deployment (D7, D18).** The Lab is `Noro97/creative-lab`, a private pnpm and turbo monorepo. It deploys to `creative-lab-rho.vercel.app`, and Vite builds it with `base: "/lab/"` into `dist/lab`. This repo's `vercel.json` rewrites `/lab` and `/lab/(.*)` to that deployment. `src/content/__tests__/prerender.test.ts` asserts that these are the only rewrites. The site loads none of the Lab's code.
-- **Routing.** One page with hash routes (`/lab/#thermal`). The index is `/lab/`.
-- **What is public (D8).** Eleven exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, qr-tree, 2048 and bomber. D8 said ten; the plan of 2026-12-14 adds each project as it passes its brief, and the Lab's checks now allow up to 15. `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 20 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials.
-- **English only (D8, D13).** `/ru/lab` redirects to `/lab/` in `vercel.json`, because no Russian Lab exists.
-- **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab". Its exhibits come from the CMS `lab` collection: nine exhibits with approved one-line descriptions, posters under `/assets/lab/` and three clips. Web3 and QR Tree have no row. The Russian snapshot links to `/lab/` too.
-- **Design.** The Lab copies the site rather than importing it, because the two deploy separately.
+- **The site draws the Lab's pages (G7, owner, 2026-12-15).** `/lab` and `/lab/<id>` are pages of this site, in the CMS page tree, under the site's own `Navigation` and footer. Each exhibit runs inside its page, in a frame, from the Lab's deployment in embed mode. Until then the Lab served its own pages behind a rewrite, with copies of the site's header and footer, and the copies drifted: A6 changed the menu and the Lab's did not follow. The contract between the two is "The embed contract" below.
+- **Its own repo and deployment (D7, D18).** The Lab is `Noro97/creative-lab`, a private pnpm and turbo monorepo. It deploys to `creative-lab-rho.vercel.app`, and Vite builds it with `base: "/lab/"` into `dist/lab`. This repo's `vercel.json` rewrites only the paths the frame needs to that deployment (below). The site loads none of the Lab's code: the frame does, on an exhibit's page only.
+- **Routing.** In the Lab, one page with hash routes (`#thermal`). On the site, `/lab` is the index and `/lab/<id>` an exhibit, where `<id>` is the Lab's catalog id. The old addresses `/lab/#<id>` reach the index, which sends them on to `/lab/<id>`.
+- **What is public (D8).** Eleven exhibits are listed in `packages/catalog/src/public-exhibits.json` in the Lab repo: thermal, camera, web3, tactile-glitch, avatar, globe, axiom, legal, qr-tree, 2048 and bomber. D8 said ten; the plan of 2026-12-14 adds each project as it passes its brief, and the Lab's checks now allow up to 15. `pnpm build:lab` builds only these. `pnpm check:lab` fails if anything of the other 20 reaches the build. The creative-lab README records why each of the others stays hidden: Russian text, assets with no recorded source, hotlinked photos or made-up testimonials. Web3 is public in the Lab but hidden in the CMS (0066), so the site has no page for it.
+- **English only (D8, D13).** `/ru/lab` and `/ru/lab/(.*)` redirect to `/lab/` in `vercel.json`, because no Russian Lab exists. The Russian snapshot carries the Lab's pages with English standing in, as it carries every page; the prerender and the sitemap leave out any address `vercel.json` redirects. A Lab page names no Russian alternate, and its language switch leads to `/ru`.
+- **Links from the site.** The site's footer places the `lab_teaser` block (`src/components/sections/LabTeaser.tsx`): a drawn poster, a line and "Open the Lab", which leads to `/lab/`. The footer's menu lists "Lab" at `/lab/`, the same address in every language. The CMS `lab` collection holds a row per exhibit: its name, its approved card line, a poster under `/assets/lab/`, its group and its address, `/lab/<id>`.
+- **Design.** The site's pages are the site's. Inside the frame the Lab still copies the site's tokens rather than importing them, because the two deploy separately.
   - `packages/tokens/tokens.json` in the Lab holds this repo's values from `packages/design-tokens/tokens.json` and `docs/DESIGN_SYSTEM.md`. That covers the comp B colours, the three faces, the heading scale and the radii, with nothing that glows.
-  - The header and logo copy `Navigation.tsx` and `packages/content-schema/src/brand.ts`.
-  - The favicon is a copy of `public/norav-logo.svg`.
-  - When the site changes any of these, the Lab is updated by hand. Its README, section "Дизайн", lists where each one lives.
+  - The Lab's own header, footer and favicon copy `Navigation.tsx`, `packages/content-schema/src/brand.ts` and `public/norav-logo.svg`. Since 2026-12-15 they show only on the Lab's own deployment, which nobody is sent to; embed mode draws neither.
+  - When the site changes its tokens, the Lab is updated by hand. Its README, section "Дизайн", lists where each one lives.
+
+## The embed contract
+
+Agreed on 2026-12-15, when the owner chose to make the Lab real pages of the site (G7). Both repos follow it: this repo in `vercel.json`, `src/components/sections/lab/` and the `lab_index` and `lab_exhibit` blocks; the Lab in `apps/portfolio/src/app/embed.ts`.
+
+**Who answers which address on norav.dev.** Vercel serves the site's files first and rewrites only what no file answers, and the site's prerender writes no file at the Lab's paths.
+
+| Address | Answered by |
+| --- | --- |
+| `/lab`, `/lab/` | The site: the CMS page `lab`, whose `lab_index` section lists the `lab` collection by group |
+| `/lab/<id>` | The site: the CMS page `lab/<id>`, whose `lab_exhibit` section names the exhibit by its id |
+| `/lab/embed` | The Lab: a rewrite to `https://creative-lab-rho.vercel.app/lab/`, its one `index.html` |
+| `/lab/assets/*` | The Lab: its scripts, styles, fonts and workers, under Vite's `base` |
+| `/lab/posters/*` | The Lab: the posters its gates and index show |
+
+`embed`, `assets` and `posters` are never an exhibit's id: the Lab's `check:lab` and this repo's `prerender.test.ts` both refuse them. Any other path under `/lab/` that no page answers is the site's 404.
+
+**The frame's address.** `/lab/embed?embed=1#<id>`: the Lab's entry, a query flag, and the exhibit's hash route as the Lab has always read it. The path names the rewrite; the flag is what the Lab reads. Always relative, so the frame has the page's origin on norav.dev, on Vercel's previews and on `localhost`, where the site's dev and preview servers proxy the same three paths to the Lab (`LAB_ORIGIN` points them at a local Lab build instead).
+
+**The frame.** `<iframe src="/lab/embed?embed=1#<id>" title="<the exhibit's name>" allow="microphone; fullscreen; autoplay; clipboard-write">`, with no `sandbox`: the Lab is this site's own code, and same-origin scripts with `allow-same-origin` make a sandbox empty anyway. `microphone` is for avatar and `fullscreen` for an exhibit that asks for it itself; `camera` joins when Hands-free ships, since no exhibit watches yet. The frame mounts after the page is drawn, so the prerendered page carries the exhibit's poster and not the Lab's scripts.
+
+**How the Lab knows it is embedded.** All three must hold, read once as the app starts:
+
+1. The query has `embed=1`.
+2. It runs in a frame (`window.top !== window`).
+3. The parent's origin, from `location.ancestorOrigins[0]` or else `document.referrer`, is the frame's own origin, `https://norav.dev`, or `http://localhost` or `http://127.0.0.1` on any port.
+
+Then `<html data-embed>` is set, which makes `--lab-header-h` 0 and `--lab-stage-h` the frame's height. If the flag is there and any other check fails, the Lab draws itself as before, with its header, and sends nothing. If the flag is there in a top-level window at `/lab/embed`, someone opened the frame's address on its own: the Lab replaces it with `/lab/<id>`, the exhibit's page.
+
+**What embed mode draws.** The exhibit and nothing of the shell's but its own controls:
+
+- No header and no footer. A full-screen exhibit (`fullscreen` in the catalog) fills the frame as it filled the window; any other fills the frame's height, or scrolls inside it (thermal).
+- The "How it works" button and panel stay, where the catalog puts them.
+- The round "←" stays on full-screen exhibits, where `backButton` puts it, and so do the gates' "Back to the lab" and the error screen's button. Each sends `back` instead of changing the hash.
+
+**Messages.** The Lab posts to `window.parent`, addressed to the origin it checked, never to `*`. The parent reads a message only from its frame's `contentWindow`, from the frame's origin, with `channel: "norav-lab"`.
+
+| Message | When | The page then |
+| --- | --- | --- |
+| `{ channel: "norav-lab", type: "ready", id, title }` | The exhibit, or the gate in its place, has drawn | Takes the poster off the stage |
+| `{ channel: "norav-lab", type: "back" }` | A "back to the Lab" control was pressed | Leaves full screen and goes to `/lab` |
+
+There is no height message: the page gives the stage its height, and every exhibit fills it. The page sends the frame nothing.
+
+**Full screen.** The page's own button puts the stage, the frame and a bar with the button to leave, into the browser's full screen. Where the browser can't put an element there (iPhone Safari), refuses, or doesn't answer within a second (some in-app browsers), the stage covers the window instead, over the site's header, with the same button to leave. The cover is a modal dialog: focus moves to the button that leaves and back to Full screen after, the page under it is inert, and Escape leaves from the page or from inside the exhibit. Escape leaves the browser's full screen; inside the frame it stays the exhibit's.
+
+**"How it works" stays in the exhibit.** Its text sits in the Lab's catalog beside the exhibit it explains, is reviewed in the same PR as the code it describes, and is English like the exhibit. A copy in the CMS would drift from the code and wait on a Russian translation nobody can write before the exhibit is. The site's page carries the exhibit's name and card line from the `lab` collection, and its search title and description from page settings.
 
 ## The plan, 2026-12-14
 
@@ -79,13 +126,13 @@ The site's own work pages get the same treatment in a separate stage: each case 
 
 ## Adding or updating an exhibit
 
-All of this happens in the creative-lab repo. Its README, "Контракт экспоната", has the exhibit contract.
+The exhibit is built in the creative-lab repo, and its page is a page of this site. Creative-lab's README, "Контракт экспоната", has the exhibit contract, with "Режим встраивания" for the frame.
 
-1. **Build or change the exhibit** in `packages/exhibit-<id>`, using only the kit (`@lab/ui`) and token roles. ESLint and stylelint reject raw colours and off-scale text.
+1. **Build or change the exhibit** in `packages/exhibit-<id>`, using only the kit (`@lab/ui`) and token roles. ESLint and stylelint reject raw colours and off-scale text. Its id is not `embed`, `assets` or `posters`: `check:lab` refuses those.
 2. **Clear it for publication.** Check four things:
    - English text.
    - A recorded source for every asset (D12).
-   - Smooth at 375 px.
+   - Smooth at 375 px, in the frame as well as on its own.
    - An empty console.
 3. **Publish it in the catalog.**
    - Add the id to `public-exhibits.json`.
@@ -94,13 +141,16 @@ All of this happens in the creative-lab repo. Its README, "Контракт эк
 4. **Record the poster.**
    - Run `pnpm build:lab`, then `pnpm --dir apps/portfolio exec vite preview --port 4180`, then `pnpm posters --only <id>`.
    - For a full-screen exhibit, add its id to `FULLSCREEN` in `scripts/poster-shots.mjs` first.
-   - Set `poster: "<id>.webp"` in the catalog.
+   - Set `poster: "<id>.webp"` in the catalog, and copy the poster to this site's `public/assets/lab/<id>-v1.webp` for its card.
 5. **Check it.**
    - `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build:lab && pnpm check:lab`.
-   - Look at the index and the exhibit in the preview at 1440 and 375 px, with an empty console.
+   - Look at the exhibit in this site's dev server at 1440 and 375 px, with an empty console: `LAB_ORIGIN=http://localhost:4180 npm run dev` sends the frame to the Lab's local preview.
 6. **Open a PR in creative-lab.** That repo has no `merge-when-green`: merging deploys `creative-lab-rho`, so merge when the change is ready to be live. A session's branch (`claude/…`) gets no Vercel preview: the look is the local one above.
-7. **Check it live.** After the deploy, look at `norav.dev/lab/` on desktop and phone. The local preview has no rewrite, so this is the only place the path, favicon and OG card are tested.
-8. **The site's teaser lists exhibits from the CMS.** To feature a new exhibit there, add a row to the `lab` collection with its line and poster (the CMS track owns `cms/`).
+7. **Give it a card and a page in the CMS**, in a migration or by hand:
+   - a row in the `lab` collection: its title, its line, its poster, its group, and the link `/lab/<id>`;
+   - a page `lab/<id>` with one Lab exhibit section whose exhibit is `<id>`, and a listing with its name and line.
+   Publish once the Lab's deploy is live.
+8. **Check it live.** Look at `norav.dev/lab` and `norav.dev/lab/<id>` on desktop and phone. `site-built` has none of the rewrites, so this is the only place the frame's path is tested.
 
 The Vercel team is on Hobby. A day with many deployments can hit the daily limit, and then a merge deploys only after the reset.
 

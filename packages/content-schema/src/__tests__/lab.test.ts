@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { labTeaserBlock, validateBlockContent, validateBlockSettings } from '../blocks'
 import { labCollection, listCollectionDefinitions, validateEntryContent, validateEntryData } from '../collections'
 
-const row = { href: '/lab/#thermal', poster: '/assets/lab/thermal-v1.webp', clip: '' }
+const row = { href: '/lab/thermal', poster: '/assets/lab/thermal-v1.webp', clip: '' }
 
 describe('lab collection', () => {
   it('accepts its own defaults, so a new row can be created and saved', () => {
@@ -13,7 +13,7 @@ describe('lab collection', () => {
   it('is listed for the admin, with a form for every field it stores', () => {
     const lab = listCollectionDefinitions().find((definition) => definition.key === 'lab')
     expect(lab?.titleField).toBe('title')
-    expect(lab?.form.map((field) => field.field).sort()).toEqual(['clip', 'href', 'line', 'poster', 'title'])
+    expect(lab?.form.map((field) => field.field).sort()).toEqual(['clip', 'group', 'href', 'line', 'poster', 'title'])
   })
 
   it('leads only into the Lab or to a full address', () => {
@@ -26,6 +26,14 @@ describe('lab collection', () => {
     expect(validateEntryData('lab', { ...row, href: '' })).toMatchObject({ ok: false })
   })
 
+  it('files a row under one of the index\'s three groups, and reads a row written before groups as unfiled', () => {
+    for (const group of ['projects', 'webgl', 'games']) expect(validateEntryData('lab', { ...row, group })).toMatchObject({ ok: true })
+    expect(validateEntryData('lab', { ...row, group: 'tools' })).toMatchObject({ ok: false })
+    // The v51 rows have no group: they must still save, or no one could edit them before migration 0067.
+    expect(validateEntryData('lab', row)).toMatchObject({ ok: true })
+    expect(labCollection.form.find((field) => field.field === 'group')?.options?.map((option) => option.value)).toEqual(['projects', 'webgl', 'games'])
+  })
+
   it('needs a title and its one line', () => {
     expect(validateEntryContent('lab', { title: 'Optic Lab', line: 'A camera on the bench.' })).toMatchObject({ ok: true })
     expect(validateEntryContent('lab', { title: '', line: 'A camera on the bench.' })).toMatchObject({ ok: false })
@@ -35,7 +43,7 @@ describe('lab collection', () => {
 
   it('keeps the link and the media out of translation', () => {
     const shared = labCollection.form.filter((field) => field.localized === false).map((field) => field.field)
-    expect(shared.sort()).toEqual(['clip', 'href', 'poster'])
+    expect(shared.sort()).toEqual(['clip', 'group', 'href', 'poster'])
     const clip = labCollection.form.find((field) => field.field === 'clip')
     expect(clip?.accept).toBe('video')
   })

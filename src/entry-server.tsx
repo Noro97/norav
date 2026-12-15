@@ -17,6 +17,7 @@ import { DEFAULT_LOCALE, hrefFor, PUBLISHED_LOCALES, readPath, SITE_SLUG } from 
 import { profileOf } from '@/lib/profile'
 import { setServerTokens } from '@/content/theme'
 import type { Locale, Snapshot, SnapshotPage } from '@norav/content-schema'
+import { isRedirectedByServer } from '@norav/content-schema/redirects'
 
 /**
  * What `scripts/prerender.mjs` needs from the site, built by Vite for Node. It renders
@@ -46,9 +47,11 @@ const url = (slug: string, locale: Locale) => `${SITE}${hrefFor(slug, locale)}`
 
 /**
  * The addresses of a slug in the languages given, and the English one as the default.
- * None for a page in one language only: an alternate is a translation, not the page itself.
+ * None for a page in one language only: an alternate is a translation, not the page itself,
+ * and an address vercel.json redirects (`/ru/lab`) is no translation of anything.
  */
-function alternatesOf(slug: string, locales: readonly Locale[] = PUBLISHED_LOCALES): PrerenderRoute['alternates'] {
+function alternatesOf(slug: string, written: readonly Locale[] = PUBLISHED_LOCALES): PrerenderRoute['alternates'] {
+  const locales = written.filter((locale) => !isRedirectedByServer(hrefFor(slug, locale)))
   if (locales.length < 2) return []
   return [
     ...locales.map((locale) => ({ hreflang: locale, href: url(slug, locale) })),
@@ -90,8 +93,10 @@ export function routes(): PrerenderRoute[] {
     const copy = baked[locale]
     const pages = copy.pages
       // An empty page renders as not found. `site` is the chrome every page ends with,
-      // not a page: nothing links to it, and vercel.json sends its address home.
-      .filter((page) => page.blocks.length > 0 && page.slug !== SITE_SLUG)
+      // not a page: nothing links to it, and vercel.json sends its address home. Nor does
+      // a page whose address vercel.json redirects get a file: the Russian copies of the
+      // Lab's pages, which carry English, since /ru/lab goes to /lab/.
+      .filter((page) => page.blocks.length > 0 && page.slug !== SITE_SLUG && !isRedirectedByServer(hrefFor(page.slug, locale)))
       .map((page) => ({
         path: hrefFor(page.slug, locale),
         locale,
