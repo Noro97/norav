@@ -8,6 +8,7 @@ import { PageGrid } from '@/components/layout/PageGrid'
 import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
 import { VideoPlayer } from '@/components/ui/VideoPlayer'
+import { LazyLightbox, useLightbox } from './composer/LazyLightbox'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
 import { diagramFor } from '@/diagrams/registry'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -58,7 +59,14 @@ const SPAN_CLASS: Record<FigureSpan, string> = {
  */
 const FIGURE = 'story-part min-w-0 lg:mx-auto lg:max-w-[calc(75svh*var(--figure-ratio))]'
 
-function CaseStudyFigure({ figure, span }: { figure: Figure; span: FigureSpan }) {
+interface CaseStudyFigureProps {
+  figure: Figure
+  span: FigureSpan
+  /** Opens the still large; a clip plays where it is. */
+  onOpen?: (from: HTMLElement) => void
+}
+
+function CaseStudyFigure({ figure, span, onOpen }: CaseStudyFigureProps) {
   const frame = figureFrame(figure)
   return (
     <figure className={`${FIGURE} ${SPAN_CLASS[span]}`} style={{ '--figure-ratio': frame.aspectRatio } as CSSProperties}>
@@ -72,19 +80,22 @@ function CaseStudyFigure({ figure, span }: { figure: Figure; span: FigureSpan })
           aspectRatio={frame.aspectRatio}
         />
       ) : (
-        <img
-          src={figure.image}
-          alt={figure.alt}
-          width={frame.width}
-          height={frame.height}
-          loading="lazy"
-          decoding="async"
-          // Holds the file's own frame before it arrives. Without it a lazy still is
-          // zero high, and everything below it, an autoplay clip included, sits
-          // closer to the screen than it is.
-          style={{ aspectRatio: frame.aspectRatio }}
-          className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
-        />
+        // The owner's call (2026-12-16): a still opens full size, as the gallery's pictures do.
+        <button type="button" aria-haspopup="dialog" className="block w-full cursor-zoom-in" onClick={(event) => onOpen?.(event.currentTarget)}>
+          <img
+            src={figure.image}
+            alt={figure.alt}
+            width={frame.width}
+            height={frame.height}
+            loading="lazy"
+            decoding="async"
+            // Holds the file's own frame before it arrives. Without it a lazy still is
+            // zero high, and everything below it, an autoplay clip included, sits
+            // closer to the screen than it is.
+            style={{ aspectRatio: frame.aspectRatio }}
+            className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
+          />
+        </button>
       )}
       {figure.caption && <figcaption className="mt-3 max-w-[35.96em] text-caption text-tertiary-muted">{figure.caption}</figcaption>}
     </figure>
@@ -113,6 +124,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const block = useBlock<CaseStudyStoryContent>('case_study', blockId)
   const { t } = useTranslation('projects')
   const sectionRef = useRef<HTMLElement>(null)
+  const lightbox = useLightbox()
 
   useReveal(sectionRef, '.story-part')
 
@@ -139,6 +151,8 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
 
   const hasHeader = title || description || techStack.length > 0
   const spans = figureSpans(figures)
+  // The stills, in order, for the lightbox to step through; a clip isn't one of them.
+  const stills = figures.flatMap((figure, index) => (figure.video ? [] : [{ index, picture: { image: figure.image, alt: figure.alt, caption: figure.caption ?? '' } }]))
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
   const Heading = first ? 'h1' : 'h2'
 
@@ -169,10 +183,16 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
         {figures.length > 0 && (
           <div className="grid gap-10 md:grid-cols-12">
             {figures.map((figure, index) => (
-              <CaseStudyFigure key={index} figure={figure} span={spans[index] ?? 'row'} />
+              <CaseStudyFigure
+                key={index}
+                figure={figure}
+                span={spans[index] ?? 'row'}
+                onOpen={(from) => lightbox.show(stills.findIndex((still) => still.index === index), from)}
+              />
             ))}
           </div>
         )}
+        <LazyLightbox pictures={stills.map((still) => still.picture)} state={lightbox} />
 
         {decisions.length > 0 && (
           // Not numbered on screen: three choices with their costs, not steps in an order.

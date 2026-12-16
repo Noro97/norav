@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -189,12 +190,64 @@ describe('Gallery', () => {
     { image: '/b.png', alt: 'The budget screen', caption: '', href: '' },
   ]
 
-  it('scrolls a strip a keyboard can reach, a linked picture opening its page', () => {
+  it('shows a strip as a carousel a keyboard can reach, its caption opening the case (owner, 2026-12-16)', () => {
     show(<Gallery blockId="b" />, { title: 'Screens.', intro: '', images }, { layout: 'strip' })
     const strip = screen.getByRole('list', { name: 'Screens.' })
     expect(strip).toHaveAttribute('tabindex', '0')
-    expect(screen.getByRole('link', { name: /The trading screen/ })).toHaveAttribute('href', '/work/proof')
-    expect(screen.getByRole('img', { name: 'The budget screen' }).closest('figure')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Trading' })).toHaveAttribute('href', '/work/proof')
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous screenshot' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Next screenshot' })).toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('names the arrows in the page\'s language', () => {
+    locale.current = 'ru'
+    show(<Gallery blockId="b" />, { title: '', intro: '', images }, { layout: 'strip' })
+    expect(screen.getByRole('button', { name: 'Предыдущий скриншот' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Следующий скриншот' })).toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('counts the screenshot at the column\'s edge as the strip scrolls, and an arrow moves it by one', async () => {
+    const user = userEvent.setup()
+    show(<Gallery blockId="b" />, { title: 'Screens.', intro: '', images }, { layout: 'strip' })
+    const strip = screen.getByRole('list', { name: 'Screens.' })
+    const scrollTo = vi.fn()
+    Object.assign(strip, { scrollTo })
+    Object.defineProperties(strip, { scrollWidth: { value: 600 }, clientWidth: { value: 300 } })
+    within(strip).getAllByRole('listitem').forEach((slide, index) => Object.defineProperty(slide, 'offsetLeft', { value: 20 + index * 200 }))
+
+    await user.click(screen.getByRole('button', { name: 'Next screenshot' }))
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 200 }))
+
+    strip.scrollLeft = 200
+    strip.dispatchEvent(new Event('scroll'))
+    await waitFor(() => expect(screen.getByText('2 / 2')).toBeInTheDocument())
+    // At the end the arrow stays focusable, so a keyboard keeps its place (review, 2026-12-16).
+    const next = screen.getByRole('button', { name: 'Next screenshot' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+    expect(next).toHaveFocus()
+  })
+
+  it('leaves Alt or Cmd with an arrow to the browser', () => {
+    show(<Gallery blockId="b" />, { title: 'Screens.', intro: '', images }, { layout: 'strip' })
+    const strip = screen.getByRole('list', { name: 'Screens.' })
+    const scrollTo = vi.fn()
+    Object.assign(strip, { scrollTo })
+    const back = new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })
+    strip.dispatchEvent(back)
+    expect(back.defaultPrevented).toBe(false)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('opens a screenshot large, at its place in the strip', async () => {
+    const user = userEvent.setup()
+    show(<Gallery blockId="b" />, { title: 'Screens.', intro: '', images }, { layout: 'strip' })
+    const opener = screen.getByRole('button', { name: 'The budget screen' })
+    await user.click(opener)
+    const dialog = await screen.findByRole('dialog', { name: 'The budget screen' })
+    expect(within(dialog).getByText('2 of 2')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(opener).toHaveFocus()
   })
 
   it('crops round the focal point the library holds, and keeps its top edge where none was set', () => {
