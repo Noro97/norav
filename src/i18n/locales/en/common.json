@@ -1,6 +1,7 @@
 {
   "a11y.skip": "Skip to content",
   "nav.label": "Main",
+  "nav.menu": "Menu",
   "buttons.clearFilters": "Clear filters",
   "buttons.resetAll": "Reset all",
   "status.live": "live",

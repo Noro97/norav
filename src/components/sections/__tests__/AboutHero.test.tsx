@@ -4,7 +4,13 @@ import { AboutHero } from '../AboutHero'
 
 const useBlock = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock }))
-vi.mock('@/content/useProfile', () => ({ useProfile: () => ({ name: 'Norayr Avetisyan, from the profile' }) }))
+vi.mock('@/content/useProfile', () => ({
+  useProfile: () => ({
+    name: 'Norayr Avetisyan, from the profile',
+    email: 'someone@example.com',
+    links: { site: 'https://norav.dev', github: 'https://github.com/Noro97', linkedin: 'https://www.linkedin.com/in/x/', telegram: '' },
+  }),
+}))
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // As version 45 publishes it.

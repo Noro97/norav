@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useAnchorPages, useCollection, useContent } from './ContentProvider'
 import { HOME_SLUG, hrefFor, SITE_SLUG } from './routing'
-import type { NavPlacement } from '@norav/content-schema'
 
 interface NavigationRow {
   /** Localised, so it comes from the entry's content rather than its data. */
@@ -14,9 +13,6 @@ interface NavigationRow {
    */
   anchor?: string
   external: string
-  placement?: NavPlacement
-  /** Before `placement` existed: footer only. Read when `placement` is absent. */
-  footerOnly?: boolean
 }
 
 export interface NavItem {
@@ -30,8 +26,6 @@ export interface NavItem {
   external: boolean
   /** Opens in a new tab: a full URL, which leaves the site. A path like /lab/ loads in this one. */
   newTab: boolean
-  /** Where it is listed: the menu at the top, the footer, or both. */
-  placement: NavPlacement
 }
 
 /**
@@ -60,6 +54,10 @@ function isSitePath(href: string): boolean {
  * Items whose page no longer exists are dropped rather than rendered as dead
  * links. Hiding a page hides the way to it, which is what an editor means by
  * hiding a page.
+ *
+ * The menu at the top and the footer list every item, so adding or changing one
+ * changes both (owner, 2026-12-16). Rows still hold the `placement` that used to
+ * split them; nothing reads it.
  */
 /**
  * Which page an item points at.
@@ -93,9 +91,8 @@ export function useNavigation(): NavItem[] {
 
     for (const { id, data } of rows) {
       const { label, page, anchor, external } = data
-      const placement = data.placement ?? (data.footerOnly ? 'footer' : 'both')
       if (external) {
-        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external), placement })
+        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external) })
         continue
       }
 
@@ -105,7 +102,7 @@ export function useNavigation(): NavItem[] {
       // used to send Contact there, to a terminal; /contact is a page now.
       if (target === SITE_SLUG) continue
 
-      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, newTab: false, placement })
+      items.push({ id, label, href: hrefFor(target, locale), page: target, external: false, newTab: false })
     }
 
     return items

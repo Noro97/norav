@@ -63,6 +63,10 @@ export const siteFooterBlock = defineBlock({
     },
     settings: { email: 'noroavetisyan@gmail.com' },
   },
+  unedited: {
+    socials: 'Read from Settings → Profile since 2026-12-16, one place for the contact links on every page. Kept so saved content stays valid.',
+    email: 'Read from Settings → Profile since 2026-12-16. Kept so saved settings stay valid.',
+  },
   form: [
     { field: 'tagline', control: 'text', label: 'Line under the name' },
     { field: 'linksLabel', control: 'text', label: 'Heading over the page links' },
@@ -72,30 +76,6 @@ export const siteFooterBlock = defineBlock({
     { field: 'colophon', control: 'textarea', label: 'How the site is built' },
     { field: 'terminalOpenLabel', control: 'text', label: 'Terminal button', help: 'Leave empty to leave the terminal out.' },
     { field: 'terminalCloseLabel', control: 'text', label: 'Terminal button, when open' },
-    {
-      field: 'socials',
-      control: 'repeater',
-      label: 'Social links',
-      itemLabel: 'label',
-      max: 6,
-      fields: [
-        {
-          field: 'icon',
-          control: 'select',
-          label: 'Icon',
-          localized: false,
-          options: [
-            { value: 'github', label: 'GitHub' },
-            { value: 'linkedin', label: 'LinkedIn' },
-            { value: 'telegram', label: 'Telegram' },
-            { value: 'website', label: 'Website' },
-          ],
-        },
-        { field: 'label', control: 'text', label: 'Label' },
-        { field: 'href', control: 'text', label: 'URL', localized: false },
-      ],
-    },
-    { field: 'email', control: 'text', label: 'Email address', source: 'settings' },
     { field: 'cvHref', control: 'text', label: 'CV link', source: 'settings' },
   ],
 })

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { LanguageSwitch, Navigation } from '../Navigation'
@@ -7,16 +8,16 @@ vi.mock('@/content/ContentProvider', () => ({ useContent: () => ({ locale: 'en',
 vi.mock('@/content/navigation', async (original) => ({
   ...(await original<typeof import('@/content/navigation')>()),
   useNavigation: () => [
-    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, placement: 'both' },
-    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, placement: 'footer' },
-    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, placement: 'header' },
-    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, placement: 'both' },
-    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, placement: 'both' },
+    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false },
+    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false },
+    { id: 'about', label: 'About', href: '/about', page: 'about', external: false },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true },
   ],
 }))
 
 describe('Navigation', () => {
-  it('leaves out an item placed in the footer only, and lists one placed in both or the menu', () => {
+  it('lists every item, as the footer does, and the language spelled out (owner, 2026-12-16)', () => {
     render(
       <MemoryRouter>
         <Navigation />
@@ -24,7 +25,26 @@ describe('Navigation', () => {
     )
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
-    expect(screen.queryByRole('link', { name: 'Writing' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
+    expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('hreflang', 'ru')
+  })
+
+  it("opens the phone's panel with the same items, and Escape closes it with focus back on the button", async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <Navigation />
+      </MemoryRouter>,
+    )
+    const button = screen.getByRole('button', { expanded: false })
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!
+    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Work', 'Writing', 'About', 'Lab', 'Repo', 'Русский'])
+    within(panel).getByRole('link', { name: 'Work' }).focus()
+    await user.keyboard('{Escape}')
+    expect(document.getElementById(button.getAttribute('aria-controls')!)).toBeNull()
+    expect(button).toHaveFocus()
   })
 
   it('opens a full URL in a new tab, and a path the router has no page for in this one', () => {
@@ -43,7 +63,7 @@ describe('Navigation', () => {
 describe('LanguageSwitch', () => {
   it('links the same page in the other language, as a plain link that names it', () => {
     render(<LanguageSwitch slug="work/norav" locale="en" className="" />)
-    const link = screen.getByRole('link', { name: 'RU, Русский' })
+    const link = screen.getByRole('link', { name: 'Русский' })
     expect(link).toHaveAttribute('href', '/ru/work/norav')
     expect(link).toHaveAttribute('hreflang', 'ru')
     expect(link).toHaveAttribute('lang', 'ru')
@@ -52,13 +72,13 @@ describe('LanguageSwitch', () => {
   it('leads from the Lab’s pages, which are English only, to the Russian home', () => {
     for (const slug of ['lab', 'lab/globe']) {
       const { unmount } = render(<LanguageSwitch slug={slug} locale="en" className="" />)
-      expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('href', '/ru')
+      expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('href', '/ru')
       unmount()
     }
   })
 
-  it('spells the language out in the footer', () => {
-    render(<LanguageSwitch slug="home" locale="ru" className="" full />)
+  it('spells the language out, in the menu and the footer alike (owner, 2026-12-16)', () => {
+    render(<LanguageSwitch slug="home" locale="ru" className="" />)
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/')
   })
 })

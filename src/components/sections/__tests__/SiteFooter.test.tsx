@@ -8,13 +8,18 @@ import { SiteFooter } from '../SiteFooter'
 const useBlock = vi.hoisted(() => vi.fn())
 const useContent = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock, useContent }))
+vi.mock('@/content/useProfile', () => ({
+  useProfile: () => ({
+    email: 'profile@example.com',
+    links: { site: 'https://norav.dev', github: 'https://github.com/x', linkedin: 'https://www.linkedin.com/in/x/', telegram: 'https://t.me/x' },
+  }),
+}))
 vi.mock('@/content/navigation', () => ({
   useNavigation: () => [
-    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false, placement: 'both' },
-    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false, placement: 'footer' },
-    { id: 'about', label: 'About', href: '/about', page: 'about', external: false, placement: 'header' },
-    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false, placement: 'footer' },
-    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true, placement: 'footer' },
+    { id: 'work', label: 'Work', href: '/work', page: 'work', external: false },
+    { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false },
+    { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true },
   ],
 }))
 
@@ -72,17 +77,12 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('lists an item kept out of the menu, and one in both', () => {
+  it('lists every item of the menu, and the language spelled out', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
-  })
-
-  it('leaves out an item placed in the menu only', () => {
-    useContent.mockReturnValue(site(true))
-    renderFooter()
-    expect(screen.queryByRole('link', { name: 'About' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('hreflang', 'ru')
   })
 
   it('leads to the Lab in the same tab, with a plain link rather than a router Link', () => {
@@ -106,10 +106,24 @@ describe('SiteFooter', () => {
     expect(repo).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('links the email and the CV', () => {
+  it('draws the address and the profiles from the profile as icons named by their links, and the CV in words (owner, 2026-12-16)', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
-    expect(screen.getByRole('link', { name: 'someone@example.com' })).toHaveAttribute('href', 'mailto:someone@example.com')
+    const email = screen.getByRole('link', { name: 'someone@example.com' })
+    expect(email).toHaveAttribute('href', 'mailto:profile@example.com')
+    expect(email).toHaveAttribute('title', 'someone@example.com')
+    expect(email).not.toHaveAttribute('target')
+    for (const [name, href] of [
+      ['GitHub', 'https://github.com/x'],
+      ['LinkedIn', 'https://www.linkedin.com/in/x/'],
+      ['Telegram', 'https://t.me/x'],
+    ]) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveTextContent('')
+      expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
     expect(screen.getByRole('link', { name: 'CV (PDF)' })).toHaveAttribute('href', '/cv')
   })
 })

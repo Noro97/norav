@@ -5,6 +5,7 @@ import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { focusBeside, focusStyle } from '@/content/focus'
 import { heroPhoto } from '@/content/hero'
+import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -63,9 +64,11 @@ export function AboutHero({ blockId }: BlockComponentProps) {
   const profile = useProfile()
   if (!block) return null
   const { content, settings } = block
-  const email = content.socials.find((link) => link.href.startsWith('mailto:'))
-  const elsewhere = content.socials.filter((link) => link !== email)
-  const address = email?.href.replace(/^mailto:/, '') ?? ''
+  // The address and the profiles come from the published profile, as the footer's do.
+  const links = contactLinks(profile)
+  const email = links.find((link) => link.kind === 'email')
+  const elsewhere = links.filter((link) => link !== email)
+  const address = profile.email
   const photo = heroPhoto(settings.photo)
 
   return (

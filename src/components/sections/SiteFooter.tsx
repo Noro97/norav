@@ -4,6 +4,10 @@ import { useNavigation } from '@/content/navigation'
 import { Logo } from '@/components/brand/Logo'
 import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
 import { LanguageSwitch } from '@/components/navigation/Navigation'
+import { ContactGlyph } from '@/components/ui/ContactGlyph'
+import { ICON_BUTTON } from '@/components/ui/button'
+import { contactLinks } from '@/content/contacts'
+import { useProfile } from '@/content/useProfile'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { SiteFooterContent, SiteFooterSettings } from '@norav/content-schema'
 
@@ -14,7 +18,10 @@ const TITLE = 'mb-3 text-body-small font-semibold text-tertiary-ink'
 
 /**
  * The bottom of every page: where else to go, how to reach me, and how the site
- * is built. The page links are the menu's own list, so the two can't disagree.
+ * is built. The page links are the menu's own list, every item of it, so the two
+ * can't disagree. The address and the profiles are icons, each named by its link,
+ * from the published profile; the CV stays words, a document rather than a way to
+ * reach me (owner, 2026-12-16).
  * The words of the terminal's button are kept here, but the button is drawn by
  * TerminalSlot, above the terminal it opens.
  *
@@ -26,8 +33,8 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
   const block = useBlock<SiteFooterContent, SiteFooterSettings>('site_footer', blockId)
   const { locale } = useContent()
   const here = readPath(useLocation().pathname).slug
-  // An item placed in the menu only stays out of the footer.
-  const links = useNavigation().filter((item) => item.placement !== 'header')
+  const links = useNavigation()
+  const contacts = contactLinks(useProfile())
   if (!block) return null
   const { content, settings } = block
 
@@ -69,7 +76,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
           ))}
           {PUBLISHED_LOCALES.length > 1 && (
             <li>
-              <LanguageSwitch slug={here} locale={locale} className={LINK} full />
+              <LanguageSwitch slug={here} locale={locale} className={LINK} />
             </li>
           )}
         </ul>
@@ -77,27 +84,33 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
 
       <div className="col-span-full sm:col-span-6 lg:col-span-4 xl:col-span-3">
         {content.reachLabel && <p className={TITLE}>{content.reachLabel}</p>}
-        <ul className="space-y-2">
-          <li>
-            <a href={`mailto:${settings.email}`} className={LINK}>
-              {content.emailLabel}
-            </a>
-          </li>
-          {content.cvLabel && settings.cvHref && (
-            <li>
-              <a href={settings.cvHref} className={LINK}>
-                {content.cvLabel}
-              </a>
-            </li>
-          )}
-          {content.socials.map((social) => (
-            <li key={social.href}>
-              <a href={social.href} target="_blank" rel="noopener noreferrer" className={LINK}>
-                {social.label}
-              </a>
-            </li>
-          ))}
+        <ul className="flex flex-wrap gap-2">
+          {contacts.map((contact) => {
+            const away = contact.kind !== 'email'
+            const name = away ? contact.label : content.emailLabel || contact.label
+            return (
+              <li key={contact.kind}>
+                <a
+                  href={contact.href}
+                  target={away ? '_blank' : undefined}
+                  rel={away ? 'noopener noreferrer' : undefined}
+                  aria-label={name}
+                  title={name}
+                  className={ICON_BUTTON}
+                >
+                  <ContactGlyph kind={contact.kind} />
+                </a>
+              </li>
+            )
+          })}
         </ul>
+        {content.cvLabel && settings.cvHref && (
+          <p className="mt-4">
+            <a href={settings.cvHref} className={LINK}>
+              {content.cvLabel}
+            </a>
+          </p>
+        )}
       </div>
     </div>
   )

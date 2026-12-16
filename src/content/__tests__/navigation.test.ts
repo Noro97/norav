@@ -84,7 +84,7 @@ describe('useNavigation', () => {
 
   it("loads a path this site doesn't route in the same tab, as written in either language", () => {
     // /lab/ is English only: vercel.json sends /ru/lab to it.
-    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false, placement: 'footer' })
+    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false })
     expect(item('/lab/', 'ru')).toMatchObject({ href: '/lab/', external: true, newTab: false })
   })
 
@@ -95,27 +95,15 @@ describe('useNavigation', () => {
   })
 })
 
-describe('useNavigation placement', () => {
-  const placed = (data: Record<string, unknown>) => {
+describe('useNavigation, one list', () => {
+  it('lists every item whatever placement a row still holds, for the menu and the footer alike (owner, 2026-12-16)', () => {
     content.locale = 'en'
-    content.rows = [{ id: 'x', data: { label: 'X', page: 'home', external: '', ...data } }]
-    return renderHook(() => useNavigation()).result.current[0]?.placement
-  }
-
-  it('lists an item where its placement says', () => {
-    expect(placed({ placement: 'header' })).toBe('header')
-    expect(placed({ placement: 'footer' })).toBe('footer')
-    expect(placed({ placement: 'both' })).toBe('both')
-  })
-
-  it('reads a row saved before placement as it always was: footer only, or both', () => {
-    expect(placed({ footerOnly: true })).toBe('footer')
-    expect(placed({ footerOnly: false })).toBe('both')
-    expect(placed({})).toBe('both')
-  })
-
-  it('lets placement win over the older flag', () => {
-    expect(placed({ placement: 'header', footerOnly: true })).toBe('header')
+    content.rows = [
+      { id: 'a', data: { label: 'A', page: 'home', external: '', placement: 'header' } },
+      { id: 'b', data: { label: 'B', page: 'home', external: '', placement: 'footer' } },
+      { id: 'c', data: { label: 'C', page: 'home', external: '', footerOnly: true } },
+    ]
+    expect(renderHook(() => useNavigation()).result.current.map((item) => item.id)).toEqual(['a', 'b', 'c'])
   })
 })
 
@@ -127,7 +115,6 @@ describe('activeNavItem', () => {
     page,
     external: page === null,
     newTab: page === null,
-    placement: 'both' as const,
   })
   const items = [
     item('home', 'home'),
