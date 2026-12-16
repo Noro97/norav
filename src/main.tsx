@@ -12,6 +12,8 @@ import { ContentProvider } from '@/content/ContentProvider'
 import { bakedSnapshots, loadBakedSnapshot } from '@/content'
 import { NOT_FOUND_PATH, readPath } from '@/content/routing'
 import { NotFoundPage } from '@/components/NotFoundPage'
+import { LazyPostPage } from '@/components/posts/LazyPostPage'
+import { WRITING_SLUG } from '@/content/posts'
 import { setCurrentSnapshots } from '@/content/current'
 import { applyTheme, applyRememberedTheme } from '@/content/theme'
 import { reportWebVitals } from '@/lib/webVitals'
@@ -21,13 +23,15 @@ import './index.css'
 // from (its language's shell and its own page) and the strings in its language, which
 // are chunks of their own, preloaded beside this one. 404.html is drawn again from
 // scratch, so it waits for the not-found page's chunk too, or the build's map would
-// blink out while it loads.
+// blink out while it loads. A post waits for its own chunk, so hydration finds it drawn.
+// Under /writing/ only a post has a slug of its own, so a wrong guess costs one fetch.
 const { locale, slug } = readPath(window.location.pathname)
 const notFound = document.getElementById('root')?.dataset.prerendered === NOT_FOUND_PATH
 void Promise.all([
   loadBakedSnapshot(locale, slug),
   loadLanguage(locale),
   notFound && NotFoundPage.preload().catch(() => undefined),
+  slug.startsWith(`${WRITING_SLUG}/`) && LazyPostPage.preload().catch(() => undefined),
 ]).then(([snapshot]) => {
   const baked = bakedSnapshots({ [locale]: snapshot })
   setCurrentSnapshots(baked)

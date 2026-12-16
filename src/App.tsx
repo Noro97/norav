@@ -13,7 +13,7 @@ import { readPath, SITE_SLUG } from '@/content/routing'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { useContent } from '@/content/ContentProvider'
 import { resolveSlug } from '@/content/address'
-import { PostPage } from '@/components/posts/PostPage'
+import { LazyPostPage } from '@/components/posts/LazyPostPage'
 import { loadedPageTransition } from '@/lib/load-page-transition'
 
 /** Where the skip link lands: the page's own content, past the menu. */
@@ -58,7 +58,9 @@ function App() {
             <BlockRenderer slug={slug} />
           </>
         ) : post ? (
-          <PostPage key={post.slug} post={post} />
+          <Suspense fallback={<SectionLoader tall />}>
+            <LazyPostPage key={post.slug} post={post} />
+          </Suspense>
         ) : (
           <Suspense fallback={<SectionLoader tall />}>
             <NotFoundPage />
