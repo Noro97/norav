@@ -32,6 +32,9 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
   { from: '/ru/lab', to: '/lab/', permanent: false },
   { from: '/ru/lab/(.*)', to: '/lab/', permanent: false },
   { from: '/lab/tactile-glitch', to: '/lab/', permanent: false },
+  // Arcade's lobby holds what 2048 and bomber were (migration 0071, version 57).
+  { from: '/lab/2048', to: '/lab/arcade', permanent: false },
+  { from: '/lab/bomber', to: '/lab/arcade', permanent: false },
 ]
 
 /**

@@ -950,30 +950,6 @@
     {
       "seo": {
         "en": {
-          "title": "2048 3D — Lab",
-          "description": "The sliding-number puzzle on a 3D board, with sound and keyboard or swipe controls."
-        }
-      },
-      "slug": "lab/2048",
-      "blocks": [
-        {
-          "id": "52d236c4-c383-4f8a-abaa-fb8d192a00b4",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "2048"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Lift & Drag Tunnel — Lab",
           "description": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer."
         }
@@ -991,6 +967,30 @@
           "anchorId": null,
           "settings": {
             "exhibit": "aero"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Arcade — Lab",
+          "description": "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours."
+        }
+      },
+      "slug": "lab/arcade",
+      "blocks": [
+        {
+          "id": "1c98386b-5900-4f4a-b4f5-f1e4cb5418af",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "arcade"
           }
         }
       ]
@@ -1070,30 +1070,6 @@
     {
       "seo": {
         "en": {
-          "title": "Blast Haulers — Lab",
-          "description": "An arcade game: drive a bomb cart through a generated arena and clear it before the fuse runs out."
-        }
-      },
-      "slug": "lab/bomber",
-      "blocks": [
-        {
-          "id": "1c652dd2-37fe-4aa1-93da-7033c148b9a1",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "bomber"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Optic Lab — Lab",
           "description": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder."
         }
@@ -1111,6 +1087,30 @@
           "anchorId": null,
           "settings": {
             "exhibit": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Cyber City — Lab",
+          "description": "In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute."
+        }
+      },
+      "slug": "lab/cyber-city",
+      "blocks": [
+        {
+          "id": "d7be7593-6141-491d-b7ec-630824abce03",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "cyber-city"
           }
         }
       ]
@@ -2466,8 +2466,8 @@
     }
   ],
   "locale": "en",
-  "version": 56,
-  "checksum": "123324fbc769c03fb095437645ef06a515c943069236bb633ad750e09b0e0e15",
+  "version": 57,
+  "checksum": "a389e3a54411329f61978901a4330dd44ab318601b138c00de5a23e05fb6194a",
   "settings": {
     "site": {},
     "theme": {
@@ -2922,28 +2922,28 @@
         "slug": "hands-free"
       },
       {
-        "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
+        "id": "b5524e13-7496-43de-a26f-32ca5da05904",
         "data": {
           "clip": "",
-          "href": "/lab/2048",
-          "line": "The sliding-number puzzle on a 3D board, with sound and keyboard or swipe controls.",
+          "href": "/lab/arcade",
+          "line": "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours.",
           "group": "games",
-          "title": "2048 3D",
-          "poster": "/assets/lab/2048-v2.webp"
+          "title": "Arcade",
+          "poster": "/assets/lab/arcade-v1.webp"
         },
-        "slug": "2048"
+        "slug": "arcade"
       },
       {
-        "id": "116c7714-8831-4a31-8e21-73aa885b83fe",
+        "id": "1c728d69-0993-4347-8907-392035df76e6",
         "data": {
           "clip": "",
-          "href": "/lab/bomber",
-          "line": "An arcade game: drive a bomb cart through a generated arena and clear it before the fuse runs out.",
+          "href": "/lab/cyber-city",
+          "line": "In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute.",
           "group": "games",
-          "title": "Blast Haulers",
-          "poster": "/assets/lab/bomber-v2.webp"
+          "title": "Cyber City",
+          "poster": "/assets/lab/cyber-city-v1.webp"
         },
-        "slug": "bomber"
+        "slug": "cyber-city"
       }
     ],
     "posts": [
@@ -3357,5 +3357,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T08:23:35.198Z"
+  "publishedAt": "2026-12-16T09:54:00.318Z"
 }

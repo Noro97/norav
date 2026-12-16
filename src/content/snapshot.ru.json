@@ -2104,8 +2104,8 @@
     }
   ],
   "locale": "ru",
-  "version": 56,
-  "checksum": "123324fbc769c03fb095437645ef06a515c943069236bb633ad750e09b0e0e15",
+  "version": 57,
+  "checksum": "a389e3a54411329f61978901a4330dd44ab318601b138c00de5a23e05fb6194a",
   "settings": {
     "site": {},
     "theme": {
@@ -2560,28 +2560,28 @@
         "slug": "hands-free"
       },
       {
-        "id": "ecf8c414-ab2e-4ac6-aa0c-952de3d556c9",
+        "id": "b5524e13-7496-43de-a26f-32ca5da05904",
         "data": {
           "clip": "",
-          "href": "/lab/2048",
-          "line": "Головоломка со сдвигающимися числами на 3D-доске, со звуком и управлением с клавиатуры или свайпами.",
+          "href": "/lab/arcade",
+          "line": "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours.",
           "group": "games",
-          "title": "2048 3D",
-          "poster": "/assets/lab/2048-v2.webp"
+          "title": "Arcade",
+          "poster": "/assets/lab/arcade-v1.webp"
         },
-        "slug": "2048"
+        "slug": "arcade"
       },
       {
-        "id": "116c7714-8831-4a31-8e21-73aa885b83fe",
+        "id": "1c728d69-0993-4347-8907-392035df76e6",
         "data": {
           "clip": "",
-          "href": "/lab/bomber",
-          "line": "Аркада: проведите тележку с бомбой через сгенерированную арену и расчистите её, пока не догорел фитиль.",
+          "href": "/lab/cyber-city",
+          "line": "In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute.",
           "group": "games",
-          "title": "Blast Haulers",
-          "poster": "/assets/lab/bomber-v2.webp"
+          "title": "Cyber City",
+          "poster": "/assets/lab/cyber-city-v1.webp"
         },
-        "slug": "bomber"
+        "slug": "cyber-city"
       }
     ],
     "posts": [
@@ -2995,5 +2995,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T08:23:35.198Z"
+  "publishedAt": "2026-12-16T09:54:00.318Z"
 }
