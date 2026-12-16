@@ -444,10 +444,11 @@ html { position: relative; }
   height: 100%;
   object-fit: cover;
   object-position: 30% 18%;
+  border-radius: 18px;
 }
 /* The About page's portrait card (owner, 2026-12-16): four columns beside the name on a phone, and
-   from 640 px beside everything under it. The square is held here, in the head, before the card's
-   own styles arrive with its chunk. */
+   from 640 px beside everything under it. The square and the photo's corners are here, in the head:
+   the card's own styles come with its section's chunk, after the first paint, rather than block it. */
 .about-photo { grid-column: 9 / -1; align-self: start; aspect-ratio: 1; }
 @media (min-width: 640px) {
   .about-photo { grid-row: span 2; }
