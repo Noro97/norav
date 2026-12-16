@@ -84,7 +84,7 @@
           },
           "anchorId": "about",
           "settings": {
-            "photo": "/assets/img/norayr-avetisyan.webp",
+            "photo": "/assets/img/portrait-normal-v1.webp",
             "cvHref": "/cv",
             "showStatusBadge": true
           }
@@ -220,43 +220,6 @@
           },
           "anchorId": "stack",
           "settings": {}
-        },
-        {
-          "id": "e98c166a-41c7-457e-9272-c871a2939b7d",
-          "type": "kit_faq",
-          "content": {
-            "items": [
-              {
-                "a": "Senior fullstack, at a remote product company in the EU or the US. I'm most useful where the interface and the system under it meet: a design system, a performance budget, the API and schema a screen depends on.",
-                "q": "What role are you looking for?"
-              },
-              {
-                "a": "Yerevan, Armenia, at UTC+4. I work remotely, with hours that overlap EU and US teams.",
-                "q": "Where are you, and when do you work?"
-              },
-              {
-                "a": "Enough to own it. At Yerkir Real Estate I work on a Django REST API with a Bitrix24 sync, and on the servers, deploys and backups under it. At Proof App I designed the Postgres backend: 40+ tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues. At Vizogen I designed schemas, row-level security and REST contracts. This site's CMS is Next.js on raw PostgreSQL.",
-                "q": "How much backend do you do?"
-              },
-              {
-                "a": "In products: at Proof App one Gemini 2.5 Flash pass judges reps, form and liveness. At Vizogen I rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers. In my own work I use Claude Code and Cursor, and I review what they write before it ships.",
-                "q": "How do you use AI?"
-              },
-              {
-                "a": "No. NexusRoute, OmniGrid, FilterGraph and MerchForge are demos I built to show specific techniques. They run on sample data, and any number they show is measured in your browser.",
-                "q": "Are the demos client work?"
-              }
-            ],
-            "title": "What a hiring manager asks first.",
-            "headLabel": "Questions",
-            "titleTail": "",
-            "headNumber": "",
-            "titleAccent": ""
-          },
-          "anchorId": "questions",
-          "settings": {
-            "accent": ""
-          }
         },
         {
           "id": "d6968891-c209-4875-8953-ce4bc5a4d116",
@@ -760,9 +723,6 @@
               {
                 "page": "work/yerkir",
                 "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
-              },
-              {
-                "page": "work/proof"
               },
               {
                 "page": "work/nova-prism",
@@ -2076,151 +2036,6 @@
     {
       "seo": {
         "en": {
-          "title": "Proof App — a Telegram fitness app I built alone",
-          "description": "A Telegram Mini App where one Gemini 2.5 Flash call counts reps and checks form and liveness. Built alone and taken to a closed beta."
-        },
-        "ru": {
-          "title": "Proof App — фитнес-приложение в Telegram, которое я сделал один",
-          "description": "Telegram Mini App, где один вызов Gemini 2.5 Flash считает повторения и проверяет технику и liveness. Сделан в одиночку и доведён до закрытой беты."
-        }
-      },
-      "slug": "work/proof",
-      "blocks": [
-        {
-          "id": "1c556cb2-aac0-4fb6-8e1f-b78371fb3967",
-          "type": "proof",
-          "content": {
-            "title": "Proof App",
-            "techStack": [
-              {
-                "name": "Supabase Edge Functions"
-              },
-              {
-                "name": "Google Gemini API"
-              },
-              {
-                "name": "pgmq"
-              },
-              {
-                "name": "FFmpeg.wasm"
-              },
-              {
-                "name": "Telegram Mini App SDK"
-              }
-            ],
-            "description": "A Telegram fitness app I built as the only engineer and took to a closed beta. One Gemini 2.5 Flash pass judges reps, form and liveness. Under it: 40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues.",
-            "screenshots": [],
-            "sectionLabel": "Case study"
-          },
-          "anchorId": "proof",
-          "settings": {}
-        },
-        {
-          "id": "93e20f66-80e5-4fa6-b7bd-0e343809926d",
-          "type": "case_study",
-          "content": {
-            "links": [],
-            "retro": "I'd test the database first. The rules that matter most, points, energy and payments, are SQL, and nothing checked them but people using the app. I'd start with the queue and an event-driven worker, instead of meeting the timeout and the quota one at a time. And I'd keep to the core loop until it had real users: seasonal events and a paywall A/B test went in first.",
-            "title": "",
-            "context": "Proof App is a fitness game inside Telegram. You film a set of squats or push-ups, a model judges it, and you earn points, a streak and a level. I built it alone, from November 2025 to June 2026: the Mini App, the Postgres backend, 16 Edge Functions, and payments in Telegram Stars. It reached a closed beta and went no further. It has no automated tests.",
-            "diagram": "judging-queue",
-            "figures": [],
-            "metrics": [
-              {
-                "label": "Postgres tables with row-level security",
-                "value": "40+"
-              },
-              {
-                "label": "SQL migrations",
-                "value": "70+"
-              },
-              {
-                "label": "Edge Functions",
-                "value": "16"
-              },
-              {
-                "label": "pgmq job queues",
-                "value": "3"
-              }
-            ],
-            "outcome": "In the closed beta the loop worked end to end: film a set, get a verdict, earn points, and buy Premium with Telegram Stars. Each video is deleted as soon as it's judged. Then, in June 2026, the free tier ran out. Two cron jobs polled the workers every 10 seconds, about 518,000 calls a month, and Supabase began refusing every function, sign-in included. Now the trigger that queues a job calls the worker directly, and polling is a five-minute safety net.",
-            "problem": "The game is only worth playing if the check is honest. One Gemini 2.5 Flash call does it. It asks for a random gesture at the start, so the clip is live and not a replay, then counts only the reps with acceptable form. That call could take up to 90 seconds. It runs from a webview on a phone network, and every rule about points has to hold when the phone can't be trusted.",
-            "decisions": [
-              {
-                "body": "At first the request waited for Gemini, up to 90 seconds, and Supabase cut it off with HTTP 546. Now the phone inserts a pending row. A trigger puts a job on a pgmq queue, a worker calls Gemini, and the verdict comes back over Realtime, with polling if that drops. The cost is a queue, a worker and retries to run. A failed job now marks the proof failed with a reason, because a silent retry looked like an endless spinner.",
-                "title": "Judge the video on a queue, not in the request"
-              },
-              {
-                "body": "Points are computed in the worker, never on the phone. Energy, streaks, referral gates and subscription renewals are triggers and functions, and 41 of 42 tables have row-level security. The phone can't award itself points or set its own price. The cost: that logic sits in 73 SQL migrations with no tests. When a platform grant changed, a trigger running as the caller made every proof upload fail.",
-                "title": "Put the rules in Postgres, not in the app"
-              },
-              {
-                "body": "Phones film large files, and the model needs far less. FFmpeg.wasm turns each clip into 480p at one frame a second, with no audio, aiming under 1 MB. It runs single-threaded: threads need cross-origin isolation, which I left out so the app kept working inside Telegram. So compression is slower, and Gemini judges one frame a second. If compression fails, the original uploads.",
-                "title": "Compress on the phone, before the upload"
-              }
-            ],
-            "techStack": [],
-            "description": "",
-            "sectionLabel": "",
-            "diagramCaption": "How the phone gets its verdict, before and after the queue"
-          },
-          "anchorId": null,
-          "settings": {}
-        },
-        {
-          "id": "f437b0c1-f9ef-433c-9e5b-508686258291",
-          "type": "process",
-          "content": {
-            "intro": "",
-            "steps": [
-              {
-                "body": "A random gesture at the start shows the clip is live, not a replay.",
-                "title": "Film the set"
-              },
-              {
-                "body": "FFmpeg.wasm turns the clip into 480p at one frame a second, aiming under 1 MB.",
-                "title": "Compress on the phone"
-              },
-              {
-                "body": "The phone inserts a pending row, and a trigger puts a job on a pgmq queue.",
-                "title": "Queue the job"
-              },
-              {
-                "body": "A worker calls Gemini 2.5 Flash, which counts only the reps with acceptable form.",
-                "title": "Judge with Gemini"
-              },
-              {
-                "body": "Over Realtime, with polling if that drops. Points are computed in the worker, never on the phone.",
-                "title": "Return the verdict"
-              }
-            ],
-            "title": "How a set gets judged."
-          },
-          "anchorId": "judging",
-          "settings": {}
-        },
-        {
-          "id": "5f1c909d-fa63-4eac-9e9e-d93d365afb30",
-          "type": "cta_banner",
-          "content": {
-            "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
-            "backdrop": "Hello",
-            "primaryLabel": "Get in touch",
-            "secondaryLabel": "Download the CV (PDF)"
-          },
-          "anchorId": "proof-cta",
-          "settings": {
-            "tone": "raised",
-            "primaryHref": "/contact",
-            "secondaryHref": "/cv"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Yerevan Hood — a street brawler that runs in the browser",
           "ogImage": "/assets/share/yerevan-hood-v1.jpg",
           "ogImageAlt": "The title screen: the Yerevan Hood logo, a menu of Play, Trophies, Moves and Settings, and Davo in a navy tracksuit on a street of pink tuff buildings.",
@@ -2641,8 +2456,8 @@
     }
   ],
   "locale": "en",
-  "version": 59,
-  "checksum": "2efc78aca5fc2fa30b34bd80a046623fb024600eb4ae72c2b360c7b9111eda68",
+  "version": 62,
+  "checksum": "c29949da49a42e3ce43310dcd6e61b65e5f327d38a4e0058b3e5a7bb71a3674f",
   "settings": {
     "site": {},
     "theme": {
@@ -3532,5 +3347,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T13:57:32.248Z"
+  "publishedAt": "2026-12-16T20:31:23.425Z"
 }

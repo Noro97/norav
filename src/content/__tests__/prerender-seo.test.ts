@@ -57,10 +57,10 @@ describe('a page that names its own canonical', () => {
   })
 
   it('leaves a page that names none at its own address, with its translations', async () => {
-    const proof = await route('/work/proof')
-    expect(proof.canonical).toBe('https://norav.dev/work/proof')
-    expect(proof.alternates.map((alternate) => alternate.hreflang)).toEqual(['en', 'ru', 'x-default'])
-    expect(proof.noindex).toBeUndefined()
+    const yerkir = await route('/work/yerkir')
+    expect(yerkir.canonical).toBe('https://norav.dev/work/yerkir')
+    expect(yerkir.alternates.map((alternate) => alternate.hreflang)).toEqual(['en', 'ru', 'x-default'])
+    expect(yerkir.noindex).toBeUndefined()
   })
 })
 
