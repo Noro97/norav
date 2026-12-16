@@ -8,10 +8,15 @@
 // Lighthouse's own defaults: a mobile device on a simulated slow 4G, the setting
 // behind every baseline in STATE.md, with the @lhci/cli version CI runs.
 //
-// Each page is fetched once first and not measured. The first request after a quiet
-// spell meets a cold edge cache (on 2026-12-05, 380 to 490 ms to the first byte
-// against 85 to 145 ms warm), which measures the CDN rather than the page. The first
-// byte's median is printed beside LCP, so a slow edge still shows.
+// Lighthouse loads each page once first, and that run isn't counted, so every file the
+// page fetches is warm at the edge: the document, scripts, styles, fonts, images and
+// the chunks it loads later. The first request after a quiet spell meets a cold edge
+// cache (on 2026-12-05, 380 to 490 ms to the first byte against 85 to 145 ms warm),
+// which measures the CDN rather than the page. Warming only the documents left the
+// other files cold, and Lighthouse estimates the site's server latency from them too
+// (2026-12-16: /ru/ read 1.00 to 1.13 s just after a deploy, about 1.0 s warm), so the
+// warm-up loads everything (owner, 2026-12-16). The first byte's median is printed
+// beside LCP, so a slow edge still shows.
 // =============================================================================
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,16 +36,8 @@ function fail(message) {
   process.exitCode = 1
 }
 
-async function warmUp() {
-  for (const page of PAGES) {
-    const response = await fetch(page)
-    if (!response.ok) throw new Error(`${page} answered ${response.status}.`)
-    await response.arrayBuffer()
-  }
-}
-
-function collect(dir) {
-  writeFileSync(join(dir, 'lighthouserc.json'), JSON.stringify({ ci: { collect: { url: PAGES, numberOfRuns: RUNS } } }))
+function collect(dir, runs) {
+  writeFileSync(join(dir, 'lighthouserc.json'), JSON.stringify({ ci: { collect: { url: PAGES, numberOfRuns: runs } } }))
   const run = spawnSync('npx', ['-y', LHCI, 'collect', '--config=lighthouserc.json'], { cwd: dir, stdio: 'inherit' })
   if (run.status !== 0) throw new Error('Lighthouse did not finish its runs.')
   const reports = join(dir, '.lighthouseci')
@@ -49,11 +46,14 @@ function collect(dir) {
     .map((file) => JSON.parse(readFileSync(join(reports, file), 'utf8')))
 }
 
-// A folder of its own, so lhci can't pick up the repo's lighthouserc.json and its local server.
+// Folders of their own, so lhci can't pick up the repo's lighthouserc.json and its local
+// server, and the warm-up's reports stay out of the count.
+const warm = mkdtempSync(join(tmpdir(), 'measure-live-warm-'))
 const dir = mkdtempSync(join(tmpdir(), 'measure-live-'))
 try {
-  await warmUp()
-  const results = liveResults(collect(dir), { pages: PAGES, runs: RUNS })
+  console.log('[live] Warming every file of each page with one run that is not counted.')
+  collect(warm, 1)
+  const results = liveResults(collect(dir, RUNS), { pages: PAGES, runs: RUNS })
   for (const result of results) {
     console.log(
       `[live] ${result.url}  LCP ${seconds(result.lcp)}, median of ${result.runs} runs; first byte ${millis(result.ttfb)}`,
@@ -65,5 +65,6 @@ try {
 } catch (error) {
   fail(error.message)
 } finally {
+  rmSync(warm, { recursive: true, force: true })
   rmSync(dir, { recursive: true, force: true })
 }
