@@ -115,20 +115,10 @@ describe('a prerendered page whose sections read the projects strings', () => {
     },
     PAGE_TIMEOUT,
   )
-
-  it(
-    '/work/proof hydrates its case study and mounts its demo with them',
-    async () => {
-      await openPage('/work/proof', 'Context')
-      expect(await screen.findByRole('button', { name: 'Start Verification' })).toBeInTheDocument()
-      expect(hydrationProblems().join('\n\n')).toBe('')
-    },
-    PAGE_TIMEOUT,
-  )
 })
 
 describe('a demo', () => {
-  it.each(['/work/proof', '/demos/merchforge', '/ru/demos/merchforge', '/demos/nexusroute', '/demos/filtergraph', '/ru/demos/omnigrid'])(
+  it.each(['/demos/merchforge', '/ru/demos/merchforge', '/demos/nexusroute', '/demos/filtergraph', '/ru/demos/omnigrid'])(
     '%s is prerendered with its blueprint, hidden from screen readers, and none of its controls',
     async (path) => {
       vi.resetModules()
@@ -143,7 +133,7 @@ describe('a demo', () => {
   )
 
   it.each([
-    ['/work/proof', 'Proof App', 'Start Verification'],
+    ['/demos/merchforge', 'MerchForge', 'T-Shirt'],
     ['/ru/demos/merchforge', 'MerchForge', 'Футболка'],
   ])(
     '%s keeps the heading it was prerendered with while its demo comes in',

@@ -71,7 +71,7 @@ describe('siteMap', () => {
   it('maps every published page of both baked snapshots', () => {
     for (const [locale, copy] of [['en', en], ['ru', ru]] as const) {
       const slugs = flat(siteMap(copy as unknown as Snapshot, locale, ['work', 'about', 'contact'])!).map((node) => node.slug)
-      expect(slugs).toEqual(expect.arrayContaining(['home', 'work', 'work/proof', 'demos/nexusroute', 'about', 'contact', 'writing/baked-content']))
+      expect(slugs).toEqual(expect.arrayContaining(['home', 'work', 'work/yerkir', 'demos/nexusroute', 'about', 'contact', 'writing/baked-content']))
       expect(slugs).not.toContain('site')
     }
   })

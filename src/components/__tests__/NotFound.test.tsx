@@ -34,7 +34,7 @@ describe('NotFound', () => {
     const map = screen.getAllByRole('list')[0]!
     for (const [name, href] of [
       ['Work', '/work'],
-      ['Proof App', '/work/proof'],
+      ['Yerkir Real Estate', '/work/yerkir'],
       ['NexusRoute', '/demos/nexusroute'],
       ['About', '/about'],
       ['Contact', '/contact'],
@@ -53,17 +53,17 @@ describe('NotFound', () => {
   })
 
   it('draws the address the reader asked for as a dead end under the page it was nearest to', () => {
-    renderAt('/work/prooof')
-    const proof = screen.getByRole('link', { name: /^Proof App/ }).closest('li')!
-    expect(deadEnd()).toHaveTextContent('/work/prooof')
-    expect(proof).toContainElement(deadEnd() as HTMLElement)
+    renderAt('/work/yerkiir')
+    const yerkir = screen.getByRole('link', { name: /^Yerkir Real Estate/ }).closest('li')!
+    expect(deadEnd()).toHaveTextContent('/work/yerkiir')
+    expect(yerkir).toContainElement(deadEnd() as HTMLElement)
     expect(deadEnd()).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('maps the Russian pages at their Russian addresses', () => {
     renderAt('/ru/rabota', 'ru')
     expect(screen.getByRole('link', { name: /^Работы/ })).toHaveAttribute('href', '/ru/work')
-    expect(screen.getByRole('link', { name: /^Proof App/ })).toHaveAttribute('href', '/ru/work/proof')
+    expect(screen.getByRole('link', { name: /^Yerkir Real Estate/ })).toHaveAttribute('href', '/ru/work/yerkir')
     expect(deadEnd()).toHaveTextContent('/ru/rabota')
   })
 })
@@ -84,8 +84,8 @@ describe('NotFound, at an address the CMS redirects', () => {
     return render(
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/work/proof" element={<p>the case study</p>} />
-          <Route path="/ru/work/proof" element={<p>the case study in Russian</p>} />
+          <Route path="/work/yerkir" element={<p>the case study</p>} />
+          <Route path="/ru/work/yerkir" element={<p>the case study in Russian</p>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </MemoryRouter>,
@@ -93,19 +93,19 @@ describe('NotFound, at an address the CMS redirects', () => {
   }
 
   it('draws nothing and moves on through the router when the app draws the target', async () => {
-    const { container } = renderRedirected('/old', [{ from: '/old', to: '/work/proof', permanent: true }])
+    const { container } = renderRedirected('/old', [{ from: '/old', to: '/work/yerkir', permanent: true }])
     expect(await screen.findByText('the case study')).toBeInTheDocument()
     expect(container).not.toHaveTextContent('404')
     expect(replace).not.toHaveBeenCalled()
   })
 
   it('tolerates a trailing slash on the address', async () => {
-    renderRedirected('/old/', [{ from: '/old', to: '/work/proof', permanent: false }])
+    renderRedirected('/old/', [{ from: '/old', to: '/work/yerkir', permanent: false }])
     expect(await screen.findByText('the case study')).toBeInTheDocument()
   })
 
   it('follows a Russian redirect to the Russian page', async () => {
-    renderRedirected('/ru/old', [{ from: '/ru/old', to: '/ru/work/proof', permanent: true }], 'ru')
+    renderRedirected('/ru/old', [{ from: '/ru/old', to: '/ru/work/yerkir', permanent: true }], 'ru')
     expect(await screen.findByText('the case study in Russian')).toBeInTheDocument()
   })
 
