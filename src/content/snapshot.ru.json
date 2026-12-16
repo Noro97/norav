@@ -765,11 +765,16 @@
                 "page": "work/proof"
               },
               {
-                "page": "work/nova-prism"
+                "page": "work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
               {
                 "page": "work/norav",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
+              },
+              {
+                "page": "work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp"
               }
             ],
             "title": "Продукты: от экрана до сервера.",
@@ -1028,8 +1033,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "Кейсы — продукты, которые я сделал сам или вместе с командой, с решениями и цифрами. Демо работают в вашем браузере, на тестовых данных.",
-            "title": "Четыре продукта, четыре демо.",
+            "body": "Кейсы — продукты, которые я сделал сам или в команде, и игра, которую я делаю один, с решениями и цифрами. Демо работают в браузере, на тестовых данных.",
+            "title": "Пять проектов, четыре демо.",
             "imageAlt": "Торговый экран Nova Prism: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x.",
             "linkLabel": "Четыре демо, которые работают прямо в браузере"
           },
@@ -1053,11 +1058,16 @@
                 "page": "work/proof"
               },
               {
-                "page": "work/nova-prism"
+                "page": "work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
               {
                 "page": "work/norav",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
+              },
+              {
+                "page": "work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp"
               }
             ],
             "title": "Продукты: от экрана до сервера.",
@@ -1078,40 +1088,34 @@
             "title": "Экраны из работ.",
             "images": [
               {
-                "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
-                "caption": "Nova Prism: торговый экран на тестовом счёте с заполненными данными."
-              },
-              {
-                "alt": "Лендинг Nova Prism: заголовок «Five markets. One account.» рядом с панелью из пяти цен, над бегущей строкой котировок.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
-                "caption": "Nova Prism: лендинг со смоделированными ценами."
-              },
-              {
-                "alt": "Портфель: эквити, плавающий P/L, уровень маржи и P/L двух открытых позиций.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
-                "caption": "Nova Prism: эквити, P/L и уровень маржи меняются с каждым тиком."
-              },
-              {
-                "alt": "Редактор CMS открыт на этом кейсе. Над формой «Validation failed» называет одно поле, translations.en.decisions.3.body, как слишком короткое.",
-                "href": "/work/norav",
-                "image": "/assets/case-studies/norav/validation-v1.webp",
-                "caption": "norav.dev: CMS отказывается сохранять решение без обоснования."
-              },
-              {
                 "alt": "Поиск на yerkir-real.com: фильтры слева и карточка у каждой квартиры с фото, ценой, районом и улицей.",
                 "href": "/work/yerkir",
                 "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
                 "caption": "Yerkir Real Estate: поиск на публичном сайте."
               },
               {
-                "alt": "Страница объекта на yerkir-real.com: галерея фото, а рядом цена, тип дома, этаж, комнаты и площадь.",
-                "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
-                "caption": "Yerkir Real Estate: у каждого объекта своя страница."
+                "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
+                "href": "/work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
+                "caption": "Nova Prism: торговый экран на тестовом счёте с заполненными данными."
+              },
+              {
+                "alt": "История CMS сравнивает версию 46 с версией 47: порядок секций /about до и после и добавленные секции, на английском и на русском.",
+                "href": "/work/norav",
+                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
+                "caption": "norav.dev: две опубликованные версии, сравнение по секциям."
+              },
+              {
+                "alt": "Yerevan Hood ночью под дождём: Даво и трое врагов в круге света фонаря на улице Конда.",
+                "href": "/work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
+                "caption": "Yerevan Hood: ночной режим на улице Конда."
+              },
+              {
+                "alt": "Ночной двор в Yerevan Hood: двор с гирляндами, фонтаном и беседкой в винограде, за ним Арарат; Даво против четырёх врагов.",
+                "href": "/work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
+                "caption": "Yerevan Hood: Ночной двор, бесконечные волны во дворе."
               }
             ]
           },
@@ -1142,9 +1146,9 @@
                 "source": "Nova Prism"
               },
               {
-                "label": "типизированных событий Socket.IO",
-                "value": "25",
-                "source": "Nova Prism"
+                "label": "тестов бэкенда",
+                "value": "600+",
+                "source": "Yerkir Real Estate"
               },
               {
                 "label": "SQL-миграций, только добавлением",
@@ -1219,14 +1223,14 @@
                 "note": "API Nova Prism с проверкой по OpenAPI"
               },
               {
-                "mark": "Io",
-                "name": "Socket.IO",
-                "note": "25 типизированных событий в Nova Prism"
+                "mark": "Px",
+                "name": "PixiJS",
+                "note": "Yerevan Hood, без сборки"
               },
               {
-                "mark": "Dz",
-                "name": "Drizzle",
-                "note": "Данные Nova Prism на SQLite"
+                "mark": "Dj",
+                "name": "Django",
+                "note": "API Yerkir, с Celery и RabbitMQ"
               },
               {
                 "mark": "Nx",
@@ -1847,6 +1851,161 @@
     {
       "seo": {
         "en": {
+          "title": "Yerevan Hood — a street brawler that runs in the browser",
+          "description": "A 2D beat-'em-up set in Kond, Yerevan, on PixiJS with no build step. AI-generated art (Google's image model), all sound synthesized in the browser, desktop with keyboard or gamepad."
+        },
+        "ru": {
+          "title": "Yerevan Hood — уличный файтинг в браузере",
+          "description": "2D-битэмап в ереванском Конде, на PixiJS без сборки. Арт сгенерирован ИИ (модель изображений Google), весь звук синтезируется в браузере, играть на компьютере с клавиатурой или геймпадом."
+        }
+      },
+      "slug": "work/yerevan-hood",
+      "blocks": [
+        {
+          "id": "2663be3d-9117-4e68-9f94-dcf400b91723",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "https://yerevan-hood.vercel.app",
+                "label": "Играть в браузере"
+              },
+              {
+                "href": "https://github.com/Noro97/yerevan-hood",
+                "label": "Код на GitHub"
+              }
+            ],
+            "retro": "",
+            "title": "Yerevan Hood",
+            "context": "Yerevan Hood — 2D-битэмап в Конде, старом районе Еревана. Даво идёт за бандой, которая забрала дедушкину военную медаль: три главы, девять волн и три босса. Кроме сюжета есть кооператив на двоих, дуэль один на один, бесконечный Ночной двор, Boss Rush и тренировочный Додзё, на армянском, русском и английском. Я делаю её один с июня 2026 года. Арт сгенерирован ИИ моделью изображений Google, весь звук синтезируется в браузере, играть — на компьютере с клавиатурой или геймпадом.",
+            "figures": [
+              {
+                "alt": "Титульный экран: логотип Yerevan Hood, меню «Играть», «Трофеи», «Приёмы», «Настройки» и Даво в синем спортивном костюме на улице из розового туфа.",
+                "image": "/assets/case-studies/yerevan-hood/title-desktop-v1.webp",
+                "video": "",
+                "caption": "Титульный экран: сверху выбор языка и статус геймпадов.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Даво сбивает с ног громилу на улице Конда в сумерках; над ними цифры урона, сверху «×6 Heating up!».",
+                "image": "/assets/case-studies/yerevan-hood/street-desktop-v1.webp",
+                "video": "",
+                "caption": "Первая глава, улица Конда: комбо поднимает ранг стиля.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Та же улица ночью под дождём: Даво и трое врагов в круге света фонаря.",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
+                "video": "",
+                "caption": "Ночной режим: дождь, и свет только под фонарями.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Ночной двор с гирляндами, фонтаном и беседкой в винограде, за ним Арарат; Даво против четырёх врагов.",
+                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
+                "video": "",
+                "caption": "Ночной двор: бесконечные волны в ереванском дворе.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Панель перед боем: сюжет, кооператив, дуэль, Ночной двор, Boss Rush и Додзё, бойцы Даво, Айк и Вардан, глава, сложность и модификаторы.",
+                "image": "/assets/case-studies/yerevan-hood/setup-desktop-v1.webp",
+                "video": "",
+                "caption": "Перед боем: шесть режимов, три бойца, сложность и модификаторы.",
+                "autoplay": false,
+                "portrait": false
+              }
+            ],
+            "metrics": [
+              {
+                "label": "волн в трёх главах, три босса",
+                "value": "9"
+              },
+              {
+                "label": "режимов, от сюжета до Boss Rush",
+                "value": "6"
+              },
+              {
+                "label": "аудиофайлов: каждый звук синтезирован",
+                "value": "0"
+              },
+              {
+                "label": "забега с seed сверяются с записью",
+                "value": "3"
+              }
+            ],
+            "outcome": "Игра работает на yerevan-hood.vercel.app, код — на GitHub. На 14 декабря 2026 года в ней 24 файла юнит-тестов и три записанных забега; их вместе с линтером запускает npm run check.",
+            "problem": "Битэмап хорош настолько, насколько хорошо ощущается: удар попадает в нужный кадр, враги нападают по очереди, а не толпой, и правка одного приёма может незаметно сломать другой. Я хотел этого во вкладке браузера, без установки, силами одного человека: код, арт-дирекшн и звук.",
+            "decisions": [
+              {
+                "body": "Игра — обычные ES-модули. PixiJS 8 загружается с CDN через import map, поэтому что лежит в репозитории, то и отдаётся: Vercel и GitHub Pages раздают её как статику, а из Chrome она ставится как приложение. Цена: при первой загрузке нужна сеть, и ничто не ужимает код перед выкладкой.",
+                "title": "Без сборки"
+              },
+              {
+                "body": "В репозитории нет ни одного аудиофайла. Удары, голоса, дождь и музыка, включая темы боссов, собираются из осцилляторов и шума через Web Audio API. Игра остаётся лёгкой, а любой звук настраивается в коде. Цена: каждый звук нужно написать, и это лишь приближение к живому инструменту.",
+                "title": "Каждый звук — синтез"
+              },
+              {
+                "body": "Симуляцию можно прогонять по кадрам без экрана, поэтому бот с фиксированным seed играет три забега — с начала, с 6-й и с 9-й волны, — и сводка состояния игры должна совпасть с записанной. Любая правка боя, которая что-то сдвигает, видна как изменившаяся сводка. Правила под ней покрывают 24 файла юнит-тестов.",
+                "title": "Тестировать игру повтором"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "PixiJS"
+              },
+              {
+                "name": "JavaScript"
+              },
+              {
+                "name": "Web Audio API"
+              },
+              {
+                "name": "Gamepad API"
+              },
+              {
+                "name": "Node test runner"
+              },
+              {
+                "name": "Puppeteer"
+              },
+              {
+                "name": "Vercel"
+              }
+            ],
+            "description": "2D-битэмап в ереванском Конде: три главы, шесть режимов, три языка. PixiJS без сборки, арт сгенерирован ИИ (модель изображений Google), каждый звук синтезируется в браузере.",
+            "sectionLabel": "Кейс",
+            "diagramCaption": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "eb897e9f-df81-4ce8-9461-f1374d835580",
+          "type": "cta_banner",
+          "content": {
+            "body": "Напишите пару строк о команде и задаче. Быстрее всего я отвечаю на почту.",
+            "title": "Ищете senior fullstack-инженера?",
+            "backdrop": "Привет",
+            "primaryLabel": "Написать мне",
+            "secondaryLabel": "Скачать CV (PDF, на английском)"
+          },
+          "anchorId": "yerevan-hood-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Yerkir Real Estate — a site, a CRM and the API under them",
           "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
         },
@@ -1938,7 +2097,7 @@
                 "value": "2"
               }
             ],
-            "outcome": "Все три продукта в продакшене, рядом с ним — тестовый сервер. Сайт и API работают в контейнерах за Cloudflare: API со своими воркерами и планировщиком, PostgreSQL, RabbitMQ и nginx. CRM раздаётся с Cloudflare Pages. На 14 декабря 2026 года в бэкенде было 619 тестов в 68 файлах, на 41 модель и 32 миграции. Новая CRM на тестовом сервере и заменит старую, когда покроет всё, чем пользуются сотрудники.",
+            "outcome": "Все три продукта в продакшене, рядом с ним — тестовый сервер. Сайт и API работают в контейнерах за Cloudflare: API со своими воркерами и планировщиком, PostgreSQL, RabbitMQ и nginx. На 14 декабря 2026 года в бэкенде было 619 тестов в 68 файлах, на 41 модель и 32 миграции. Новая CRM на тестовом сервере и заменит старую, когда покроет всё, чем пользуются сотрудники.",
             "problem": "Объекты живут в CRM, а сделки и покупатели — в Bitrix24, так что эти две системы должны сходиться за минуты, в обе стороны, без ручного копирования. Три продукта на трёх языках делает небольшая команда, на серверах, которые она обслуживает сама, а не на платформе, которая деплоит за неё. Поэтому деплой должен быть рутиной, сломанный — останавливаться до продакшена, а плохая ночь, упавший бэкап или вставшая синхронизация, — замечаться к утру.",
             "decisions": [
               {
@@ -2104,8 +2263,8 @@
     }
   ],
   "locale": "ru",
-  "version": 57,
-  "checksum": "a389e3a54411329f61978901a4330dd44ab318601b138c00de5a23e05fb6194a",
+  "version": 58,
+  "checksum": "92176d62fc546d6b68f94b598c8ed9028802066386458eb1e4af487231d0ef5c",
   "settings": {
     "site": {},
     "theme": {
@@ -2995,5 +3154,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T09:54:00.318Z"
+  "publishedAt": "2026-12-16T13:18:45.444Z"
 }
