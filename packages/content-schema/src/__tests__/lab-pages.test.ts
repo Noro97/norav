@@ -93,6 +93,11 @@ describe('isRedirectedByServer', () => {
     expect(isRedirectedByServer('/cv')).toBe(true)
   })
 
+  it('knows the retired exhibits whose addresses vercel.json sends on', () => {
+    for (const path of ['/lab/tactile-glitch', '/lab/2048', '/lab/bomber']) expect(isRedirectedByServer(path), path).toBe(true)
+    for (const path of ['/lab/arcade', '/lab/cyber-city']) expect(isRedirectedByServer(path), path).toBe(false)
+  })
+
   it('leaves the Lab’s own pages and anything merely alike to the build', () => {
     for (const path of ['/lab', '/lab/', '/lab/globe', '/ru/laboratory', '/ru', '/cvs']) {
       expect(isRedirectedByServer(path), path).toBe(false)

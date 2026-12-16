@@ -106,16 +106,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/2048</loc>
-    <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/2048"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/2048"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/aero</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/aero"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/aero"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/arcade</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/arcade"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/arcade"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/avatar</loc>
@@ -136,16 +136,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/black-hole"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/bomber</loc>
-    <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/bomber"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/bomber"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/camera</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/camera"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/camera"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/cyber-city</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/cyber-city"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/cyber-city"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/globe</loc>

@@ -61,6 +61,16 @@
       "source": "/lab/tactile-glitch",
       "destination": "/lab/",
       "permanent": false
+    },
+    {
+      "source": "/lab/2048",
+      "destination": "/lab/arcade",
+      "permanent": false
+    },
+    {
+      "source": "/lab/bomber",
+      "destination": "/lab/arcade",
+      "permanent": false
     }
   ],
   "rewrites": [
