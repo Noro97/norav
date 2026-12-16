@@ -9,7 +9,6 @@ import { hrefFor } from '@/content/routing'
 import type { WorkCard, WorkPicture } from '@/content/work'
 import { Drawing } from '@/diagrams/kit/Drawing'
 import { diagramFor } from '@/diagrams/registry'
-import { Schematic } from '@/diagrams/schematic/Schematic'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
 import { CLIP_POSTER } from './DemoClip'
@@ -152,13 +151,13 @@ function CardBand({ card, picture, locale, lead }: CardBandProps) {
   return (
     // On the page's own ground, as on the case study, so the raised panel stands off it.
     <div data-work-band="" className={`${BAND} work-card-plate`}>
-      {/* Its words, from 768 px, a little over their own size at most; below 768 px the wide
-          drawing's words would be too small to read, so a phone gets its shape alone. */}
+      {/* From 768 px the wide drawing, a little over its own size at most; below that its words
+          would be too small to read, so a phone gets the narrow one, a column of labelled steps. */}
       <div className="mx-auto hidden max-w-[44rem] md:block">
         <Drawing spec={diagram.spec} labels={diagram.labels[locale]} name="wide" className="w-full" schematic />
       </div>
-      <div className="aspect-[16/10] md:hidden">
-        <Schematic id={card.diagram} />
+      <div className="mx-auto max-w-[20rem] md:hidden">
+        <Drawing spec={diagram.spec} labels={diagram.labels[locale]} name="narrow" className="w-full" />
       </div>
     </div>
   )
