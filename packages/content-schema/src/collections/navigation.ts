@@ -28,12 +28,10 @@ export type NavPlacement = (typeof NAV_PLACEMENTS)[number]
  * may have no page for, like /lab/ (English only: vercel.json sends /ru/lab
  * there), loads in the same tab and is written as it is in every language.
  *
- * `placement` says where an item is listed: the menu at the top, the footer,
- * or both. Footer only suits a page worth a link from every page that isn't
- * worth a place in a three-item menu yet; Writing, with one post, was the
- * first. Rows saved before A6 hold `footerOnly` instead, which 0063 copied into
- * `placement` and the site still reads when `placement` is absent, so every
- * older version draws the menu it always did.
+ * The menu at the top and the footer list every item, so adding or changing
+ * one changes both (owner, 2026-12-16). `placement` (and `footerOnly` before
+ * it, which 0063 copied into it) used to split them; rows still hold it, and
+ * nothing reads it.
  */
 const data = z.object({
   /** Slug of the page this points at. Empty when `external` is set. */
@@ -59,10 +57,11 @@ export const navigationCollection = defineCollection({
   data,
   content,
   unedited: {
-    footerOnly: 'Where rows saved before A6 put an item; the site reads it while `placement` is absent.',
+    placement: 'Where an item was listed before the menu and the footer shared one list (owner, 2026-12-16). Nothing reads it.',
+    footerOnly: 'Where rows saved before A6 put an item. Nothing reads it.',
   },
   defaults: {
-    data: { page: 'home', external: '', placement: 'both' },
+    data: { page: 'home', external: '' },
     content: { label: 'New item' },
   },
   form: [
@@ -75,18 +74,6 @@ export const navigationCollection = defineCollection({
       source: 'data',
       localized: false,
       help: 'A full URL, which opens in a new tab, or a path like /lab/ that this site has no page for. Set this and the page above is ignored.',
-    },
-    {
-      field: 'placement',
-      control: 'select',
-      label: 'Listed in',
-      source: 'data',
-      localized: false,
-      options: [
-        { value: 'both', label: 'The menu at the top and the footer' },
-        { value: 'header', label: 'The menu at the top only' },
-        { value: 'footer', label: 'The footer only' },
-      ],
     },
   ],
 })

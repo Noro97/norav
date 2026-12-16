@@ -2,6 +2,7 @@ import { PageGrid } from '@/components/layout/PageGrid'
 import { BUTTON } from '@/components/ui/button'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
+import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import type { ContactCtaContent, ContactCtaSettings } from '@norav/content-schema'
 import { ContactTime } from './ContactTime'
@@ -19,13 +20,16 @@ import { ContactTime } from './ContactTime'
 export function ContactCTA({ blockId, first }: BlockComponentProps) {
   const block = useBlock<ContactCtaContent, ContactCtaSettings>('contact_cta', blockId)
   const { locale } = useContent()
-  const { location } = useProfile()
+  const profile = useProfile()
+  const { location, email } = profile
+  // The address and the profiles come from the published profile, as the footer's do.
+  const socials = contactLinks(profile).filter((link) => link.kind !== 'email')
   if (!block) return null
   const { content, settings } = block
   const Heading = first ? 'h1' : 'h2'
   const { timeAhead, timeBehind, timeSame } = content
   const phrases = timeAhead && timeBehind && timeSame ? { ahead: timeAhead, behind: timeBehind, same: timeSame } : undefined
-  const mail = `mailto:${settings.email}`
+  const mail = `mailto:${email}`
 
   return (
     <section className={`contact-field bg-primary-500 text-primary-fg ${first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}`}>
@@ -51,7 +55,7 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
           )}
 
           <a href={mail} className="contact-email font-display break-all underline decoration-2 underline-offset-[0.14em] hover:decoration-4">
-            {settings.email}
+            {email}
           </a>
 
           <div className="flex flex-wrap gap-3">
@@ -65,9 +69,9 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
             )}
           </div>
 
-          {content.socials.length > 0 && (
+          {socials.length > 0 && (
             <ul className="flex flex-wrap gap-x-6">
-              {content.socials.map((social) => (
+              {socials.map((social) => (
                 <li key={social.href}>
                   <a
                     href={social.href}

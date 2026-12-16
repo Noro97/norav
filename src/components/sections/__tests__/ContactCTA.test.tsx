@@ -8,7 +8,11 @@ vi.mock('@/content/ContentProvider', () => ({
   useContent: () => ({ locale: 'en' }),
 }))
 vi.mock('@/content/useProfile', () => ({
-  useProfile: () => ({ location: { timezone: 'UTC+4' } }),
+  useProfile: () => ({
+    location: { timezone: 'UTC+4' },
+    email: 'hi@example.com',
+    links: { site: 'https://norav.dev', github: 'https://github.com/example', linkedin: 'https://www.linkedin.com/in/example/', telegram: '' },
+  }),
 }))
 
 const CONTENT = {
@@ -75,10 +79,12 @@ describe('ContactCTA', () => {
     expect(screen.getByRole('link', { name: 'Download the CV (PDF)' }).getAttribute('href')).toBe('/cv')
   })
 
-  it('lists the profiles as links that open apart from the site', () => {
-    withContent({ socials: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/example' }] })
-    const link = within(screen.getByRole('list')).getByRole('link', { name: 'GitHub' })
+  it('lists the profiles from the profile as links that open apart from the site, leaving out an empty Telegram', () => {
+    withContent({ socials: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/stale' }] })
+    const list = screen.getByRole('list')
+    const link = within(list).getByRole('link', { name: 'GitHub' })
     expect(link.getAttribute('href')).toBe('https://github.com/example')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(within(list).getAllByRole('link').map((each) => each.textContent)).toEqual(['GitHub', 'LinkedIn'])
   })
 })

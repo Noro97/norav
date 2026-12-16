@@ -12,7 +12,7 @@ import { formPaths, schemaLeafPaths, schemasAt } from '../form-rules'
  * doesn't have is a field whose value is thrown away on save; a schema path the
  * form doesn't have is a value nobody can edit. Either is a bug, so every block
  * and collection is held to both directions, except the paths a definition
- * lists as `unedited`, each with its reason.
+ * lists as `unedited` (content, data or settings), each with its reason.
  */
 function mismatches(form: FormField[], schemas: Record<string, z.ZodType>, unedited: Record<string, string> = {}): string[] {
   const paths = formPaths(form)
@@ -24,7 +24,8 @@ function mismatches(form: FormField[], schemas: Record<string, z.ZodType>, unedi
   }
   for (const [source, root] of Object.entries(schemas)) {
     for (const leaf of schemaLeafPaths(root)) {
-      if (leaf === '' || ((source === 'content' || source === 'data') && leaf in unedited)) continue
+      // An unedited list leaves everything under it unedited too.
+      if (leaf === '' || Object.keys(unedited).some((path) => leaf === path || leaf.startsWith(`${path}.`))) continue
       const covered = paths.some(
         (each) => each.source === source && (each.path === leaf || (each.subtree && leaf.startsWith(`${each.path}.`))),
       )

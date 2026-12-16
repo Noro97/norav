@@ -58,6 +58,9 @@ export const aboutBlock = defineBlock({
       showStatusBadge: true,
     },
   },
+  unedited: {
+    socials: 'Read from Settings → Profile since 2026-12-16, one place for the contact links on every page. Kept so saved content stays valid.',
+  },
   form: [
     { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
     { field: 'name', control: 'text', label: 'Name' },
@@ -90,30 +93,6 @@ export const aboutBlock = defineBlock({
       fields: [
         { field: 'label', control: 'text', label: 'Label' },
         { field: 'value', control: 'text', label: 'Value' },
-      ],
-    },
-    {
-      field: 'socials',
-      control: 'repeater',
-      label: 'Social links',
-      itemLabel: 'label',
-      max: 6,
-      fields: [
-        {
-          field: 'icon',
-          control: 'select',
-          label: 'Icon',
-          localized: false,
-          options: [
-            { value: 'github', label: 'GitHub' },
-            { value: 'linkedin', label: 'LinkedIn' },
-            { value: 'telegram', label: 'Telegram' },
-            { value: 'email', label: 'Email' },
-            { value: 'website', label: 'Website' },
-          ],
-        },
-        { field: 'label', control: 'text', label: 'Label' },
-        { field: 'href', control: 'text', label: 'URL', localized: false },
       ],
     },
     { field: 'statusLabel', control: 'text', label: 'Availability badge' },

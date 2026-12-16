@@ -1,4 +1,5 @@
-import type { Ref } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { Menu, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
@@ -37,34 +38,55 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /**
- * The same page in the other language. A plain link rather than a route: the other
+ * The same page in the other language, named in that language, alike in the menu
+ * and the footer (owner, 2026-12-16). A plain link rather than a route: the other
  * language's copy is a snapshot this page hasn't loaded, so the switch loads that
  * page whole, prerendered, with its own. The Lab's pages are English only, so from
- * them it leads to the other language's home. The accessible name starts with the
- * visible code, so voice control finds it by what it says.
+ * them it leads to the other language's home.
  */
-export function LanguageSwitch({ slug, locale, className, full = false }: { slug: string; locale: Locale; className: string; full?: boolean }) {
+export function LanguageSwitch({ slug, locale, className }: { slug: string; locale: Locale; className: string }) {
   const other: Locale = locale === 'ru' ? 'en' : 'ru'
-  const name = other === 'ru' ? 'Русский' : 'English'
   return (
-    <a
-      href={hrefFor(isLabSlug(slug) ? HOME_SLUG : slug, other)}
-      hrefLang={other}
-      lang={other}
-      aria-label={full ? undefined : `${other.toUpperCase()}, ${name}`}
-      className={className}
-    >
-      {full ? name : other.toUpperCase()}
+    <a href={hrefFor(isLabSlug(slug) ? HOME_SLUG : slug, other)} hrefLang={other} lang={other} className={className}>
+      {other === 'ru' ? 'Русский' : 'English'}
     </a>
   )
 }
 
+/** The menu's items and the language switch: one list, in a row from 768 px or in the phone's panel. */
+interface NavItemsProps {
+  items: NavItem[]
+  active: NavItem | undefined
+  here: string
+  locale: Locale
+  className: string
+  /** `flex` in the panel, where a link takes its padding's height and so a whole row to the finger. */
+  itemClass?: string
+}
+
+function NavItems({ items, active, here, locale, className, itemClass }: NavItemsProps) {
+  return (
+    <ul className={className}>
+      {items.map((item) => (
+        <li key={item.id} className={itemClass}>
+          <NavLink item={item} active={item === active} />
+        </li>
+      ))}
+      {PUBLISHED_LOCALES.length > 1 && (
+        <li className={itemClass}>
+          <LanguageSwitch slug={here} locale={locale} className={ITEM} />
+        </li>
+      )}
+    </ul>
+  )
+}
+
 /**
- * The name and the three pages, at every width.
+ * The name and the menu: every item of the CMS's list, as the footer has it.
  *
- * Three short words fit beside the logo on a 375px screen, so the phone gets
- * the same menu as the desktop: no sheet, and no dropdown labelled with the
- * page you're already on.
+ * From 768 px the items sit in a row beside the logo. Below, five pages and the
+ * language don't fit beside it, so a button opens them in a panel under the bar,
+ * which closes on a choice, on Escape and with the button.
  */
 export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
   // isRefreshing is set the moment the manifest's checksum disagrees with the
@@ -74,12 +96,25 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
   // broken promise.
   const { locale, isRefreshing } = useContent()
   const { t } = useTranslation('common')
-  const here = readPath(useLocation().pathname).slug
-  // An item placed in the footer only stays out of this menu.
-  const published = useNavigation().filter((item) => item.placement !== 'footer')
+  const { pathname } = useLocation()
+  const here = readPath(pathname).slug
+  const published = useNavigation()
   const items = isRefreshing ? [] : published
   // Which item is lit follows the address: every item is a page.
   const active = activeNavItem(items, here)
+  // Open on the page it was opened on: a choice moves to another page, and the panel closes behind it.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
+  const setOpen = (next: boolean) => setOpenOn(next ? pathname : null)
+  const panel = useId()
+  const button = useRef<HTMLButtonElement>(null)
+
+  // Focus goes back to the button, rather than to the page, when the panel it was in goes.
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    setOpen(false)
+    button.current?.focus()
+  }
 
   return (
     <header
@@ -87,34 +122,50 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
       data-surface="chrome"
       className="fixed top-0 left-0 right-0 z-50 border-b border-tertiary-ink/[0.06] bg-tertiary-bg/80 backdrop-blur-md"
     >
-      {/* On the page grid, so the logo starts on the same edge as every section below it. */}
-      <PageGrid className="flex items-center justify-between gap-4 py-2">
-        <Link
-          to={hrefFor(HOME_SLUG, locale)}
-          aria-label="norav.dev"
-          aria-current={here === HOME_SLUG ? 'page' : undefined}
-          className="flex items-center text-tertiary-ink transition-opacity hover:opacity-80"
-        >
-          <Logo className="h-6 w-auto" />
-        </Link>
-
-        <nav aria-label={t('nav.label')} className="min-w-0">
-          {/* Scrolls rather than spilling if the CMS ever lists more than fits. */}
-          <ul className="flex items-center gap-0.5 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-1 lg:gap-3">
-            {items.map((item) => (
-              <li key={item.id}>
-                <NavLink item={item} active={item === active} />
-              </li>
-            ))}
-            {/* Below 640px the menu needs the room; the footer carries the switch there. */}
-            {PUBLISHED_LOCALES.length > 1 && (
-              <li className="hidden sm:block">
-                <LanguageSwitch slug={here} locale={locale} className={ITEM} />
-              </li>
-            )}
-          </ul>
-        </nav>
-      </PageGrid>
+      <nav aria-label={t('nav.label')}>
+        {/* On the page grid, so the logo starts on the same edge as every section below it. */}
+        <PageGrid className="flex items-center justify-between gap-4 py-2">
+          <Link
+            to={hrefFor(HOME_SLUG, locale)}
+            aria-label="norav.dev"
+            aria-current={here === HOME_SLUG ? 'page' : undefined}
+            className="flex items-center text-tertiary-ink transition-opacity hover:opacity-80"
+          >
+            <Logo className="h-6 w-auto" />
+          </Link>
+          <div className="hidden min-w-0 md:block">
+            {/* Scrolls rather than spilling if the CMS ever lists more than fits. */}
+            <NavItems
+              items={items}
+              active={active}
+              here={here}
+              locale={locale}
+              className="flex items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] lg:gap-3"
+            />
+          </div>
+          <button
+            ref={button}
+            type="button"
+            aria-expanded={open}
+            aria-controls={panel}
+            aria-label={t('nav.menu')}
+            onClick={() => setOpen(!open)}
+            onKeyDown={closeOnEscape}
+            // 44 px to the finger, and no taller in the bar than the links it stands for.
+            className={`${ITEM} -my-1.5 flex size-11 items-center justify-center md:hidden`}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </PageGrid>
+        {open && (
+          // In the bar's flow, so the bar grows over the page to hold it.
+          <div id={panel} onKeyDown={closeOnEscape} className="border-t border-tertiary-ink/[0.06] md:hidden">
+            <PageGrid>
+              <NavItems items={items} active={active} here={here} locale={locale} className="flex flex-col py-3" itemClass="flex" />
+            </PageGrid>
+          </div>
+        )}
+      </nav>
     </header>
   )
 }
