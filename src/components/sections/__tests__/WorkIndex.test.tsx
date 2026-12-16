@@ -249,15 +249,19 @@ describe('WorkIndex', () => {
       expect(shot.style.objectPosition).toBe('')
     })
 
-    it('draws the diagram, with its words, for a case study with no screenshot, and the schematic for a phone', () => {
+    it('draws the diagram, with its words, for a case study with no screenshot, and the narrow drawing for a phone', () => {
       useBlock.mockReturnValue(cards([{ page: 'work/proof' }]))
       const { container } = renderList()
       const band = container.querySelector('[data-work-band]')!
-      const drawing = band.querySelector('svg[data-drawing="judging-queue"]')
-      expect(drawing).toHaveAttribute('data-schematic', 'judging-queue')
-      expect(drawing).toHaveAttribute('aria-hidden', 'true')
-      expect(drawing?.textContent).toContain('Before')
-      expect(band.querySelector('svg[data-schematic]:not([data-drawing])')).not.toBeNull()
+      const wide = band.querySelector('svg[data-drawing="judging-queue"][data-layout="wide"]')
+      expect(wide).toHaveAttribute('data-schematic', 'judging-queue')
+      expect(wide).toHaveAttribute('aria-hidden', 'true')
+      expect(wide?.textContent).toContain('Before')
+      // A phone reads the same words, one step under another.
+      const narrow = band.querySelector('svg[data-drawing="judging-queue"][data-layout="narrow"]')
+      expect(narrow).toHaveAttribute('aria-hidden', 'true')
+      expect(narrow?.textContent).toContain('Before')
+      expect(band.querySelector('svg[data-schematic]:not([data-drawing])')).toBeNull()
       expect(band.querySelector('button')).toBeNull()
     })
 
