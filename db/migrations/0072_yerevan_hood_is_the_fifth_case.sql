@@ -280,9 +280,9 @@ update pages set seo = $json${
     "description": "2D-битэмап в ереванском Конде, на PixiJS без сборки. Арт сгенерирован ИИ (модель изображений Google), весь звук синтезируется в браузере, играть на компьютере с клавиатурой или геймпадом."
   }
 }$json$::jsonb
- where slug = 'work/yerevan-hood' and (seo is null or seo = '{}'::jsonb);
+ where slug = 'work/yerevan-hood' and deleted_at is null and (seo is null or seo = '{}'::jsonb);
 
-select id into page from pages where slug = 'work/yerevan-hood';
+select id into page from pages where slug = 'work/yerevan-hood' and deleted_at is null;
 for entry, step in select value, ordinality from jsonb_array_elements(hood_page) with ordinality loop
   found := null;
   if entry ->> 'anchor' is not null then
@@ -432,7 +432,8 @@ with changed as (
      and p.slug = 'work/yerkir'
      and b.type = 'case_study'
      and b.deleted_at is null
-     and t.content ->> 'outcome' ~ 'Cloudflare Pages\.'
+     and (position(' The CRM is served from Cloudflare Pages.' in t.content ->> 'outcome') > 0
+       or position(' CRM раздаётся с Cloudflare Pages.' in t.content ->> 'outcome') > 0)
   returning t.block_id
 )
 update blocks set version = version + 1 where id in (select distinct block_id from changed);
