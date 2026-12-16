@@ -18,13 +18,14 @@ import { reportWebVitals } from '@/lib/webVitals'
 import './index.css'
 
 // The prerendered page is already painted. Hydrating it needs the copy it was rendered
-// from and the strings in its language, which are chunks of their own, preloaded
-// beside this one. 404.html is drawn again from scratch, so it waits for the
-// not-found page's chunk too, or the build's map would blink out while it loads.
-const { locale } = readPath(window.location.pathname)
+// from (its language's shell and its own page) and the strings in its language, which
+// are chunks of their own, preloaded beside this one. 404.html is drawn again from
+// scratch, so it waits for the not-found page's chunk too, or the build's map would
+// blink out while it loads.
+const { locale, slug } = readPath(window.location.pathname)
 const notFound = document.getElementById('root')?.dataset.prerendered === NOT_FOUND_PATH
 void Promise.all([
-  loadBakedSnapshot(locale),
+  loadBakedSnapshot(locale, slug),
   loadLanguage(locale),
   notFound && NotFoundPage.preload().catch(() => undefined),
 ]).then(([snapshot]) => {

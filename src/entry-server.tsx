@@ -11,6 +11,7 @@ import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
 import { ContentProvider } from '@/content/ContentProvider'
 import { resolveSeo, SITE, type ResolvedSeo } from '@/content/PageHead'
+import { shareCropOf, type ShareCrop } from '@/content/share-crop'
 import { postCoverOf, postSeo, postsOf, WRITING_SLUG, type Post } from '@/content/posts'
 import { postCover } from '@/content/post-cover'
 import { DEFAULT_LOCALE, hrefFor, PUBLISHED_LOCALES, readPath, SITE_SLUG } from '@/content/routing'
@@ -33,6 +34,10 @@ export interface PrerenderRoute extends ResolvedSeo {
   noindex?: boolean
   /** A post's drawn cover, which prerender.mjs writes at `src` and puts on its share card. */
   cover?: { src: string; svg: string }
+  /** The page whose own chunk of the copy the route preloads beside its language's shell. A post has none: its copy is in the shell. */
+  page?: string
+  /** A page's own image cut round its focal point: the build draws it and points og:image there. */
+  crop?: ShareCrop
 }
 
 // Node reads the snapshots as the build is made; only the browser loads them as chunks.
@@ -87,6 +92,18 @@ function indexingOf(page: SnapshotPage, locale: Locale): Pick<PrerenderRoute, 'c
   return { canonical: url(page.slug, locale), alternates: alternatesOf(page.slug), ...noindex }
 }
 
+/**
+ * A page's own share image cut round its focal point (src/content/share-crop.ts). Worked out
+ * here rather than in resolveSeo: only the build draws the cut, so the browser never needs it.
+ */
+export function cropOf(page: SnapshotPage, locale: Locale, seo: ResolvedSeo): Pick<PrerenderRoute, 'crop'> {
+  const written = page.seo as Record<string, { ogImageFocus?: unknown } | undefined>
+  const focus = (written[locale] ?? written[DEFAULT_LOCALE])?.ogImageFocus
+  // A drawn card is the build's own picture, not the page's image.
+  const crop = seo.card ? undefined : shareCropOf({ site: SITE, slug: page.slug, locale, image: seo.image, focus })
+  return crop ? { crop } : {}
+}
+
 /** Every page and post that has an address of its own, in every language served, with what it says in the head. */
 export function routes(): PrerenderRoute[] {
   return PUBLISHED_LOCALES.flatMap((locale) => {
@@ -98,12 +115,10 @@ export function routes(): PrerenderRoute[] {
       // pages out of the Russian snapshot (`cms/src/lib/served-pages.ts`); this keeps a snapshot published
       // before that from writing /ru/lab, which goes to /lab/.
       .filter((page) => page.blocks.length > 0 && page.slug !== SITE_SLUG && !isRedirectedByServer(hrefFor(page.slug, locale)))
-      .map((page) => ({
-        path: hrefFor(page.slug, locale),
-        locale,
-        ...indexingOf(page, locale),
-        ...resolveSeo(page, locale),
-      }))
+      .map((page) => {
+        const seo = resolveSeo(page, locale)
+        return { path: hrefFor(page.slug, locale), page: page.slug, locale, ...indexingOf(page, locale), ...seo, ...cropOf(page, locale, seo) }
+      })
     const posts = postsOf(copy).map((post) => {
       const slug = `${WRITING_SLUG}/${post.slug}`
       // A post not yet written in this language shows its English copy here. It points

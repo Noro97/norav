@@ -9,3 +9,12 @@ interface ImportMetaEnv {
    */
   readonly VITE_CMS_URL?: string
 }
+
+/** The baked copy as chunks (vite-content-plugin.ts): a language's shell, or one of its pages. */
+declare module 'virtual:baked-content/*' {
+  import type { Snapshot, SnapshotPage } from '@norav/content-schema'
+  const snapshot: Snapshot
+  export default snapshot
+  /** The shell's: each page's own chunk, by slug. */
+  export const pages: Record<string, () => Promise<{ default: SnapshotPage }>>
+}

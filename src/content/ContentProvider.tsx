@@ -1,10 +1,12 @@
-import { createContext, lazy, startTransition, Suspense, useContext, useEffect, useMemo, useState, type ComponentType } from 'react'
+import { createContext, lazy, startTransition, Suspense, use, useContext, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { readPath } from './routing'
 import { resolveContentLinks } from './links'
-import type { Locale, Snapshot } from '@norav/content-schema'
+import type { Locale, Snapshot, SnapshotPage } from '@norav/content-schema'
+import { isSummary } from '@norav/content-schema/content-split'
 import { bakedSnapshots, findBlock, findBlockById } from './index'
+import { bakedPage, loadBakedPage, withPage } from './baked'
 import { setCurrentSnapshots } from './current'
 import { applyTheme } from './theme'
 import type { PreviewNoticesProps } from './PreviewNotices'
@@ -19,6 +21,12 @@ import type { PreviewEmbedProps } from './embed/PreviewEmbed'
  *
  * Those updates are transitions. An urgent one that reaches a section still waiting
  * for its chunk makes React throw away that section's prerendered HTML.
+ *
+ * The baked copy holds the page the reader is on whole and every other page as a
+ * summary (src/content/baked.ts). Moving to another page waits for its chunk: the move
+ * is a transition (BrowserRouter makes every navigation one), so the page the reader is
+ * on stays until the next one can be drawn whole. Pointing at a link fetches it ahead
+ * (useRouterLinks).
  */
 
 interface ContentValue {
@@ -135,6 +143,27 @@ async function fetchLocale(baseUrl: string, locale: Locale, manifest: Manifest):
  return (await response.json()) as Snapshot
 }
 
+const drawing = new Map<string, Promise<SnapshotPage>>()
+
+/**
+ * A page's chunk for the router to draw, asked twice. One that still can't load (a tab older
+ * than the deploy, a connection gone) is the server's to draw: the address is already the
+ * new one, and the browser asks for it, rather than draw a summary or nothing.
+ */
+function pageToDraw(locale: Locale, slug: string): Promise<SnapshotPage> {
+  const key = `${locale}:${slug}`
+  let page = drawing.get(key)
+  if (!page) {
+    page = loadBakedPage(locale, slug).catch(() => loadBakedPage(locale, slug)).catch(() => {
+      drawing.delete(key)
+      window.location.reload()
+      return new Promise<never>(() => {})
+    })
+    drawing.set(key, page)
+  }
+  return page
+}
+
 /** The newer copy in the page's own language, the only one a page holds (see baked.ts). */
 async function fetchLatest(baseUrl: string, manifest: Manifest, locale: Locale): Promise<Record<Locale, Snapshot>> {
   return bakedSnapshots({ [locale]: await fetchLocale(baseUrl, locale, manifest) })
@@ -153,7 +182,7 @@ export function ContentProvider({
  // own strings are translated through it — but it follows the URL rather than
  // the other way round, so a link to /ru/work/merch lands in Russian and a
  // reload stays there.
- const { locale } = readPath(useLocation().pathname)
+ const { locale, slug } = readPath(useLocation().pathname)
 
   useEffect(() => {
  // Compare on the base tag. The browser's detector reports regional codes —
@@ -265,9 +294,12 @@ export function ContentProvider({
     // `baked` is the same object for the life of the page, so this runs once.
   }, [baked])
 
+ const base = locale === 'ru' ? snapshots.ru : snapshots.en
+ const summary = base.pages.find((page) => page.slug === slug)
+ const page = isSummary(summary) ? (bakedPage(locale, slug) ?? use(pageToDraw(locale, slug))) : undefined
  const value = useMemo<ContentValue>(
-    () => ({ snapshot: locale === 'ru' ? snapshots.ru : snapshots.en, locale, isRefreshing, isPreview }),
-    [snapshots, locale, isRefreshing, isPreview],
+    () => ({ snapshot: page ? withPage(base, page) : base, locale, isRefreshing, isPreview }),
+    [base, page, locale, isRefreshing, isPreview],
   )
 
  return (

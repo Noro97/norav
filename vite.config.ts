@@ -6,30 +6,9 @@ import { CHUNK_GRAPH, chunkPrefix, describeChunks, moduleName } from './scripts/
 import { CONTENT_VERSION_FILE, contentVersion } from './scripts/content-version.mjs'
 import { inlineStylesheet } from './scripts/inline-stylesheet.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
+import { bakedContentPlugin, chunkNameOf } from './vite-content-plugin'
 import { profilePlugin } from './vite-profile-plugin'
 import { LAB_DEPLOYMENT, LAB_SERVED, previewLikeVercelPlugin } from './vite-preview-plugin'
-
-/**
- * Preloads the baked snapshot beside the entry script. The snapshot is a chunk of its
- * own (src/content/baked.ts), and without this the browser would only ask for it once
- * the entry had run, a round trip later, and hydration would wait for it.
- */
-function preloadSnapshotPlugin(): Plugin {
-  return {
-    name: 'norav:preload-snapshot',
-    apply: 'build',
-    transformIndexHtml: {
-      order: 'post',
-      handler(_html, { bundle }) {
-        const chunk = Object.values(bundle ?? {}).find(
-          (output) => output.type === 'chunk' && output.facadeModuleId?.endsWith('/src/content/snapshot.en.json'),
-        )
-        if (!chunk) throw new Error('[preload-snapshot] the build has no chunk for src/content/snapshot.en.json')
-        return [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' }]
-      },
-    },
-  }
-}
 
 /**
  * Writes the site's stylesheet into the head as a `<style>`, ahead of the entry script,
@@ -132,7 +111,7 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
     apiDevPlugin(),
     profilePlugin(),
     previewLikeVercelPlugin(),
-    preloadSnapshotPlugin(),
+    bakedContentPlugin(__dirname),
     inlineStylesheetPlugin(),
     chunkGraphPlugin(),
     contentVersionPlugin(),
@@ -152,14 +131,22 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
   },
   build: {
     chunkSizeWarningLimit: 600,
-    // A motion, diagram or WebGL chunk carries its budget's name (scripts/chunk-graph.mjs);
-    // every other name is Vite's own. The server build keeps its defaults.
+    // No polyfill for <link rel="modulepreload">: every browser since Safari 17 and
+    // Firefox 115 reads it. One that doesn't fetches the copy when the entry asks for
+    // it, a round trip later, and the page works the same. It was 1.3 KB of the entry.
+    modulePreload: { polyfill: false },
+    // A motion, diagram or WebGL chunk carries its budget's name (scripts/chunk-graph.mjs),
+    // and a content chunk its language and page (vite-content-plugin.ts); every other name
+    // is Vite's own. The server build keeps its defaults.
     rollupOptions: isSsrBuild
       ? undefined
       : {
           output: {
             chunkFileNames: (chunk) =>
-              `assets/${chunkPrefix(chunk.facadeModuleId ? moduleName(chunk.facadeModuleId, __dirname) : null)}[name]-[hash].js`,
+              `assets/${
+                chunkNameOf(chunk.facadeModuleId) ??
+                `${chunkPrefix(chunk.facadeModuleId ? moduleName(chunk.facadeModuleId, __dirname) : null)}[name]`
+              }-[hash].js`,
           },
         },
   },

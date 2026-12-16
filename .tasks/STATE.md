@@ -9,7 +9,7 @@ The working model of this project. Read first every session, update every sessio
 - **Node 26** since S13: `engines` in the site's, `cms/`'s and `db/`'s `package.json`, `.nvmrc`, and both CI jobs. Vercel follows `engines` over both projects' own setting, which says 24.x (the build logs warn so).
 - **CMS:** Next.js 15 App Router, `pg`, TinyMCE, on Vercel at `cms.norav.dev`. Neon Postgres, Vercel Blob.
 - **Shared:** `packages/content-schema` (Zod block registry), `packages/design-tokens`.
-- **Pipeline:** CMS publish, immutable snapshot, baked by `prebuild`, prerendered by `scripts/prerender.mjs`, refreshed by checksum at idle.
+- **Pipeline:** CMS publish, immutable snapshot, baked by `prebuild` and split per page at build (`vite-content-plugin.ts`), prerendered by `scripts/prerender.mjs`, refreshed by checksum at idle.
 
 ## Commands
 
@@ -20,6 +20,8 @@ See `CLAUDE.md`.
 See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
+
+**Each page loads its own copy (2026-12-16).** A language's snapshot is baked as a shell, which holds the settings, the collections, the chrome and a summary of each page, and one chunk per page (`vite-content-plugin.ts`, `packages/content-schema/src/content-split.ts`). The prerender preloads the route's shell and page; the client fetches another page's chunk on hover and keeps the current page until it has come. `/ru` preloads 47.6 KB of copy where it preloaded 107.0. `CONTENT_BUDGET` is a shell limit (48 KB, 17 KB gzip) and a page limit (20 KB, 7 KB gzip), checked by `size:check` and by the CMS publish dialog. The committed snapshots and the CMS's documents are unchanged, so Yerevan Hood's version 58 can publish once this is on main. See `.tasks/done/content-per-page.md`.
 
 **Version 57 is live: the Lab's plan is done, with 14 exhibits (2026-12-16).** Arcade (creative-lab#30), whose lobby holds Blast Haulers, Echo and CryoGrid, replaced 2048 and bomber, and Cyber City (#31) joined Games. norav#258 (753c622) gave both a `lab` row under Games, a `lab/<id>` page and a `-v1` poster, and moved the 2048 and bomber pages and rows to the CMS Trash, by migration 0071. 0071 went on production by the runbook (71 migrations), and version 57 (a389e3a5…, equal to the rehearsal with UUIDs masked) went out at 09:53:59 UTC. The snapshot PR baked it and added `/lab/2048` and `/lab/bomber` → `/lab/arcade` to `vercel.json`. See `.tasks/done/release-v57-arcade-cyber-city.md`.
 

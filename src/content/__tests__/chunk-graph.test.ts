@@ -165,12 +165,17 @@ describe('checkLazyChunks', () => {
     ])
   })
 
-  it('leaves the baked snapshot to the content budget', () => {
-    const graph = [...GRAPH, chunk('assets/snapshot.en-e.js', { facade: 'src/content/snapshot.en.json' })]
-    sizes['assets/snapshot.en-e.js'] = 90_000
-    expect(checkLazyChunks(graph, 'assets/index-a.js', gzipOf).map((each) => each.file)).not.toContain(
-      'assets/snapshot.en-e.js',
-    )
+  it("leaves the baked copy's shells and pages to the content budget", () => {
+    const graph = [
+      ...GRAPH,
+      chunk('assets/content.en-e.js', { facade: 'virtual:baked-content/en' }),
+      chunk('assets/content.ru.work.yerkir-f.js', { facade: 'virtual:baked-content/ru/work/yerkir' }),
+    ]
+    sizes['assets/content.en-e.js'] = 90_000
+    sizes['assets/content.ru.work.yerkir-f.js'] = 50_000
+    const files = checkLazyChunks(graph, 'assets/index-a.js', gzipOf).map((each) => each.file)
+    expect(files).not.toContain('assets/content.en-e.js')
+    expect(files).not.toContain('assets/content.ru.work.yerkir-f.js')
   })
 })
 
