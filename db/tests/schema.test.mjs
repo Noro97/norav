@@ -4832,6 +4832,43 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0074: About's portrait is the card with two photos
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0074_about_portrait_is_the_reveal_card.sql'), 'utf8')
+  const {
+    rows: [page],
+  } = await db.query(`insert into pages (slug, status) values ('about-0074', 'published') returning id`)
+  const add = async (settings) =>
+    (
+      await db.query(`insert into blocks (page_id, type, position, settings) values ($1, 'about', 100, $2::jsonb) returning id`, [
+        page.id,
+        JSON.stringify(settings),
+      ])
+    ).rows[0].id
+  const old = await add({ photo: '/assets/img/norayr-avetisyan.webp', cvHref: '/cv', showStatusBadge: true })
+  const chosen = await add({ photo: '/assets/img/mine.webp' })
+  const block = async (id) => (await db.query(`select settings, version from blocks where id = $1`, [id])).rows[0]
+  const before = await block(old)
+
+  await db.exec(file)
+  const after = await block(old)
+  check(
+    "About's old photo becomes the card's clean one, and its other settings stay",
+    after.settings.photo === '/assets/img/portrait-normal-v1.webp' && after.settings.cvHref === '/cv' && after.settings.showStatusBadge === true,
+    JSON.stringify(after.settings),
+  )
+  check('the changed block moves to its next version', after.version === before.version + 1)
+  check('a photo the owner chose is kept', (await block(chosen)).settings.photo === '/assets/img/mine.webp')
+
+  await db.exec(file)
+  check('a second run changes nothing', (await block(old)).version === after.version)
+
+  await db.query(`update blocks set deleted_at = now() where page_id = $1`, [page.id])
+  await db.query(`update pages set deleted_at = now() where id = $1`, [page.id])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

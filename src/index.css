@@ -445,11 +445,13 @@ html { position: relative; }
   object-fit: cover;
   object-position: 30% 18%;
 }
-/* The About page's portrait (S30): no frame, four columns beside the name on a phone, and from
-   640 px beside everything under it, fading into the ground at its foot, so it stands in the page. */
-.about-photo { grid-column: 9 / -1; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-lg); }
+/* The About page's portrait card (owner, 2026-12-16): four columns beside the name on a phone, and
+   from 640 px beside everything under it. The square and the card's corners are here, in the head:
+   the card's own styles come with its section's chunk, after the first paint, rather than block it,
+   and let its shadow out of this frame. */
+.about-photo { grid-column: 9 / -1; align-self: start; aspect-ratio: 1; overflow: hidden; border-radius: 22px; }
 @media (min-width: 640px) {
-  .about-photo { grid-row: span 2; border-radius: 0; mask-image: linear-gradient(to top, transparent, #000 25%); }
+  .about-photo { grid-row: span 2; }
 }
 @media (max-width: 639px) {
   .hero-name { font-size: clamp(3rem, min(17.5vw, 10svh), 5.5rem); }

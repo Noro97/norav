@@ -4,7 +4,8 @@ import { PageGrid } from '@/components/layout/PageGrid'
 import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { focusBeside, focusStyle } from '@/content/focus'
-import { heroPhoto } from '@/content/hero'
+import { aboutPortrait } from '@/content/portrait'
+import { RevealPortrait } from '@/components/sections/RevealPortrait'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
@@ -51,11 +52,11 @@ const PHOTO_SIZES = '(min-width: 1440px) 26rem, (min-width: 640px) 30vw, 28vw'
 
 /**
  * Who I am, as comp B sets a title card (D5, S30): the name large as the page's H1, the role and
- * whether I'm open to work under it, and the portrait beside them with no frame, standing in the
- * page's own ground and fading into it at its foot. Then the bio, the facts, and every way to
+ * whether I'm open to work under it, and the portrait beside them, a square card that shows a
+ * second photo under the pointer (owner, 2026-12-16). Then the bio, the facts, and every way to
  * reach me: the CV, the address itself, and the profiles.
  *
- * The portrait asks at low priority, with the hero's copy for a phone (`heroPhoto`). On a phone
+ * The portrait asks at low priority, at the width it is drawn (`aboutPortrait`). On a phone
  * it is four columns beside the name, smaller than the bio, so the page's largest first paint is
  * words, which paint with the page; from 1024 px the portrait is the largest, as on the home page.
  */
@@ -69,7 +70,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
   const email = links.find((link) => link.kind === 'email')
   const elsewhere = links.filter((link) => link !== email)
   const address = profile.email
-  const photo = heroPhoto(settings.photo)
+  const photo = aboutPortrait(settings.photo)
 
   return (
     <section className="pt-36 pb-section-y md:pt-44">
@@ -86,13 +87,10 @@ export function AboutHero({ blockId }: BlockComponentProps) {
         </div>
 
         <div data-about-photo="" className="about-photo">
-          <img
-            src={photo.src}
-            srcSet={photo.srcSet}
-            sizes={photo.srcSet ? PHOTO_SIZES : undefined}
+          <RevealPortrait
+            photo={photo}
+            sizes={PHOTO_SIZES}
             alt={content.name || profile.name}
-            decoding="async"
-            fetchPriority="low"
             style={focusStyle(focusBeside(settings, 'photo'))}
           />
         </div>
