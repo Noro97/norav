@@ -4587,6 +4587,191 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0072: Yerevan Hood is the fifth case, and /work shows every project
+// ---------------------------------------------------------------------------
+{
+  // The pages as version 57 has them, set up here rather than taken from the replays above.
+  const file = readFileSync(join(root, 'migrations', '0072_yerevan_hood_is_the_fifth_case.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (
+      await db.query(
+        `insert into pages (slug, status) values ($1, 'published')
+         on conflict (slug) do update set status = 'published' returning id`,
+        [slug],
+      )
+    ).rows[0].id
+  const putBlock = async (slug, type, anchor, en, ru) => {
+    const page = await pageId(slug)
+    await db.query(
+      `update blocks set deleted_at = now()
+        where page_id = $1 and type = $2 and anchor_id is not distinct from $3 and deleted_at is null`,
+      [page, type, anchor],
+    )
+    const {
+      rows: [block],
+    } = await db.query(`insert into blocks (page_id, type, position, anchor_id) values ($1, $2, 500, $3) returning id`, [
+      page,
+      type,
+      anchor,
+    ])
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status)
+       values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [block.id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return block.id
+  }
+  const words = async (id, locale) =>
+    (await db.query(`select content from block_translations where block_id = $1 and locale = $2`, [id, locale])).rows[0]?.content
+  const version = async (id) => Number((await db.query(`select version from blocks where id = $1`, [id])).rows[0].version)
+
+  const { rows: heroes } = await db.query(`select 1 from blocks where type = 'hero' and deleted_at is null`)
+  const hero = heroes.length === 0 ? await putBlock('home', 'hero', 'hero', { subtitle: 'Engineer' }, {}) : null
+  await db.query(`delete from pages where slug = 'work/yerevan-hood'`)
+
+  const cases = [{ page: 'work/yerkir', image: '/y.webp' }, { page: 'work/proof' }, { page: 'work/nova-prism' }, { page: 'work/norav', image: '/n.webp' }]
+  const lists = {
+    home: await putBlock('home', 'work_index', 'case-studies', { title: 'Products.', items: cases }, { title: 'Продукты.' }),
+    work: await putBlock('work', 'work_index', 'case-studies', { title: 'Products.', items: cases }, { title: 'Продукты.' }),
+  }
+  const intro = await putBlock(
+    'work',
+    'projects_intro',
+    'work-intro',
+    { title: 'Four products, four demos.', body: 'Old.', imageAlt: 'A chart.' },
+    { title: 'Четыре продукта, четыре демо.', body: 'Старое.', imageAlt: 'График.' },
+  )
+  const shot = (image) => ({ image, href: '/work/nova-prism', alt: 'A screen', caption: '' })
+  const gallery = await putBlock(
+    'work',
+    'gallery',
+    'screens',
+    {
+      title: 'Screens.',
+      images: ['trading-v1', 'landing-v1', 'positions-poster-v1', 'a', 'b', 'c'].map((name) => shot(`/assets/case-studies/nova-prism/${name}.webp`)),
+    },
+    { title: 'Экраны.', images: [1, 2, 3, 4, 5, 6].map(() => ({ alt: 'Экран', caption: '' })) },
+  )
+  const numbers = await putBlock(
+    'work',
+    'metrics',
+    'in-numbers',
+    { items: ['a', 'b', 'c', 'typed Socket.IO events', 'e', 'f'].map((label) => ({ value: '1', label, source: 'S' })) },
+    { items: ['а', 'б', 'в', 'типизированных событий Socket.IO', 'д', 'е'].map((label) => ({ value: '1', label, source: 'S' })) },
+  )
+  const tools = await putBlock(
+    'work',
+    'tool_stack',
+    'built-with',
+    { tools: ['Pg', 'Sb', 'Gm', 'Fy', 'Socket.IO', 'Drizzle', 'Nx', 'Vi'].map((name) => ({ mark: name.slice(0, 2), name, note: 'Note' })) },
+    { tools: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ note: 'Заметка' })) },
+  )
+  const yerkir = await putBlock(
+    'work/yerkir',
+    'case_study',
+    null,
+    { title: 'Yerkir Real Estate', outcome: 'In production. The CRM is served from Cloudflare Pages. On 14 December.' },
+    { outcome: 'В продакшене. CRM раздаётся с Cloudflare Pages. На 14 декабря.' },
+  )
+  const watched = [lists.home, lists.work, intro, gallery, numbers, tools, yerkir]
+  const versions = await Promise.all(watched.map(version))
+
+  await db.exec(file)
+
+  const { rows: made } = await db.query(
+    `select b.type, b.anchor_id, b.settings, en.content as en, ru.content as ru, p.seo
+       from blocks b join pages p on p.id = b.page_id
+       join block_translations en on en.block_id = b.id and en.locale = 'en'
+       join block_translations ru on ru.block_id = b.id and ru.locale = 'ru'
+      where p.slug = 'work/yerevan-hood' and p.status = 'published' and b.deleted_at is null
+      order by b.position`,
+  )
+  const study = made[0]
+  check(
+    '/work/yerevan-hood is published with its case study and the ask, in both languages',
+    made.map((row) => row.type).join() === 'case_study,cta_banner' &&
+      study.en.title === 'Yerevan Hood' &&
+      study.en.figures.length === 5 &&
+      study.ru.figures.length === 5 &&
+      study.en.decisions.length === study.ru.decisions.length &&
+      study.en.metrics.length === study.ru.metrics.length &&
+      study.en.links.length === study.ru.links.length &&
+      made[1].settings.primaryHref === '/contact' &&
+      study.seo.en.title.startsWith('Yerevan Hood') &&
+      study.seo.ru.title.startsWith('Yerevan Hood'),
+    JSON.stringify(made.map((row) => row.type)),
+  )
+  check(
+    "its copy credits the art to Google's image model, and never calls it hand-painted",
+    /AI-generated/.test(study.en.context) && /Google/.test(study.ru.context) && !/hand-painted|рисован/i.test(JSON.stringify(made)),
+  )
+  const home = await words(lists.home, 'en')
+  check(
+    'both case lists end with Yerevan Hood, and Nova Prism gets its trading screen',
+    home.items.length === 5 &&
+      home.items[4].page === 'work/yerevan-hood' &&
+      home.items[4].image === '/assets/case-studies/yerevan-hood/night-desktop-v1.webp' &&
+      home.items[2].image === '/assets/case-studies/nova-prism/trading-desktop-v2.webp' &&
+      home.items[0].image === '/y.webp' &&
+      JSON.stringify(await words(lists.work, 'en')) === JSON.stringify(home),
+  )
+  check(
+    "/work's intro counts five projects, in both languages, and keeps its picture's words",
+    (await words(intro, 'en')).title === 'Five projects, four demos.' &&
+      (await words(intro, 'ru')).title === 'Пять проектов, четыре демо.' &&
+      (await words(intro, 'en')).imageAlt === 'A chart.',
+  )
+  const screens = await words(gallery, 'en')
+  check(
+    "/work's gallery shows one screen of each project, and the Russian list lines up",
+    screens.images.length === 5 &&
+      new Set(screens.images.map((image) => image.href)).size === 4 &&
+      (await words(gallery, 'ru')).images.length === 5 &&
+      screens.title === 'Screens.',
+  )
+  check(
+    "/work's numbers trade the Socket.IO events for Yerkir's tests, in both languages",
+    (await words(numbers, 'en')).items[3].source === 'Yerkir Real Estate' &&
+      (await words(numbers, 'ru')).items[3].label === 'тестов бэкенда' &&
+      (await words(numbers, 'en')).items[4].label === 'e',
+  )
+  check(
+    "/work's tools trade Socket.IO and Drizzle for PixiJS and Django",
+    (await words(tools, 'en')).tools.slice(4, 6).map((tool) => tool.name).join() === 'PixiJS,Django' &&
+      (await words(tools, 'ru')).tools[5].note === 'API Yerkir, с Celery и RabbitMQ' &&
+      (await words(tools, 'en')).tools.length === 8,
+  )
+  check(
+    "/work/yerkir's outcome no longer names where the CRM is served from",
+    (await words(yerkir, 'en')).outcome === 'In production. On 14 December.' &&
+      (await words(yerkir, 'ru')).outcome === 'В продакшене. На 14 декабря.',
+  )
+  const bumped = await Promise.all(watched.map(version))
+  check('every changed section has its version up by one', bumped.every((value, index) => value === versions[index] + 1), JSON.stringify(bumped))
+
+  await db.exec(file)
+  const again = await Promise.all(watched.map(version))
+  const { rows: twice } = await db.query(
+    `select count(*)::int as n from blocks b join pages p on p.id = b.page_id where p.slug = 'work/yerevan-hood' and b.deleted_at is null`,
+  )
+  check(
+    'a second run changes nothing',
+    again.every((value, index) => value === bumped[index]) && twice[0].n === 2 && (await words(lists.home, 'en')).items.length === 5,
+  )
+
+  // A database without the site's pages is left as it was.
+  const { rows: offHeroes } = await db.query(`update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`)
+  await db.query(`delete from pages where slug = 'work/yerevan-hood'`)
+  await db.exec(file)
+  const { rows: none } = await db.query(`select 1 from pages where slug = 'work/yerevan-hood'`)
+  check('a database without the site gets no new page', none.length === 0)
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [watched])
+  if (hero) await db.query(`delete from blocks where id = $1`, [hero])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

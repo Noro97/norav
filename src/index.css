@@ -490,6 +490,11 @@ html { position: relative; }
 }
 /* Only a band lifts the panel: a card with nothing to show would slide over what is above it. */
 .work-card-band + .work-card-panel { margin: clamp(-7.5rem, -9vw, -3rem) 0 0 clamp(1rem, 3vw, 3rem); }
+/* Below 768 px the panel would hide much of a screenshot, so it sits under the band, full width. */
+@media (max-width: 767px) {
+  .work-card-band + .work-card-panel { width: 100%; margin: 0.75rem 0 0; }
+  .work-card-plate { padding-bottom: var(--spacing-card-padding); }
+}
 
 /* The home page's numbers (S29), comp A's claims: a number's source beside its sentence at the
    cap height, and under it on a phone, where the sentence takes every line. */
