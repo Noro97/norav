@@ -61,6 +61,8 @@ function useCurrent(track: RefObject<HTMLUListElement | null>): number {
       })
     }
     list.addEventListener('scroll', onScroll, { passive: true })
+    // A browser that kept the list's place across a reload shows it before any scroll.
+    onScroll()
     return () => {
       list.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(frame)
@@ -116,8 +118,6 @@ export function GalleryCarousel({ pictures, label }: { pictures: readonly Pictur
   const words = WORDS[useContent().locale]
   const reduced = useReducedMotion()
   const track = useRef<HTMLUListElement>(null)
-  const previous = useRef<HTMLButtonElement>(null)
-  const next = useRef<HTMLButtonElement>(null)
   const current = useCurrent(track)
   const lightbox = useLightbox()
   const last = pictures.length - 1
@@ -131,14 +131,13 @@ export function GalleryCarousel({ pictures, label }: { pictures: readonly Pictur
     const to = Math.min(last, Math.max(0, (aim.current?.index ?? current) + direction))
     window.clearTimeout(aim.current?.timer)
     aim.current = { index: to, timer: window.setTimeout(() => (aim.current = null), AIM_MS) }
-    // The arrow that reaches an end is disabled there, which would drop focus to the page.
-    const ending = direction === 1 ? next.current : previous.current
-    if ((to === 0 || to === last) && ending === document.activeElement) (direction === 1 ? previous : next).current?.focus()
     list.scrollTo({ left: offsetOf(list, to), behavior: reduced ? 'auto' : 'smooth' })
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    // Alt or Cmd with an arrow is the browser's back and forward.
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
     go(event.key === 'ArrowRight' ? 1 : -1)
   }
@@ -165,26 +164,24 @@ export function GalleryCarousel({ pictures, label }: { pictures: readonly Pictur
       {pictures.length > 1 && (
         <PageGrid>
           <div className="flex items-center justify-between gap-4">
-            <p className="font-mono text-caption text-tertiary-muted" aria-live="polite">
+            <p className="font-mono text-caption text-tertiary-muted" aria-live="polite" aria-atomic="true">
               {current + 1} / {pictures.length}
             </p>
             <div className="flex gap-3">
               <button
-                ref={previous}
                 type="button"
                 className={ICON_BUTTON}
                 aria-label={words.previous}
-                disabled={current === 0}
+                aria-disabled={current === 0}
                 onClick={() => go(-1)}
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
               <button
-                ref={next}
                 type="button"
                 className={ICON_BUTTON}
                 aria-label={words.next}
-                disabled={current === last}
+                aria-disabled={current === last}
                 onClick={() => go(1)}
               >
                 <ChevronRight size={20} aria-hidden="true" />

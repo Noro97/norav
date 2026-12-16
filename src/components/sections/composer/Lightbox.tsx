@@ -53,8 +53,6 @@ export function Lightbox({
 }) {
   const words = WORDS[useContent().locale]
   const ref = useRef<HTMLDialogElement>(null)
-  const previous = useRef<HTMLButtonElement>(null)
-  const next = useRef<HTMLButtonElement>(null)
   useModalChrome(onClose)
 
   useEffect(() => {
@@ -71,13 +69,7 @@ export function Lightbox({
   if (!picture) return null
   const last = pictures.length - 1
   const step = (direction: 1 | -1) => {
-    const to = Math.min(last, Math.max(0, index + direction))
-    // The button that reaches an end is disabled there, and a disabled button drops focus out of
-    // the dialog, where the arrow keys no longer reach it: the other button takes it first.
-    const ending = direction === 1 ? next.current : previous.current
-    const other = direction === 1 ? previous.current : next.current
-    if ((to === 0 || to === last) && ending === document.activeElement) other?.focus()
-    onIndex(to)
+    onIndex(Math.min(last, Math.max(0, index + direction)))
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -123,21 +115,19 @@ export function Lightbox({
         {pictures.length > 1 && (
           <div className="flex justify-center gap-3">
             <button
-              ref={previous}
               type="button"
               className={CONTROL}
               aria-label={words.previous}
-              disabled={index === 0}
+              aria-disabled={index === 0}
               onClick={() => step(-1)}
             >
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <button
-              ref={next}
               type="button"
               className={CONTROL}
               aria-label={words.next}
-              disabled={index === last}
+              aria-disabled={index === last}
               onClick={() => step(1)}
             >
               <ChevronRight size={20} aria-hidden="true" />

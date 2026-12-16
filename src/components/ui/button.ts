@@ -7,6 +7,9 @@ export const BUTTON_PRIMARY = `${BUTTON} border-transparent bg-primary-500 text-
 /** The second way forward beside it: an outline in the ink. */
 export const BUTTON_OUTLINE = `${BUTTON} border-tertiary-ink/40 text-tertiary-ink hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06]`
 
-/** A 48 px square for an icon in the outline's ink: the lightbox's controls and the carousel's arrows. */
+/**
+ * A 48 px square for an icon in the outline's ink: the lightbox's controls and the carousel's arrows.
+ * An arrow at the end is `aria-disabled` rather than disabled, so it keeps the focus a press gave it.
+ */
 export const ICON_BUTTON =
-  'press inline-flex h-12 w-12 items-center justify-center rounded-md border border-tertiary-ink/40 text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06] disabled:opacity-40'
+  'press inline-flex h-12 w-12 items-center justify-center rounded-md border border-tertiary-ink/40 text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06] aria-disabled:opacity-40'

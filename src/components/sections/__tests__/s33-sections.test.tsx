@@ -196,15 +196,15 @@ describe('Gallery', () => {
     expect(strip).toHaveAttribute('tabindex', '0')
     expect(screen.getByRole('link', { name: 'Trading' })).toHaveAttribute('href', '/work/proof')
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Previous screenshot' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Next screenshot' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Previous screenshot' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Next screenshot' })).toHaveAttribute('aria-disabled', 'false')
   })
 
   it('names the arrows in the page\'s language', () => {
     locale.current = 'ru'
     show(<Gallery blockId="b" />, { title: '', intro: '', images }, { layout: 'strip' })
-    expect(screen.getByRole('button', { name: 'Предыдущий скриншот' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Следующий скриншот' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Предыдущий скриншот' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Следующий скриншот' })).toHaveAttribute('aria-disabled', 'false')
   })
 
   it('counts the screenshot at the column\'s edge as the strip scrolls, and an arrow moves it by one', async () => {
@@ -222,7 +222,21 @@ describe('Gallery', () => {
     strip.scrollLeft = 200
     strip.dispatchEvent(new Event('scroll'))
     await waitFor(() => expect(screen.getByText('2 / 2')).toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'Next screenshot' })).toBeDisabled()
+    // At the end the arrow stays focusable, so a keyboard keeps its place (review, 2026-12-16).
+    const next = screen.getByRole('button', { name: 'Next screenshot' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+    expect(next).toHaveFocus()
+  })
+
+  it('leaves Alt or Cmd with an arrow to the browser', () => {
+    show(<Gallery blockId="b" />, { title: 'Screens.', intro: '', images }, { layout: 'strip' })
+    const strip = screen.getByRole('list', { name: 'Screens.' })
+    const scrollTo = vi.fn()
+    Object.assign(strip, { scrollTo })
+    const back = new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })
+    strip.dispatchEvent(back)
+    expect(back.defaultPrevented).toBe(false)
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('opens a screenshot large, at its place in the strip', async () => {
