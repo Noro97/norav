@@ -246,6 +246,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/proof"/>
   </url>
   <url>
+    <loc>https://norav.dev/work/yerevan-hood</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/yerevan-hood"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/yerevan-hood"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/yerevan-hood"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/ru/work/yerevan-hood</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/yerevan-hood"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/yerevan-hood"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/yerevan-hood"/>
+  </url>
+  <url>
     <loc>https://norav.dev/work/yerkir</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/yerkir"/>
