@@ -7,12 +7,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { suitsFirstPaint } from './inline-stylesheet.mjs'
-import { fileFor } from './prerender.mjs'
+import { contentAssets, fileFor, readContentChunks } from './prerender.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const { routes } = await import(pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')).href)
 const SITE = 'https://norav.dev'
+const chunks = readContentChunks(root)
 
 /** A PNG's width×height, from its header, or undefined when there's no PNG there. */
 function pngSize(file) {
@@ -44,8 +45,11 @@ for (const route of routes()) {
       problems.push(`${route.path}: no ${hreflang} alternate`)
     }
   }
-  if (route.locale !== 'en' && !new RegExp(`href="/assets/snapshot\\.${route.locale}-[\\w-]+\\.js"`).test(html)) {
-    problems.push(`${route.path}: doesn't preload its language's snapshot`)
+  // Hydration waits for the copy it was rendered from: its language's shell, and a page's own chunk.
+  const content = contentAssets(chunks, route)
+  const copy = [content?.shell ?? `a ${route.locale} shell`, ...(route.page ? [content?.page ?? `a chunk of ${route.page}`] : [])]
+  for (const chunk of copy) {
+    if (!html.includes(`<link rel="modulepreload" crossorigin href="${chunk}">`)) problems.push(`${route.path}: doesn't preload ${chunk}`)
   }
   if (!html.includes(`<link rel="canonical" href="${route.canonical}"`)) problems.push(`${route.path}: no canonical`)
   if (!html.includes(`<meta property="og:url" content="${route.canonical}"`)) problems.push(`${route.path}: no og:url`)

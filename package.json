@@ -24,7 +24,7 @@
     "measure:live": "node scripts/measure-live.mjs",
     "motion:check": "node scripts/motion-check.mjs",
     "record:demos": "node scripts/record-demos.mjs",
-    "lint": "eslint src packages server api vite-api-plugin.ts vite-profile-plugin.ts vite-preview-plugin.ts vite.config.ts --max-warnings=0",
+    "lint": "eslint src packages server api vite-api-plugin.ts vite-profile-plugin.ts vite-preview-plugin.ts vite-content-plugin.ts vite.config.ts --max-warnings=0",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

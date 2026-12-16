@@ -14,6 +14,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { CONTENT_CHUNKS } from './chunk-graph.mjs'
 import { leadsWithPicture, linkStylesheet } from './inline-stylesheet.mjs'
 
 const escapeAttribute = (value) =>
@@ -56,6 +57,7 @@ export function fillShell(
     locale = 'en',
     alternates = [],
     language,
+    content,
   },
 ) {
   let html = shell
@@ -63,9 +65,15 @@ export function fillShell(
     html = html.replace(/<html lang="en"/, `<html lang="${escapeAttribute(locale)}"`)
     html = setContent(html, 'property="og:locale"', OG_LOCALES[locale] ?? locale)
   }
-  // A page in another language preloads that language's snapshot and strings, not English's.
-  if (language) {
-    html = html.replace(/href="\/assets\/snapshot\.en-[\w-]+\.js"/, `href="${escapeAttribute(language.snapshot)}"`)
+  // A page preloads its language's shell of the copy where the shell has English's, and its
+  // own chunk right after it: both arrive with the entry, and hydration waits for neither.
+  if (content) {
+    html = html.replace(
+      /(<link rel="modulepreload" crossorigin href=")\/assets\/content\.en-[\w-]+\.js(">)/,
+      (_, open, close) =>
+        `${open}${escapeAttribute(content.shell)}${close}` +
+        (content.page ? `\n${open}${escapeAttribute(content.page)}${close}` : ''),
+    )
   }
   const style = Object.entries(theme)
     .map(([name, value]) => `${name}:${value}`)
@@ -318,17 +326,32 @@ export function chunkStylesheets(dist, chunk) {
 const OG_LOCALES = { en: 'en_US', ru: 'ru_RU' }
 
 /**
- * What a page in a language other than English preloads instead of English's: its
- * snapshot chunk (src/content/baked.ts) and the code's strings in it (src/i18n/russian.ts).
- * Vite names each chunk after its module. Undefined when the build has no such chunks.
+ * What a Russian page preloads beside its copy: the code's strings in Russian
+ * (src/i18n/russian.ts). Vite names the chunk after its module. Undefined when the
+ * build has no such chunk.
  */
-export function languageAssets(dist, locale) {
+export function languageAssets(dist) {
   const assets = join(dist, 'assets')
   if (!existsSync(assets)) return undefined
-  const files = readdirSync(assets)
-  const snapshot = files.find((file) => new RegExp(`^snapshot\\.${locale}-[\\w-]+\\.js$`).test(file))
-  const strings = files.find((file) => /^russian-[\w-]+\.js$/.test(file))
-  return snapshot && strings ? { snapshot: `/assets/${snapshot}`, strings: `/assets/${strings}` } : undefined
+  const strings = readdirSync(assets).find((file) => /^russian-[\w-]+\.js$/.test(file))
+  return strings ? { strings: `/assets/${strings}` } : undefined
+}
+
+/** The content chunks of the last browser build, by language: its shell, and each page's by slug. Empty without a build. */
+export function readContentChunks(root) {
+  const file = join(root, CONTENT_CHUNKS)
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+}
+
+/**
+ * The copy a route preloads: its language's shell, and its page's own chunk when it is a
+ * page (a post's copy is in the shell). Undefined when the build has no shell for the
+ * language, and the page keeps the shell's preload.
+ */
+export function contentAssets(chunks, { locale = 'en', page }) {
+  const own = chunks[locale]
+  if (!own?.shell) return undefined
+  return { shell: own.shell, ...(page && own.pages[page] ? { page: own.pages[page] } : {}) }
 }
 
 export function fileFor(dist, path) {
@@ -349,7 +372,8 @@ async function main() {
     /* @vite-ignore */ pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')).href
   )
   const theme = themeTokens()
-  const russian = languageAssets(dist, 'ru')
+  const russian = languageAssets(dist)
+  const chunks = readContentChunks(root)
   writeCovers(dist, routes())
   const pages = await drawCrops(dist, await drawCards(dist, routes(), { name: profileName(), tokens: theme }))
 
@@ -360,7 +384,9 @@ async function main() {
       const file = fileFor(dist, route.path)
       mkdirSync(dirname(file), { recursive: true })
       const language = route.locale === 'ru' ? russian : undefined
-      writeFileSync(file, fillShell(shell, { ...route, body, theme, language }))
+      const content = contentAssets(chunks, route)
+      if (route.page && !content?.page) console.error(`[prerender] ${route.path} preloads no chunk of its own: hydration fetches it`)
+      writeFileSync(file, fillShell(shell, { ...route, body, theme, language, content }))
     } catch (error) {
       failed.push(route.path)
       console.error(`[prerender] ${route.path} keeps the empty shell: ${error.message}`)

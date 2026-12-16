@@ -7,7 +7,7 @@ import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
 import { LAB_DEPLOYMENT, LAB_SERVED } from '../../../vite-preview-plugin'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
-import { chunkStylesheets, fileFor, fillShell, languageAssets, redirectStub, writeRedirects } from '../../../scripts/prerender.mjs'
+import { chunkStylesheets, contentAssets, fileFor, fillShell, languageAssets, redirectStub, writeRedirects } from '../../../scripts/prerender.mjs'
 
 const SHELL = `<!doctype html>
 <html lang="en" class="dark">
@@ -176,7 +176,7 @@ describe('a page with a lazy chunk\'s stylesheet', () => {
 })
 
 describe('a page in Russian', () => {
-  const shell = SHELL.replace('<head>', '<head>\n    <meta property="og:locale" content="en_US" />\n    <link rel="modulepreload" crossorigin href="/assets/snapshot.en-a1.js">')
+  const shell = SHELL.replace('<head>', '<head>\n    <meta property="og:locale" content="en_US" />\n    <link rel="modulepreload" crossorigin href="/assets/content.en-a1.js">')
   const html = fillShell(shell, {
     ...route,
     path: '/ru/about',
@@ -186,7 +186,8 @@ describe('a page in Russian', () => {
       { hreflang: 'ru', href: 'https://norav.dev/ru/about' },
       { hreflang: 'x-default', href: 'https://norav.dev/about' },
     ],
-    language: { snapshot: '/assets/snapshot.ru-b2.js', strings: '/assets/russian-c3.js' },
+    language: { strings: '/assets/russian-c3.js' },
+    content: { shell: '/assets/content.ru-b2.js', page: '/assets/content.ru.about-e5.js' },
   })
 
   it('says it is Russian, to readers and to unfurlers', () => {
@@ -200,29 +201,55 @@ describe('a page in Russian', () => {
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://norav.dev/about" />')
   })
 
-  it('preloads the Russian snapshot and strings, not the English snapshot', () => {
-    expect(html).toContain('href="/assets/snapshot.ru-b2.js"')
-    expect(html).not.toContain('snapshot.en-a1.js')
+  it("preloads the Russian shell, its own page right after it, and the strings, and not English's shell", () => {
+    expect(html).toContain(
+      '<link rel="modulepreload" crossorigin href="/assets/content.ru-b2.js">\n<link rel="modulepreload" crossorigin href="/assets/content.ru.about-e5.js">',
+    )
+    expect(html).not.toContain('content.en-a1.js')
     expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/russian-c3.js">')
   })
 
   it('leaves an English page as the shell has it', () => {
     const english = fillShell(shell, route)
     expect(english).toContain('<html lang="en"')
-    expect(english).toContain('snapshot.en-a1.js')
+    expect(english).toContain('content.en-a1.js')
     expect(english).not.toContain('hreflang')
   })
 
-  it('finds the chunks Vite named after the Russian snapshot and strings', () => {
+  it('finds the chunk Vite named after the Russian strings', () => {
     const dist = mkdtempSync(join(tmpdir(), 'prerender-'))
     try {
       mkdirSync(join(dist, 'assets'))
-      for (const file of ['snapshot.en-a1.js', 'snapshot.ru-b2.js', 'russian-c3.js', 'index-d4.js']) writeFileSync(join(dist, 'assets', file), '')
-      expect(languageAssets(dist, 'ru')).toEqual({ snapshot: '/assets/snapshot.ru-b2.js', strings: '/assets/russian-c3.js' })
-      expect(languageAssets(join(dist, 'missing'), 'ru')).toBeUndefined()
+      for (const file of ['content.ru-b2.js', 'russian-c3.js', 'index-d4.js']) writeFileSync(join(dist, 'assets', file), '')
+      expect(languageAssets(dist)).toEqual({ strings: '/assets/russian-c3.js' })
+      expect(languageAssets(join(dist, 'missing'))).toBeUndefined()
     } finally {
       rmSync(dist, { recursive: true, force: true })
     }
+  })
+})
+
+describe('contentAssets', () => {
+  const chunks = {
+    en: { shell: '/assets/content.en-a1.js', pages: { home: '/assets/content.en.home-b2.js' } },
+    ru: { shell: '/assets/content.ru-c3.js', pages: { 'work/proof': '/assets/content.ru.work.proof-d4.js' } },
+  }
+
+  it("is a page's shell and its own chunk, in its language", () => {
+    expect(contentAssets(chunks, { locale: 'ru', page: 'work/proof' })).toEqual({
+      shell: '/assets/content.ru-c3.js',
+      page: '/assets/content.ru.work.proof-d4.js',
+    })
+    expect(contentAssets(chunks, { page: 'home' })).toEqual({ shell: '/assets/content.en-a1.js', page: '/assets/content.en.home-b2.js' })
+  })
+
+  it('is the shell alone for a post, whose copy is in it, and for a page the build has no chunk of', () => {
+    expect(contentAssets(chunks, { locale: 'en' })).toEqual({ shell: '/assets/content.en-a1.js' })
+    expect(contentAssets(chunks, { locale: 'en', page: 'gone' })).toEqual({ shell: '/assets/content.en-a1.js' })
+  })
+
+  it('is nothing without a build, and the page keeps the shell file as it is', () => {
+    expect(contentAssets({}, { locale: 'ru', page: 'home' })).toBeUndefined()
   })
 })
 

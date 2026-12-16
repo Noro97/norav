@@ -8,8 +8,8 @@ import { pagePath, SITE_SLUG } from './pages'
  * whose address in a translation is one of theirs is never drawn there: /ru/lab
  * and everything under it go to /lab/, because the Lab is English only. The
  * prerender, the sitemap and the not-found page's map skip those addresses
- * already. Leaving the pages out of that language's snapshot too keeps them out
- * of its preloaded chunk, which `CONTENT_BUDGET` limits.
+ * already. Leaving the pages out of that language's snapshot too keeps their
+ * summaries out of its shell, which every page loads and `CONTENT_BUDGET` limits.
  *
  * English, the source, carries every page all the same: a version's English
  * snapshot is its list of the site's pages, which copying a version back,

@@ -24,6 +24,7 @@ export interface MeasuredLazyChunk {
   limit: number
 }
 export const CHUNK_GRAPH: string
+export const CONTENT_CHUNKS: string
 export const LAZY_ONLY: LazyOnlyRule[]
 export const LAZY_BUDGETS: LazyBudget[]
 export function moduleName(id: string, root: string): string

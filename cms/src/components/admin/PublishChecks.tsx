@@ -1,15 +1,15 @@
 'use client'
 
 import type { CSSProperties } from 'react'
-import type { Locale } from '@norav/content-schema'
+import type { ContentLimit, Locale } from '@norav/content-schema'
 import type { WorkspaceView } from '@/lib/admin-route'
-import type { ContentBudget, LocaleSize } from '@/lib/content-budget'
+import type { ChunkSize, ContentBudget } from '@/lib/content-budget'
 import type { AltWarning } from '@/lib/media-alt'
 import type { TranslationWarning, WarningArea } from '@/lib/translation-warnings'
 
 /**
  * What the publish dialog checks besides the content itself: how close each
- * language's snapshot is to the site's size limit, where a translation is
+ * language's copy is to the site's size limits, where a translation is
  * behind English, and which pictures nobody has described.
  */
 
@@ -50,14 +50,35 @@ function Bar({ size, limit, label, warnAt }: { size: number; limit: number; labe
   )
 }
 
-/** Each language's next snapshot against the site's limit, raw and gzipped. */
+interface Part {
+  key: string
+  locale: Locale
+  /** The shell, or the page whose chunk this is. */
+  name: string
+  size: ChunkSize
+  limit: ContentLimit
+}
+
+/** What the meter draws for a language: its shell, and its page nearest the limit. */
+function partsOf(budget: ContentBudget): Part[] {
+  return budget.locales.flatMap((size) => {
+    const page = size.pages[0]
+    return [
+      { key: `${size.locale}:shell`, locale: size.locale, name: 'shell', size: size.shell, limit: budget.limit.shell },
+      ...(page
+        ? [{ key: `${size.locale}:${page.slug}`, locale: size.locale, name: page.slug, size: page, limit: budget.limit.page }]
+        : []),
+    ]
+  })
+}
+
+const shareOf = (part: Part) => Math.max(part.size.raw / part.limit.raw, part.size.gzip / part.limit.gzip)
+
+/** Each language's next shell and largest page against the site's limits, raw and gzipped. */
 export function BudgetMeter({ budget }: { budget: ContentBudget }) {
-  const share = (size: LocaleSize) => Math.max(size.raw / budget.limit.raw, size.gzip / budget.limit.gzip)
-  const nearest = budget.locales.reduce<LocaleSize | null>(
-    (worst, size) => (!worst || share(size) > share(worst) ? size : worst),
-    null,
-  )
-  const level = nearest ? levelOf(share(nearest), budget.warnAt) : 'ok'
+  const parts = partsOf(budget)
+  const nearest = parts.reduce<Part | null>((worst, part) => (!worst || shareOf(part) > shareOf(worst) ? part : worst), null)
+  const level = nearest ? levelOf(shareOf(nearest), budget.warnAt) : 'ok'
 
   return (
     <section className="grid gap-3" aria-label="Content budget">
@@ -65,17 +86,19 @@ export function BudgetMeter({ budget }: { budget: ContentBudget }) {
         <h3 className="label-mono m-0">Content budget</h3>
         {nearest && level === 'warn' && (
           <span className="badge badge-warn">
-            {LANGUAGE[nearest.locale]} at {percent(share(nearest))}
+            {LANGUAGE[nearest.locale]} {nearest.name} at {percent(shareOf(nearest))}
           </span>
         )}
         {level === 'over' && <span className="badge badge-danger">Over the limit</span>}
       </div>
       <div className="budget">
-        {budget.locales.map((size) => (
-          <div key={size.locale} className="budget-row">
-            <strong className="mono text-tertiary-fg">{size.locale.toUpperCase()}</strong>
-            <Bar size={size.raw} limit={budget.limit.raw} label="raw" warnAt={budget.warnAt} />
-            <Bar size={size.gzip} limit={budget.limit.gzip} label="gzip" warnAt={budget.warnAt} />
+        {parts.map((part, index) => (
+          <div key={part.key} className="budget-row">
+            <strong className="mono text-tertiary-fg">
+              {parts[index - 1]?.locale === part.locale ? '' : part.locale.toUpperCase()}
+            </strong>
+            <Bar size={part.size.raw} limit={part.limit.raw} label={`${part.name} · raw`} warnAt={budget.warnAt} />
+            <Bar size={part.size.gzip} limit={part.limit.gzip} label={`${part.name} · gzip`} warnAt={budget.warnAt} />
           </div>
         ))}
       </div>
@@ -84,7 +107,7 @@ export function BudgetMeter({ budget }: { budget: ContentBudget }) {
           ? 'Past the limit the site’s size check fails, so this publish is held back. Cut some copy, or raise the budget first.'
           : level === 'warn'
             ? `Past ${percent(budget.warnAt)} of the budget. The site’s size check fails over 100%.`
-            : 'What each page loads first, in its own language. The site’s size check fails over 100%.'}
+            : 'A page loads its language’s shell and its own copy: here the shell, and the largest page. The site’s size check fails over 100%.'}
       </p>
     </section>
   )

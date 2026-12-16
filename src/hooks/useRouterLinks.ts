@@ -1,7 +1,9 @@
 import { useEffect, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
 import type { Locale, Snapshot } from '@norav/content-schema'
+import { isSummary } from '@norav/content-schema/content-split'
 import { rendersHere } from '@/content/address'
+import { loadBakedPage } from '@/content/baked'
 import { preloadSections } from '@/content/blocks'
 import { useContent } from '@/content/ContentProvider'
 import { readPath } from '@/content/routing'
@@ -24,9 +26,10 @@ import { loadedPageTransition, loadPageTransition } from '@/lib/load-page-transi
  * /ru/… is the other language's prerendered page.
  *
  * Another page arrives in a view transition (`src/lib/page-transition.ts`). Its
- * sections and the transition's own code are fetched when the link is pointed
- * at, focused or touched, unless the reader's device asks to save data; a click
- * before the code arrives navigates as before. A fragment that names a section
+ * copy, its sections and the transition's own code are fetched when the link is
+ * pointed at, focused or touched, unless the reader's device asks to save data; a
+ * click before the code arrives navigates as before, and the page the reader is on
+ * stays until the next one's copy has come (ContentProvider). A fragment that names a section
  * of the page linked, this one or another, goes along, and the reader lands
  * there (`useScrollToTopOnNavigate`): a section has no id, so the browser has
  * nothing to jump to. Landing on another page's section waits for its sections
@@ -111,10 +114,16 @@ function pageAt(pathname: string, snapshot: Snapshot, locale: Locale) {
   return language === locale ? snapshot.pages.find((candidate) => candidate.slug === slug) : undefined
 }
 
-/** The sections of the page at an address, loaded. A post's page is already here. */
+/**
+ * The page at an address, loaded: its own chunk of the copy and its sections' code, side by
+ * side, since its summary names the sections. A post's page is already here.
+ */
 function preloadPage(pathname: string, snapshot: Snapshot, locale: Locale): Promise<unknown> {
   const page = pageAt(pathname, snapshot, locale)
-  return preloadSections(page ? page.blocks.map((block) => block.type) : [])
+  return Promise.all([
+    isSummary(page) && loadBakedPage(locale, page.slug),
+    preloadSections(page ? page.blocks.map((block) => block.type) : []),
+  ])
 }
 
 /** The section of the linked page that the link's fragment names, if the page has one by that name. */

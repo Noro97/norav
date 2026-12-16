@@ -1,24 +1,60 @@
-import type { Locale, Snapshot } from '@norav/content-schema'
+import type { Locale, Snapshot, SnapshotPage } from '@norav/content-schema'
+import { isSummary } from '@norav/content-schema/content-split'
 
 /**
- * The published copy, baked into the build by `scripts/fetch-content.mjs`, one file per
- * language.
+ * The published copy, baked into the build: per language a shell, and one chunk per page
+ * (vite-content-plugin.ts).
  *
- * It renders the first paint with no round trip to the CMS: the prerendered HTML
- * already holds it, and hydration needs the same copy. Each language is its own chunk,
- * not part of the entry, so that content can grow without eating the code's budget, and
- * a page downloads only its own language. The page preloads that chunk beside the entry
- * script (`vite.config.ts` for English, `scripts/prerender.mjs` for Russian), so the two
- * download together and hydration doesn't wait an extra round trip.
+ * It renders the first paint with no round trip to the CMS: the prerendered HTML already
+ * holds it, and hydration needs the same copy. The shell holds what every page reads (the
+ * settings, the collections, the chrome) and a summary of each page, which is all one page
+ * reads of another. A page's own sections are its own chunk. Neither is part of the entry,
+ * so content can grow without eating the code's budget, and a page downloads only its own
+ * language and its own sections. The prerendered page preloads both beside the entry script
+ * (scripts/prerender.mjs), so they download together and hydration doesn't wait an extra
+ * round trip.
  */
-const LOADERS: Record<Locale, () => Promise<{ default: unknown }>> = {
-  en: () => import('./snapshot.en.json'),
-  ru: () => import('./snapshot.ru.json'),
+const SHELLS = {
+  en: () => import('virtual:baked-content/en'),
+  ru: () => import('virtual:baked-content/ru'),
 }
 
-export async function loadBakedSnapshot(locale: Locale): Promise<Snapshot> {
-  const { default: snapshot } = await LOADERS[locale]()
-  return snapshot as Snapshot
+const loading = new Map<string, Promise<SnapshotPage>>()
+const loaded = new Map<string, SnapshotPage>()
+
+/**
+ * A page's own sections, from its chunk: fetched once, and asked again after a failure. Only
+ * for a page the shell summarises.
+ */
+export function loadBakedPage(locale: Locale, slug: string): Promise<SnapshotPage> {
+  const key = `${locale}:${slug}`
+  let page = loading.get(key)
+  if (!page) {
+    page = SHELLS[locale]().then(async (shell) => (await shell.pages[slug]!()).default)
+    page.then(
+      (value) => loaded.set(key, value),
+      () => loading.delete(key),
+    )
+    loading.set(key, page)
+  }
+  return page
+}
+
+/** A page's own sections once its chunk has come, so a page fetched ahead draws without waiting. */
+export function bakedPage(locale: Locale, slug: string): SnapshotPage | undefined {
+  return loaded.get(`${locale}:${slug}`)
+}
+
+/** The snapshot with one page's own copy in place of its summary. */
+export function withPage(snapshot: Snapshot, page: SnapshotPage): Snapshot {
+  return { ...snapshot, pages: snapshot.pages.map((each) => (each.slug === page.slug ? page : each)) }
+}
+
+/** A language's shell, with the page at `slug` whole when it has a chunk of its own. */
+export async function loadBakedSnapshot(locale: Locale, slug: string): Promise<Snapshot> {
+  const { default: shell } = await SHELLS[locale]()
+  const summary = shell.pages.find((page) => page.slug === slug)
+  return isSummary(summary) ? withPage(shell, await loadBakedPage(locale, slug)) : shell
 }
 
 /**

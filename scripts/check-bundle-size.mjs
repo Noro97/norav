@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 // =============================================================================
-// Fails when the code, the stylesheets or the baked content every page loads
-// first grows past its limit.
+// Fails when the code, the stylesheets or the baked content a page loads first
+// grows past its limit.
 //
 // Reads dist/index.html, so it counts what the browser is told to fetch before
 // anything else: the entry script, the chunks preloaded with it, and the
 // stylesheets, linked or carried in the head (scripts/inline-stylesheet.mjs).
-// Lazy chunks don't count. The baked snapshot is preloaded too, and
-// counts against a budget of its own, so that content and code can't eat into
-// each other's.
+// Lazy chunks don't count. The baked copy is preloaded too, a language's shell
+// and the page's own chunk (vite-content-plugin.ts), and each content chunk of
+// the build counts against a budget of its own, so that content and code can't
+// eat into each other's.
 //
 // Runs in CI, not in `npm run build`. The Vercel build bakes whatever is published,
 // and publishing content must never be able to fail a deploy. CI builds the
 // committed snapshot, so a rebake that adds content can need a higher content
 // limit: raise it in that PR, and say why.
 // =============================================================================
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -43,10 +44,16 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * left behind the projects and terminal strings (src/i18n/lazy-namespaces.ts): 317.8 KB
  * raw and 103.0 KB gzip.
  *
- * `content` is one locale's snapshot, which is all a page loads, checked for English on
- * `/` and for Russian on `/ru`. Its limit lives in packages/content-schema/src/content-budget.ts,
- * with its history, because the CMS's publish dialog measures the next publication against
- * the same numbers. Raise it there.
+ * `shell` is a language's shell of the copy, which every page loads, and `page` is each
+ * page's own chunk, which only that page loads; every one in dist/assets is checked. Their
+ * limits live in packages/content-schema/src/content-budget.ts, with their history, because
+ * the CMS's publish dialog measures the next publication against the same numbers. Raise
+ * them there.
+ *
+ * On 2026-12-16 loading each page's copy on its own added 0.7 KB raw to the entry, and
+ * leaving out the modulepreload polyfill (vite.config.ts) and the share crop, which only
+ * the build reads (src/entry-server.tsx), took 1.0 KB off: the loader paid for itself,
+ * and left about 100 bytes of gzip more than before.
  *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
@@ -59,14 +66,21 @@ import { isDisabled } from './inline-stylesheet.mjs'
 export const LIMITS = {
   js: { raw: 322_500, gzip: 104_600 },
   css: { raw: 127_000, gzip: 17_500 },
-  content: CONTENT_BUDGET,
+  shell: CONTENT_BUDGET.shell,
+  page: CONTENT_BUDGET.page,
 }
 
-const KINDS = ['js', 'css', 'content']
+/** What index.html loads up front, added up and held to one limit each. */
+const KINDS = ['js', 'css']
 
 const ASSET = /^\/assets\//
-/** The chunk Vite makes of src/content/snapshot.<locale>.json. */
-const SNAPSHOT = /^\/assets\/snapshot\.[a-z]{2}-[\w-]+\.js$/
+/**
+ * A chunk of the baked copy, as vite-content-plugin.ts names it: `content.ru-<hash>.js` is
+ * the Russian shell, `content.ru.work.yerkir-<hash>.js` the page /ru/work/yerkir. Rollup's
+ * hashes are eight characters.
+ */
+const CONTENT = /^content\.([a-z]{2})(?:\.([a-z0-9.-]+))?-[\w-]{8}\.js$/
+const isContent = (path) => path.startsWith('/assets/') && CONTENT.test(path.slice('/assets/'.length))
 
 /** The same-origin files index.html loads up front. External URLs aren't ours to budget. */
 export function entryAssets(html) {
@@ -84,7 +98,7 @@ export function entryAssets(html) {
       tag.startsWith('<script') && attribute(tag, 'type') === 'module' && src && ASSET.test(src) ? src : undefined
     const preload = rel === 'modulepreload' && href && ASSET.test(href) ? href : undefined
     for (const path of [script, preload]) {
-      if (path) (SNAPSHOT.test(path) ? content : js).push(path)
+      if (path) (isContent(path) ? content : js).push(path)
     }
     if (rel === 'stylesheet' && href && ASSET.test(href) && !isDisabled(tag)) css.push(href)
   }
@@ -115,9 +129,20 @@ function total(files) {
 }
 
 /**
+ * What a content chunk is: a language's shell, or the page it holds, named by its slug.
+ * Undefined for any other file.
+ */
+export function contentChunk(path) {
+  const match = CONTENT.exec(path.replace(/^\/assets\//, ''))
+  if (!match) return undefined
+  const [, locale, page] = match
+  return page ? { kind: 'page', locale, page: page.replaceAll('.', '/') } : { kind: 'shell', locale }
+}
+
+/**
  * Throws when index.html lists no script or stylesheet, so a broken build can't pass
- * as a small one, and when it preloads no snapshot, because hydration would then
- * wait a round trip for it.
+ * as a small one, and when it doesn't preload the home page's copy, its language's
+ * shell and its own page, because hydration would then wait a round trip for them.
  */
 export function measure(dist) {
   const html = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -126,12 +151,32 @@ export function measure(dist) {
   if (assets.js.length === 0 || assets.css.length + inline.length === 0) {
     throw new Error(`${join(dist, 'index.html')} lists no entry script or stylesheet. Run the build first.`)
   }
-  if (assets.content.length === 0) {
-    throw new Error(`${join(dist, 'index.html')} preloads no baked snapshot. See preloadSnapshotPlugin in vite.config.ts.`)
+  for (const kind of ['shell', 'page']) {
+    if (!assets.content.some((path) => contentChunk(path).kind === kind)) {
+      throw new Error(`${join(dist, 'index.html')} preloads no ${kind} of the baked copy. See vite-content-plugin.ts and scripts/prerender.mjs.`)
+    }
   }
-  const linked = Object.fromEntries(KINDS.map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
+  const linked = Object.fromEntries(['js', 'css', 'content'].map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
   const files = { ...linked, css: [...linked.css, ...inline] }
-  return { files, totals: Object.fromEntries(KINDS.map((kind) => [kind, total(files[kind])])) }
+  return { files, totals: Object.fromEntries(['js', 'css', 'content'].map((kind) => [kind, total(files[kind])])) }
+}
+
+/** Every chunk of the baked copy in dist/assets, measured, with what it is. */
+export function measureContent(dist) {
+  const assets = join(dist, 'assets')
+  return readdirSync(assets)
+    .map((file) => `/assets/${file}`)
+    .filter(isContent)
+    .map((path) => ({ ...contentChunk(path), ...measureFile(dist, path) }))
+}
+
+/** Every content chunk past its limit, as `{ kind, measure, size, limit, path }`. */
+export function contentOverBudget(chunks, limits = LIMITS) {
+  return chunks.flatMap((chunk) =>
+    ['raw', 'gzip']
+      .filter((measure) => chunk[measure] > limits[chunk.kind][measure])
+      .map((measure) => ({ kind: chunk.kind, measure, size: chunk[measure], limit: limits[chunk.kind][measure], path: chunk.path })),
+  )
 }
 
 /** The code files that carry the snapshot's checksum: the copy is back inside the code. */
@@ -148,7 +193,7 @@ export function refreshesFromCms(dist, files) {
   return files.some((file) => readFileSync(join(dist, file.path), 'utf8').includes('/api/public/manifest'))
 }
 
-/** Every limit the totals are past, as `{ kind, measure, size, limit }`. */
+/** Every limit the code and styles are past, as `{ kind, measure, size, limit }`. */
 export function overBudget(totals, limits = LIMITS) {
   return KINDS.flatMap((kind) =>
     ['raw', 'gzip']
@@ -193,23 +238,42 @@ function main() {
     )
   }
 
-  // A page in another language loads that language's snapshot instead, under the same budget.
-  const over = overBudget(sizes.totals)
-  for (const locale of ['ru']) {
+  // What the first page loads of the copy, and every chunk of it against its limit.
+  for (const locale of ['', 'ru']) {
     const page = join(dist, locale, 'index.html')
     if (!existsSync(page)) continue
-    const files = entryAssets(readFileSync(page, 'utf8')).content.map((path) => measureFile(dist, path))
-    const content = total(files)
-    for (const file of files) console.log(`[size]   ${file.path}  ${kb(file.raw)}, ${kb(file.gzip)} gzip`)
-    console.log(`[size] content (${locale}): ${kb(content.raw)} of ${kb(LIMITS.content.raw)}, ${kb(content.gzip)} of ${kb(LIMITS.content.gzip)} gzip`)
-    if (files.length === 0) {
-      console.error(`[size] ${page} preloads no snapshot.`)
-      process.exit(1)
-    }
-    over.push(
-      ...overBudget({ js: { raw: 0, gzip: 0 }, css: { raw: 0, gzip: 0 }, content }).map((item) => ({ ...item, kind: `content (${locale})` })),
-    )
+    const preloaded = total(entryAssets(readFileSync(page, 'utf8')).content.map((path) => measureFile(dist, path)))
+    console.log(`[size] /${locale} preloads ${kb(preloaded.raw)} of copy, ${kb(preloaded.gzip)} gzip: its shell and its own page`)
   }
+  const chunks = measureContent(dist)
+  for (const locale of [...new Set(chunks.map((chunk) => chunk.locale))]) {
+    const own = chunks.filter((chunk) => chunk.locale === locale)
+    const shell = own.find((chunk) => chunk.kind === 'shell')
+    const largest = own.filter((chunk) => chunk.kind === 'page').sort((a, b) => b.gzip - a.gzip)[0]
+    for (const [label, chunk, limit] of [
+      ['shell', shell, LIMITS.shell],
+      [`largest page, ${largest?.page}`, largest, LIMITS.page],
+    ]) {
+      if (!chunk) continue
+      console.log(
+        `[size] content (${locale}) ${label}: ${kb(chunk.raw)} of ${kb(limit.raw)}, ${kb(chunk.gzip)} of ${kb(limit.gzip)} gzip, ${limit.gzip - chunk.gzip} bytes of gzip left`,
+      )
+    }
+  }
+  if (!chunks.some((chunk) => chunk.kind === 'shell')) {
+    console.error('[size] dist/assets has no shell of the baked copy. See vite-content-plugin.ts.')
+    process.exit(1)
+  }
+  // A chunk of the copy named some other way would go unmeasured.
+  const unread = readdirSync(join(dist, 'assets')).filter((file) => file.startsWith('content.') && !isContent(`/assets/${file}`))
+  if (unread.length > 0) {
+    console.error(`[size] ${unread.join(', ')} look like the baked copy, but the size check can't read their names. See CONTENT here.`)
+    process.exit(1)
+  }
+  const over = [
+    ...overBudget(sizes.totals),
+    ...contentOverBudget(chunks).map((item) => ({ ...item, kind: `content ${item.kind} ${item.path}` })),
+  ]
   if (over.length > 0) {
     for (const { kind, measure, size, limit } of over) {
       console.error(`[size] ${kind} ${measure} is ${size} bytes, past its limit of ${limit}.`)

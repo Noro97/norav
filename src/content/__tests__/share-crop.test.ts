@@ -46,29 +46,35 @@ describe('which pages get a share crop', () => {
   })
 })
 
-describe('resolveSeo, with a focal point on the share image', () => {
+describe('the share crop the build works out for a page with a focal point on its image', () => {
   const page = (seo: unknown) => ({ slug: 'work/merch', seo, blocks: [] }) as unknown as SnapshotPage
+  const cropFor = async (seo: unknown, locale: 'en' | 'ru') => {
+    const { cropOf } = await import('@/entry-server')
+    return cropOf(page(seo), locale, resolveSeo(page(seo), locale))
+  }
 
-  it('asks for a crop of the page’s own image, and leaves og:image as the CMS published it', () => {
-    const resolved = resolveSeo(page({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '30% 20%' } }), 'en')
-    expect(resolved.image).toBe('https://store.test/a.png')
-    expect(resolved.crop).toMatchObject({ image: 'https://store.test/a.png', focus: '30% 20%' })
+  it('asks for a crop of the page’s own image, and leaves og:image as the CMS published it', async () => {
+    const seo = { en: { ogImage: 'https://store.test/a.png', ogImageFocus: '30% 20%' } }
+    expect(resolveSeo(page(seo), 'en').image).toBe('https://store.test/a.png')
+    expect((await cropFor(seo, 'en')).crop).toMatchObject({ image: 'https://store.test/a.png', focus: '30% 20%' })
   })
 
-  it('crops a path in the site’s own folder at its absolute address', () => {
-    const resolved = resolveSeo(page({ en: { ogImage: '/media/a.png', ogImageFocus: '0% 100%' } }), 'en')
-    expect(resolved.crop?.image).toBe(`${SITE}/media/a.png`)
+  it('crops a path in the site’s own folder at its absolute address', async () => {
+    expect((await cropFor({ en: { ogImage: '/media/a.png', ogImageFocus: '0% 100%' } }, 'en')).crop?.image).toBe(`${SITE}/media/a.png`)
   })
 
-  it('reads the focal point beside the image it falls back to, in English', () => {
-    const resolved = resolveSeo(page({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '30% 20%' } }), 'ru')
-    expect(resolved.crop?.path).toMatch(/^\/og\/ru\//)
+  it('reads the focal point beside the image it falls back to, in English', async () => {
+    expect((await cropFor({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '30% 20%' } }, 'ru')).crop?.path).toMatch(/^\/og\/ru\//)
   })
 
-  it('asks for nothing without a focal point, with the middle, or with a card the build draws', () => {
-    expect(resolveSeo(page({ en: { ogImage: 'https://store.test/a.png' } }), 'en')).not.toHaveProperty('crop')
-    expect(resolveSeo(page({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '50% 50%' } }), 'en')).not.toHaveProperty('crop')
-    expect(resolveSeo(page({ en: { ogImageFocus: '30% 20%' } }), 'en')).not.toHaveProperty('crop')
+  it('asks for nothing without a focal point, with the middle, or with a card the build draws', async () => {
+    expect(await cropFor({ en: { ogImage: 'https://store.test/a.png' } }, 'en')).toEqual({})
+    expect(await cropFor({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '50% 50%' } }, 'en')).toEqual({})
+    expect(await cropFor({ en: { ogImageFocus: '30% 20%' } }, 'en')).toEqual({})
+  })
+
+  it('leaves the browser’s reading of the head without one', () => {
+    expect(resolveSeo(page({ en: { ogImage: 'https://store.test/a.png', ogImageFocus: '30% 20%' } }), 'en')).not.toHaveProperty('crop')
   })
 })
 

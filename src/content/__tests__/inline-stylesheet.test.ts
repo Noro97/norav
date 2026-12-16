@@ -7,7 +7,7 @@ import {
   suitsFirstPaint,
 } from '../../../scripts/inline-stylesheet.mjs'
 
-/** The head as Vite writes it: its own script and stylesheet last, the snapshot's preload after them. */
+/** The head as Vite writes it: its own script and stylesheet last, the copy's preload after them. */
 const BUILT = `<!doctype html>
 <html lang="en" class="dark">
   <head>
@@ -16,7 +16,7 @@ const BUILT = `<!doctype html>
     <script type="application/ld+json">{"@type":"Person"}</script>
     <script type="module" crossorigin src="/assets/index-a1.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-b2.css">
-    <link rel="modulepreload" crossorigin href="/assets/snapshot.en-c3.js">
+    <link rel="modulepreload" crossorigin href="/assets/content.en-c3c3c3c3.js">
   </head>
   <body><div id="root"></div></body>
 </html>`

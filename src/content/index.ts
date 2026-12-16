@@ -1,8 +1,10 @@
 import type { Snapshot, SnapshotBlock } from '@norav/content-schema'
+import { isSummary } from '@norav/content-schema/content-split'
 
 /*
- * Only *types* are imported from @norav/content-schema here: pulling a value would
- * drag zod into the entry chunk. The baked copy itself is loaded from `./baked`.
+ * Only *types* are imported from @norav/content-schema's index here: pulling a value would
+ * drag zod into the entry chunk. Its `content-split` has no zod. The baked copy itself is
+ * loaded from `./baked`.
  */
 export { bakedSnapshots, loadBakedSnapshot } from './baked'
 export { HOME_SLUG } from './routing'
@@ -14,10 +16,14 @@ export { HOME_SLUG } from './routing'
  * moved to another page in the CMS without the component that renders it
  * knowing anything about pages. It is only an answer for the types that appear
  * once — a repeatable block has to ask for itself by id, below.
+ *
+ * Only pages whose sections are here: the one drawn, the chrome, or every page of a
+ * preview or of a newer version. Another page of the baked copy is a summary until its
+ * chunk loads (src/content/baked.ts), and a summary has no section to draw.
  */
 export function findBlock(snapshot: Snapshot, type: string): SnapshotBlock | undefined {
   for (const page of snapshot.pages) {
-    const block = page.blocks.find((candidate) => candidate.type === type)
+    const block = isSummary(page) ? undefined : page.blocks.find((candidate) => candidate.type === type)
     if (block) return block
   }
   return undefined
@@ -34,6 +40,7 @@ export function findBlock(snapshot: Snapshot, type: string): SnapshotBlock | und
  */
 export function findBlockById(snapshot: Snapshot, id: string): SnapshotBlock | undefined {
   for (const page of snapshot.pages) {
+    // A summary's sections have no id (src/content/baked.ts), so only a loaded page answers.
     const block = page.blocks.find((candidate) => candidate.id === id)
     if (block) return block
   }

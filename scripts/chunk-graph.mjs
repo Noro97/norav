@@ -12,6 +12,12 @@ import { isAbsolute, relative, sep } from 'node:path'
 /** Where the build leaves the graph, from the repo root. */
 export const CHUNK_GRAPH = 'node_modules/.cache/chunks.json'
 
+/**
+ * Where the build lists the baked copy's chunks (vite-content-plugin.ts): per language its
+ * shell, and each page's chunk by slug, for scripts/prerender.mjs to preload.
+ */
+export const CONTENT_CHUNKS = 'node_modules/.cache/content-chunks.json'
+
 /** A module id as a path from the repo root, without the `\0` and `?query` plugins add. */
 export function moduleName(id, root) {
   const path = id.replace(/^\0/, '').replace(/\?.*$/, '')
@@ -127,14 +133,14 @@ export function budgetFor(chunk, budgets = LAZY_BUDGETS) {
   )
 }
 
-/** The baked copy, which scripts/check-bundle-size.mjs measures as content. */
-const SNAPSHOT = /^src\/content\/snapshot\.[a-z]{2}\.json$/
+/** The baked copy's chunks (vite-content-plugin.ts), which scripts/check-bundle-size.mjs measures as content. */
+const CONTENT = /^virtual:baked-content\//
 
 /** Every chunk fetched after the first page, measured by `gzipOf(file)`, with its limit. */
 export function checkLazyChunks(chunks, script, gzipOf, budgets = LAZY_BUDGETS) {
   const first = new Set(firstChunks(chunks, script).map((chunk) => chunk.file))
   return chunks
-    .filter((chunk) => !first.has(chunk.file) && !SNAPSHOT.test(chunk.facade ?? ''))
+    .filter((chunk) => !first.has(chunk.file) && !CONTENT.test(chunk.facade ?? ''))
     .map((chunk) => {
       const budget = budgetFor(chunk, budgets)
       return { file: chunk.file, budget: budget.name, gzip: gzipOf(chunk.file), limit: budget.gzip }

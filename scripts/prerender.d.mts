@@ -17,8 +17,10 @@ export interface FilledRoute {
   styles?: string[]
   locale?: string
   alternates?: { hreflang: string; href: string }[]
-  /** What a page in another language preloads instead of English's snapshot. */
-  language?: { snapshot: string; strings: string }
+  /** What a Russian page preloads beside its copy: the code's strings in Russian. */
+  language?: { strings: string }
+  /** The copy a page preloads instead of English's shell: its language's shell, and its own chunk. */
+  content?: ContentAssets
   /** A post's drawn cover: written at `src`, and shown on its share card. */
   cover?: { src: string; svg: string }
   /** A page's own share image, to be cut round its focal point and written at `path`. */
@@ -39,7 +41,14 @@ export declare function redirectStub(redirect: RedirectStub): string
 export declare function writeRedirects(dist: string, redirects: (RedirectStub & { from: string })[]): number
 export declare function fileFor(dist: string, path: string): string
 export declare function chunkStylesheets(dist: string, chunk: string): string[]
-export declare function languageAssets(dist: string, locale: string): { snapshot: string; strings: string } | undefined
+export declare function languageAssets(dist: string): { strings: string } | undefined
+export interface ContentAssets {
+  shell: string
+  page?: string
+}
+export type ContentChunks = Record<string, { shell: string; pages: Record<string, string> }>
+export declare function readContentChunks(root: string): ContentChunks
+export declare function contentAssets(chunks: ContentChunks, route: { locale?: string; page?: string }): ContentAssets | undefined
 export declare function writeCovers(dist: string, routes: { path: string; cover?: { src: string; svg: string } }[]): void
 export declare function drawCrops<R extends CardRoute>(
   dist: string,

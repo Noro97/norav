@@ -1,10 +1,11 @@
 /**
- * How large one locale's baked snapshot may grow, in bytes, raw and gzipped.
+ * How large one locale's baked copy may grow, in bytes, raw and gzipped: its shell, which
+ * every page loads, and each page's own chunk (content-split.ts).
  *
- * Two readers, so the number lives here once. The site's CI fails past it
- * (scripts/check-bundle-size.mjs, which measures the snapshot chunk a page
- * preloads), and the CMS's publish dialog measures the next publication against
- * it and refuses to publish past it (cms/src/lib/content-budget.ts).
+ * Two readers, so the numbers live here once. The site's CI fails past them
+ * (scripts/check-bundle-size.mjs, which measures every content chunk of the build), and
+ * the CMS's publish dialog measures the next publication against them and refuses to
+ * publish past them (cms/src/lib/content-budget.ts).
  *
  * This file is plain enough for Node to load as it is: the bundle check runs as
  * `node scripts/check-bundle-size.mjs` and imports it directly.
@@ -27,8 +28,25 @@
  * Russian is 105.2 KB raw and 30.3 KB gzip. The extra room is for the CRM shots
  * and the Proof App footage still to come; past this, the pages' copy should
  * load per page rather than all in one snapshot.
+ *
+ * Split on 2026-12-16: a page loads its language's shell and its own page, not one
+ * snapshot of every page, which the fifth case study would have taken past 116 KB in
+ * Russian. Version 57 in Russian is a 40.8 KB shell (14.5 KB gzip), with a summary of
+ * each page, and its largest page is /ru/work/yerkir, 12.3 KB (4.1 KB gzip); `/ru` loads
+ * 47.6 KB where it loaded 107.0. The shell keeps about the old headroom and room for a
+ * page's summary or two; past it, a post's body should load with its post rather than
+ * in the shell. A page has room for a case study half as long again as Yerkir's.
  */
-export const CONTENT_BUDGET = { raw: 116_000, gzip: 34_000 }
+export const CONTENT_BUDGET = {
+  shell: { raw: 48_000, gzip: 17_000 },
+  page: { raw: 20_000, gzip: 7_000 },
+}
+
+/** A budget's two measures, in bytes. */
+export interface ContentLimit {
+  raw: number
+  gzip: number
+}
 
 /** The share of the budget past which the publish dialog warns. */
 export const CONTENT_BUDGET_WARNING = 0.9
