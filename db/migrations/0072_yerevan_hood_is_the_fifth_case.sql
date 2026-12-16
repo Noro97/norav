@@ -110,10 +110,10 @@ declare
           }
         ],
         "metrics": [
-          { "label": "waves in three chapters, each ending with a boss", "value": "9" },
+          { "label": "waves in three chapters, three bosses", "value": "9" },
           { "label": "modes, from story to Boss Rush", "value": "6" },
           { "label": "audio files: every sound is synthesized", "value": "0" },
-          { "label": "seeded playthroughs checked against recorded runs", "value": "3" }
+          { "label": "seeded runs checked against recordings", "value": "3" }
         ],
         "outcome": "It's live at yerevan-hood.vercel.app, and the code is on GitHub. On 14 December 2026 it had 24 unit-test files and three recorded playthroughs, run by npm run check with the linter.",
         "retro": "",
@@ -166,10 +166,10 @@ declare
           }
         ],
         "metrics": [
-          { "label": "волн в трёх главах, каждая кончается боссом" },
+          { "label": "волн в трёх главах, три босса" },
           { "label": "режимов, от сюжета до Boss Rush" },
           { "label": "аудиофайлов: каждый звук синтезирован" },
-          { "label": "забега с seed, сверяемых с записанными" }
+          { "label": "забега с seed сверяются с записью" }
         ],
         "outcome": "Игра работает на yerevan-hood.vercel.app, код — на GitHub. На 14 декабря 2026 года в ней 24 файла юнит-тестов и три записанных забега; их вместе с линтером запускает npm run check.",
         "retro": "",
