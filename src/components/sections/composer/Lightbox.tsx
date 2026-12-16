@@ -3,15 +3,13 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Locale } from '@norav/content-schema/locales'
 import { useContent } from '@/content/ContentProvider'
 import { useModalChrome } from '@/hooks/useModalChrome'
+import { ICON_BUTTON as CONTROL } from '@/components/ui/button'
 
 export interface LightboxPicture {
   image: string
   alt: string
   caption: string
 }
-
-const CONTROL =
-  'press inline-flex h-12 w-12 items-center justify-center rounded-md border border-tertiary-ink/40 text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06] disabled:opacity-40'
 
 // Kept in this chunk rather than the shared dictionary, which every page loads before anyone opens a picture.
 const WORDS: Record<

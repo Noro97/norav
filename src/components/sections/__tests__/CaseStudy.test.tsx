@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBlockDefinition } from '@norav/content-schema'
 import { CaseStudy } from '../CaseStudy'
@@ -190,7 +191,27 @@ describe('CaseStudy', () => {
     expect(screen.getByRole('img', { name: 'The ledger' })).toHaveAttribute('src', '/shot.png')
     expect(screen.getByText('The ledger view')).toBeInTheDocument()
     expect(container.querySelector('video')).toBeNull()
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByRole('button', { name: 'The ledger' })).toHaveAttribute('aria-haspopup', 'dialog')
+  })
+
+  it('opens a still full size and steps through the stills, not the clips (owner, 2026-12-16)', async () => {
+    const user = userEvent.setup()
+    withContent({
+      figures: [
+        { image: '/a.png', video: '', alt: 'First', caption: 'One', portrait: false, autoplay: false },
+        { image: '/b.png', video: '/b.mp4', alt: 'Clip', caption: '', portrait: false, autoplay: false },
+        { image: '/c.png', video: '', alt: 'Second', caption: 'Two', portrait: false, autoplay: false },
+      ],
+    })
+    render(<CaseStudy blockId="a" />)
+    const opener = screen.getByRole('button', { name: 'Second' })
+    await user.click(opener)
+    const dialog = await screen.findByRole('dialog', { name: 'Second' })
+    expect(within(dialog).getByText('2 of 2')).toBeInTheDocument()
+    await user.keyboard('{ArrowLeft}')
+    expect(within(screen.getByRole('dialog')).getByText('1 of 2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(opener).toHaveFocus()
   })
 
   it('keeps the still\'s own frame before it loads, so what follows stays where it will be', () => {
