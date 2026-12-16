@@ -4370,6 +4370,223 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0071: Arcade and Cyber City have pages, and 2048 and bomber leave
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0071_arcade_and_cyber_city_have_pages.sql'), 'utf8')
+  const NEW = ['arcade', 'cyber-city']
+  const OLD = ['2048', 'bomber']
+  const { rows: heroes } = await db.query(`select id from blocks where type = 'hero' and deleted_at is null`)
+  let hero = null
+  if (heroes.length === 0) {
+    const {
+      rows: [home],
+    } = await db.query(
+      `insert into pages (slug, status) values ('home', 'published')
+       on conflict (slug) do update set status = 'published' returning id`,
+    )
+    hero = (await db.query(`insert into blocks (page_id, type, position) values ($1, 'hero', 100) returning id`, [home.id])).rows[0].id
+  }
+  // The collection as version 56 has it around these rows, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const labPages = [...NEW, ...OLD, 'hands-free'].map((slug) => `lab/${slug}`)
+  const clearPages = () => db.query(`delete from pages where slug = any($1::text[])`, [labPages])
+  await clearPages()
+  const { rows: around } = await db.query(
+    `insert into entries (collection, slug, position, is_visible, data)
+     select 'lab', n.slug, n.position, true, jsonb_build_object('href', '/lab/' || n.slug, 'poster', '/assets/lab/' || n.slug || '-v2.webp', 'clip', '', 'group', n.grp)
+       from (values ('hands-free', 7800, 'projects'), ('2048', 8000, 'games'), ('bomber', 9000, 'games')) as n(slug, position, grp)
+     returning id`,
+  )
+  const exhibitLabels = { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' }
+  for (const slug of ['hands-free', ...OLD]) {
+    const {
+      rows: [made],
+    } = await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [`lab/${slug}`])
+    const {
+      rows: [section],
+    } = await db.query(`insert into blocks (page_id, type, position, settings) values ($1, 'lab_exhibit', 1000, $2::jsonb) returning id`, [
+      made.id,
+      JSON.stringify({ exhibit: slug }),
+    ])
+    await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      section.id,
+      JSON.stringify(exhibitLabels),
+    ])
+  }
+
+  const rows = async () => {
+    const { rows } = await db.query(
+      `select e.slug, e.position, e.is_visible, e.data, t.locale, t.data as copy, t.status
+         from entries e
+         left join entry_translations t on t.entry_id = e.id
+        where e.collection = 'lab' and e.deleted_at is null and e.slug = any($1::text[])
+        order by e.slug, t.locale`,
+      [NEW],
+    )
+    const by = {}
+    for (const row of rows) {
+      by[row.slug] ??= { ...row, locales: [] }
+      if (row.locale) by[row.slug].locales.push(row.locale)
+    }
+    return by
+  }
+  const pages = async () => {
+    const { rows } = await db.query(
+      `select p.slug, p.status, p.seo, b.type, b.settings, t.locale, t.content
+         from pages p
+         left join blocks b on b.page_id = p.id and b.deleted_at is null
+         left join block_translations t on t.block_id = b.id
+        where p.slug = any($1::text[]) and p.deleted_at is null
+        order by p.slug, t.locale`,
+      [NEW.map((slug) => `lab/${slug}`)],
+    )
+    const by = {}
+    for (const page of rows) {
+      by[page.slug] ??= { status: page.status, seo: page.seo, blocks: [], settings: page.settings, locales: [] }
+      if (page.type) by[page.slug].blocks.push(page.type)
+      if (page.locale) by[page.slug].locales.push(page.locale)
+      if (page.locale === 'en') by[page.slug].en = page.content
+    }
+    return by
+  }
+  const retired = async () => {
+    const { rows: entries } = await db.query(
+      `select slug, deleted_at is not null as trashed, version, data from entries
+        where collection = 'lab' and slug = any($1::text[]) order by slug`,
+      [[...OLD, 'hands-free']],
+    )
+    const { rows: pages } = await db.query(
+      `select p.slug, p.deleted_at is not null as trashed, b.deleted_at is not null as section_trashed
+         from pages p join blocks b on b.page_id = p.id
+        where p.slug = any($1::text[]) order by p.slug`,
+      [[...OLD, 'hands-free'].map((slug) => `lab/${slug}`)],
+    )
+    return {
+      entries: Object.fromEntries(entries.map((entry) => [entry.slug, entry])),
+      pages: Object.fromEntries(pages.map((page) => [page.slug, page])),
+    }
+  }
+
+  await db.exec(file)
+  const after = await rows()
+  check(
+    "Arcade and Cyber City join the collection with the Lab catalog's names and lines, in English only",
+    after.arcade?.copy.title === 'Arcade' &&
+      after['cyber-city']?.copy.title === 'Cyber City' &&
+      after.arcade.copy.line ===
+        "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours." &&
+      after['cyber-city'].copy.line ===
+        'In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute.' &&
+      NEW.every((slug) => after[slug].locales.join() === 'en' && after[slug].status === 'ready'),
+    JSON.stringify(after),
+  )
+  check(
+    'each leads to its page, under Games, with its -v1 poster and no clip: Arcade where 2048 and bomber were, Cyber City after it',
+    NEW.every((slug) => {
+      const row = after[slug]
+      return (
+        row.is_visible &&
+        row.data.href === `/lab/${slug}` &&
+        row.data.group === 'games' &&
+        row.data.poster === `/assets/lab/${slug}-v1.webp` &&
+        row.data.clip === ''
+      )
+    }) &&
+      Number(after.arcade.position) > 8000 &&
+      Number(after.arcade.position) < 9000 &&
+      Number(after['cyber-city'].position) > 9000,
+  )
+  const made = await pages()
+  check(
+    'each gets a published page with one lab_exhibit section naming it, and a listing of its name and line',
+    NEW.every((slug) => {
+      const page = made[`lab/${slug}`]
+      return (
+        page?.status === 'published' &&
+        page.blocks.join() === 'lab_exhibit' &&
+        page.settings.exhibit === slug &&
+        page.locales.join() === 'en' &&
+        page.en.exitLabel === 'Exit full screen' &&
+        page.seo.en.title === `${after[slug].copy.title} — Lab` &&
+        page.seo.en.description === after[slug].copy.line
+      )
+    }),
+    JSON.stringify(made),
+  )
+  const gone = await retired()
+  check(
+    "2048's and bomber's pages go to the Trash with their sections on them, and hands-free's stays",
+    OLD.every((slug) => gone.pages[`lab/${slug}`].trashed && !gone.pages[`lab/${slug}`].section_trashed) &&
+      !gone.pages['lab/hands-free'].trashed,
+    JSON.stringify(gone.pages),
+  )
+  check(
+    'the 2048 and bomber rows go to the Trash with their posters, one version on, and hands-free is left as it was',
+    OLD.every(
+      (slug) =>
+        gone.entries[slug].trashed && gone.entries[slug].version === 2 && gone.entries[slug].data.poster === `/assets/lab/${slug}-v2.webp`,
+    ) &&
+      !gone.entries['hands-free'].trashed &&
+      gone.entries['hands-free'].version === 1,
+    JSON.stringify(gone.entries),
+  )
+
+  await db.exec(file)
+  check(
+    'a second run changes nothing',
+    JSON.stringify(await rows()) === JSON.stringify(after) &&
+      JSON.stringify(await pages()) === JSON.stringify(made) &&
+      JSON.stringify(await retired()) === JSON.stringify(gone),
+  )
+
+  // A row someone made by hand, hidden.
+  await db.query(`delete from pages where slug = any($1::text[])`, [NEW.map((slug) => `lab/${slug}`)])
+  await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  await db.query(
+    `with row as (
+       insert into entries (collection, slug, position, is_visible, data)
+       values ('lab', 'arcade', 100, false, '{"href":"/lab/arcade","poster":"/assets/lab/arcade-chosen.webp","clip":""}'::jsonb)
+       returning id
+     )
+     insert into entry_translations (entry_id, locale, data, status)
+     select id, 'en', '{"title":"A name someone wrote","line":"A line someone wrote."}'::jsonb, 'ready' from row`,
+  )
+  await db.exec(file)
+  const byHand = await rows()
+  const pagesByHand = await pages()
+  check(
+    'a row made by hand keeps its copy and its place, and a hidden one gets no page',
+    byHand.arcade.copy.title === 'A name someone wrote' &&
+      Number(byHand.arcade.position) === 100 &&
+      !byHand.arcade.is_visible &&
+      !pagesByHand['lab/arcade'] &&
+      Boolean(pagesByHand['lab/cyber-city']),
+    JSON.stringify([byHand.arcade, Object.keys(pagesByHand)]),
+  )
+
+  const { rows: offHeroes } = await db.query(
+    `update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`,
+  )
+  await db.query(`delete from pages where slug = any($1::text[])`, [NEW.map((slug) => `lab/${slug}`)])
+  await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  await db.exec(file)
+  check(
+    'a database without the site gets no new rows and no new pages',
+    Object.keys(await rows()).length === 0 && Object.keys(await pages()).length === 0,
+  )
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
+
+  await clearPages()
+  await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  await db.query(`delete from entries where id = any($1::uuid[])`, [around.map((entry) => entry.id)])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+  if (hero) await db.query(`delete from blocks where id = $1`, [hero])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
