@@ -427,7 +427,7 @@ html { position: relative; }
 .hero {
   position: relative;
   isolation: isolate;
-  padding-block: calc(3rem + clamp(2.5rem, 7vw, 6rem)) clamp(3rem, 6vw, 5.5rem);
+  padding-block: calc(3rem + clamp(1rem, min(3vw, 4svh), 3.5rem)) clamp(1.5rem, min(3vw, 4svh), 3.5rem);
 }
 .hero-photo {
   grid-area: 2 / 9 / auto / span 4;
@@ -452,7 +452,7 @@ html { position: relative; }
   .about-photo { grid-row: span 2; border-radius: 0; mask-image: linear-gradient(to top, transparent, #000 25%); }
 }
 @media (max-width: 639px) {
-  .hero-name { font-size: clamp(3.5rem, 19.5vw, 5.5rem); }
+  .hero-name { font-size: clamp(3rem, min(17.5vw, 10svh), 5.5rem); }
 }
 @media (min-width: 640px) {
   .hero-photo {
@@ -472,28 +472,22 @@ html { position: relative; }
   .hero {
     display: flex;
     align-items: flex-end;
-    min-height: min(100svh, 940px);
+    min-height: min(94svh, 940px);
   }
   .hero-photo { width: min(50vw, 760px); }
 }
 
-/* The case-study cards, comp B (S28): a raised panel over the lower edge of a wide band of the
-   work. The band sits under the panel inside the card's own stacking context, so the panel needs
-   no position of its own and the title's link, stretched over the card, covers the band too. A
-   diagram's plate leaves room at its foot for the panel, which would otherwise cover its steps. */
-.work-card { position: relative; isolation: isolate; }
+/* The case-study cards (owner, 2026-12-16): from 1024 px a screenshot over seven parts of the
+   column and its words beside it over five, so a card is no taller than the screen; under it on a
+   narrower screen. A diagram keeps the column's width, its words under it in the same two parts,
+   the title and sentence first, then the stack and the call. The band sits under the title's
+   link, stretched over the card, inside the card's own stacking context. */
+.work-card { position: relative; isolation: isolate; display: grid; gap: 1.25rem var(--spacing-grid-gap); }
 .work-card-band { position: relative; z-index: -1; }
-.work-card-plate { padding: var(--spacing-card-padding) var(--spacing-card-padding) clamp(4rem, 11vw, 9.5rem); }
-.work-card-panel {
-  width: min(35rem, 92%);
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
-}
-/* Only a band lifts the panel: a card with nothing to show would slide over what is above it. */
-.work-card-band + .work-card-panel { margin: clamp(-7.5rem, -9vw, -3rem) 0 0 clamp(1rem, 3vw, 3rem); }
-/* Below 768 px the panel would hide much of a screenshot, so it sits under the band, full width. */
-@media (max-width: 767px) {
-  .work-card-band + .work-card-panel { width: 100%; margin: 0.75rem 0 0; }
-  .work-card-plate { padding-bottom: var(--spacing-card-padding); }
+.work-card-plate { padding: var(--spacing-card-padding); }
+@media (min-width: 1024px) {
+  .work-card:has(> [data-work-band] > img) { grid-template-columns: 7fr 5fr; align-items: center; }
+  .work-card-plate + .work-card-panel { grid: auto 1fr / 7fr 5fr; grid-auto-flow: column; column-gap: var(--spacing-grid-gap); }
 }
 
 /* The home page's numbers (S29), comp A's claims: a number's source beside its sentence at the

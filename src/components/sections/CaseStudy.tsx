@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
@@ -52,10 +52,16 @@ const SPAN_CLASS: Record<FigureSpan, string> = {
   third: 'md:col-span-4',
 }
 
+/**
+ * From 1024 px a figure is no taller than three quarters of the screen (owner, 2026-12-16):
+ * narrower than its column when its own ratio would take it past that, and centred in it.
+ */
+const FIGURE = 'story-part min-w-0 lg:mx-auto lg:max-w-[calc(75svh*var(--figure-ratio))]'
+
 function CaseStudyFigure({ figure, span }: { figure: Figure; span: FigureSpan }) {
   const frame = figureFrame(figure)
   return (
-    <figure className={`story-part min-w-0 ${SPAN_CLASS[span]}`}>
+    <figure className={`${FIGURE} ${SPAN_CLASS[span]}`} style={{ '--figure-ratio': frame.aspectRatio } as CSSProperties}>
       {figure.video ? (
         <VideoPlayer
           src={figure.video}

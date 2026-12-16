@@ -18,11 +18,11 @@ import type { Locale, WorkIndexContent } from '@norav/content-schema'
 /** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
-/** The band under a card's panel: a hairline round it and comp B's 10 px corners. */
+/** A card's picture or drawing: a hairline round it and comp B's 10 px corners. */
 export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
 
-/** What a card's picture is drawn at, for `srcset`: the page's column, which stops growing at 1440 px. */
-const CARD_SIZES = '(min-width: 1440px) 1312px, 100vw'
+/** What a card's picture is drawn at, for `srcset`: seven of the column's twelve parts from 1024 px, which stop growing at 1440 px. */
+const CARD_SIZES = '(min-width: 1440px) 752px, (min-width: 1024px) 52vw, 100vw'
 
 /** A list's heading: a page title when the list opens the page, else a section heading. */
 export function listHeading(first: boolean | undefined): string {
@@ -43,9 +43,10 @@ function pictureFor(card: WorkCard): WorkPicture | undefined {
 }
 
 /**
- * The work as comp B draws it (D5, S28): each page a wide band of real work at the content's
- * width, a screenshot at its own ratio or, for a case study with none, its diagram, and a
- * raised panel over the band's lower edge with what it is. The heading is the section's
+ * The work, each card no taller than a screen (owner, 2026-12-16): from 1024 px a screenshot at
+ * its own ratio over seven parts of the column and what it is beside it over five; under it on a
+ * narrower screen. A case study with no screenshot draws its diagram across the column, with its
+ * words under it in the same two parts (D5; comp B's panel over a wide band was S28). The heading is the section's
  * only words above the cards: no eyebrow, and no label on each card, which the heading says.
  * The whole card is the link, and its title names it.
  */
@@ -59,7 +60,7 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
       {cards.map((card, index) => (
         <li key={card.page} className="work-card group">
           <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
-          <div className="work-card-panel grid gap-3 rounded-lg bg-tertiary-raised p-card-padding">
+          <div className="work-card-panel grid content-center gap-3">
             <CardHeading className="font-display text-heading-medium text-tertiary-ink break-words">
               {/* The card's one link: its box covers the card, so the whole card answers a click. */}
               <Link
@@ -155,14 +156,14 @@ function CardBand({ card, picture, locale, lead }: CardBandProps) {
   const diagram = diagramFor(card.diagram)
   if (!diagram) return null
   return (
-    // On the page's own ground, as on the case study, so the raised panel stands off it.
+    // On the page's own ground, as on the case study.
     <div data-work-band="" className={`${BAND} work-card-plate`}>
       {/* From 768 px the wide drawing, a little over its own size at most; below that its words
-          would be too small to read, so a phone gets the narrow one, a column of labelled steps. */}
+          would be too small to read, so a phone gets the narrow one, near its own size. */}
       <div className="mx-auto hidden max-w-[44rem] md:block">
         <Drawing spec={diagram.spec} labels={diagram.labels[locale]} name="wide" className="w-full" schematic />
       </div>
-      <div className="mx-auto max-w-[20rem] md:hidden">
+      <div className="mx-auto max-w-[17rem] md:hidden">
         <Drawing spec={diagram.spec} labels={diagram.labels[locale]} name="narrow" className="w-full" />
       </div>
     </div>

@@ -184,8 +184,10 @@ describe.each(Object.values(DIAGRAMS).map(({ spec, labels }) => [spec.id, spec, 
     })
   }
 
-  it('fits the narrow drawing in the 272 px a 320 px screen leaves between its gutters', () => {
-    expect(layout(spec, 'narrow').width).toBeLessThanOrEqual(272)
+  // Two columns since the owner asked for a phone's card no taller than its screen (2026-12-16):
+  // at its own size on a 375 px screen, which leaves 335 px, and at 0.9 of it on a 320 px one.
+  it('fits the narrow drawing in the 335 px a 375 px screen leaves between its gutters', () => {
+    expect(layout(spec, 'narrow').width).toBeLessThanOrEqual(335)
   })
 
   it('fits the wide drawing in the 688 px a 768 px screen leaves between its gutters', () => {

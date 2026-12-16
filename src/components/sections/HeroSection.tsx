@@ -52,7 +52,7 @@ export function HeroSection() {
           </p>
         )}
 
-        <div className="col-span-8 mt-5 grid gap-2.5 self-center sm:col-span-7 lg:mt-8">
+        <div className="col-span-8 mt-5 grid gap-2.5 self-center sm:col-span-7">
           {role && <p className="text-body-regular leading-snug font-semibold text-tertiary-ink">{role}</p>}
           {content.availability && (
             <p className="flex max-w-[26.68em] gap-2.5 text-body-small text-tertiary-muted">
@@ -62,7 +62,7 @@ export function HeroSection() {
           )}
         </div>
 
-        <h1 className={`${TEXT} mt-stack max-w-[6.97em] font-display text-heading-thesis text-balance text-tertiary-ink`}>
+        <h1 className={`${TEXT} mt-[clamp(1.25rem,4svh,3rem)] max-w-[6.97em] font-display text-heading-thesis text-balance text-tertiary-ink`}>
           {content.headline.map((run, index) => (
             <Fragment key={index}>
               {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
@@ -73,11 +73,11 @@ export function HeroSection() {
         </h1>
 
         {content.sub && (
-          <p className={`${TEXT} mt-5 max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted`}>{content.sub}</p>
+          <p className={`${TEXT} mt-5 max-w-[26.68em] text-body-small text-pretty text-tertiary-muted sm:text-body-regular`}>{content.sub}</p>
         )}
 
         {(content.primaryLabel || content.secondaryLabel) && (
-          <div className={`${TEXT} mt-8 flex flex-wrap gap-3`}>
+          <div className={`${TEXT} mt-6 flex flex-wrap gap-3`}>
             {content.primaryLabel && content.primaryHref && (
               <SiteLink href={content.primaryHref} className={BUTTON_PRIMARY}>
                 {content.primaryLabel}

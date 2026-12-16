@@ -233,12 +233,12 @@ its caps leave room.
 
 | Utility | Size | Leading | Tracking | Family, weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `text-heading-display` | 68 → 160 px | 0.84 | −0.005em | display, 800, uppercase | the name |
-| `text-heading-xlarge` | 48 → 96 px | 0.9 | 0 | display, 700 | a page title |
-| `text-heading-large` | 40 → 72 px | 0.95 | 0 | display, 700 | **the section heading** |
-| `text-heading-company` | 40 → 60 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
-| `text-heading-thesis` | 36 → 56 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
-| `text-heading-medium` | 36 → 48 px | 0.95 | 0 | display, 700 | a case study's H3 |
+| `text-heading-display` | 56 → 112 px | 0.84 | −0.005em | display, 800, uppercase | the name |
+| `text-heading-xlarge` | 40 → 72 px | 0.9 | 0 | display, 700 | a page title |
+| `text-heading-large` | 36 → 56 px | 0.95 | 0 | display, 700 | **the section heading** |
+| `text-heading-company` | 36 → 48 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
+| `text-heading-thesis` | 32 → 44 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
+| `text-heading-medium` | 32 → 40 px | 0.95 | 0 | display, 700 | a case study's H3 |
 | `text-heading-small` | 28 px | 1 | 0 | display, 700 | a card title, a metric |
 | `text-body-large` | 20 px | 1.5 | 0.005em | sans | the role line, a lede |
 | `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a lede runs at most 46ch |
@@ -246,10 +246,13 @@ its caps leave room.
 | `text-caption` | 13 px | 1.5 | 0 | sans or mono | captions, badges, data |
 | `text-label` | 11.2 px | 1.4 | 0.2em | mono | see `type-label` |
 
-The clamps are comp B's: the name is `clamp(4.25rem, 10.5vw, 10rem)`, a
-section heading `clamp(2.5rem, 5vw, 4.5rem)`, and each size reaches its
-ceiling between 1,410 and 1,560 px. On a phone the name takes
-`clamp(3.5rem, 19.5vw, 5.5rem)` instead, which `.hero-name` sets below 640 px
+Each size follows the width and the height, whichever is smaller (owner,
+2026-12-16, so a first screen fits the screen): the name is
+`clamp(3.5rem, min(7vw, 10.5svh), 7rem)`, a section heading
+`clamp(2.25rem, min(3.9vw, 6.4svh), 3.5rem)`. At 1440 × 900 the name is
+94 px and a section heading 56 px; a screen 720 px tall takes them down to
+76 and 46. Comp B's were a quarter larger and followed the width only. On a
+phone the name takes `clamp(3rem, min(17.5vw, 10svh), 5.5rem)` instead, which `.hero-name` sets below 640 px
 (`src/index.css`). Heading sizes carry their own leading and tracking; do not add
 `leading-tight` or `tracking-tight` next to them.
 
@@ -306,7 +309,7 @@ Four spacings grow with the viewport, each a clamp from comp B:
 | Token | Clamp | 375 px | 1280 px | Use |
 | --- | --- | --- | --- | --- |
 | `spacing-gutter-x` | `clamp(20px, 5vw, 80px)` | 20 | 64 | the page's side margins: `px-gutter-x` |
-| `spacing-section-y` | `clamp(80px, 10vw, 160px)` | 80 | 128 | the air between sections: `py-section-y` |
+| `spacing-section-y` | `clamp(64px, min(7.5vw, 12svh), 120px)` | 64 | 96 | the air between sections: `py-section-y` |
 | `spacing-card-padding` | `clamp(22px, 2.6vw, 36px)` | 22 | 33 | inside a card or a panel |
 | `spacing-stack` | `clamp(28px, 3.6vw, 48px)` | 28 | 46 | the gap under a heading |
 

@@ -96,9 +96,8 @@ const sizeOf = (sizes: Readonly<Record<string, PixelSize>>, src: string): PixelS
 /**
  * A `srcset` for a work card's picture, when it is a site file with narrower cuts that
  * `npm run images:sizes` measured beside it. A phone then downloads the 800 px cut, about a
- * fifth of the capture: the home page's cards sit within Chrome's lazy-load distance of the
- * first screen, so their downloads start before the first paint and Lighthouse counts them
- * (2026-12-16). A library file, or a site file with no cuts, has none.
+ * fifth of the capture, and spends that much less data on the home page's cards (2026-12-16).
+ * A library file, or a site file with no cuts, has none.
  */
 export function cardSrcSet(src: string, sizes: Readonly<Record<string, PixelSize>> = IMAGE_SIZES): string | undefined {
   const full = src.endsWith('.webp') ? sizeOf(sizes, src) : undefined
