@@ -4772,6 +4772,66 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0073: a case study's link preview is its lead screenshot
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0073_case_studies_share_their_lead_screenshot.sql'), 'utf8')
+  const listing = (title) => ({ en: { title, description: 'In English.' }, ru: { title, description: 'По-русски.' } })
+  const setPage = async (slug, seo) => {
+    await db.query(
+      `insert into pages (slug, status, seo) values ($1, 'published', $2::jsonb)
+       on conflict (slug) do update set status = 'published', seo = excluded.seo, deleted_at = null`,
+      [slug, JSON.stringify(seo)],
+    )
+  }
+  const seoOf = async (slug) => (await db.query(`select seo from pages where slug = $1`, [slug])).rows[0]?.seo
+  const slugs = ['work/yerkir', 'work/nova-prism', 'work/norav', 'work/yerevan-hood', 'work/proof']
+  const before = Object.fromEntries(await Promise.all(slugs.map(async (slug) => [slug, await seoOf(slug)])))
+
+  for (const slug of slugs) await setPage(slug, listing(slug))
+  // A page whose owner chose an image keeps it.
+  await setPage('work/norav', { ...listing('work/norav'), en: { title: 'work/norav', ogImage: '/og/mine.png', ogImageAlt: 'Mine' } })
+
+  await db.exec(file)
+  const yerkir = await seoOf('work/yerkir')
+  const hood = await seoOf('work/yerevan-hood')
+  check(
+    'a case with screenshots shares its lead screenshot in both languages, as a JPEG',
+    yerkir.en.ogImage === '/assets/share/yerkir-v1.jpg' &&
+      yerkir.ru.ogImage === yerkir.en.ogImage &&
+      (await seoOf('work/nova-prism')).en.ogImage === '/assets/share/nova-prism-v1.jpg' &&
+      hood.ru.ogImage === '/assets/share/yerevan-hood-v1.jpg',
+    JSON.stringify(yerkir),
+  )
+  check(
+    "each language describes the image in the figure's own words, under 200 characters",
+    hood.en.ogImageAlt.startsWith('The title screen: the Yerevan Hood logo') &&
+      hood.ru.ogImageAlt.startsWith('Титульный экран') &&
+      [yerkir, hood].every((seo) => seo.en.ogImageAlt.length <= 200 && seo.ru.ogImageAlt.length <= 200),
+  )
+  check(
+    'the titles and descriptions stay as they were',
+    yerkir.en.title === 'work/yerkir' && yerkir.ru.description === 'По-русски.' && hood.en.description === 'In English.',
+  )
+  check('Proof, with no screenshot, keeps the drawn card', !('ogImage' in (await seoOf('work/proof')).en))
+  const norav = await seoOf('work/norav')
+  check('an image the owner chose is kept', norav.en.ogImage === '/og/mine.png' && !('ogImage' in norav.ru), JSON.stringify(norav))
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await seoOf('work/yerkir')) === JSON.stringify(yerkir))
+
+  // A page with only an English listing gets no half-written Russian one.
+  await setPage('work/yerkir', { en: { title: 'work/yerkir' } })
+  await db.exec(file)
+  check('a page without both listings is left alone', JSON.stringify(await seoOf('work/yerkir')) === JSON.stringify({ en: { title: 'work/yerkir' } }))
+
+  for (const slug of slugs) {
+    if (before[slug]) await db.query(`update pages set seo = $2::jsonb where slug = $1`, [slug, JSON.stringify(before[slug])])
+    else await db.query(`update pages set deleted_at = now() where slug = $1`, [slug])
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
