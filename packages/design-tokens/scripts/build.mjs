@@ -120,12 +120,14 @@ function lengthPx(length) {
 /**
  * A size at a viewport width, in px: `clamp(2.25rem, 3vw + 1.25rem, 3.75rem)`,
  * `clamp(4.25rem, 10.5vw, 10rem)` or `clamp(20px, 5vw, 80px)`. A plain length is itself.
+ * `clamp(3.5rem, min(7vw, 10.5svh), 7rem)` is the width's term too: a tier is a width, and the
+ * height only lowers the size on a short screen.
  */
 function sizeAt(size, widthPx) {
-  const clamp = size.match(/^clamp\(\s*([\d.]+(?:rem|px)),\s*([\d.]+)vw(?:\s*\+\s*([\d.]+(?:rem|px)))?,\s*([\d.]+(?:rem|px))\s*\)$/)
+  const clamp = size.match(/^clamp\(\s*([\d.]+(?:rem|px)),\s*(?:min\(\s*([\d.]+)vw,\s*[\d.]+svh\s*\)|([\d.]+)vw(?:\s*\+\s*([\d.]+(?:rem|px)))?),\s*([\d.]+(?:rem|px))\s*\)$/)
   if (!clamp) return lengthPx(size)
-  const [, min, vw, add, max] = clamp
-  const fluid = (Number(vw) / 100) * widthPx + (add ? lengthPx(add) : 0)
+  const [, min, cappedVw, vw, add, max] = clamp
+  const fluid = (Number(cappedVw ?? vw) / 100) * widthPx + (add ? lengthPx(add) : 0)
   return Math.min(lengthPx(max), Math.max(lengthPx(min), fluid))
 }
 

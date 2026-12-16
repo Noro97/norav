@@ -50,13 +50,13 @@ describe('design tokens', () => {
 
   it('the fluid sizes are evaluated at the three tiers, in order', () => {
     const { mobile, tablet, desktop } = tokens.typography.heading.large.fontSizeAt
-    expect([mobile, tablet, desktop]).toEqual(['40px', '40px', '64px'])
+    expect([mobile, tablet, desktop]).toEqual(['36px', '36px', '49.9px'])
     expect(tokens.typography.body.regular.fontSizeAt.desktop).toBe('18px')
   })
 
-  it('evaluates a clamp with no rem term, the way comp B sets the name', () => {
+  it('evaluates a size capped by the screen\'s height at the width\'s term (owner, 2026-12-16)', () => {
     const { mobile, tablet, desktop } = tokens.typography.heading.display.fontSizeAt
-    expect([mobile, tablet, desktop]).toEqual(['68px', '80.6px', '134.4px'])
+    expect([mobile, tablet, desktop]).toEqual(['56px', '56px', '89.6px'])
   })
 
   it('a default resolves every alias down to a value', () => {
@@ -117,10 +117,10 @@ describe('design tokens', () => {
     })
 
     it('gives each heading role its size, leading and tracking', () => {
-      expect(css()).toMatch(/--text-heading-display: clamp\(4\.25rem, 10\.5vw, 10rem\);\s+--text-heading-display--line-height: 0\.84;\s+--text-heading-display--letter-spacing: -0\.005em;/)
-      expect(css()).toMatch(/--text-heading-thesis: clamp\(2\.25rem, 3\.6vw, 3\.5rem\);\s+--text-heading-thesis--line-height: 1;/)
-      expect(css()).toMatch(/--text-heading-large: clamp\(2\.5rem, 5vw, 4\.5rem\);\s+--text-heading-large--line-height: 0\.95;/)
-      expect(css()).toMatch(/--text-heading-company: clamp\(2\.5rem, 4\.2vw, 3\.75rem\);\s+--text-heading-company--line-height: 0\.9;/)
+      expect(css()).toMatch(/--text-heading-display: clamp\(3\.5rem, min\(7vw, 10\.5svh\), 7rem\);\s+--text-heading-display--line-height: 0\.84;\s+--text-heading-display--letter-spacing: -0\.005em;/)
+      expect(css()).toMatch(/--text-heading-thesis: clamp\(2rem, min\(2\.8vw, 4\.6svh\), 2\.75rem\);\s+--text-heading-thesis--line-height: 1;/)
+      expect(css()).toMatch(/--text-heading-large: clamp\(2\.25rem, min\(3\.9vw, 6\.4svh\), 3\.5rem\);\s+--text-heading-large--line-height: 0\.95;/)
+      expect(css()).toMatch(/--text-heading-company: clamp\(2\.25rem, min\(3\.4vw, 5\.6svh\), 3rem\);\s+--text-heading-company--line-height: 0\.9;/)
       expect(css()).toMatch(/--text-body-regular: 1\.125rem;\s+--text-body-regular--line-height: 1\.6;\s+--text-body-regular--letter-spacing: 0\.005em;/)
     })
 
@@ -179,12 +179,12 @@ describe('design tokens', () => {
 
     it('puts the fluid spacings in Tailwind\'s theme as clamps, with no tier switching', () => {
       expect(css()).toMatch(/--spacing-gutter-x: clamp\(20px, 5vw, 80px\);/)
-      expect(css()).toMatch(/--spacing-section-y: clamp\(80px, 10vw, 160px\);/)
+      expect(css()).toMatch(/--spacing-section-y: clamp\(64px, min\(7\.5vw, 12svh\), 120px\);/)
       expect(css()).not.toMatch(/--spacing-gutter-x: var\(--spacing-gutter-x-/)
     })
 
     it('evaluates each fluid spacing at the three tiers for code', () => {
-      expect(tokens.spacing.sectionY).toEqual({ css: 'var(--spacing-section-y)', mobile: '80px', tablet: '80px', desktop: '128px' })
+      expect(tokens.spacing.sectionY).toEqual({ css: 'var(--spacing-section-y)', mobile: '64px', tablet: '64px', desktop: '96px' })
       expect(defaults['--spacing-gutter-x-mobile']).toBe('20px')
     })
 

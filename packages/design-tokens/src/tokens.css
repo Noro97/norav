@@ -64,19 +64,19 @@
   --font-weight-bold: 700;
   --font-weight-black: 800;
 
-  --text-heading-display: clamp(4.25rem, 10.5vw, 10rem);
+  --text-heading-display: clamp(3.5rem, min(7vw, 10.5svh), 7rem);
   --text-heading-display--line-height: 0.84;
   --text-heading-display--letter-spacing: -0.005em;
   --text-heading-display--font-weight: 800;
-  --text-heading-xlarge: clamp(3rem, 6.4vw, 6rem);
+  --text-heading-xlarge: clamp(2.5rem, min(4.9vw, 8svh), 4.5rem);
   --text-heading-xlarge--line-height: 0.9;
   --text-heading-xlarge--letter-spacing: 0;
   --text-heading-xlarge--font-weight: 700;
-  --text-heading-large: clamp(2.5rem, 5vw, 4.5rem);
+  --text-heading-large: clamp(2.25rem, min(3.9vw, 6.4svh), 3.5rem);
   --text-heading-large--line-height: 0.95;
   --text-heading-large--letter-spacing: 0;
   --text-heading-large--font-weight: 700;
-  --text-heading-medium: clamp(2.25rem, 3.4vw, 3rem);
+  --text-heading-medium: clamp(2rem, min(2.8vw, 4.6svh), 2.5rem);
   --text-heading-medium--line-height: 0.95;
   --text-heading-medium--letter-spacing: 0;
   --text-heading-medium--font-weight: 700;
@@ -84,11 +84,11 @@
   --text-heading-small--line-height: 1;
   --text-heading-small--letter-spacing: 0;
   --text-heading-small--font-weight: 700;
-  --text-heading-thesis: clamp(2.25rem, 3.6vw, 3.5rem);
+  --text-heading-thesis: clamp(2rem, min(2.8vw, 4.6svh), 2.75rem);
   --text-heading-thesis--line-height: 1;
   --text-heading-thesis--letter-spacing: 0;
   --text-heading-thesis--font-weight: 600;
-  --text-heading-company: clamp(2.5rem, 4.2vw, 3.75rem);
+  --text-heading-company: clamp(2.25rem, min(3.4vw, 5.6svh), 3rem);
   --text-heading-company--line-height: 0.9;
   --text-heading-company--letter-spacing: 0;
   --text-heading-company--font-weight: 800;
@@ -118,7 +118,7 @@
 
   /* Fluid spacing — grows with the viewport between its two ends. */
   --spacing-gutter-x: clamp(20px, 5vw, 80px);
-  --spacing-section-y: clamp(80px, 10vw, 160px);
+  --spacing-section-y: clamp(64px, min(7.5vw, 12svh), 120px);
   --spacing-card-padding: clamp(22px, 2.6vw, 36px);
   --spacing-stack: clamp(28px, 3.6vw, 48px);
   --spacing-grid-gap: clamp(16px, 2vw, 24px);
@@ -251,9 +251,9 @@
   --spacing-gutter-x-mobile: 20px;
   --spacing-gutter-x-tablet: 38.4px;
   --spacing-gutter-x-desktop: 64px;
-  --spacing-section-y-mobile: 80px;
-  --spacing-section-y-tablet: 80px;
-  --spacing-section-y-desktop: 128px;
+  --spacing-section-y-mobile: 64px;
+  --spacing-section-y-tablet: 64px;
+  --spacing-section-y-desktop: 96px;
   --spacing-card-padding-mobile: 22px;
   --spacing-card-padding-tablet: 22px;
   --spacing-card-padding-desktop: 33.3px;

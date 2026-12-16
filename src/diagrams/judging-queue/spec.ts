@@ -9,7 +9,9 @@ import type { DiagramSpec } from '../kit/types'
  *
  * Both are drawn, so the drawing shows the change without its motion. Wide,
  * they stand side by side: the first down one column, the second down one and
- * back up the next to the phone. Narrow, everything runs down one column. The
+ * back up the next to the phone. Narrow, the first stands over the second,
+ * which keeps its two columns in narrower boxes, so a phone's card is no taller
+ * than its screen (owner, 2026-12-16; it was one column, 13 steps down). The
  * phone appears again where the verdict reaches it, so no line runs back up
  * across the steps; polling is the one line that does, through the lane.
  */
@@ -66,8 +68,8 @@ export const JUDGING_QUEUE: DiagramSpec = {
       },
     },
     narrow: {
-      node: { width: 192, height: 32 },
-      gap: { x: 0, y: 12 },
+      node: { width: 112, height: 32 },
+      gap: { x: 16, y: 12 },
       place: {
         'before-phone': [0, 0],
         'before-request': [0, 1],
@@ -77,10 +79,10 @@ export const JUDGING_QUEUE: DiagramSpec = {
         trigger: [0, 6],
         job: [0, 7],
         worker: [0, 8],
-        gemini: [0, 9],
-        verdict: [0, 10],
-        realtime: [0, 11],
-        'phone-again': [0, 12],
+        gemini: [1, 8],
+        verdict: [1, 6],
+        realtime: [1, 5],
+        'phone-again': [1, 4],
       },
     },
   },
