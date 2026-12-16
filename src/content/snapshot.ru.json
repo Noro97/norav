@@ -1270,10 +1270,14 @@
       "seo": {
         "en": {
           "title": "norav.dev — the site and the CMS behind it",
+          "ogImage": "/assets/share/norav-v1.jpg",
+          "ogImageAlt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, the portrait on the right.",
           "description": "How this site works: a CMS on Next.js and raw PostgreSQL, a snapshot baked into every build, and what it costs to run it alone."
         },
         "ru": {
           "title": "norav.dev — сайт и CMS за ним",
+          "ogImage": "/assets/share/norav-v1.jpg",
+          "ogImageAlt": "Главная norav.dev на 1440 px: имя крупным шрифтом, заголовок и строка о поиске работы слева, портрет справа.",
           "description": "Как устроен этот сайт: CMS на Next.js и чистом PostgreSQL, снапшот, запечённый в каждую сборку, и чего стоит поддерживать это одному."
         }
       },
@@ -1524,10 +1528,14 @@
       "seo": {
         "en": {
           "title": "Nova Prism — a trading platform in four apps",
+          "ogImage": "/assets/share/nova-prism-v1.jpg",
+          "ogImageAlt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
           "description": "A contract-first Fastify and Socket.IO API, a trading engine with stop-out and liquidation, and three front ends in one monorepo, with 58 test files."
         },
         "ru": {
           "title": "Nova Prism — торговая платформа из четырёх приложений",
+          "ogImage": "/assets/share/nova-prism-v1.jpg",
+          "ogImageAlt": "Лендинг Nova Prism: заголовок «Five markets. One account.» рядом с панелью из пяти цен, над бегущей строкой котировок.",
           "description": "API на Fastify и Socket.IO, построенный от контракта, торговый движок со стоп-аутом и ликвидацией и три фронтенда в одном монорепозитории, с 58 тестовыми файлами."
         }
       },
@@ -1852,10 +1860,14 @@
       "seo": {
         "en": {
           "title": "Yerevan Hood — a street brawler that runs in the browser",
+          "ogImage": "/assets/share/yerevan-hood-v1.jpg",
+          "ogImageAlt": "The title screen: the Yerevan Hood logo, a menu of Play, Trophies, Moves and Settings, and Davo in a navy tracksuit on a street of pink tuff buildings.",
           "description": "A 2D beat-'em-up set in Kond, Yerevan, on PixiJS with no build step. AI-generated art (Google's image model), all sound synthesized in the browser, desktop with keyboard or gamepad."
         },
         "ru": {
           "title": "Yerevan Hood — уличный файтинг в браузере",
+          "ogImage": "/assets/share/yerevan-hood-v1.jpg",
+          "ogImageAlt": "Титульный экран: логотип Yerevan Hood, меню «Играть», «Трофеи», «Приёмы», «Настройки» и Даво в синем спортивном костюме на улице из розового туфа.",
           "description": "2D-битэмап в ереванском Конде, на PixiJS без сборки. Арт сгенерирован ИИ (модель изображений Google), весь звук синтезируется в браузере, играть на компьютере с клавиатурой или геймпадом."
         }
       },
@@ -2007,10 +2019,14 @@
       "seo": {
         "en": {
           "title": "Yerkir Real Estate — a site, a CRM and the API under them",
+          "ogImage": "/assets/share/yerkir-v1.jpg",
+          "ogImageAlt": "yerkir-real.com's home page in English: the agency's menu, and one search across apartments, commercial property, land and houses, for sale or for rent.",
           "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
         },
         "ru": {
           "title": "Yerkir Real Estate — сайт, CRM и API под ними",
+          "ogImage": "/assets/share/yerkir-v1.jpg",
+          "ogImageAlt": "Главная страница yerkir-real.com на английском: меню агентства и один поиск по квартирам, коммерческим помещениям, участкам и домам, на продажу или в аренду.",
           "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт, CRM для сотрудников и Django REST API с синхронизацией с Bitrix24, на трёх языках."
         }
       },
@@ -2263,8 +2279,8 @@
     }
   ],
   "locale": "ru",
-  "version": 58,
-  "checksum": "92176d62fc546d6b68f94b598c8ed9028802066386458eb1e4af487231d0ef5c",
+  "version": 59,
+  "checksum": "2efc78aca5fc2fa30b34bd80a046623fb024600eb4ae72c2b360c7b9111eda68",
   "settings": {
     "site": {},
     "theme": {
@@ -3154,5 +3170,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T13:18:45.444Z"
+  "publishedAt": "2026-12-16T13:57:32.248Z"
 }
