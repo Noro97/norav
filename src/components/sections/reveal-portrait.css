@@ -1,7 +1,10 @@
 /* About's portrait card (owner, 2026-12-16), from his standalone card: two photos stacked, the
    second shown through a feathered ellipse that src/lib/reveal-card.ts moves with five custom
    properties. In About's chunk, so it never blocks the first paint: until it arrives, src/index.css
-   holds the square and rounds the photo, and this adds the shadow, the frame and the reveal. */
+   holds the square and clips the photo to its corners, and this adds the shadow, the frame and the
+   reveal. */
+.about-photo { overflow: visible; }
+
 .reveal-card {
   --reveal-x: 50%;
   --reveal-y: 50%;

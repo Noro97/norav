@@ -231,7 +231,9 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
     }
   })
 
-  on('blur', () => {
+  // focusout rather than its non-bubbling twin, whose name Tailwind would take for a utility and
+  // add to the head's stylesheet. The card holds nothing focusable, so the two fire alike.
+  on('focusout', () => {
     if (!isKeyboardOpen) return
     isKeyboardOpen = false
     if (!isHovered) close()

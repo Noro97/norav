@@ -15,7 +15,7 @@ describe('initRevealCard', () => {
     vi.restoreAllMocks()
   })
 
-  it('starts closed, and Space or Enter toggles it from the keyboard while Escape closes it', () => {
+  it('starts closed, and Space or Enter toggles it from the keyboard while Escape or leaving it closes it', () => {
     const card = cardOf()
     const destroy = initRevealCard(card)
     expect(card.style.getPropertyValue('--reveal-opacity')).toBe('0.0000')
@@ -25,6 +25,9 @@ describe('initRevealCard', () => {
     expect(card.dataset.active).toBe('false')
     card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
     card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(card.dataset.active).toBe('false')
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))
+    card.dispatchEvent(new FocusEvent('focusout'))
     expect(card.dataset.active).toBe('false')
     destroy()
   })
