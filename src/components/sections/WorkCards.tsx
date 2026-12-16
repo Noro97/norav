@@ -3,7 +3,7 @@ import { PageGrid } from '@/components/layout/PageGrid'
 import { PAGE_TITLE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { useContent } from '@/content/ContentProvider'
-import { cardFrame } from '@/content/figure-frame'
+import { cardFrame, cardSrcSet } from '@/content/figure-frame'
 import { focusStyle } from '@/content/focus'
 import { hrefFor } from '@/content/routing'
 import type { WorkCard, WorkPicture } from '@/content/work'
@@ -20,6 +20,9 @@ const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
 /** The band under a card's panel: a hairline round it and comp B's 10 px corners. */
 export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
+
+/** What a card's picture is drawn at, for `srcset`: the page's column, which stops growing at 1440 px. */
+const CARD_SIZES = '(min-width: 1440px) 1312px, 100vw'
 
 /** A list's heading: a page title when the list opens the page, else a section heading. */
 export function listHeading(first: boolean | undefined): string {
@@ -129,11 +132,14 @@ interface CardBandProps {
 function CardBand({ card, picture, locale, lead }: CardBandProps) {
   if (picture) {
     const frame = cardFrame(picture)
+    const srcSet = cardSrcSet(picture.src)
     return (
       <div data-work-band="" className={`${BAND} bg-tertiary-raised`} style={{ aspectRatio: frame.aspectRatio }}>
         {/* The title names the link; the case study describes the figure in full. */}
         <img
           src={picture.src}
+          srcSet={srcSet}
+          sizes={srcSet ? CARD_SIZES : undefined}
           alt=""
           width={frame.width}
           height={frame.height}

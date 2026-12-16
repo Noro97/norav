@@ -86,3 +86,27 @@ export function cardFrame(
   if (size.height > size.width) return { ...size, aspectRatio: CARD_BAND, fit: 'contain' }
   return { ...size, aspectRatio: `${size.width} / ${size.height}`, fit: 'cover' }
 }
+
+/** A narrower cut of a site file sits beside it as `name.<width>w.webp`. */
+const CUT_WIDTHS = [800, 1440] as const
+
+const sizeOf = (sizes: Readonly<Record<string, PixelSize>>, src: string): PixelSize | undefined =>
+  Object.prototype.hasOwnProperty.call(sizes, src) ? sizes[src] : undefined
+
+/**
+ * A `srcset` for a work card's picture, when it is a site file with narrower cuts that
+ * `npm run images:sizes` measured beside it. A phone then downloads the 800 px cut, about a
+ * fifth of the capture: the home page's cards sit within Chrome's lazy-load distance of the
+ * first screen, so their downloads start before the first paint and Lighthouse counts them
+ * (2026-12-16). A library file, or a site file with no cuts, has none.
+ */
+export function cardSrcSet(src: string, sizes: Readonly<Record<string, PixelSize>> = IMAGE_SIZES): string | undefined {
+  const full = src.endsWith('.webp') ? sizeOf(sizes, src) : undefined
+  if (!full) return undefined
+  const cuts = CUT_WIDTHS.flatMap((width) => {
+    const file = src.replace(/\.webp$/, `.${width}w.webp`)
+    const size = sizeOf(sizes, file)
+    return size && size.width < full.width ? [`${file} ${size.width}w`] : []
+  })
+  return cuts.length > 0 ? [...cuts, `${src} ${full.width}w`].join(', ') : undefined
+}
