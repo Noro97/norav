@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutHero } from '../AboutHero'
 
@@ -81,6 +81,23 @@ describe('AboutHero', () => {
   it('leaves the stylesheet’s crop when there is no focal point', () => {
     renderAbout()
     expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
+  })
+
+  it('draws the pair as a card named by the alt, focusable, that fetches the second photo only on focus or when idle (owner, 2026-12-16)', () => {
+    const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    const card = screen.getByRole('img', { name: 'Norayr Avetisyan' })
+    expect(card).toHaveAttribute('tabindex', '0')
+    expect(card).toHaveAttribute('data-radius', '0.22')
+    expect(card).toHaveAttribute('data-aspect', '1.16')
+    const base = card.querySelector('img')!
+    expect(base).toHaveAttribute('alt', '')
+    expect(base).toHaveAttribute('fetchpriority', 'low')
+    expect(base.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
+    expect(container.querySelector('img[src*="portrait-matrix"]')).toBeNull()
+    act(() => card.focus())
+    const second = container.querySelector('img[src*="portrait-matrix"]')!
+    expect(second).toHaveAttribute('alt', '')
+    expect(second).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('shows another photo as it is, with no copies it does not have', () => {

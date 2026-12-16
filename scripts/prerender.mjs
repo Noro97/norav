@@ -309,7 +309,8 @@ function withoutCard(route) {
 }
 
 /**
- * The stylesheet a lazy chunk brings: the not-found page's map (NotFound.tsx).
+ * The stylesheet a lazy chunk brings: the not-found page's map (NotFound.tsx), and About's
+ * portrait card (RevealPortrait.tsx).
  * index.html doesn't link it, so the page that renders it links it in its own
  * head: otherwise the first paint is unstyled and shifts when the chunk arrives.
  * Vite names it after the module that imports it.
@@ -386,7 +387,9 @@ async function main() {
       const language = route.locale === 'ru' ? russian : undefined
       const content = contentAssets(chunks, route)
       if (route.page && !content?.page) console.error(`[prerender] ${route.path} preloads no chunk of its own: hydration fetches it`)
-      writeFileSync(file, fillShell(shell, { ...route, body, theme, language, content }))
+      // About's portrait card brings its own stylesheet in its section's chunk.
+      const styles = body.includes('data-reveal-card') ? chunkStylesheets(dist, 'AboutHero') : undefined
+      writeFileSync(file, fillShell(shell, { ...route, body, theme, language, content, styles }))
     } catch (error) {
       failed.push(route.path)
       console.error(`[prerender] ${route.path} keeps the empty shell: ${error.message}`)
