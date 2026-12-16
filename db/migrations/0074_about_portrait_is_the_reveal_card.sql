@@ -1,7 +1,7 @@
 -- =============================================================================
 -- norav CMS · 0074 · About's portrait is the card with two photos
 --
--- Nothing here is live until a release publishes it (version 60). The owner
+-- Nothing here is live until the next release publishes it. The owner
 -- asked on 2026-12-16 for an interactive portrait card on About: the clean
 -- photo at rest, a second one under the pointer. The site draws the card when
 -- About's photo is public/assets/img/portrait-normal-v1.webp, and finds the

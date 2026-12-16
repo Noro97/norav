@@ -14,5 +14,5 @@ The owner asked for this through the hub. Merge waits for his yes, then the prod
 - With version 60's photo baked locally: hover, drift, press and hold, release, leave, Enter and Escape, all frame by frame. CLS 0.
 
 **Left.**
-- After merge: 0074 by the runbook, version 60, the snapshot PR, and a live check.
+- After merge: 0074 by the runbook, the next release, the snapshot PR, and a live check.
 - Not checked: Safari and Firefox, and touch on a real phone.
