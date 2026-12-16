@@ -3,260 +3,272 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://norav.dev/about</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/about"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/about"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/about"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/about</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/about"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/about"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/about"/>
   </url>
   <url>
     <loc>https://norav.dev/contact</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/contact"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/contact"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/contact</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/contact"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/contact"/>
   </url>
   <url>
     <loc>https://norav.dev/demos/filtergraph</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/filtergraph"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/filtergraph"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/filtergraph"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/demos/filtergraph</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/filtergraph"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/filtergraph"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/filtergraph"/>
   </url>
   <url>
     <loc>https://norav.dev/demos/merchforge</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/merchforge"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/merchforge"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/merchforge"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/demos/merchforge</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/merchforge"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/merchforge"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/merchforge"/>
   </url>
   <url>
     <loc>https://norav.dev/demos/nexusroute</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/nexusroute"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/nexusroute"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/nexusroute"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/demos/nexusroute</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/nexusroute"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/nexusroute"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/nexusroute"/>
   </url>
   <url>
     <loc>https://norav.dev/demos/omnigrid</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/omnigrid"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/omnigrid"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/omnigrid"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/demos/omnigrid</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/demos/omnigrid"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/demos/omnigrid"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/demos/omnigrid"/>
   </url>
   <url>
     <loc>https://norav.dev/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/"/>
   </url>
   <url>
     <loc>https://norav.dev/ru</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/"/>
   </url>
   <url>
     <loc>https://norav.dev/lab</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/2048</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/2048"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/2048"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/aero</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/aero"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/aero"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/avatar</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/avatar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/avatar"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/axiom</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/axiom"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/axiom"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/black-hole</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/black-hole"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/black-hole"/>
+  </url>
+  <url>
     <loc>https://norav.dev/lab/bomber</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/bomber"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/bomber"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/camera</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/camera"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/camera"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/globe</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/globe"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/globe"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/hands-free</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/hands-free"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/hands-free"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/legal</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/legal"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/legal"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/modulor</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/modulor"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/modulor"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/organic-pattern</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/organic-pattern"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/organic-pattern"/>
+  </url>
+  <url>
     <loc>https://norav.dev/lab/qr-tree</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/qr-tree"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/qr-tree"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/thermal</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/thermal"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/thermal"/>
   </url>
   <url>
     <loc>https://norav.dev/work</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/work</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work"/>
   </url>
   <url>
     <loc>https://norav.dev/work/norav</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/norav"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/norav"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/norav"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/work/norav</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/norav"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/norav"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/norav"/>
   </url>
   <url>
     <loc>https://norav.dev/work/nova-prism</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/nova-prism"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/nova-prism"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/nova-prism"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/work/nova-prism</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/nova-prism"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/nova-prism"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/nova-prism"/>
   </url>
   <url>
     <loc>https://norav.dev/work/proof</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/proof"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/proof"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/proof"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/work/proof</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/proof"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/proof"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/proof"/>
   </url>
   <url>
     <loc>https://norav.dev/work/yerkir</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/yerkir"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/yerkir"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/yerkir"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/work/yerkir</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work/yerkir"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/work/yerkir"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/work/yerkir"/>
   </url>
   <url>
     <loc>https://norav.dev/writing</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/writing"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/writing"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/writing"/>
   </url>
   <url>
     <loc>https://norav.dev/ru/writing</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/writing"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://norav.dev/ru/writing"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/writing"/>
