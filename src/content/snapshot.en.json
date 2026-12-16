@@ -765,11 +765,16 @@
                 "page": "work/proof"
               },
               {
-                "page": "work/nova-prism"
+                "page": "work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
               {
                 "page": "work/norav",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
+              },
+              {
+                "page": "work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp"
               }
             ],
             "title": "Products, from the screen to the server.",
@@ -1390,8 +1395,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "The case studies are products I built or helped build, with their decisions and numbers. The demos run in your browser, on sample data.",
-            "title": "Four products, four demos.",
+            "body": "The case studies are products I built or helped build, and a game I build alone, with their decisions and numbers. The demos run in your browser, on sample data.",
+            "title": "Five projects, four demos.",
             "imageAlt": "Nova Prism's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage.",
             "linkLabel": "Four demos you can run in the browser"
           },
@@ -1415,11 +1420,16 @@
                 "page": "work/proof"
               },
               {
-                "page": "work/nova-prism"
+                "page": "work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
               {
                 "page": "work/norav",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp"
+              },
+              {
+                "page": "work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp"
               }
             ],
             "title": "Products, from the screen to the server.",
@@ -1440,40 +1450,34 @@
             "title": "Screens from the work.",
             "images": [
               {
-                "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/trading-v1.webp",
-                "caption": "Nova Prism: the trading screen, on a seeded sample account."
-              },
-              {
-                "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/landing-v1.webp",
-                "caption": "Nova Prism: the landing site, with simulated prices."
-              },
-              {
-                "alt": "The portfolio: equity, floating P/L, margin level and the P/L of two open positions.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
-                "caption": "Nova Prism: equity, P/L and margin level move with every tick."
-              },
-              {
-                "alt": "The CMS editor open on this case study. Above the form, \"Validation failed\" names one field, translations.en.decisions.3.body, as too short.",
-                "href": "/work/norav",
-                "image": "/assets/case-studies/norav/validation-v1.webp",
-                "caption": "norav.dev: the CMS refusing to save a decision with no reasoning."
-              },
-              {
                 "alt": "yerkir-real.com's search: filters on the left, and a card for each apartment with its photo, price, district and street.",
                 "href": "/work/yerkir",
                 "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
                 "caption": "Yerkir Real Estate: the public site's search."
               },
               {
-                "alt": "An estate's page on yerkir-real.com: a photo gallery, with the price, building type, floor, rooms and area beside it.",
-                "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
-                "caption": "Yerkir Real Estate: a page for each estate."
+                "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
+                "href": "/work/nova-prism",
+                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
+                "caption": "Nova Prism: the trading screen, on a seeded sample account."
+              },
+              {
+                "alt": "The CMS history comparing version 46 with version 47: /about's order of sections before and after, and the sections added, in English and in Russian.",
+                "href": "/work/norav",
+                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
+                "caption": "norav.dev: two published versions, compared section by section."
+              },
+              {
+                "alt": "Yerevan Hood at night in the rain: Davo and three enemies in the cone of a street lamp on Kond's street.",
+                "href": "/work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
+                "caption": "Yerevan Hood: night mode on Kond's street."
+              },
+              {
+                "alt": "Yerevan Hood's Night Yard: a courtyard with string lights, a fountain and a vine-covered arbour, Mount Ararat behind; Davo against four enemies.",
+                "href": "/work/yerevan-hood",
+                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
+                "caption": "Yerevan Hood: the Night Yard, endless waves in a courtyard."
               }
             ]
           },
@@ -1504,9 +1508,9 @@
                 "source": "Nova Prism"
               },
               {
-                "label": "typed Socket.IO events",
-                "value": "25",
-                "source": "Nova Prism"
+                "label": "backend tests",
+                "value": "600+",
+                "source": "Yerkir Real Estate"
               },
               {
                 "label": "SQL migrations, append-only",
@@ -1581,14 +1585,14 @@
                 "note": "Nova Prism's API, validated against OpenAPI"
               },
               {
-                "mark": "Io",
-                "name": "Socket.IO",
-                "note": "25 typed events in Nova Prism"
+                "mark": "Px",
+                "name": "PixiJS",
+                "note": "Yerevan Hood, with no build step"
               },
               {
-                "mark": "Dz",
-                "name": "Drizzle",
-                "note": "Nova Prism's data, on SQLite"
+                "mark": "Dj",
+                "name": "Django",
+                "note": "Yerkir's API, with Celery and RabbitMQ"
               },
               {
                 "mark": "Nx",
@@ -2209,6 +2213,161 @@
     {
       "seo": {
         "en": {
+          "title": "Yerevan Hood — a street brawler that runs in the browser",
+          "description": "A 2D beat-'em-up set in Kond, Yerevan, on PixiJS with no build step. AI-generated art (Google's image model), all sound synthesized in the browser, desktop with keyboard or gamepad."
+        },
+        "ru": {
+          "title": "Yerevan Hood — уличный файтинг в браузере",
+          "description": "2D-битэмап в ереванском Конде, на PixiJS без сборки. Арт сгенерирован ИИ (модель изображений Google), весь звук синтезируется в браузере, играть на компьютере с клавиатурой или геймпадом."
+        }
+      },
+      "slug": "work/yerevan-hood",
+      "blocks": [
+        {
+          "id": "2663be3d-9117-4e68-9f94-dcf400b91723",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "https://yerevan-hood.vercel.app",
+                "label": "Play in the browser"
+              },
+              {
+                "href": "https://github.com/Noro97/yerevan-hood",
+                "label": "The code on GitHub"
+              }
+            ],
+            "retro": "",
+            "title": "Yerevan Hood",
+            "context": "Yerevan Hood is a 2D beat-'em-up set in Kond, an old district of Yerevan. Davo goes after the crew that took his grandfather's war medal, through three chapters, nine waves and three bosses. Besides the story there's co-op for two, a 1v1 duel, an endless Night Yard, a Boss Rush and a training Dojo, in Armenian, Russian and English. I've built it alone since June 2026. The art is AI-generated with Google's image model, all sound is synthesized in the browser, and it plays on a desktop with a keyboard or a gamepad.",
+            "figures": [
+              {
+                "alt": "The title screen: the Yerevan Hood logo, a menu of Play, Trophies, Moves and Settings, and Davo in a navy tracksuit on a street of pink tuff buildings.",
+                "image": "/assets/case-studies/yerevan-hood/title-desktop-v1.webp",
+                "video": "",
+                "caption": "The title screen, with the language switch and the pads' status at the top.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Davo knocks down a thug on Kond's street at dusk, with damage numbers over them and \"×6 Heating up!\" at the top.",
+                "image": "/assets/case-studies/yerevan-hood/street-desktop-v1.webp",
+                "video": "",
+                "caption": "Chapter one, on Kond's street: a combo raises the style rank.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The same street at night in the rain: Davo and three enemies in the cone of a street lamp.",
+                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
+                "video": "",
+                "caption": "Night mode: rain, and light only under the street lamps.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "A courtyard at night with string lights, a fountain and a vine-covered arbour, Mount Ararat behind; Davo against four enemies.",
+                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
+                "video": "",
+                "caption": "Night Yard: endless waves in a Yerevan courtyard.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The Fight setup panel: Story, 2P co-op, 1v1 duel, Night Yard, Boss Rush and Dojo, the fighters Davo, Hayk and Vardan, a chapter, a difficulty and modifiers.",
+                "image": "/assets/case-studies/yerevan-hood/setup-desktop-v1.webp",
+                "video": "",
+                "caption": "Fight setup: six modes, three fighters, difficulty and run modifiers.",
+                "autoplay": false,
+                "portrait": false
+              }
+            ],
+            "metrics": [
+              {
+                "label": "waves in three chapters, three bosses",
+                "value": "9"
+              },
+              {
+                "label": "modes, from story to Boss Rush",
+                "value": "6"
+              },
+              {
+                "label": "audio files: every sound is synthesized",
+                "value": "0"
+              },
+              {
+                "label": "seeded runs checked against recordings",
+                "value": "3"
+              }
+            ],
+            "outcome": "It's live at yerevan-hood.vercel.app, and the code is on GitHub. On 14 December 2026 it had 24 unit-test files and three recorded playthroughs, run by npm run check with the linter.",
+            "problem": "A brawler is only as good as its feel: a hit lands on the right frame, enemies take turns instead of piling on, and a change to one move can quietly break another. I wanted that in a browser tab, with nothing to install, from one person doing the code, the art direction and the sound.",
+            "decisions": [
+              {
+                "body": "The game is plain ES modules. PixiJS 8 comes from a CDN through an import map, so the repository is what's served: Vercel and GitHub Pages host it as static files, and it installs as an app from Chrome. The cost: it needs the network on first load, and nothing trims the code before it ships.",
+                "title": "No build step"
+              },
+              {
+                "body": "There's no audio file in the repository. Hits, voices, rain and the music, boss themes included, are built from oscillators and noise with the Web Audio API. The game stays small and every sound can be tuned in code. The cost: each sound is code to write, and it's an approximation of the instrument.",
+                "title": "Synthesize every sound"
+              },
+              {
+                "body": "The simulation can step frames on its own, so a seeded bot plays three runs, from the start, from wave 6 and from wave 9, and a digest of the game's state must match the recorded run. A change to combat that shifts anything shows up as a changed digest. 24 unit-test files cover the rules underneath.",
+                "title": "Replay the game to test it"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "PixiJS"
+              },
+              {
+                "name": "JavaScript"
+              },
+              {
+                "name": "Web Audio API"
+              },
+              {
+                "name": "Gamepad API"
+              },
+              {
+                "name": "Node test runner"
+              },
+              {
+                "name": "Puppeteer"
+              },
+              {
+                "name": "Vercel"
+              }
+            ],
+            "description": "A 2D beat-'em-up set in Kond, Yerevan: three chapters, six modes, three languages. PixiJS with no build step, AI-generated art (Google's image model), every sound synthesized in the browser.",
+            "sectionLabel": "Case study",
+            "diagramCaption": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "eb897e9f-df81-4ce8-9461-f1374d835580",
+          "type": "cta_banner",
+          "content": {
+            "body": "Write a line about the team and the problem. Email reaches me fastest.",
+            "title": "Hiring a senior fullstack engineer?",
+            "backdrop": "Hello",
+            "primaryLabel": "Get in touch",
+            "secondaryLabel": "Download the CV (PDF)"
+          },
+          "anchorId": "yerevan-hood-cta",
+          "settings": {
+            "tone": "raised",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Yerkir Real Estate — a site, a CRM and the API under them",
           "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
         },
@@ -2300,7 +2459,7 @@
                 "value": "2"
               }
             ],
-            "outcome": "All three products are in production, with a testing server beside it. The site and the API run in containers behind Cloudflare: the API with its workers and scheduler, PostgreSQL, RabbitMQ and nginx. The CRM is served from Cloudflare Pages. On 14 December 2026 the backend had 619 tests in 68 files, over 41 models and 32 migrations. The new CRM is on the testing server, and replaces the old one once it covers what the staff use.",
+            "outcome": "All three products are in production, with a testing server beside it. The site and the API run in containers behind Cloudflare: the API with its workers and scheduler, PostgreSQL, RabbitMQ and nginx. On 14 December 2026 the backend had 619 tests in 68 files, over 41 models and 32 migrations. The new CRM is on the testing server, and replaces the old one once it covers what the staff use.",
             "problem": "The CRM holds the estates and Bitrix24 holds the deals and the buyers, so the two have to agree within minutes, both ways, with nobody copying by hand. Three products in three languages come from a small team, on servers the team runs itself rather than on a platform that deploys for it. So a deploy has to be routine, a broken one has to stop before production, and a bad night, a failed backup or a sync that stopped, has to be noticed by morning.",
             "decisions": [
               {
@@ -2466,8 +2625,8 @@
     }
   ],
   "locale": "en",
-  "version": 57,
-  "checksum": "a389e3a54411329f61978901a4330dd44ab318601b138c00de5a23e05fb6194a",
+  "version": 58,
+  "checksum": "92176d62fc546d6b68f94b598c8ed9028802066386458eb1e4af487231d0ef5c",
   "settings": {
     "site": {},
     "theme": {
@@ -3357,5 +3516,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T09:54:00.318Z"
+  "publishedAt": "2026-12-16T13:18:45.444Z"
 }
