@@ -1046,6 +1046,30 @@
     {
       "seo": {
         "en": {
+          "title": "Black Hole — Lab",
+          "description": "Why does the far side of a black hole's disk show above it? Drag around it: every pixel traces a ray of light through curved space on your GPU."
+        }
+      },
+      "slug": "lab/black-hole",
+      "blocks": [
+        {
+          "id": "59f803f5-0a78-40fd-a26c-3f79cd53af2a",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "black-hole"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Blast Haulers — Lab",
           "description": "An arcade game: drive a bomb cart through a generated arena and clear it before the fuse runs out."
         }
@@ -1183,6 +1207,30 @@
           "anchorId": null,
           "settings": {
             "exhibit": "modulor"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Organic Pattern — Lab",
+          "description": "Fitting an organic pattern to a logo takes hours by hand. Choose a picture and a pattern grows in its shape on your GPU, ready to save as a PNG for print. Your picture never leaves the page."
+        }
+      },
+      "slug": "lab/organic-pattern",
+      "blocks": [
+        {
+          "id": "5bfdb1da-bbcf-4584-bd47-c249087710c8",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "organic-pattern"
           }
         }
       ]
@@ -2418,8 +2466,8 @@
     }
   ],
   "locale": "en",
-  "version": 55,
-  "checksum": "bec71bca6ef7e85eec4a6667e73545cf31c012a82d04ffaf3bef41bcd183b363",
+  "version": 56,
+  "checksum": "123324fbc769c03fb095437645ef06a515c943069236bb633ad750e09b0e0e15",
   "settings": {
     "site": {},
     "theme": {
@@ -2826,6 +2874,18 @@
         "slug": "modulor"
       },
       {
+        "id": "90521894-66c3-43f0-9a3e-b3d4e3860f49",
+        "data": {
+          "clip": "",
+          "href": "/lab/organic-pattern",
+          "line": "Fitting an organic pattern to a logo takes hours by hand. Choose a picture and a pattern grows in its shape on your GPU, ready to save as a PNG for print. Your picture never leaves the page.",
+          "group": "projects",
+          "title": "Organic Pattern",
+          "poster": "/assets/lab/organic-pattern-v1.webp"
+        },
+        "slug": "organic-pattern"
+      },
+      {
         "id": "fc09179a-e9a7-4370-bfb6-57f991e5b0de",
         "data": {
           "clip": "",
@@ -2836,6 +2896,18 @@
           "poster": "/assets/lab/aero-v1.webp"
         },
         "slug": "aero"
+      },
+      {
+        "id": "fe22b4a0-6ac6-4c9a-8904-a57f58da009d",
+        "data": {
+          "clip": "",
+          "href": "/lab/black-hole",
+          "line": "Why does the far side of a black hole's disk show above it? Drag around it: every pixel traces a ray of light through curved space on your GPU.",
+          "group": "projects",
+          "title": "Black Hole",
+          "poster": "/assets/lab/black-hole-v1.webp"
+        },
+        "slug": "black-hole"
       },
       {
         "id": "6b65f130-377e-4487-9d4d-c05859308653",
@@ -3285,5 +3357,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-15T18:17:24.299Z"
+  "publishedAt": "2026-12-16T08:23:35.198Z"
 }
