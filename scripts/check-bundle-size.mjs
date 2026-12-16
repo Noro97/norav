@@ -55,6 +55,12 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the build reads (src/entry-server.tsx), took 1.0 KB off: the loader paid for itself,
  * and left about 100 bytes of gzip more than before.
  *
+ * Raised to 104.8 KB gzip on 2026-12-16: the menu at the top lists every item, as the
+ * footer does, and below 768 px opens them in a panel behind a button (owner, 2026-12-16).
+ * The header is on every page, so it can't load later. Drawing the button's two glyphs
+ * rather than importing them from lucide took 2.1 KB raw and 0.6 KB gzip back; the panel
+ * still needed 173 bytes of gzip past 104.6 KB, and the raw limit holds.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -64,7 +70,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
-  js: { raw: 322_500, gzip: 104_600 },
+  js: { raw: 322_500, gzip: 104_800 },
   css: { raw: 127_000, gzip: 17_500 },
   shell: CONTENT_BUDGET.shell,
   page: CONTENT_BUDGET.page,

@@ -1,5 +1,4 @@
 import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
-import { Menu, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
@@ -50,6 +49,15 @@ export function LanguageSwitch({ slug, locale, className }: { slug: string; loca
     <a href={hrefFor(isLabSlug(slug) ? HOME_SLUG : slug, other)} hrefLang={other} lang={other} className={className}>
       {other === 'ru' ? 'Русский' : 'English'}
     </a>
+  )
+}
+
+/** Three bars, or a cross while the panel is open. Drawn here rather than taken from lucide, whose two icons cost the entry about 0.3 KB more. */
+function MenuGlyph({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d={open ? 'M18 6 6 18M6 6l12 12' : 'M4 5h16M4 12h16M4 19h16'} />
+    </svg>
   )
 }
 
@@ -154,7 +162,7 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
             // 44 px to the finger, and no taller in the bar than the links it stands for.
             className={`${ITEM} -my-1.5 flex size-11 items-center justify-center md:hidden`}
           >
-            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            <MenuGlyph open={open} />
           </button>
         </PageGrid>
         {open && (
