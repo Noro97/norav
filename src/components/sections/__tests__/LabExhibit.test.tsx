@@ -59,14 +59,18 @@ describe('LabExhibit', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
-    document.documentElement.style.overflow = ''
   })
 
-  it('shows the exhibit’s name and line, a link back to the index, and the exhibit in a frame from this site', () => {
-    const { frame } = show()
-    expect(screen.getByRole('heading', { level: 1, name: 'Bottleneck Globe' })).toBeInTheDocument()
-    expect(screen.getByText('Trade routes on a globe.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Lab' })).toHaveAttribute('href', '/lab')
+  it('is the exhibit alone, in a frame from this site under the header, named for a screen reader (owner, 2026-12-17)', () => {
+    const { frame, container } = show()
+    expect(screen.getByRole('heading', { level: 1, name: 'Bottleneck Globe' })).toHaveClass('sr-only')
+    // No line, no link back and no full-screen button between the reader and the exhibit.
+    expect(screen.queryByText('Trade routes on a globe.')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(container.querySelector('section')).toHaveStyle({ height: '100svh' })
+    // Before the header's bar is measured, and in the prerendered page, the stage clears the bar at either width.
+    expect(frame?.parentElement).toHaveClass('top-12', 'md:top-[4.5rem]')
     expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#globe')
     expect(frame).toHaveAttribute('title', 'Bottleneck Globe')
     // Any exhibit may go full screen on its own; only avatar listens and only Hands-free watches.
@@ -155,100 +159,6 @@ describe('LabExhibit', () => {
     const { frame } = show()
     post(frame, { channel: LAB_CHANNEL, type: 'back' })
     expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent(/^\/lab$/)
-  })
-
-  it('covers the window where the browser has no full screen for an element, and Escape leaves', () => {
-    const { container } = show()
-    fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
-    const stage = container.querySelector('iframe')!.parentElement!.parentElement!
-    expect(stage.className).toContain('fixed inset-0')
-    expect(document.documentElement.style.overflow).toBe('hidden')
-    // Over the site's fixed header, which <main> otherwise stacks under.
-    expect(container.querySelector('main')!.style.zIndex).toBe('60')
-    expect(screen.getAllByText('Bottleneck Globe')).toHaveLength(2)
-    // A dialog over the page: focus on the way out, and the page under it out of reach.
-    expect(screen.getByRole('dialog', { name: 'Bottleneck Globe' })).toBe(stage)
-    expect(screen.getByRole('button', { name: 'Exit full screen' })).toHaveFocus()
-    const heading = screen.getByRole('link', { name: 'Lab', hidden: true }).parentElement!
-    expect(screen.getByRole('status', { hidden: true }).inert).toBe(true)
-    expect(heading.inert).toBe(true)
-
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(stage.className).not.toContain('fixed')
-    expect(stage).not.toHaveAttribute('role')
-    expect(document.documentElement.style.overflow).toBe('')
-    expect(container.querySelector('main')!.style.zIndex).toBe('')
-    expect(heading.inert).toBe(false)
-    expect(screen.getByRole('status').inert).toBe(false)
-    expect(screen.queryByRole('button', { name: 'Exit full screen' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Full screen' })).toHaveFocus()
-  })
-
-  it('leaves the cover on Escape pressed inside the exhibit, whose page is this site’s', () => {
-    const { frame } = show()
-    fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    act(() => {
-      frame!.contentWindow!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    })
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  it('follows the browser in and out of its full screen', () => {
-    let element: Element | null = null
-    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => element })
-    try {
-      const { container } = show()
-      element = container.querySelector('iframe')!.parentElement!.parentElement!
-      act(() => {
-        document.dispatchEvent(new Event('fullscreenchange'))
-      })
-      expect(screen.getByRole('button', { name: 'Exit full screen' })).toHaveFocus()
-      // The browser's own full screen hides the page; it is no dialog of this one.
-      expect(screen.queryByRole('dialog')).toBeNull()
-
-      element = null
-      act(() => {
-        document.dispatchEvent(new Event('fullscreenchange'))
-      })
-      expect(screen.queryByRole('button', { name: 'Exit full screen' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'Full screen' })).toHaveFocus()
-    } finally {
-      Reflect.deleteProperty(document, 'fullscreenElement')
-    }
-  })
-
-  it('asks the browser for full screen on the stage where it can', () => {
-    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true })
-    const request = vi.fn().mockResolvedValue(undefined)
-    HTMLElement.prototype.requestFullscreen = request
-    try {
-      const { container } = show()
-      fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
-      expect(request).toHaveBeenCalledTimes(1)
-      expect(request.mock.contexts[0]).toBe(container.querySelector('iframe')!.parentElement!.parentElement)
-    } finally {
-      delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen
-      Reflect.deleteProperty(document, 'fullscreenEnabled')
-    }
-  })
-
-  it('covers the window when the browser accepts the request for full screen and never acts on it', () => {
-    vi.useFakeTimers()
-    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true })
-    HTMLElement.prototype.requestFullscreen = () => new Promise<void>(() => {})
-    try {
-      const { container } = show()
-      fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
-      const stage = container.querySelector('iframe')!.parentElement!.parentElement!
-      expect(stage.className).not.toContain('fixed')
-      act(() => vi.advanceTimersByTime(1000))
-      expect(stage.className).toContain('fixed inset-0')
-      expect(screen.getByRole('button', { name: 'Exit full screen' })).toBeInTheDocument()
-    } finally {
-      delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen
-      Reflect.deleteProperty(document, 'fullscreenEnabled')
-    }
   })
 
   it('draws nothing for an exhibit the Lab collection does not have', () => {
