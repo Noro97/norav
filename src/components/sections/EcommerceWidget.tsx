@@ -391,8 +391,10 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-4">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
+                aria-label={t('projects:ecommerce.page.previous')}
                 className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &lt;
@@ -410,8 +412,10 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 </button>
               ))}
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={page === totalPages - 1}
+                aria-label={t('projects:ecommerce.page.next')}
                 className={`${SHOP_PAGE} border-tertiary-ink/10 flex items-center justify-center font-mono text-caption text-tertiary-ink/55 hover:text-tertiary-ink/70 hover:border-tertiary-ink/20 transition-[color,background-color,border-color,opacity] duration-quick disabled:opacity-20 disabled:pointer-events-none`}
               >
                 &gt;

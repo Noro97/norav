@@ -239,14 +239,18 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
               </span>
               <div role="group" aria-labelledby={`${id}-quantity`} className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={() => updateConfig('quantity', Math.max(1, config.quantity - 1))}
+                  aria-label={t('projects:merch.quantity.less')}
                   className={`${MERCH_STEP} border-tertiary-ink/10 text-tertiary-ink/55 hover:border-tertiary-ink/20 transition-colors`}
                 >
                   −
                 </button>
                 <span className="font-mono text-tertiary-ink/80 w-10 text-center text-body-large">{config.quantity}</span>
                 <button
+                  type="button"
                   onClick={() => updateConfig('quantity', Math.min(99, config.quantity + 1))}
+                  aria-label={t('projects:merch.quantity.more')}
                   className={`${MERCH_STEP} border-tertiary-ink/10 text-tertiary-ink/55 hover:border-tertiary-ink/20 transition-colors`}
                 >
                   +
