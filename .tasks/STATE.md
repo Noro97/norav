@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Speed step 2 was measured and not shipped (2026-12-17).** Only the page's own styles in the head leave `/ru/` at 22.5 KB gzip, and Lighthouse reads the same LCP as with the whole stylesheet: both pages take two round trips. Only a page under about 14.6 KB would paint earlier, about 170 ms, and `/ru/`'s markup alone is 12.9 KB. What's left is the owner's call: shrink the markup (footer, header, icons) as well, or keep 0.99 and 1.02 s live. See `.tasks/done/speed-step-2.md`.
+**Speed step 2 was measured and not shipped (2026-12-17).** Only the page's own styles in the head leave `/ru/` at 22.5 KB gzip, and Lighthouse reads the same LCP as with the whole stylesheet: both pages take two round trips. Only a page under about 14.6 KB would paint earlier, about 170 ms, and `/ru/`'s markup alone is 12.9 KB. The owner chose to keep it as it is: 0.99 s for `/` and 1.02 s for `/ru/` live, with no markup cut. See `.tasks/done/speed-step-2.md`.
 
 **Version 63 is live (2026-12-17).** Migration 0075 hid the home page's impact_strip claims; they're kept, so one switch in the CMS brings them back. Production runs 75 migrations. The committed snapshots are version 63. Section skeletons replaced the spinners in #274.
 
