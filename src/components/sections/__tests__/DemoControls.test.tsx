@@ -48,6 +48,15 @@ describe('MerchForge', () => {
     expect(premium).toHaveAttribute('aria-checked', 'true')
   })
 
+  it('names the quantity steps by what they do, not by the glyph (owner, 2026-12-17)', () => {
+    render(<AIMerchWidget />)
+    const quantity = screen.getByRole('group', { name: 'Quantity' })
+    fireEvent.click(within(quantity).getByRole('button', { name: 'Add one' }))
+    expect(quantity).toHaveTextContent('2')
+    fireEvent.click(within(quantity).getByRole('button', { name: 'Remove one' }))
+    expect(quantity).toHaveTextContent('1')
+  })
+
   it('flips the switch from its label too', () => {
     render(<AIMerchWidget />)
     fireEvent.click(screen.getByText('Premium'))
@@ -125,6 +134,13 @@ describe('FilterGraph', () => {
     renderShop()
     expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('button', { name: '2' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('names the arrows by where they go, not by the glyph (owner, 2026-12-17)', () => {
+    renderShop()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('puts no heading under the frame\'s, whose level the page decides', () => {

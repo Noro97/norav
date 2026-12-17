@@ -148,7 +148,7 @@ Planned on 2026-12-13, after two grilling rounds with the owner. `milestone-4.md
 | S29 | `prompts/S29-numbers-roles-contact.md` | The four numbers, the three latest roles, contact; the demos leave the home page for `/work`, with one line and a link left; migration, publish | S28 | One copy review |
 | S30 | `prompts/S30-inner-pages.md` | `/work`, `/about`, `/contact` and `/writing` in the new system; migration and publish if content changes | S29 | One copy review, if there are new words |
 | S31 | `prompts/S31-case-and-demo-pages.md` | The three case-study pages and the four demo pages, with blueprints that still match their widgets | S30 | Nothing |
-| S32 | `prompts/S32-sweep-close.md` | Paused, 2026-12-14: the owner turned Milestone 4 toward richer pages first. Its open items stay in the prompt | S31 | Nothing |
+| S32 | `prompts/S32-sweep-close.md` | Done, 2026-12-17: the sweep (norav#279) and the close, with the baselines in `.tasks/STATE.md` and the glyph buttons named. Milestone 4 is done | S31 | Approved the glyph names |
 | S33 | No prompt: the owner's brief of 2026-12-14 | The CMS blocks the earlier sessions deleted, rebuilt in comp B and bolder, with schemas the admin edits, placed on the pages with real content; migration, publish. Runs beside the CMS admin redesign, which owns `cms/` | S31 | One copy review |
 
 ### Milestone 5

@@ -87,9 +87,9 @@ export function Lightbox({
         onClose()
       }}
       style={FULL_SCREEN}
-      className="fixed inset-0 m-0 h-full w-full bg-tertiary-shade/80 p-0 text-tertiary-ink backdrop-blur-md"
+      className="fixed inset-0 m-0 h-full w-full bg-tertiary-shade p-0 text-tertiary-ink"
     >
-      {/* The layout is inside: a `display` on the dialog itself would show it before it opens. */}
+      {/* The ground is solid black: with no blur, the page behind read through a screenshot and its caption. The layout is inside: a `display` on the dialog itself would show it before it opens. */}
       <div className="flex h-full flex-col gap-4 px-gutter-x py-4">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-caption text-tertiary-muted" aria-live="polite">

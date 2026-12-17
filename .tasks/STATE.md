@@ -21,6 +21,31 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Milestone 4 is done, 2026-12-17: S24 to S33.**
+
+What the milestone delivered:
+- S24: comp B picked.
+- S25: its tokens and faces.
+- S26: the page grid and the footer with the Lab.
+- S27: the hero with the portrait.
+- S28: the case studies as large cards.
+- S29: numbers, roles and contact.
+- S30 and S31: the inner, case and demo pages.
+- S33: the blocks rebuilt.
+- S32: the sweep.
+
+S32's close, in this PR:
+- MerchForge's `−`/`+` read "Remove one"/"Add one" («Убрать один»/«Добавить один») to a screen reader, and FilterGraph's `<`/`>` read "Previous page"/"Next page" («Предыдущая страница»/«Следующая страница»). The owner approved the words (G3).
+- The screenshot lightbox stands on solid black, since it lost its blur.
+- The testimonial cards lost their gradient, blur and coral.
+
+The checks:
+- A sweep of every Russian route at 320 px, with reduced motion off and on, found nothing scrolling sideways or moving.
+- Lighthouse on CI reads 100 in every category on all four routes, LCP 0.81 to 0.83 s. `/about` went from 96 and 2.85 s to 100 and 0.82 s.
+- Live, `/` reads 1.02 to 1.04 s and `/ru/` 1.04 to 1.05 s: just past D11's 1.0 s line, where Milestone 3 closed at 0.99 and 1.00.
+
+The numbers are in "Baseline, 2026-12-17, Milestone 4 closed"; details in `.tasks/done/S32-close.md`. Still with the owner: the `portfolio-kit` block in `eslint.config.js`.
+
 **S32's sweep, first PR (2026-12-17).** These are done:
 - Post links read `/.//about` as `/about`.
 - OmniGrid's table sorts and opens shipments by keyboard.
@@ -29,7 +54,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 - `work_index`'s `rows` layout stays as it is (owner, 2026-12-17): kept, still the default, and no published list draws it.
 - The Cyrillic text fallback is 94 %: 8 Russian first-screen paragraphs now break lines differently from the web face, against 25 before.
 
-Waiting on the owner:
+Waiting on the owner then (the glyph names were approved and shipped in S32's close):
 - the names of the four glyph buttons;
 - the `portfolio-kit` block in `eslint.config.js`.
 
@@ -287,6 +312,30 @@ On Node 20, with version 34:
 - content 54.8 KB raw and 18.7 KB gzip in English, 70.2 and 22.7 in Russian, of 76 and 25. Cyrillic is two bytes a letter.
 
 Before S12 the snapshot sat in the entry: 362.7 KB raw and 118.2 KB gzip with version 32.
+
+## Baseline, 2026-12-17, Milestone 4 closed
+
+Lighthouse 13.8.0 through `@lhci/cli` 0.17.0, mobile preset, median of 3, on CI's runner: the run on fc3dcb8, the code #279 merged as f809aa6. S23's numbers are from "Baseline, 2026-12-13, Milestone 3 closed", taken locally with Lighthouse 13.6, so they show direction, not a like-for-like gap.
+
+| Page | S23 perf | LCP | CLS | Transfer | M4 perf | A11y | BP | SEO | LCP | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 100 | 0.78 s | 0.004 | 297 KB | 100 | 100 | 100 | 100 | 0.83 s | 0.000 | 419 KB |
+| `/ru/` | 100 | 0.79 s | 0.000 | 330 KB | 100 | 100 | 100 | 100 | 0.83 s | 0.001 | 485 KB |
+| `/work/norav` | 100 | 0.78 s | 0.000 | 330 KB | 100 | 100 | 100 | 100 | 0.81 s | 0.000 | 661 KB |
+| `/about` | 96 | 2.85 s | 0.000 | 323 KB | 100 | 100 | 100 | 100 | 0.82 s | 0.000 | 326 KB |
+
+The pages weigh more because of the portrait and the case studies' screenshots, all of them below the text that paints first.
+
+- **Live, `measure:live`**, median of 5, two runs on 2026-12-17 after #279's deploy: `/` 1.04 and 1.02 s, `/ru/` 1.05 and 1.04 s, first byte 91 to 103 ms. Milestone 3 closed at 0.99 and 1.00 s. Both pages are now just past D11's 1.0 s line. Speed step 2 (`.tasks/done/speed-step-2.md`) showed that only a page under about 14.6 KB would paint earlier, and the owner chose to keep the page as it is.
+- **Entry**, `size:check` on a Mac:
+  - JS: 320.9 KB raw, 104.6 KB gzip of 104.8, with 219 bytes left. S23 was 317.1 and 103.1 of 104.6.
+  - CSS: 105.6 KB raw, 17.3 KB gzip of 17.5, with 194 bytes left. S23 was 110.2 and 16.4 of 17.
+  - Content shell: 12.5 KB gzip in English and 14.6 in Russian, each of 17.
+- **Lazy chunks**, `chunks:check`: 83, each within its budget (S23 had 57). The largest are OmniGrid's 56.1 KB of 57, Leaflet's 44.8 of 46, framer-motion's 43.6 of 45, then `EcommerceWidget` at 11.1 of 40.
+- **Sweep**, `motion:check --widths 320` on the 14 prerendered Russian routes and `/ru/lab/`, reduced motion off and on, 30 views:
+  - Nothing scrolls sideways, no label leaves its box, and nothing moves after the first read.
+  - Every view's console holds the local CMS on port 3300, which wasn't running. `/ru/lab/` also shows a 404, because `site-built` has none of `vercel.json`'s rewrites.
+  - The largest shifts are Russian paragraphs taking a line more in the fallback face before Sofia lands: 0.015 on `/ru/work/yerevan-hood`, 0.013 on `/ru/writing/baked-content`, and nothing else over 0.001.
 
 ## Baseline, 2026-12-14, S31
 
