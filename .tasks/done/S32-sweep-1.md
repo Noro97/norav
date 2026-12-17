@@ -11,6 +11,8 @@ The owner said yes to the sweep's list. What changed:
 
 **Checked:** tsc, lint, 1686 tests, build, size (JS 211 bytes of gzip left, CSS 109), chunks, prerender (43 routes). In the browser: OmniGrid at 1440 px sorted and opened by keyboard, the 404 page at 375 px in Russian, and the footer at 1440. The console's only errors are the local CMS, which isn't running.
 
-**Left for the owner:** whether `rows` is rebuilt in comp B or kept as it is, the four glyph buttons' names, and the `portfolio-kit` block in `eslint.config.js`. The block removals, baselines and the milestone's close are still S32's.
+**Left for the owner:** the four glyph buttons' names, and the `portfolio-kit` block in `eslint.config.js`. The block removals, baselines and the milestone's close are still S32's.
 
 **Review.** A React review found nothing serious. Its modal points (no trap, no name, focus restore taking focus back) and the sticky header covering a focused row are fixed. Not done: OmniGrid has 100 tab stops, one per shipment, which a roving tabindex would cut to one.
+
+**Decision.** `rows` stays as it is, and the default (owner, 2026-12-17, «Оставить как есть»).

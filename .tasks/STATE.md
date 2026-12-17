@@ -26,10 +26,10 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 - OmniGrid's table sorts and opens shipments by keyboard.
 - Every modal takes focus and gives it back.
 - The last eyebrows and blurred backdrops are gone, and the checkout confetti is green.
+- `work_index`'s `rows` layout stays as it is (owner, 2026-12-17): kept, still the default, and no published list draws it.
 - The Cyrillic text fallback is 94 %: 8 Russian first-screen paragraphs now break lines differently from the web face, against 25 before.
 
 Waiting on the owner:
-- whether `rows` is rebuilt in comp B or kept as it is;
 - the names of the four glyph buttons;
 - the `portfolio-kit` block in `eslint.config.js`.
 
