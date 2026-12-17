@@ -84,8 +84,14 @@ describe('useNavigation', () => {
 
   it("loads a path this site doesn't route in the same tab, as written in either language", () => {
     // /lab/ is English only: vercel.json sends /ru/lab to it.
-    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: null, external: true, newTab: false })
+    expect(item('/lab/')).toMatchObject({ href: '/lab/', page: 'lab', external: true, newTab: false })
     expect(item('/lab/', 'ru')).toMatchObject({ href: '/lab/', external: true, newTab: false })
+  })
+
+  it('names the page a site path leads to, so the menu can light it, and none for another host', () => {
+    expect(item('/lab/')?.page).toBe('lab')
+    expect(item('https://github.com/Noro97')?.page).toBeNull()
+    expect(item('//example.com/x')?.page).toBeNull()
   })
 
   it('leads a page item to its route, in the same tab', () => {

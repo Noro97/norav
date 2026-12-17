@@ -11,7 +11,7 @@ vi.mock('@/content/navigation', async (original) => ({
     { id: 'work', label: 'Work', href: '/work', page: 'work', external: false },
     { id: 'writing', label: 'Writing', href: '/writing', page: 'writing', external: false },
     { id: 'about', label: 'About', href: '/about', page: 'about', external: false },
-    { id: 'lab', label: 'Lab', href: '/lab/', page: null, external: true, newTab: false },
+    { id: 'lab', label: 'Lab', href: '/lab/', page: 'lab', external: true, newTab: false },
     { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true },
   ],
 }))
@@ -57,6 +57,18 @@ describe('Navigation', () => {
     const lab = screen.getByRole('link', { name: 'Lab' })
     expect(lab).toHaveAttribute('href', '/lab/')
     expect(lab).not.toHaveAttribute('target')
+  })
+})
+
+describe('the Lab item', () => {
+  it.each(['/lab', '/lab/globe'])('is the current page on %s, though the router has no page for it', (path) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Navigation />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Lab' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Work' })).not.toHaveAttribute('aria-current')
   })
 })
 

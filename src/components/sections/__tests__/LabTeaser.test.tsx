@@ -221,18 +221,18 @@ describe('LabTeaser', () => {
   })
 
   describe('in the footer', () => {
-    /** The footer card reads the address, to leave itself out of the Lab's own pages. */
     const inFooter = (path = '/work') =>
       render(<LabTeaser blockId="lab" chrome />, {
         wrapper: ({ children }) => <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>,
       })
 
-    it.each(['/lab', '/lab/', '/lab/globe'])('leaves itself out of the Lab’s own page %s', (path) => {
+    it.each(['/work', '/lab', '/lab/globe'])('shows on every page, the Lab’s own included: %s (owner, 2026-12-17)', (path) => {
       useCollection.mockReturnValue([])
-      expect(inFooter(path).container).toBeEmptyDOMElement()
+      inFooter(path)
+      expect(screen.getByRole('link', { name: 'Open the Lab' })).toBeInTheDocument()
     })
 
-    it('is one plain link into the Lab, in the teaser\'s own words, over a still poster', () => {
+    it('is one plain link into the Lab, in the teaser\'s own words, with no picture (owner, 2026-12-17)', () => {
       useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])
       const { container } = inFooter()
 
@@ -241,8 +241,8 @@ describe('LabTeaser', () => {
       expect(screen.getAllByRole('link')).toHaveLength(1)
       expect(screen.getByText('Experiments.')).toBeInTheDocument()
       expect(screen.getByText('In their own app.')).toBeInTheDocument()
-      // The poster is decoration, the exhibits stay in the Lab, and nothing loads a canvas.
-      expect(container.querySelector('[data-specimen-poster]')).toHaveAttribute('aria-hidden', 'true')
+      // No drawing, the exhibits stay in the Lab, and nothing loads a canvas.
+      expect(container.querySelector('[data-specimen-poster]')).toBeNull()
       expect(screen.queryAllByRole('heading')).toHaveLength(0)
       expect(container.querySelector('img, video, canvas, .lab-specimen')).toBeNull()
     })
@@ -259,14 +259,5 @@ describe('LabTeaser', () => {
       expect(container.firstElementChild).toHaveClass('col-span-full', 'xl:col-span-4', 'xl:col-start-9', 'xl:row-start-1')
     })
 
-    it('lays the poster and the words on the footer\'s own columns below that', () => {
-      useCollection.mockReturnValue([])
-      const { container } = inFooter()
-      const card = container.firstElementChild as HTMLElement
-      expect(card).toHaveClass('grid-cols-subgrid')
-      const [poster, words] = Array.from(card.children)
-      expect(poster).toHaveClass('sm:col-span-6', 'lg:col-span-4', 'xl:col-span-full')
-      expect(words).toHaveClass('sm:col-span-6', 'lg:col-span-8', 'xl:col-span-full')
-    })
   })
 })
