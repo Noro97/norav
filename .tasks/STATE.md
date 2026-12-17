@@ -44,7 +44,7 @@ The checks:
 - Lighthouse on CI reads 100 in every category on all four routes, LCP 0.81 to 0.83 s. `/about` went from 96 and 2.85 s to 100 and 0.82 s.
 - Live, `/` reads 1.02 to 1.04 s and `/ru/` 1.04 to 1.05 s: just past D11's 1.0 s line, where Milestone 3 closed at 0.99 and 1.00.
 
-The numbers are in "Baseline, 2026-12-17, Milestone 4 closed"; details in `.tasks/done/S32-close.md`. Still with the owner: the `portfolio-kit` block in `eslint.config.js`.
+The numbers are in "Baseline, 2026-12-17, Milestone 4 closed"; details in `.tasks/done/S32-close.md`. The owner removed the `portfolio-kit` block from `eslint.config.js` afterwards (2026-12-17), and its row left `design-system-lint.test.ts`.
 
 **S32's sweep, first PR (2026-12-17).** These are done:
 - Post links read `/.//about` as `/about`.
@@ -753,7 +753,6 @@ None of these blocks anything. Milestone 3 closed without them.
   - one from the Lab link, `norav-content-2026-12-04-lab.dump`, version 35. A session's delete was refused again.
   - one from S22's era, `norav-content-2026-12-11.dump`;
   - S23's, `norav-content-2026-12-12.dump`, version 40 before 0049. The rehearsal's data folder `/tmp/norav-s23-pg` is also left, since the hook refused its removal; a reboot clears it.
-- Remove the block for `src/components/portfolio-kit/**` from `eslint.config.js`: S30 deleted that folder, and `config-protection` refuses a session's edit to the file. `design-system-lint.test.ts` has a case for it ("the kit and the tests are left out") that goes with it.
 - Two skills in the main checkout's `.claude/skills/`, `code-quality` and `task-blueprint`, have no row in `SOURCES.md`: nothing records where they came from or that they were reviewed. Add a row for each, or remove them. Found in S23; `apple-design` got its row on 2026-12-13 (`emilkowalski/skills`).
 
 ## Decided 2026-12-13: the Lab is a track of its own

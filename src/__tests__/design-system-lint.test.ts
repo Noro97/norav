@@ -49,11 +49,8 @@ describe('the roles pass', () => {
   })
 })
 
-describe('the kit and the tests are left out', () => {
-  it.each([
-    ['src/components/portfolio-kit/Example.jsx'],
-    ['src/components/sections/__tests__/Example.test.tsx'],
-  ])('%s', async (file) => {
-    expect(await offSystem(`export const TONE = 'text-amber-400'`, file)).toBe(0)
+describe('the tests are left out', () => {
+  it('src/components/sections/__tests__/Example.test.tsx', async () => {
+    expect(await offSystem(`export const TONE = 'text-amber-400'`, 'src/components/sections/__tests__/Example.test.tsx')).toBe(0)
   })
 })
