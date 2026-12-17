@@ -32,6 +32,6 @@ After #279 merged, the owner asked to close the milestone with the glyph buttons
 ## What's left
 
 - Live LCP is 1.02 to 1.05 s, just past D11's 1.0 s line. Speed step 2 showed what would move it, and the owner chose to keep the page as it is.
-- The owner removes the `portfolio-kit` block from `eslint.config.js`.
+- Done after the merge: the owner removed the `portfolio-kit` block from `eslint.config.js`, and a follow-up PR dropped its row from `design-system-lint.test.ts`.
 - `/ru/contact`'s 0.05 shift at 1024 px is still open in the prompt.
 - Not run: `/ecc:harness-audit` and `/ecc:learn-eval`, since CLAUDE.md lists the checks to run and these aren't among them.

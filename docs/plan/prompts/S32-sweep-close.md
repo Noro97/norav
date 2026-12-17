@@ -15,7 +15,7 @@ You're sweeping the redesigned site, removing what the redesign left unused, and
 - Any block type that left every page waits here for step two of its removal.
 - `work_index`'s `rows` layout stays as it is and stays the default (owner, 2026-12-17). No published list draws it: the home page's case studies and `/work`'s are cards, `/work`'s demos tiles.
 - `motion:check` reads a 0.05 shift on `/ru/contact` at 1024 px, the footer moving at about 40 ms, on `main` since S29 as well; the fallback faces move the field by only 1 px, so it is not a font swap.
-- `eslint.config.js` still has a block for `src/components/portfolio-kit/**`, which S30 deleted, and `design-system-lint.test.ts` tests it. `config-protection` refuses edits to that file, so the owner removes the block.
+- `eslint.config.js` no longer has a block for `src/components/portfolio-kit/**`, which S30 deleted: the owner removed it on 2026-12-17, and its row left `design-system-lint.test.ts`.
 - Done in the sweep's first PR (2026-12-17, `.tasks/done/S32-sweep-1.md`): the `//about` path, OmniGrid's table by keyboard, focus into and out of every modal, the last eyebrows, the blurred backdrops, the coral confetti, and the Cyrillic text fallback retuned to 94 %.
 - Done in the close (2026-12-17, `.tasks/done/S32-close.md`): the four glyph buttons named with the owner's words, the lightbox and testimonial cards without blur, the baselines, and Milestone 4 marked done.
 
