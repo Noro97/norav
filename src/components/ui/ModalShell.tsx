@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useMotionValue } from 'framer-motion'
 import { motion as motionTokens } from '@norav/design-tokens'
@@ -13,6 +13,8 @@ export interface ModalOrigin {
 
 interface Props {
   onClose: () => void
+  /** The dialog's name for a screen reader: words the modal already shows, such as what it is about. */
+  label: string
   /**
    * The point the panel grows out of, and shrinks back into. A modal opened
    * from a tile at the bottom of the screen should arrive from there, not
@@ -47,9 +49,10 @@ interface Props {
  */
 export function ModalShell({
   onClose,
+  label,
   origin,
   panelClassName,
-  backdropClassName = 'bg-tertiary-shade/80 backdrop-blur-md',
+  backdropClassName = 'bg-tertiary-shade/80',
   containerClassName = 'z-50',
   children,
 }: Props) {
@@ -70,6 +73,23 @@ export function ModalShell({
     originY.set((origin.y - panel.offsetTop) / panel.offsetHeight)
   }, [origin, originX, originY])
 
+  // Focus moves into the panel, and the page under it is inert, so Tab stays in the modal. On the
+  // way out, after the exit animation, focus goes back to what opened it, unless the reader has
+  // put it somewhere else meanwhile.
+  useEffect(() => {
+    const panel = panelRef.current
+    const opener = document.activeElement
+    const page = document.getElementById('root')
+    const ownsInert = page !== null && !page.inert
+    if (ownsInert) page.inert = true
+    panel?.focus({ preventScroll: true })
+    return () => {
+      if (ownsInert) page.inert = false
+      const lost = document.activeElement === document.body || (panel?.contains(document.activeElement) ?? true)
+      if (lost && opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
+
   return createPortal(
     <motion.div
       className={`fixed inset-0 flex items-center justify-center p-4 ${containerClassName}`}
@@ -84,8 +104,10 @@ export function ModalShell({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
         data-surface="panel"
-        className={`relative ${panelClassName}`}
+        className={`relative focus-visible:outline-none ${panelClassName}`}
         style={{ originX, originY }}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}

@@ -72,6 +72,7 @@ function Page() {
       <a href="/about#stack">The stack, here</a>
       <a href="/contact#email">The address</a>
       <a href="/work#demos">The demos</a>
+      <a href="/.//contact">Doubled slash</a>
       <Where />
     </main>
   )
@@ -105,6 +106,12 @@ describe('useRouterLinks', () => {
     at('/about')
     expect(followed(screen.getByText('Book a call'))).toBe(false)
     expect(screen.getByTestId('where')).toHaveTextContent('/contact')
+  })
+
+  it('routes a path that starts with two slashes as one on this site, not as another host (S30 review)', () => {
+    at('/about')
+    expect(followed(screen.getByText('Doubled slash'))).toBe(false)
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/contact$/)
   })
 
   it('leaves new tabs, modified clicks, other sites and mail to the browser', () => {

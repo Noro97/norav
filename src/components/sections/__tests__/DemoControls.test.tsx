@@ -137,7 +137,7 @@ describe('the product modal', () => {
   const product = { id: 1, name: 'Lamp', category: 'Home', subcategory: 'Lighting', price: 40, image: '' }
 
   afterEach(() => {
-    document.documentElement.style.removeProperty('--color-crimson-500')
+    document.documentElement.style.removeProperty('--color-cyan-500')
   })
 
   it('bursts in real hex from the theme, which canvas-confetti can parse', () => {
@@ -157,8 +157,8 @@ describe('the product modal', () => {
     }
   })
 
-  it('follows a published accent', () => {
-    document.documentElement.style.setProperty('--color-crimson-500', '#123456')
+  it('follows the published second colour, not the coral that is for actions (S32)', () => {
+    document.documentElement.style.setProperty('--color-cyan-500', '#123456')
     // What applyTheme fires; it clears readToken's cache from the test before.
     window.dispatchEvent(new Event('norav:themechange'))
 

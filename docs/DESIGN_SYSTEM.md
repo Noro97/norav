@@ -157,13 +157,13 @@ each weight. Then the result itself: every route's first screen at 320, 375 and
 size stepped through a range, keeping the value that left the fewest pages with
 anything moved. That pass moved two values, the display face at 800 in Latin
 (78.7 to 80.2 %, which the home page's H1 needed at 412 px) and the text face
-in Cyrillic (98.8 to 96.2 %).
+in Cyrillic (98.8 to 96.2 %). A third pass in S32 (2026-12-17) laid out the first screen of every Russian route at 320, 375, 412, 768, 1024 and 1440 px and counted the paragraphs whose line count differs from the web face's: 25 at 96.2 %, 8 at 94 %, so the Cyrillic text face is 94 %. Five of the eight are one OmniGrid paragraph, which moves at every size tried.
 
 | Family | Local face | Latin | Cyrillic |
 | --- | --- | --- | --- |
 | `Sofia Sans Extra Condensed Fallback` | Arial Narrow Bold, or Liberation Sans Narrow Bold | 73.6 / 75.6 / 80.2 % at 600 / 700 / 800 | 74.7 / 76.6 / 79.7 % |
 | `Sofia Sans Extra Condensed Scaled Fallback` | Arial Bold, Liberation Sans Bold or Roboto Bold, where neither narrow face is installed | 60.7 / 62.4 / 66.2 % | 61.4 / 63 / 65.5 % |
-| `Sofia Sans Fallback` | Arial at 400–500, Arial Bold at 600–700, or Liberation Sans | 95.9 % and 90.2 % | 96.2 % and 93 % |
+| `Sofia Sans Fallback` | Arial at 400–500, Arial Bold at 600–700, or Liberation Sans | 95.9 % and 90.2 % | 94 % and 93 % |
 
 Both Sofias are 90 % ascent and 30 % descent with no line gap, and each
 override is that divided by the face's size-adjust, because the overrides are

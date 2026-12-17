@@ -74,8 +74,7 @@ export function LabTeaser({ blockId, chrome = false }: BlockComponentProps) {
         <div className="lab-heading">
           <LabSpecimen plate={plate} />
           <div className="relative max-w-3xl">
-            {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
-            <h2 className="font-display text-heading-large font-black text-tertiary-ink mt-3 text-balance">{content.title}</h2>
+            <h2 className="font-display text-heading-large font-black text-tertiary-ink text-balance">{content.title}</h2>
             {content.description && (
               <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em] leading-relaxed">{content.description}</p>
             )}

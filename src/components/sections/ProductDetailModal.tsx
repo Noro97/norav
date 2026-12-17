@@ -152,20 +152,21 @@ function formatExpiry(value: string): string {
 }
 
 /**
- * The accent scale as hex, read when the burst fires.
+ * The ink and the second colour as hex, read when the burst fires: coral is for
+ * actions only (D5), and a burst isn't one.
  *
  * canvas-confetti parses a colour string itself, keeping only hex digits and
  * reading six from the front, so `var(--color-primary-500)` came out as
- * `#aca500` whatever the palette. The physical `crimson` scale is read because
- * it is what sits on :root: the `primary` roles are `@theme inline` and have no
+ * `#aca500` whatever the palette. The physical `cyan` scale is read because
+ * it is what sits on :root: the `secondary` roles are `@theme inline` and have no
  * custom property to read. The fallbacks are the shipped palette.
  */
 function burstColours(): string[] {
   return [
-    readToken('--color-crimson-500', '#FF6A4D'),
-    readToken('--color-crimson-400', '#f0a495'),
-    readToken('--color-crimson-700', '#b21d00'),
-    readToken('--color-crimson-300', '#f7cfc8'),
+    readToken('--color-cyan-500', '#6fd08c'),
+    readToken('--color-cyan-400', '#a6d7b4'),
+    readToken('--color-cyan-300', '#d0ead8'),
+    readToken('--color-cyan-700', '#2a8144'),
   ]
 }
 
@@ -240,6 +241,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
   return (
     <ModalShell
       onClose={onClose}
+      label={product.name}
       origin={origin}
       panelClassName="max-w-lg w-full rounded-lg border border-tertiary-line bg-tertiary-card overflow-hidden max-h-[90vh] flex flex-col"
     >
