@@ -40,6 +40,7 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
   return (
     <ModalShell
       onClose={onClose}
+      label={shipment.id}
       origin={origin}
       containerClassName="z-[100]"
       backdropClassName="bg-tertiary-shade/70"

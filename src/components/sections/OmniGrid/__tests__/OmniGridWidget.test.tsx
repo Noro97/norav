@@ -35,7 +35,9 @@ describe('OmniGridWidget', () => {
   it('sorts from a header and opens a shipment from its ID, both buttons a keyboard reaches (S32)', async () => {
     const shipments = SHIPMENTS.slice(0, 3)
     useShipments.mockReturnValue({ data: shipments, cacheStatus: 'FRESH', dataUpdatedAt: 1 })
-    render(<OmniGridWidget />)
+    // The app's root, as the page has it: the modal's portal goes beside it, into the body.
+    const page = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }))
+    render(<OmniGridWidget />, { container: page })
 
     const table = screen.getByRole('table', { name: 'OmniGrid' })
     const id = within(table).getByRole('columnheader', { name: 'ID' })
@@ -48,11 +50,14 @@ describe('OmniGridWidget', () => {
     const opener = within(table).getByRole('button', { name: first.id })
     opener.focus()
     fireEvent.click(opener, { detail: 0 })
-    const dialog = await screen.findByRole('dialog')
-    expect(dialog).toHaveTextContent(first.id)
-    // Focus goes into the dialog, and back to the ID once Escape closes it.
+    // Named for the shipment, focused, and the page under it inert, so Tab stays in the dialog.
+    const dialog = await screen.findByRole('dialog', { name: first.id })
     expect(dialog).toHaveFocus()
+    expect(page.inert).toBe(true)
+    // Escape closes it, and focus goes back to the ID once it has left.
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(opener).toHaveFocus())
+    expect(page.inert).toBe(false)
+    page.remove()
   })
 })

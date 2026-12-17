@@ -238,6 +238,8 @@ function OmniGridContent({ onArrive }: DemoProps) {
             role="table"
             aria-label={content.title}
             className={`case-study-card ${shipments.length ? 'max-h-[600px]' : TABLE_HEIGHT} overflow-y-auto overflow-x-auto scrollbar-hidden`}
+            // A focused row scrolls in below the sticky header row, not under it.
+            style={{ scrollPaddingTop: '2.75rem' }}
           >
             <div role="row" className="flex items-center border-b border-tertiary-ink/[0.06] sticky top-0 z-10 bg-tertiary-card min-w-[1060px]">
               {table.getHeaderGroups()[0]?.headers.map((header) => {

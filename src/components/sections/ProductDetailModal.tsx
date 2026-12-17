@@ -241,6 +241,7 @@ export function ProductDetailModal({ product, onClose, origin }: Props) {
   return (
     <ModalShell
       onClose={onClose}
+      label={product.name}
       origin={origin}
       panelClassName="max-w-lg w-full rounded-lg border border-tertiary-line bg-tertiary-card overflow-hidden max-h-[90vh] flex flex-col"
     >
