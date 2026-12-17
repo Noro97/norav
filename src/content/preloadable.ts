@@ -12,7 +12,7 @@ export type Preloadable<P extends object> = ComponentType<P> & {
  *
  * Once the chunk is here, a new instance renders it directly. A `lazy` still
  * suspends once on a module that has already arrived, and outside a React
- * transition that commits its fallback: a spinner for a frame, or an empty
+ * transition that commits its fallback: a skeleton for a frame, or an empty
  * not-found page. An instance keeps the form it started with, so a section
  * hydrated through `lazy` isn't remounted when its parent renders again. A
  * failed `preload` is forgotten, so the next one asks again; an instance that

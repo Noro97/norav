@@ -108,11 +108,7 @@ export function LogisticsWidget({ onArrive }: DemoProps) {
       <div ref={sectionRef}>
         <div className={`${MAP_BOX} logistics-map`}>
           <Suspense
-            fallback={
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-tertiary-ink/15 border-t-tertiary-ink/60 rounded-full animate-spin" />
-              </div>
-            }
+            fallback={<div aria-hidden="true" className="absolute inset-0 animate-pulse bg-tertiary-ink/[0.06]" />}
           >
             <MapView
               markers={markers}

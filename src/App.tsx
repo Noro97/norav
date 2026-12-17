@@ -8,7 +8,7 @@ import { ScrollProgress } from '@/components/navigation/ScrollProgress'
 import { BlockRenderer } from '@/content/BlockRenderer'
 import { PageHead } from '@/content/PageHead'
 import { NotFoundPage } from '@/components/NotFoundPage'
-import { SectionLoader } from '@/content/SectionLoader'
+import { SectionSkeleton } from '@/content/SectionSkeleton'
 import { readPath, SITE_SLUG } from '@/content/routing'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { useContent } from '@/content/ContentProvider'
@@ -58,11 +58,11 @@ function App() {
             <BlockRenderer slug={slug} />
           </>
         ) : post ? (
-          <Suspense fallback={<SectionLoader tall />}>
+          <Suspense fallback={<SectionSkeleton tall />}>
             <LazyPostPage key={post.slug} post={post} />
           </Suspense>
         ) : (
-          <Suspense fallback={<SectionLoader tall />}>
+          <Suspense fallback={<SectionSkeleton tall />}>
             <NotFoundPage />
           </Suspense>
         )}
