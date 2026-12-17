@@ -479,16 +479,21 @@ html { position: relative; }
   .hero-photo { width: min(50vw, 760px); }
 }
 
-/* The case-study cards (owner, 2026-12-16): from 1024 px a screenshot over seven parts of the
-   column and its words beside it over five, so a card is no taller than the screen; under it on a
-   narrower screen. A diagram keeps the column's width, its words under it in the same two parts,
-   the title and sentence first, then the stack and the call. The band sits under the title's
-   link, stretched over the card, inside the card's own stacking context. */
+/* The case-study cards (owner, 2026-12-17): from 1024 px a screenshot over nine parts of the
+   column and its words beside it over eleven, so the two stand about as tall as each other; under it
+   on a narrower screen. The CMS puts the picture on the left, the right or each in turn
+   (`pictureSide`), which only swaps the columns, so the reading order stays picture, then words.
+   A diagram keeps the column's width, its words under it in two parts, the title and sentence
+   first, then the stack and the call. The band sits under the title's link, stretched over the
+   card, inside the card's own stacking context. The tiles share `.work-card` for that context
+   only: the columns are the large cards' alone. */
 .work-card { position: relative; isolation: isolate; display: grid; gap: 1.25rem var(--spacing-grid-gap); }
 .work-card-band { position: relative; z-index: -1; }
 .work-card-plate { padding: var(--spacing-card-padding); }
 @media (min-width: 1024px) {
-  .work-card:has(> [data-work-band] > img) { grid-template-columns: 7fr 5fr; align-items: center; }
+  [data-layout='cards'] > .work-card:has(> [data-work-band] > img) { grid-template-columns: 9fr 11fr; align-items: center; }
+  .work-card[data-picture-side='right']:has(> [data-work-band] > img) { grid-template-columns: 11fr 9fr; }
+  [data-picture-side='right'] > [data-work-band]:has(> img) + .work-card-panel { order: -1; }
   .work-card-plate + .work-card-panel { grid: auto 1fr / 7fr 5fr; grid-auto-flow: column; column-gap: var(--spacing-grid-gap); }
 }
 

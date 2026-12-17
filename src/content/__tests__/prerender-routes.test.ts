@@ -63,15 +63,15 @@ describe('the app at /site', () => {
 })
 
 describe('the footer, since migration 0051', () => {
-  it('ends a real page with the one footer landmark: its links, then the Lab, then the terminal', async () => {
+  it('ends a real page with the one footer landmark: its links and the terminal\'s button, then the Lab', async () => {
     const { renderRoute } = await import('@/entry-server')
     const html = await renderRoute('/work')
     expect(html.match(/<footer\b/g)).toHaveLength(1)
     expect(html).not.toMatch(/<footer hidden/)
     const footer = html.slice(html.indexOf('<footer'))
-    const lab = footer.indexOf('Open the Lab')
-    expect(lab).toBeGreaterThan(footer.indexOf('href="/contact"'))
-    expect(footer.indexOf('aria-controls="terminal"')).toBeGreaterThan(lab)
+    const terminal = footer.indexOf('aria-haspopup="dialog"')
+    expect(terminal).toBeGreaterThan(footer.indexOf('href="/contact"'))
+    expect(footer.indexOf('Open the Lab')).toBeGreaterThan(terminal)
   })
 
   it('ends the home page with the contact block, the Lab having moved into the footer', async () => {

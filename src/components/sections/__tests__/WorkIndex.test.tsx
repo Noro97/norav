@@ -192,6 +192,35 @@ describe('WorkIndex', () => {
       }
     })
 
+    it('puts the pictures on the side the CMS chose: the left by default, the right, or each in turn (owner, 2026-12-17)', () => {
+      const shot = [{ image: LANDING, alt: 'A screen' }]
+      useContent.mockReturnValue({
+        locale: 'en',
+        snapshot: {
+          pages: [
+            withFigures('work/a', 'A', 'api-contract', shot),
+            study('work/proof', 'Proof App', 'judging-queue'),
+            withFigures('work/b', 'B', 'api-contract', shot),
+            withFigures('work/c', 'C', 'api-contract', shot),
+          ],
+        },
+      })
+      const items = [{ page: 'work/a' }, { page: 'work/proof' }, { page: 'work/b' }, { page: 'work/c' }]
+      // The diagram card spans the column, so it has no side and `alternate` passes over it.
+      for (const [pictureSide, sides] of [
+        [undefined, ['left', null, 'left', 'left']],
+        ['right', ['right', null, 'right', 'right']],
+        ['alternate', ['left', null, 'right', 'left']],
+        ['sideways', ['left', null, 'left', 'left']],
+      ] as const) {
+        const block = cards(items)
+        useBlock.mockReturnValue({ ...block, settings: { ...block.settings, pictureSide } })
+        const { container, unmount } = renderList()
+        expect([...container.querySelectorAll('[data-layout="cards"] > li')].map((li) => li.getAttribute('data-picture-side'))).toEqual(sides)
+        unmount()
+      }
+    })
+
     it("leads each card with its page's first figure, at the file's own ratio, in the HTML", () => {
       useBlock.mockReturnValue(cards([{ page: 'work/nova-prism' }]))
       const { container } = renderList()

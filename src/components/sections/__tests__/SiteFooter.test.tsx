@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/useAppStore'
@@ -71,18 +72,33 @@ describe('SiteFooter', () => {
     expect(container.firstElementChild).toHaveClass('col-span-full', 'xl:col-span-8', 'grid-cols-subgrid')
   })
 
-  it('leaves the terminal\'s button to the terminal, which draws it above itself', () => {
+  it('opens the terminal from under the CV, in the column of the ways to reach me (owner, 2026-12-17)', async () => {
+    const user = userEvent.setup()
+    useContent.mockReturnValue(site(true))
+    renderFooter()
+    const button = screen.getByRole('button', { name: '$ open terminal' })
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    const cv = screen.getByRole('link', { name: 'CV (PDF)' })
+    expect(cv.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await user.click(button)
+    expect(useAppStore.getState().terminalOpen).toBe(true)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('draws no terminal button while the footer has no words for it', () => {
+    useBlock.mockReturnValue({ ...footer, content: { ...footer.content, terminalOpenLabel: '' } })
     useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('lists every item of the menu, and the language spelled out', () => {
+  it('lists every item of the menu, and the other language', () => {
     useContent.mockReturnValue(site(true))
     renderFooter()
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
-    expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('hreflang', 'ru')
+    expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('hreflang', 'ru')
   })
 
   it('leads to the Lab in the same tab, with a plain link rather than a router Link', () => {

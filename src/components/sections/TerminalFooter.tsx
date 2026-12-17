@@ -5,39 +5,48 @@ import type { BlockComponentProps } from '@/content/blocks'
 import type { TerminalFooterContent, TerminalFooterSettings } from '@norav/content-schema'
 import { useTerminal } from '@/hooks/useTerminal'
 import { ScrambleText } from '@/components/ui/effects/ScrambleText'
+import { TERMINAL_ID } from '@/store/useAppStore'
 import { powerOn } from './terminal-power-on'
+import './terminal.css'
+
+interface TerminalFooterProps extends BlockComponentProps {
+  /** Called once the window has closed: Escape, the red light, or a click on the scrim. */
+  onClose: () => void
+}
 
 /**
- * The terminal, opened from the footer. It takes the keyboard as it opens,
- * because the reader just asked to type.
+ * The terminal, opened from the footer as a window in the middle of the screen (owner,
+ * 2026-12-17). A native modal `<dialog>`: the browser keeps the keyboard inside it, closes it on
+ * Escape, makes the page behind it inert and gives focus back to the button that opened it, so
+ * none of that is ours to get wrong. The input takes the keyboard as it opens, because the
+ * reader just asked to type, and draws no focus ring: its caret is the sign that it has focus.
  */
-export function TerminalFooter({ blockId }: BlockComponentProps) {
+export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
   const block = useBlock<TerminalFooterContent, TerminalFooterSettings>('terminal_footer', blockId)
   const { t } = useTranslation(['terminal', 'common'])
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const outputRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const sectionRef = useRef<HTMLElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
   const { lines, input, setInput, handleKeyDown } = useTerminal()
+  // Where the last press began: a selection dragged out of the window and let go over the scrim is not a click on it.
+  const pressedScrim = useRef(false)
 
-  // Before its first paint, or the screen would flash open and then collapse
-  // to the line it powers on from. It only ever renders in the browser, and
-  // waits for its block when the content arrives after it.
+  // Before its first paint, or the window would flash open and then collapse to the line it
+  // powers on from. It waits for its block when the content arrives after it.
   const hasBlock = block !== null
   useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!hasBlock || !dialog) return
+    // A browser without modal dialogs still shows it, as a plain dialog.
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (hasBlock && screenRef.current) powerOn(screenRef.current, still ? 'gentle' : 'full')
+    if (screenRef.current) powerOn(screenRef.current, still ? 'gentle' : 'full')
+    inputRef.current?.focus({ preventScroll: true })
   }, [hasBlock])
-
-  // After the frame it first paints in, so there is a box to scroll to.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      sectionRef.current?.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' })
-      inputRef.current?.focus({ preventScroll: true })
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [])
 
   useEffect(() => {
     if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight
@@ -45,40 +54,64 @@ export function TerminalFooter({ blockId }: BlockComponentProps) {
 
   if (!block) return null
   const { content, settings } = block
+  const commands = lines.filter((line) => line.type === 'input').length
 
-  // Comp B's terminal: a raised panel, the title in secondary ink, the prompt and caret in coral.
+  // The scrim is the dialog's own box around the window: a press and a release on it, not on the window, close.
+  const closeOnScrim = (event: React.MouseEvent<HTMLDialogElement>) => {
+    if (pressedScrim.current && event.target === event.currentTarget) dialogRef.current?.close()
+  }
+
   return (
-    <section ref={sectionRef} aria-label={content.title} className="relative">
-      {content.subtitle && <p className="mb-4 font-mono text-body-small text-tertiary-muted">{content.subtitle}</p>}
+    <dialog
+      ref={dialogRef}
+      id={TERMINAL_ID}
+      aria-label={content.title}
+      onClose={onClose}
+      onPointerDown={(event) => {
+        pressedScrim.current = event.target === event.currentTarget
+      }}
+      onClick={closeOnScrim}
+      className="terminal-dialog"
+    >
+      <div ref={screenRef} className="terminal-window">
+        {/* A desktop window's three lights. Only the red one does anything: it closes. */}
+        <div className="terminal-bar">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label={t('terminal:window.close')}
+            className="terminal-light terminal-light-close"
+          >
+            <svg viewBox="0 0 8 8" aria-hidden="true">
+              <path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+          </button>
+          <span aria-hidden="true" className="terminal-light terminal-light-wait" />
+          <span aria-hidden="true" className="terminal-light terminal-light-grow" />
+          <p aria-hidden="true" className="terminal-title">
+            {content.titleBar}
+          </p>
+        </div>
 
-      <div ref={screenRef} className="overflow-hidden rounded-lg bg-tertiary-raised">
-        <p className="border-b border-tertiary-ink/[0.06] px-5 py-3.5 font-mono text-caption text-tertiary-muted" aria-hidden="true">
-          {content.titleBar}
-        </p>
+        {/* A click anywhere on the screen puts the caret back in the prompt, as in a real terminal. */}
+        <div ref={outputRef} onClick={() => inputRef.current?.focus({ preventScroll: true })} className="terminal-screen">
+          {content.subtitle && <p className="mb-2 text-tertiary-muted">{content.subtitle}</p>}
+          {lines.map((line, i) =>
+            line.type === 'input' ? (
+              <div key={i} className="flex gap-2">
+                <span className="shrink-0 text-primary-500">{content.prompt}</span>
+                <span className="break-all text-tertiary-ink">{line.content}</span>
+              </div>
+            ) : (
+              // Wraps rather than scrolling sideways: at 375px a long line of command output
+              // used to push the box wider than the screen.
+              <div key={i} className="whitespace-pre-wrap break-words text-tertiary-muted">
+                {settings.outputTextEffect === 'none' ? line.content : <ScrambleText text={line.content} variant={settings.outputTextEffect} />}
+              </div>
+            ),
+          )}
 
-        <div ref={outputRef} className="h-[22rem] overflow-y-auto p-5">
-          {lines.map((line, i) => (
-            <div key={i} className="font-mono text-body-small leading-relaxed">
-              {line.type === 'input' ? (
-                <div className="flex gap-2">
-                  <span className="shrink-0 text-primary-500">{content.prompt}</span>
-                  <span className="break-all text-tertiary-ink">{line.content}</span>
-                </div>
-              ) : (
-                // Wraps rather than scrolling sideways: at 375px a long line of
-                // command output used to push the box wider than the screen.
-                <div className="whitespace-pre-wrap break-words text-tertiary-muted">
-                  {settings.outputTextEffect === 'none' ? (
-                    line.content
-                  ) : (
-                    <ScrambleText text={line.content} variant={settings.outputTextEffect} />
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-
-          <div className="mt-1 flex items-center gap-2 font-mono text-body-small">
+          <div className="flex items-center gap-2">
             <span className="shrink-0 text-primary-500">{content.prompt}</span>
             <input
               ref={inputRef}
@@ -87,21 +120,24 @@ export function TerminalFooter({ blockId }: BlockComponentProps) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               aria-label={content.title}
-              className="min-w-0 flex-1 bg-transparent font-mono text-body-small text-tertiary-ink caret-primary-500 placeholder:text-tertiary-ink/55"
+              className="terminal-input"
               spellCheck={false}
               autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint="send"
               placeholder={content.placeholder}
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-tertiary-ink/[0.06] px-5 py-2.5">
-          <span className="font-mono text-caption text-tertiary-muted">
-            {lines.filter((l) => l.type === 'input').length} {t('common:labels.commands')}
+        <div className="terminal-status">
+          <span>
+            {commands} {t('common:labels.commands')}
           </span>
-          <span className="font-mono text-caption text-tertiary-muted">zsh</span>
+          <span>zsh</span>
         </div>
       </div>
-    </section>
+    </dialog>
   )
 }

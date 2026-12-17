@@ -38,7 +38,10 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
   const { content } = block
   // Publish passes settings through unchecked, so anything but `cards` or `tiles` is rows.
   const layout = (block.settings as Partial<WorkIndexSettings> | undefined)?.layout
-  if (layout === 'cards') return <WorkCards content={content} cards={cards} first={first} />
+  if (layout === 'cards') {
+    const pictureSide = (block.settings as Partial<WorkIndexSettings> | undefined)?.pictureSide
+    return <WorkCards content={content} cards={cards} first={first} pictureSide={pictureSide} />
+  }
   if (layout === 'tiles') return <WorkTiles content={content} cards={cards} first={first} />
   const Heading = first ? 'h1' : 'h2'
   const CardHeading = first ? 'h2' : 'h3'

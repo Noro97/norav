@@ -17,7 +17,7 @@ vi.mock('@/content/navigation', async (original) => ({
 }))
 
 describe('Navigation', () => {
-  it('lists every item, as the footer does, and the language spelled out (owner, 2026-12-16)', () => {
+  it('lists every item, as the footer does, and the other language, named for a screen reader', () => {
     render(
       <MemoryRouter>
         <Navigation />
@@ -26,7 +26,7 @@ describe('Navigation', () => {
     expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work')
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
     expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/writing')
-    expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('hreflang', 'ru')
+    expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('hreflang', 'ru')
   })
 
   it("opens the phone's panel with the same items, and Escape closes it with focus back on the button", async () => {
@@ -40,7 +40,7 @@ describe('Navigation', () => {
     await user.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
     const panel = document.getElementById(button.getAttribute('aria-controls')!)!
-    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Work', 'Writing', 'About', 'Lab', 'Repo', 'Русский'])
+    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Work', 'Writing', 'About', 'Lab', 'Repo', 'RU, Русский'])
     within(panel).getByRole('link', { name: 'Work' }).focus()
     await user.keyboard('{Escape}')
     expect(document.getElementById(button.getAttribute('aria-controls')!)).toBeNull()
@@ -63,7 +63,7 @@ describe('Navigation', () => {
 describe('LanguageSwitch', () => {
   it('links the same page in the other language, as a plain link that names it', () => {
     render(<LanguageSwitch slug="work/norav" locale="en" className="" />)
-    const link = screen.getByRole('link', { name: 'Русский' })
+    const link = screen.getByRole('link', { name: 'RU, Русский' })
     expect(link).toHaveAttribute('href', '/ru/work/norav')
     expect(link).toHaveAttribute('hreflang', 'ru')
     expect(link).toHaveAttribute('lang', 'ru')
@@ -72,14 +72,19 @@ describe('LanguageSwitch', () => {
   it('leads from the Lab’s pages, which are English only, to the Russian home', () => {
     for (const slug of ['lab', 'lab/globe']) {
       const { unmount } = render(<LanguageSwitch slug={slug} locale="en" className="" />)
-      expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('href', '/ru')
+      expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('href', '/ru')
       unmount()
     }
   })
 
-  it('spells the language out, in the menu and the footer alike (owner, 2026-12-16)', () => {
-    render(<LanguageSwitch slug="home" locale="ru" className="" />)
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/')
+  it('shows both languages as codes, the current one filled and not a link (owner, 2026-12-17)', () => {
+    render(<LanguageSwitch slug="home" locale="ru" />)
+    const group = screen.getByRole('group')
+    expect(group).toHaveTextContent('EN')
+    expect(group).toHaveTextContent('RU')
+    expect(screen.getByRole('link', { name: 'EN, English' })).toHaveAttribute('href', '/')
+    expect(screen.queryByRole('link', { name: 'RU, Русский' })).toBeNull()
+    expect(within(group).getByText(', Русский').parentElement).toHaveAttribute('aria-current', 'true')
   })
 })
 

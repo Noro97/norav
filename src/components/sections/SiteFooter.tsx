@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
@@ -8,6 +9,7 @@ import { ContactGlyph } from '@/components/ui/ContactGlyph'
 import { ICON_BUTTON } from '@/components/ui/button'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
+import { useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { SiteFooterContent, SiteFooterSettings } from '@norav/content-schema'
 
@@ -22,8 +24,9 @@ const TITLE = 'mb-3 text-body-small font-semibold text-tertiary-ink'
  * can't disagree. The address and the profiles are icons, each named by its link,
  * from the published profile; the CV stays words, a document rather than a way to
  * reach me (owner, 2026-12-16).
- * The words of the terminal's button are kept here, but the button is drawn by
- * TerminalSlot, above the terminal it opens.
+ * The terminal's button sits under the CV in the same column, the last way in, and opens
+ * the terminal as a window in the middle of the screen (TerminalSlot draws it), so it takes
+ * no row of its own at the bottom (owner, 2026-12-17).
  *
  * One item of the footer's grid (App.tsx), not a landmark of its own: it spans
  * the twelve columns, or the first eight from 1280 px, where the Lab takes the
@@ -35,6 +38,16 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
   const here = readPath(useLocation().pathname).slug
   const links = useNavigation()
   const contacts = contactLinks(useProfile())
+  const terminalOpen = useAppStore((state) => state.terminalOpen)
+  const setTerminalOpen = useAppStore((state) => state.setTerminalOpen)
+  const terminalButton = useRef<HTMLButtonElement>(null)
+  const terminalWasOpen = useRef(false)
+  // Focus comes back to the button as the terminal closes. The dialog returns it to whatever had
+  // focus when it opened, which in Safari, where a click doesn't focus a button, is the page.
+  useEffect(() => {
+    if (terminalWasOpen.current && !terminalOpen) terminalButton.current?.focus({ preventScroll: true })
+    terminalWasOpen.current = terminalOpen
+  }, [terminalOpen])
   if (!block) return null
   const { content, settings } = block
 
@@ -75,8 +88,8 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
             </li>
           ))}
           {PUBLISHED_LOCALES.length > 1 && (
-            <li>
-              <LanguageSwitch slug={here} locale={locale} className={LINK} />
+            <li className="pt-1">
+              <LanguageSwitch slug={here} locale={locale} />
             </li>
           )}
         </ul>
@@ -109,6 +122,20 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
             <a href={settings.cvHref} className={LINK}>
               {content.cvLabel}
             </a>
+          </p>
+        )}
+        {content.terminalOpenLabel && (
+          <p className="mt-3">
+            <button
+              ref={terminalButton}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={terminalOpen}
+              onClick={() => setTerminalOpen(true)}
+              className="font-mono text-body-small text-tertiary-muted transition-colors duration-quick hover:text-primary-500"
+            >
+              {content.terminalOpenLabel}
+            </button>
           </p>
         )}
       </div>

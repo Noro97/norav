@@ -1,8 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { useBlock } from '@/content/ContentProvider'
-import { TERMINAL_ID, useAppStore } from '@/store/useAppStore'
+import { useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
-import type { SiteFooterContent } from '@norav/content-schema'
 import { loadNamespaces } from '@/i18n/lazy-namespaces'
 
 // Its strings answer every command, so they come with it.
@@ -12,41 +10,19 @@ const TerminalFooter = lazy(async () => {
 })
 
 /**
- * The terminal's row of the footer, across all twelve columns: the button that
- * opens it, and under that the terminal itself. Empty, and its code not
- * fetched, until the button asks for it: it's an easter egg, and nobody who
- * doesn't open it should pay for it.
- *
- * The button's words are the footer block's (`terminalOpenLabel`), and without
- * them nothing could open the terminal, so the row isn't drawn. It sits here
- * rather than among the footer's links so that the Lab, which the `site` page
- * puts between the two (migration 0051), comes before it in reading order at
- * every width, and the terminal opens right under what opened it.
+ * Where the terminal block is placed on the `site` page: the terminal's window, while it's
+ * open, and nothing at all until then, its code not fetched. It's an easter egg, and nobody who
+ * doesn't open it should pay for it. The button that opens it sits in the footer's "Reach me"
+ * column (SiteFooter), and the window is a modal in the middle of the screen, so where the
+ * block sits in the footer's grid draws nothing (owner, 2026-12-17).
  */
 export function TerminalSlot({ blockId }: BlockComponentProps) {
-  const footer = useBlock<SiteFooterContent>('site_footer')
   const open = useAppStore((state) => state.terminalOpen)
   const setOpen = useAppStore((state) => state.setTerminalOpen)
-  const openLabel = footer?.content.terminalOpenLabel
-  if (!openLabel) return null
+  if (!open) return null
   return (
-    <div className="col-span-full">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={TERMINAL_ID}
-        onClick={() => setOpen(!open)}
-        className="font-mono text-body-small text-tertiary-muted transition-colors duration-quick hover:text-primary-500"
-      >
-        {open ? footer.content.terminalCloseLabel || openLabel : openLabel}
-      </button>
-      <div id={TERMINAL_ID} className="mt-10 empty:hidden">
-        {open && (
-          <Suspense fallback={null}>
-            <TerminalFooter blockId={blockId} />
-          </Suspense>
-        )}
-      </div>
-    </div>
+    <Suspense fallback={null}>
+      <TerminalFooter blockId={blockId} onClose={() => setOpen(false)} />
+    </Suspense>
   )
 }
