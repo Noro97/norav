@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Speed step 2 was measured and not shipped (2026-12-17).** Only the page's own styles in the head leave `/ru/` at 22.5 KB gzip, and Lighthouse reads the same LCP as with the whole stylesheet: both pages take two round trips. Only a page under about 14.6 KB would paint earlier, about 170 ms, and `/ru/`'s markup alone is 12.9 KB. The owner chose to keep it as it is: 0.99 s for `/` and 1.02 s for `/ru/` live, with no markup cut. See `.tasks/done/speed-step-2.md`.
+
 **Version 63 is live (2026-12-17).** Migration 0075 hid the home page's impact_strip claims; they're kept, so one switch in the CMS brings them back. Production runs 75 migrations. The committed snapshots are version 63. Section skeletons replaced the spinners in #274.
 
 **The footer's terminal, the language switch and the work cards (2026-12-17).** From the owner's list. The terminal's button is under the CV in "Reach me", and it opens a desktop-style terminal as a modal `<dialog>` in the middle of the screen. Its styles ship in its own chunk. The language switch is an EN/RU control. Case cards are 9:11 picture to words, with larger text, and a new optional `pictureSide` setting (left, right, alternate) in the CMS. The demo tiles no longer take the cards' two columns. Migration 0075 hides the home page's four claims, keeping the block. It goes out by the runbook as version 63 after the PR merges (`.tasks/done/footer-terminal-cards.md`).
