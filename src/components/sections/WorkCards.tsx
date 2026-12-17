@@ -66,11 +66,12 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
   const CardHeading = first ? 'h2' : 'h3'
   const drawsDiagrams = cards.some((card) => !pictureFor(card) && diagramFor(card.diagram))
   // `alternate` turns on the cards with a screenshot only: a diagram spans the column and has no side.
-  const pictured = cards.filter((card) => pictureFor(card)).map((card) => card.page)
+  let pictured = 0
+  const sides = cards.map((card) => (pictureFor(card) ? sideOf(pictureSide, pictured++) : undefined))
   const list = (
     <ul data-layout="cards" className="grid gap-section-y">
       {cards.map((card, index) => (
-        <li key={card.page} data-picture-side={pictured.includes(card.page) ? sideOf(pictureSide, pictured.indexOf(card.page)) : undefined} className="work-card group">
+        <li key={card.page} data-picture-side={sides[index]} className="work-card group">
           <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
           <div className="work-card-panel grid content-center gap-4">
             <CardHeading className="font-display text-heading-large text-tertiary-ink break-words">

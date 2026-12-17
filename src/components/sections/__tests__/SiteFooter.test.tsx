@@ -78,12 +78,10 @@ describe('SiteFooter', () => {
     renderFooter()
     const button = screen.getByRole('button', { name: '$ open terminal' })
     expect(button).toHaveAttribute('aria-haspopup', 'dialog')
-    expect(button).toHaveAttribute('aria-expanded', 'false')
     const cv = screen.getByRole('link', { name: 'CV (PDF)' })
     expect(cv.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await user.click(button)
     expect(useAppStore.getState().terminalOpen).toBe(true)
-    expect(button).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('draws no terminal button while the footer has no words for it', () => {

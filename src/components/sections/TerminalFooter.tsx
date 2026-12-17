@@ -15,6 +15,14 @@ interface TerminalFooterProps extends BlockComponentProps {
 }
 
 /**
+ * The footer's button that opened the window, which focus goes back to as it closes. The dialog
+ * returns focus to whatever had it when it opened, which in Safari, where a click doesn't focus
+ * a button, is the page. Found here rather than handed down, so the footer, on every page's
+ * first load, carries none of it.
+ */
+const opener = () => document.querySelector<HTMLElement>('footer button[aria-haspopup="dialog"]')
+
+/**
  * The terminal, opened from the footer as a window in the middle of the screen (owner,
  * 2026-12-17). A native modal `<dialog>`: the browser keeps the keyboard inside it, closes it on
  * Escape, makes the page behind it inert and gives focus back to the button that opened it, so
@@ -31,6 +39,7 @@ export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
   const { lines, input, setInput, handleKeyDown } = useTerminal()
   // Where the last press began: a selection dragged out of the window and let go over the scrim is not a click on it.
   const pressedScrim = useRef(false)
+  const openedFrom = useRef<HTMLElement | null>(null)
 
   // Before its first paint, or the window would flash open and then collapse to the line it
   // powers on from. It waits for its block when the content arrives after it.
@@ -39,6 +48,7 @@ export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
     const dialog = dialogRef.current
     if (!hasBlock || !dialog) return
     // A browser without modal dialogs still shows it, as a plain dialog.
+    openedFrom.current ??= opener()
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal()
       else dialog.setAttribute('open', '')
@@ -66,7 +76,10 @@ export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
       ref={dialogRef}
       id={TERMINAL_ID}
       aria-label={content.title}
-      onClose={onClose}
+      onClose={() => {
+        openedFrom.current?.focus({ preventScroll: true })
+        onClose()
+      }}
       onPointerDown={(event) => {
         pressedScrim.current = event.target === event.currentTarget
       }}

@@ -79,7 +79,7 @@ describe('LanguageSwitch', () => {
 
   it('shows both languages as codes, the current one filled and not a link (owner, 2026-12-17)', () => {
     render(<LanguageSwitch slug="home" locale="ru" />)
-    const group = screen.getByRole('group')
+    const group = screen.getByRole('link', { name: 'EN, English' }).parentElement!
     expect(group).toHaveTextContent('EN')
     expect(group).toHaveTextContent('RU')
     expect(screen.getByRole('link', { name: 'EN, English' })).toHaveAttribute('href', '/')

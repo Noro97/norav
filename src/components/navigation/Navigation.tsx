@@ -51,10 +51,9 @@ const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', ru: 'Русск�
  * and then the language's own name, so "RU", which a voice command names, is in the name too.
  */
 export function LanguageSwitch({ slug, locale, className = '' }: { slug: string; locale: Locale; className?: string }) {
-  const { t } = useTranslation('common')
   const target = isLabSlug(slug) ? HOME_SLUG : slug
   return (
-    <div role="group" aria-label={t('nav.language')} className={`inline-flex items-center rounded-full p-0.5 ring-1 ring-tertiary-ink/[0.08] ${className}`}>
+    <div className={`inline-flex items-center rounded-full p-0.5 ring-1 ring-tertiary-ink/[0.08] ${className}`}>
       {PUBLISHED_LOCALES.map((code) => {
         const label = (
           <>

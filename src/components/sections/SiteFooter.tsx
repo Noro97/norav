@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
@@ -38,16 +37,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
   const here = readPath(useLocation().pathname).slug
   const links = useNavigation()
   const contacts = contactLinks(useProfile())
-  const terminalOpen = useAppStore((state) => state.terminalOpen)
   const setTerminalOpen = useAppStore((state) => state.setTerminalOpen)
-  const terminalButton = useRef<HTMLButtonElement>(null)
-  const terminalWasOpen = useRef(false)
-  // Focus comes back to the button as the terminal closes. The dialog returns it to whatever had
-  // focus when it opened, which in Safari, where a click doesn't focus a button, is the page.
-  useEffect(() => {
-    if (terminalWasOpen.current && !terminalOpen) terminalButton.current?.focus({ preventScroll: true })
-    terminalWasOpen.current = terminalOpen
-  }, [terminalOpen])
   if (!block) return null
   const { content, settings } = block
 
@@ -127,10 +117,8 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
         {content.terminalOpenLabel && (
           <p className="mt-3">
             <button
-              ref={terminalButton}
               type="button"
               aria-haspopup="dialog"
-              aria-expanded={terminalOpen}
               onClick={() => setTerminalOpen(true)}
               className="font-mono text-body-small text-tertiary-muted transition-colors duration-quick hover:text-primary-500"
             >
