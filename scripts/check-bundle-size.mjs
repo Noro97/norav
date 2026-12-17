@@ -60,6 +60,10 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the work cards' picture side) took 86 more. The terminal's window, its styles and its
  * focus handling went to its lazy chunk; what's left draws on every page's first paint.
  *
+ * Raised to 104.8 KB gzip the same day: the section skeleton that replaced the spinners
+ * (owner) and the menu lighting the Lab, whose item is a plain link, took most of the 100
+ * bytes back. Both draw on the first paint of every page, so neither can be lazy.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -69,7 +73,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
-  js: { raw: 322_500, gzip: 104_700 },
+  js: { raw: 322_500, gzip: 104_800 },
   css: { raw: 127_000, gzip: 17_500 },
   shell: CONTENT_BUDGET.shell,
   page: CONTENT_BUDGET.page,

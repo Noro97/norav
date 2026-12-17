@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAnchorPages, useCollection, useContent } from './ContentProvider'
-import { HOME_SLUG, hrefFor, SITE_SLUG } from './routing'
+import { HOME_SLUG, hrefFor, readPath, SITE_SLUG } from './routing'
 
 interface NavigationRow {
   /** Localised, so it comes from the entry's content rather than its data. */
@@ -92,7 +92,9 @@ export function useNavigation(): NavItem[] {
     for (const { id, data } of rows) {
       const { label, page, anchor, external } = data
       if (external) {
-        items.push({ id, label, href: external, page: null, external: true, newTab: !isSitePath(external) })
+        // A path on this site that the router doesn't serve (/lab/) still names a page, which lights it.
+        const page = isSitePath(external) ? readPath(external).slug : null
+        items.push({ id, label, href: external, page, external: true, newTab: !isSitePath(external) })
         continue
       }
 

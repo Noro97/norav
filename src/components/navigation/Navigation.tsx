@@ -22,20 +22,20 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
     // Under the page you're on, in ink: coral is for actions only (D5).
     <span aria-hidden="true" className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-primary-500 sm:inset-x-2.5" />
   )
+  const own = {
+    'aria-current': active ? ('page' as const) : undefined,
+    className: ITEM,
+    children: (
+      <>
+        {item.label}
+        {marker}
+      </>
+    ),
+  }
   return item.external ? (
-    <a
-      href={item.href}
-      target={item.newTab ? '_blank' : undefined}
-      rel={item.newTab ? 'noopener noreferrer' : undefined}
-      className={ITEM}
-    >
-      {item.label}
-    </a>
+    <a href={item.href} target={item.newTab ? '_blank' : undefined} rel={item.newTab ? 'noopener noreferrer' : undefined} {...own} />
   ) : (
-    <Link to={item.href} aria-current={active ? 'page' : undefined} className={ITEM}>
-      {item.label}
-      {marker}
-    </Link>
+    <Link to={item.href} {...own} />
   )
 }
 
