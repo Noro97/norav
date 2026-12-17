@@ -13,7 +13,7 @@ import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
 import { CLIP_POSTER } from './DemoClip'
 import { clipFor } from './workClips'
-import type { Locale, WorkIndexContent } from '@norav/content-schema'
+import type { Locale, WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 
 /** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
@@ -21,8 +21,16 @@ const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 /** A card's picture or drawing: a hairline round it and comp B's 10 px corners. */
 export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
 
-/** What a card's picture is drawn at, for `srcset`: seven of the column's twelve parts from 1024 px, which stop growing at 1440 px. */
-const CARD_SIZES = '(min-width: 1440px) 752px, (min-width: 1024px) 52vw, 100vw'
+/** What a card's picture is drawn at, for `srcset`: nine of the column's twenty parts from 1024 px, which stop growing at 1440 px. */
+const CARD_SIZES = '(min-width: 1440px) 576px, (min-width: 1024px) 41vw, 100vw'
+
+type PictureSide = NonNullable<WorkIndexSettings['pictureSide']>
+
+/** The side the nth card's picture takes beside its words; `alternate` starts on the left. */
+export function sideOf(setting: PictureSide | undefined, index: number): 'left' | 'right' {
+  if (setting === 'alternate') return index % 2 === 0 ? 'left' : 'right'
+  return setting === 'right' ? 'right' : 'left'
+}
 
 /** A list's heading: a page title when the list opens the page, else a section heading. */
 export function listHeading(first: boolean | undefined): string {
@@ -33,6 +41,8 @@ interface WorkCardsProps {
   content: WorkIndexContent
   cards: WorkCard[]
   first?: boolean
+  /** The CMS's choice of side for the pictures (`settings.pictureSide`). */
+  pictureSide?: PictureSide
 }
 
 /** What a card shows large: its picture; else, for a demo, the first frame of its clip. */
@@ -44,24 +54,27 @@ function pictureFor(card: WorkCard): WorkPicture | undefined {
 
 /**
  * The work, each card no taller than a screen (owner, 2026-12-16): from 1024 px a screenshot at
- * its own ratio over seven parts of the column and what it is beside it over five; under it on a
- * narrower screen. A case study with no screenshot draws its diagram across the column, with its
+ * its own ratio over nine parts of twenty and what it is beside it over eleven, on the side the
+ * CMS chose (owner, 2026-12-17); under it on a narrower screen. A case study with no screenshot draws its diagram across the column, with its
  * words under it in the same two parts (D5; comp B's panel over a wide band was S28). The heading is the section's
  * only words above the cards: no eyebrow, and no label on each card, which the heading says.
  * The whole card is the link, and its title names it.
  */
-export function WorkCards({ content, cards, first }: WorkCardsProps) {
+export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps) {
   const { locale } = useContent()
   const Heading = first ? 'h1' : 'h2'
   const CardHeading = first ? 'h2' : 'h3'
   const drawsDiagrams = cards.some((card) => !pictureFor(card) && diagramFor(card.diagram))
+  // `alternate` turns on the cards with a screenshot only: a diagram spans the column and has no side.
+  let pictured = 0
+  const sides = cards.map((card) => (pictureFor(card) ? sideOf(pictureSide, pictured++) : undefined))
   const list = (
     <ul data-layout="cards" className="grid gap-section-y">
       {cards.map((card, index) => (
-        <li key={card.page} className="work-card group">
+        <li key={card.page} data-picture-side={sides[index]} className="work-card group">
           <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
-          <div className="work-card-panel grid content-center gap-3">
-            <CardHeading className="font-display text-heading-medium text-tertiary-ink break-words">
+          <div className="work-card-panel grid content-center gap-4">
+            <CardHeading className="font-display text-heading-large text-tertiary-ink break-words">
               {/* The card's one link: its box covers the card, so the whole card answers a click. */}
               <Link
                 to={hrefFor(card.page, locale)}
@@ -70,9 +83,9 @@ export function WorkCards({ content, cards, first }: WorkCardsProps) {
                 {card.title}
               </Link>
             </CardHeading>
-            {card.description && <p className="text-body-regular text-pretty text-tertiary-muted break-words">{card.description}</p>}
-            {card.stack.length > 0 && <p className="font-mono text-caption text-tertiary-muted">{card.stack.join(' · ')}</p>}
-            <p aria-hidden="true" className="flex items-center gap-2 pt-1 type-button text-primary-500">
+            {card.description && <p className="max-w-[30em] text-body-large text-pretty text-tertiary-muted break-words">{card.description}</p>}
+            {card.stack.length > 0 && <p className="font-mono text-body-small text-tertiary-muted">{card.stack.join(' · ')}</p>}
+            <p aria-hidden="true" className="flex items-center gap-2 pt-2 type-button text-primary-500">
               {content.ctaLabel}
               <Arrow />
             </p>

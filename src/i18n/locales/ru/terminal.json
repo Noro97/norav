@@ -34,5 +34,6 @@
   "neofetch.gpu": "  GPU: CSS + SVG + canvas",
   "neofetch.memory": "  Память: Zustand (лёгковесный)",
   "neofetch.uptime": "  Аптайм: с 2018",
-  "neofetch.packages": "  Пакеты: 22 (npm)"
+  "neofetch.packages": "  Пакеты: 22 (npm)",
+  "window.close": "Закрыть терминал"
 }

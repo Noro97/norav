@@ -4869,6 +4869,41 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0075: The home page hides its four claims
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0075_home_hides_the_claims_that_lead_to_about.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const home = await pageId('home')
+  const elsewhere = (await db.query(`insert into pages (slug, status) values ('work-0075', 'published') returning id`)).rows[0].id
+  const add = async (page, type) =>
+    (await db.query(`insert into blocks (page_id, type, position, settings) values ($1, $2, 900, '{}'::jsonb) returning id`, [page, type])).rows[0].id
+  const claims = await add(home, 'impact_strip')
+  const neighbour = await add(home, 'capabilities')
+  const otherClaims = await add(elsewhere, 'impact_strip')
+  const trashed = await add(home, 'impact_strip')
+  await db.query(`update blocks set deleted_at = now() where id = $1`, [trashed])
+  const block = async (id) => (await db.query(`select is_visible, version, deleted_at from blocks where id = $1`, [id])).rows[0]
+  const before = await block(claims)
+
+  await db.exec(file)
+  const after = await block(claims)
+  check("the home page's claims are hidden, and kept", after.is_visible === false && after.deleted_at === null)
+  check('the hidden block moves to its next version', after.version === before.version + 1)
+  check('the sections beside it stay visible', (await block(neighbour)).is_visible === true)
+  check("another page's claims stay visible", (await block(otherClaims)).is_visible === true)
+  check('claims already in the Trash are left as they are', (await block(trashed)).is_visible === true)
+
+  await db.exec(file)
+  check('a second run changes nothing', (await block(claims)).version === after.version)
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[claims, neighbour, otherClaims, trashed]])
+  await db.query(`update pages set deleted_at = now() where id = $1`, [elsewhere])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

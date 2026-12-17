@@ -46,6 +46,38 @@ describe('work list (S28)', () => {
     })
   })
 
+  describe("the side a card's picture takes", () => {
+    const sideOf = (settings: Record<string, unknown>) => {
+      const result = validateBlockSettings('work_index', { layout: 'cards', ...settings })
+      return result.ok ? (result.data as WorkIndexSettings).pictureSide : result.issues
+    }
+
+    it('is absent from a list saved before the setting, so publish adds nothing and the picture stays left', () => {
+      expect(sideOf({})).toBeUndefined()
+    })
+
+    it("treats the form's first choice as the left", () => {
+      expect(sideOf({ pictureSide: '' })).toBeUndefined()
+    })
+
+    it.each(['left', 'right', 'alternate'])('takes %s', (side) => {
+      expect(sideOf({ pictureSide: side })).toBe(side)
+    })
+
+    it('refuses a side the site does not draw', () => {
+      expect(validateBlockSettings('work_index', { layout: 'cards', pictureSide: 'top' })).toMatchObject({ ok: false })
+    })
+
+    it('is offered only while the list draws cards, once for every language', () => {
+      expect(workIndexBlock.form.find((field) => field.field === 'pictureSide')).toMatchObject({
+        control: 'select',
+        source: 'settings',
+        localized: false,
+        when: { field: 'layout', is: 'cards', source: 'settings' },
+      })
+    })
+  })
+
   describe("each card's picture", () => {
     it('is absent from an item saved before the field, so publish adds nothing to it', () => {
       expect(itemOf({ page: 'work/proof' })).toEqual({ page: 'work/proof' })

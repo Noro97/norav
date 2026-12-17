@@ -55,6 +55,11 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the build reads (src/entry-server.tsx), took 1.0 KB off: the loader paid for itself,
  * and left about 100 bytes of gzip more than before.
  *
+ * Raised to 104.7 KB gzip on 2026-12-17: main had 45 bytes of gzip left on CI, and the
+ * owner's footer and menu changes (the EN/RU switch, the terminal's button in the footer,
+ * the work cards' picture side) took 86 more. The terminal's window, its styles and its
+ * focus handling went to its lazy chunk; what's left draws on every page's first paint.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -64,7 +69,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
-  js: { raw: 322_500, gzip: 104_600 },
+  js: { raw: 322_500, gzip: 104_700 },
   css: { raw: 127_000, gzip: 17_500 },
   shell: CONTENT_BUDGET.shell,
   page: CONTENT_BUDGET.page,

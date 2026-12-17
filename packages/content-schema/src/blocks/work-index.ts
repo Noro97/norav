@@ -63,7 +63,16 @@ const content = z.object({
  * migration can write any value here, since publish passes settings through, so the site draws
  * rows for anything it doesn't know.
  */
-const settings = z.object({ layout: z.enum(['rows', 'cards', 'tiles']).default('rows') })
+/**
+ * Which side a card's picture takes from 1024 px, where cards set it beside their words: the
+ * left, the right, or each in turn, starting on the left. Optional with no default, so a list
+ * saved before the setting publishes as it did and draws its pictures on the left; the form's
+ * first choice arrives as '', and means the left.
+ */
+const PICTURE_SIDES = ['left', 'right', 'alternate'] as const
+const pictureSide = z.preprocess((value) => (value === '' ? undefined : value), z.enum(PICTURE_SIDES).optional())
+
+const settings = z.object({ layout: z.enum(['rows', 'cards', 'tiles']).default('rows'), pictureSide })
 
 export const workIndexBlock = defineBlock({
   type: 'work_index',
@@ -136,6 +145,20 @@ export const workIndexBlock = defineBlock({
         { value: 'rows', label: 'Rows' },
         { value: 'cards', label: 'Cards' },
         { value: 'tiles', label: 'Tiles' },
+      ],
+    },
+    {
+      field: 'pictureSide',
+      control: 'select',
+      label: 'Picture side',
+      source: 'settings',
+      localized: false,
+      when: { field: 'layout', is: 'cards', source: 'settings' },
+      help: 'Where each card\'s picture sits beside its words on a wide screen. On a phone the picture is always above.',
+      options: [
+        { value: '', label: 'Left' },
+        { value: 'right', label: 'Right' },
+        { value: 'alternate', label: 'Alternate, starting on the left' },
       ],
     },
   ],

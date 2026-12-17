@@ -1,0 +1,111 @@
+/* The terminal's window (owner, 2026-12-17): a desktop terminal in the middle of the screen, its
+   title bar with three lights, a black screen and a status line. In the terminal's own chunk, so
+   none of it weighs on the first paint of a page that never opens it. The dialog fills the screen
+   and is the scrim; the window sits in its middle, never wider or taller than what's left. */
+.terminal-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-tertiary-ink);
+}
+.terminal-dialog[open] { display: grid; place-items: center; }
+.terminal-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-tertiary-shade) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.terminal-window {
+  display: flex;
+  flex-direction: column;
+  width: min(56rem, 100%);
+  height: min(36rem, 100%);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-tertiary-shade) 95%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-tertiary-ink) 15%, transparent),
+    0 32px 80px -24px rgb(0 0 0 / 0.8);
+  font-family: var(--font-mono);
+  font-size: var(--text-body-small);
+}
+
+.terminal-bar,
+.terminal-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: 1rem;
+  color: var(--color-tertiary-muted);
+  font-size: var(--text-caption);
+}
+.terminal-bar {
+  position: relative;
+  height: 2.5rem;
+  gap: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent);
+  background: var(--color-tertiary-raised);
+}
+.terminal-status {
+  justify-content: space-between;
+  padding-block: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--color-tertiary-raised) 60%, transparent);
+}
+
+.terminal-title {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 4.5rem;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-light {
+  display: grid;
+  place-items: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+}
+.terminal-light-close { position: relative; background: var(--color-status-danger); }
+/* The dot stays a desktop window's 12 px; a finger gets 32 px round it. */
+.terminal-light-close::before { content: ''; position: absolute; inset: -0.625rem; }
+.terminal-light-wait { background: var(--color-status-warning); }
+.terminal-light-grow { background: var(--color-status-success); }
+.terminal-light-close svg { width: 0.5rem; height: 0.5rem; opacity: 0; color: rgb(0 0 0 / 0.6); }
+.terminal-light-close:is(:hover, :focus-visible) svg { opacity: 1; }
+
+.terminal-screen {
+  min-height: 0;
+  flex: 1;
+  cursor: text;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem;
+  line-height: 1.625;
+}
+
+/* Its caret is the sign that the prompt has focus, so it draws no ring. */
+.terminal-input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: var(--color-tertiary-ink);
+  caret-color: var(--color-primary-500);
+  font: inherit;
+  outline: none;
+}
+.terminal-input:focus-visible { outline: none; }
+.terminal-input::placeholder { color: color-mix(in srgb, var(--color-tertiary-ink) 40%, transparent); }
+
+@media (min-width: 640px) {
+  .terminal-dialog { padding: 1.5rem; }
+}

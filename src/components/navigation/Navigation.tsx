@@ -13,6 +13,9 @@ import { PageGrid } from '@/components/layout/PageGrid'
 const ITEM =
   'relative whitespace-nowrap px-1.5 py-2.5 sm:px-2.5 text-body-small font-medium text-tertiary-muted transition-colors duration-quick hover:text-primary-500 aria-[current=page]:text-tertiary-ink'
 
+/** One code of the language switch, padded to 28 px tall, still a finger's target. */
+const LANGUAGE = 'rounded-full px-2.5 py-1 font-mono text-caption font-semibold transition-colors duration-quick'
+
 /** A menu link: a route through the router, or a plain link past it, which opens a new tab only to leave the site. */
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   const marker = active && (
@@ -36,19 +39,39 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   )
 }
 
+/** Each language's own name, said to a screen reader after its two-letter code. */
+const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', ru: 'Русский' }
+
 /**
- * The same page in the other language, named in that language, alike in the menu
- * and the footer (owner, 2026-12-16). A plain link rather than a route: the other
- * language's copy is a snapshot this page hasn't loaded, so the switch loads that
- * page whole, prerendered, with its own. The Lab's pages are English only, so from
- * them it leads to the other language's home.
+ * The languages as a two-way switch, EN and RU, the one you're reading filled (owner, 2026-12-17;
+ * it was the other language's name in words). Alike in the menu and the footer. The other
+ * language is a plain link rather than a route: its copy is a snapshot this page hasn't loaded,
+ * so the switch loads that page whole, prerendered, with its own. The Lab's pages are English
+ * only, so from them it leads to the other language's home. A screen reader hears each code
+ * and then the language's own name, so "RU", which a voice command names, is in the name too.
  */
-export function LanguageSwitch({ slug, locale, className }: { slug: string; locale: Locale; className: string }) {
-  const other: Locale = locale === 'ru' ? 'en' : 'ru'
+export function LanguageSwitch({ slug, locale, className = '' }: { slug: string; locale: Locale; className?: string }) {
+  const target = isLabSlug(slug) ? HOME_SLUG : slug
   return (
-    <a href={hrefFor(isLabSlug(slug) ? HOME_SLUG : slug, other)} hrefLang={other} lang={other} className={className}>
-      {other === 'ru' ? 'Русский' : 'English'}
-    </a>
+    <div className={`inline-flex items-center rounded-full p-0.5 ring-1 ring-tertiary-ink/[0.08] ${className}`}>
+      {PUBLISHED_LOCALES.map((code) => {
+        const label = (
+          <>
+            {code.toUpperCase()}
+            <span className="sr-only">, {LANGUAGE_NAMES[code]}</span>
+          </>
+        )
+        return code === locale ? (
+          <span key={code} aria-current="true" lang={code} className={`${LANGUAGE} bg-tertiary-ink text-tertiary-bg`}>
+            {label}
+          </span>
+        ) : (
+          <a key={code} href={hrefFor(target, code)} hrefLang={code} lang={code} className={`${LANGUAGE} text-tertiary-muted hover:text-primary-500`}>
+            {label}
+          </a>
+        )
+      })}
+    </div>
   )
 }
 
@@ -81,8 +104,8 @@ function NavItems({ items, active, here, locale, className, itemClass }: NavItem
         </li>
       ))}
       {PUBLISHED_LOCALES.length > 1 && (
-        <li className={itemClass}>
-          <LanguageSwitch slug={here} locale={locale} className={ITEM} />
+        <li className="flex items-center py-2">
+          <LanguageSwitch slug={here} locale={locale} />
         </li>
       )}
     </ul>
