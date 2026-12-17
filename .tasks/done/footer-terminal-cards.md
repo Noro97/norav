@@ -22,6 +22,6 @@ The migration review found no problems.
 **Checked.** tsc, lint, the site's tests (1687), the build, `size:check` (CSS 55 bytes of gzip left), `chunks:check`, the content-schema tests (361), the CMS's typecheck and tests (694), and the schema tests (531). `/`, `/work` and `/ru/work` at 1440 and 375 px: the cards, the right side by hand, the tiles, the switch, the footer and the terminal, with a clean console apart from the local CMS that wasn't running.
 
 **Left.**
-- 0075 goes out by the runbook after the merge, as version 63, followed by the snapshot PR. Until then the claims stay on the home page.
+- Done: 0075 released as version 63 on 2026-12-17 by the runbook. The rehearsal and production dry runs matched (92 changes, checksum 36c2eece…), and the snapshot PR bakes it in.
 - The terminal's output isn't announced to a screen reader. A live region would read out `ScrambleText`'s frames, so it needs the plain text beside the effect. This was already so before.
 - If the footer remounts while the terminal is open, `terminalOpen` stays true.

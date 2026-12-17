@@ -750,49 +750,6 @@
           }
         },
         {
-          "id": "7c7aa383-8c67-4c66-8470-3494c57d1b37",
-          "type": "impact_strip",
-          "content": {
-            "label": "Evidence",
-            "stats": [
-              {
-                "href": "/about",
-                "label": "years of JavaScript and TypeScript",
-                "value": 8,
-                "prefix": "",
-                "source": "Since August 2018",
-                "suffix": "+"
-              },
-              {
-                "href": "/about",
-                "label": "monthly users in the ecosystem my design system served",
-                "value": 10,
-                "prefix": "",
-                "source": "MTS Web Services",
-                "suffix": "M+"
-              },
-              {
-                "href": "/about",
-                "label": "concurrent sessions, with zero state-desync incidents",
-                "value": 50,
-                "prefix": "",
-                "source": "Appfox, iGaming portal",
-                "suffix": "K+"
-              },
-              {
-                "href": "/work/proof",
-                "label": "Postgres migrations, 40+ tables with row-level security",
-                "value": 70,
-                "prefix": "",
-                "source": "Proof App, built alone",
-                "suffix": "+"
-              }
-            ]
-          },
-          "anchorId": null,
-          "settings": {}
-        },
-        {
           "id": "b1304cd6-4d7f-40f6-a99a-aed419bcddc5",
           "type": "capabilities",
           "content": {
@@ -2456,8 +2413,8 @@
     }
   ],
   "locale": "en",
-  "version": 62,
-  "checksum": "c29949da49a42e3ce43310dcd6e61b65e5f327d38a4e0058b3e5a7bb71a3674f",
+  "version": 63,
+  "checksum": "36c2eece566fba09c080b621536b494073e7e1c915e63eb973472181dce45e88",
   "settings": {
     "site": {},
     "theme": {
@@ -3347,5 +3304,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-16T20:31:23.425Z"
+  "publishedAt": "2026-12-17T07:37:26.416Z"
 }
