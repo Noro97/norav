@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useMotionValue } from 'framer-motion'
 import { motion as motionTokens } from '@norav/design-tokens'
@@ -49,7 +49,7 @@ export function ModalShell({
   onClose,
   origin,
   panelClassName,
-  backdropClassName = 'bg-tertiary-shade/80 backdrop-blur-md',
+  backdropClassName = 'bg-tertiary-shade/80',
   containerClassName = 'z-50',
   children,
 }: Props) {
@@ -70,6 +70,16 @@ export function ModalShell({
     originY.set((origin.y - panel.offsetTop) / panel.offsetHeight)
   }, [origin, originX, originY])
 
+  // Focus moves into the panel and back to what opened it, so a keyboard that opened the modal
+  // reads it, and Tab carries on from the opener after Escape.
+  useEffect(() => {
+    const opener = document.activeElement
+    panelRef.current?.focus({ preventScroll: true })
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
+
   return createPortal(
     <motion.div
       className={`fixed inset-0 flex items-center justify-center p-4 ${containerClassName}`}
@@ -84,8 +94,9 @@ export function ModalShell({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         data-surface="panel"
-        className={`relative ${panelClassName}`}
+        className={`relative focus-visible:outline-none ${panelClassName}`}
         style={{ originX, originY }}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}

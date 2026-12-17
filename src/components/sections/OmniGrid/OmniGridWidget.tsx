@@ -233,35 +233,42 @@ function OmniGridContent({ onArrive }: DemoProps) {
             </div>
           </div>
 
-          {/* Table */}
-          <div className={`case-study-card ${shipments.length ? 'max-h-[600px]' : TABLE_HEIGHT} overflow-y-auto overflow-x-auto scrollbar-hidden`}>
-            {/* Table header */}
-            <div className="flex items-center border-b border-tertiary-ink/[0.06] sticky top-0 z-10 bg-tertiary-card min-w-[1060px]">
-              {table.getHeaderGroups()[0]?.headers.map((header) => (
-                <div
-                  key={header.id}
-                  onClick={header.column.getToggleSortingHandler()}
-                  style={{ width: header.getSize(), flexShrink: 0 }}
-                  className={`${TABLE_HEAD_CELL} text-tertiary-ink/55 cursor-pointer hover:text-tertiary-ink transition-colors select-none`}
-                >
-                  <span className="flex items-center gap-1">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    {header.column.getIsSorted() === 'asc' && <span className="text-tertiary-ink">↑</span>}
-                    {header.column.getIsSorted() === 'desc' && <span className="text-tertiary-ink">↓</span>}
-                  </span>
-                </div>
-              ))}
+          {/* A table by its roles: a header's button sorts, and a shipment's ID is a button that opens it, so a keyboard can do both. */}
+          <div
+            role="table"
+            aria-label={content.title}
+            className={`case-study-card ${shipments.length ? 'max-h-[600px]' : TABLE_HEIGHT} overflow-y-auto overflow-x-auto scrollbar-hidden`}
+          >
+            <div role="row" className="flex items-center border-b border-tertiary-ink/[0.06] sticky top-0 z-10 bg-tertiary-card min-w-[1060px]">
+              {table.getHeaderGroups()[0]?.headers.map((header) => {
+                const sorted = header.column.getIsSorted()
+                return (
+                  <div
+                    key={header.id}
+                    role="columnheader"
+                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                    style={{ width: header.getSize(), flexShrink: 0 }}
+                    className={`${TABLE_HEAD_CELL} text-tertiary-ink/55 hover:text-tertiary-ink transition-colors select-none`}
+                  >
+                    <button type="button" onClick={header.column.getToggleSortingHandler()} className="flex items-center gap-1 cursor-pointer">
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      {sorted === 'asc' && <span aria-hidden="true" className="text-tertiary-ink">↑</span>}
+                      {sorted === 'desc' && <span aria-hidden="true" className="text-tertiary-ink">↓</span>}
+                    </button>
+                  </div>
+                )
+              })}
             </div>
 
-            {/* Table body */}
-            <div>
+            <div role="rowgroup">
               {rows.map((row) => (
                 <div
                   key={row.id}
+                  role="row"
                   onClick={(e) => handleRowClick(row.original, originOf(e))}
                   className="flex items-center border-b border-tertiary-ink/[0.03] hover:bg-tertiary-ink/[0.03] transition-colors cursor-pointer min-w-[1060px]"
                 >
-                  {row.getVisibleCells().map((cell) => {
+                  {row.getVisibleCells().map((cell, index) => {
                     const isStatus = cell.column.id === 'status'
                     const isPriority = cell.column.id === 'priority'
                     let cellClass = 'text-tertiary-ink/50'
@@ -271,10 +278,18 @@ function OmniGridContent({ onArrive }: DemoProps) {
                     return (
                       <div
                         key={cell.id}
+                        role="cell"
                         style={{ width: cell.column.getSize(), flexShrink: 0 }}
                         className={`px-3 py-2.5 text-caption font-mono truncate ${cellClass}`}
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {index === 0 ? (
+                          // No handler of its own: its click reaches the row's, which opens the shipment for a mouse too.
+                          <button type="button" className="w-full text-left truncate cursor-pointer">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </button>
+                        ) : (
+                          flexRender(cell.column.columnDef.cell, cell.getContext())
+                        )}
                       </div>
                     )
                   })}

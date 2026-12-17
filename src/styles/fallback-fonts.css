@@ -164,9 +164,9 @@
   font-family: 'Sofia Sans Fallback';
   font-weight: 400 500;
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
-  size-adjust: 96.2%;
-  ascent-override: 93.6%;
-  descent-override: 31.2%;
+  size-adjust: 94%;
+  ascent-override: 95.7%;
+  descent-override: 31.9%;
   line-gap-override: 0%;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }

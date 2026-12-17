@@ -47,8 +47,7 @@ export function NotFound() {
   return (
     <section className="min-h-screen px-gutter-x pt-36 pb-24 md:pt-44">
       <div className="mx-auto w-full max-w-content">
-        <span className="label-mono">404</span>
-        <h1 className="mt-3 font-display text-heading-large font-black text-tertiary-ink">{t('notFound.title')}</h1>
+        <h1 className="font-display text-heading-large font-black text-tertiary-ink">{t('notFound.title')}</h1>
         <p className="mt-4 max-w-md text-body-regular text-tertiary-ink/55">{t('notFound.body')}</p>
         <Link
           to={hrefFor(HOME_SLUG, locale)}

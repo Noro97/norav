@@ -55,7 +55,7 @@ describe('the app at /site', () => {
     const { renderRoute } = await import('@/entry-server')
     for (const path of ['/site', '/ru/site']) {
       const html = await renderRoute(path)
-      expect(html, path).toMatch(/<span class="label-mono">404<\/span>/)
+      expect(html, path).toMatch(/<h1 [^>]*>(This page does not exist|Такой страницы нет)<\/h1>/)
       // Kept in the document, so the footer's link handling is attached when the reader moves on to a page.
       expect(html, path).toMatch(/<footer hidden=""[^>]*><\/footer>/)
     }

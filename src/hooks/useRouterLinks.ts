@@ -52,8 +52,10 @@ export function useRouterLinks(root: RefObject<HTMLElement | null>) {
       if (!(link instanceof HTMLAnchorElement)) return undefined
       if (link.target && link.target !== '_self') return undefined
       if (link.hasAttribute('download')) return undefined
-      const url = new URL(link.href, window.location.href)
-      if (url.origin !== window.location.origin) return undefined
+      const href = new URL(link.href, window.location.href)
+      if (href.origin !== window.location.origin) return undefined
+      // `/.//about` reads as the path `//about`, which history would take for another host.
+      const url = new URL(href.pathname.replace(/^\/+/, '/') + href.search + href.hash, href.origin)
       if (!rendersHere(url.pathname, snapshot, locale, isPreview)) return undefined
       return { link, url }
     }

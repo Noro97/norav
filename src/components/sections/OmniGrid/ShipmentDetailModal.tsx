@@ -42,7 +42,7 @@ export function ShipmentDetailModal({ shipment, onClose, origin }: Props) {
       onClose={onClose}
       origin={origin}
       containerClassName="z-[100]"
-      backdropClassName="bg-tertiary-shade/70 backdrop-blur-sm"
+      backdropClassName="bg-tertiary-shade/70"
       panelClassName="w-full max-w-lg rounded-lg border border-tertiary-line bg-tertiary-card overflow-hidden"
     >
 

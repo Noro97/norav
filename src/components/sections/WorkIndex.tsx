@@ -63,9 +63,8 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
     <section className={`relative px-gutter-x ${first ? 'pt-36 md:pt-44' : 'pt-20 md:pt-28'} pb-8`}>
       <div className="w-full max-w-content mx-auto">
         <div className="max-w-3xl">
-          {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
           <Heading
-            className={`font-display font-black text-tertiary-ink mt-3 text-balance ${first ? 'text-heading-xlarge' : 'text-heading-large'}`}
+            className={`font-display font-black text-tertiary-ink text-balance ${first ? 'text-heading-xlarge' : 'text-heading-large'}`}
           >
             {content.title}
           </Heading>
