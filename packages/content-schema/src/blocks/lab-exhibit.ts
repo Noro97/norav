@@ -4,11 +4,13 @@ import { SLUG } from '../field-values'
 import { LAB_RESERVED_IDS } from '../lab-pages'
 
 /**
- * One Lab exhibit's page, `/lab/<id>`: a link back to the index, the exhibit's name, a button
- * for full screen, the exhibit running in a frame from the Lab's deployment, and its card line.
- * The name, the line and the poster the stage shows until the exhibit has drawn come from the
- * exhibit's row in the `lab` collection. "How it works" stays inside the exhibit
- * (docs/plan/lab.md, "The embed contract").
+ * One Lab exhibit's page, `/lab/<id>`: the exhibit running in a frame from the Lab's deployment,
+ * filling the window under the site's header. The name and the poster the stage shows until the
+ * exhibit has drawn come from the exhibit's row in the `lab` collection. "How it works" stays
+ * inside the exhibit (docs/plan/lab.md, "The embed contract").
+ *
+ * Since 2026-12-17 the page draws no link back and no full-screen button (owner): the three
+ * labels below are kept, as blocks are, and nothing shows them.
  */
 const content = z.object({
   /** The link to the Lab's index, above the stage. */
