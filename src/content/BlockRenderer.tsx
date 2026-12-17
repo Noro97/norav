@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { BLOCK_COMPONENTS } from './blocks'
 import { useContent } from './ContentProvider'
-import { SectionLoader } from './SectionLoader'
+import { SectionSkeleton } from './SectionSkeleton'
 import { SITE_SLUG } from './routing'
 
 /**
@@ -69,8 +69,8 @@ export function BlockRenderer({ slug }: { slug: string }) {
             // A preview names each section, for click-to-edit beside the CMS's editor.
             data-block={isPreview ? block.id : undefined}
           >
-            {/* A loader in the footer's grid would be a half-screen box at the bottom of the page. */}
-            <Suspense fallback={chrome ? null : <SectionLoader />}>
+            {/* A skeleton in the footer's grid would be a half-screen box at the bottom of the page. */}
+            <Suspense fallback={chrome ? null : <SectionSkeleton />}>
               <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />
             </Suspense>
           </div>
