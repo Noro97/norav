@@ -668,8 +668,9 @@ case study, and the CMS has no field for one.
 
 A case study's captures sit on a laptop and a phone side by side
 (`DeviceCarousel.tsx`, owner, 2026-12-18). A wide still goes on the laptop and
-the upright still after it on the phone; one press moves both. The screens' transforms are measured from the two photos in
-`public/assets/devices/`, so a new photo needs new ones.
+the upright still after it on the phone; one press moves both. The
+screens' transforms are measured from the two photos in `public/assets/devices/`,
+so a new photo needs new ones.
 
 A work list whose `layout` setting is `cards` (the home page's, from S28)
 draws comp B's case cards instead of rows (`WorkCards.tsx`): each page a band

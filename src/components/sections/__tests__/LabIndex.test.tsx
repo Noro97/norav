@@ -10,7 +10,7 @@ vi.mock('@/content/ContentProvider', () => ({ useBlock, useCollection }))
 const exhibit = (slug: string, extra: Record<string, string> = {}) => ({
   id: slug,
   slug,
-  data: { title: `${slug} title`, line: `${slug} line.`, href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '', ...extra },
+  data: { title: `${slug} title`, line: `${slug} line.`, href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, ...extra },
 })
 
 const index = {

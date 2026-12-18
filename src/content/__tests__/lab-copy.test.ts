@@ -97,7 +97,7 @@ describe('the Lab pages in migration 0067', () => {
     )
     // 0069 trashed tactile-glitch, the one row 0067 filed under WebGL, and dropped the group.
     for (const { slug, group } of grouped.filter((row) => row.group !== 'webgl')) {
-      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, clip: '', group })).toMatchObject({ ok: true })
+      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v1.webp`, group })).toMatchObject({ ok: true })
     }
     expect(grouped.filter((row) => row.group === 'webgl').map((row) => row.slug)).toEqual(['tactile-glitch'])
   })
@@ -109,7 +109,7 @@ describe('the Lab pages in migration 0067', () => {
     for (const slug of rebuilt) {
       expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v2.webp`)), slug).toBe(true)
       expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v1.webp`)), slug).toBe(true)
-      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp`, clip: '' })).toMatchObject({ ok: true })
+      expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp` })).toMatchObject({ ok: true })
     }
   })
 })

@@ -219,8 +219,7 @@ What's accepted:
 | svg | 4 MB |
 
 Anything else is refused before it is stored. Dimensions are read on upload so the
-site can reserve layout space, except for video, which reserves its frame from the
-block's Portrait switch.
+site can reserve layout space, except for video, which no field on the site takes since 2026-12-18.
 
 The library knows where each file is used: sections, collection rows and posts that
 name it, by its `media:<id>` reference or by its URL. A file's details list them,

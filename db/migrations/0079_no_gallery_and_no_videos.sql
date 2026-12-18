@@ -8,7 +8,9 @@
 --
 -- Russian lays its words over English by place, and most of its rows name no
 -- video. So the English list says which places go, and both languages lose the
--- same ones. Once English names no video, a second run changes nothing.
+-- same ones. A case study in the Trash loses them too: the CMS has no video field
+-- any more, so a restored one would publish each poster as a screenshot.
+-- Once English names no video, a second run changes nothing.
 -- =============================================================================
 
 update blocks b
@@ -27,7 +29,6 @@ with clips as (
     join blocks b on b.id = t.block_id
    cross join lateral jsonb_array_elements(t.content -> 'figures') with ordinality as figures(figure, place)
    where b.type = 'case_study'
-     and b.deleted_at is null
      and t.locale = 'en'
      and figure ->> 'video' <> ''
    group by t.block_id

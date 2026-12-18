@@ -5166,9 +5166,11 @@ await expectError(
     ),
     stills: await add('work/norav', 'case_study', { title: 'Case', figures: [still('one')] }, { title: 'Кейс', figures: words('one') }),
     noFigures: await add('work/norav', 'case_study', { title: 'Case' }, { title: 'Кейс' }),
+    trashed: await add('work/norav', 'case_study', { title: 'Case', figures: [clip('one'), still('two')] }, { title: 'Кейс', figures: words('one', 'two') }),
   }
   const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await read(id)])))
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  await db.query(`update blocks set deleted_at = now() where id = $1`, [ids.trashed])
   const before = await readAll()
   await db.exec(file)
   const after = await readAll()
@@ -5182,10 +5184,11 @@ await expectError(
       after.clips.version === before.clips.version + 1,
     JSON.stringify(after.clips),
   )
+  check('so does one in the Trash, which stays there', after.trashed.deleted && same(names(after.trashed.en), ['two']) && same(names(after.trashed.ru), ['two ru']))
   check('a case study with no video stays as it is', same(after.stills, before.stills) && same(after.noFigures, before.noFigures))
   const { rows: left } = await db.query(
     `select 1 from block_translations t join blocks b on b.id = t.block_id
-      where b.type = 'case_study' and b.deleted_at is null and jsonb_path_exists(t.content, '$.figures[*].video ? (@ != "")')`,
+      where b.type = 'case_study' and jsonb_path_exists(t.content, '$.figures[*].video ? (@ != "")')`,
   )
   check('no case study names a video any more', left.length === 0)
 
