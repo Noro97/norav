@@ -995,50 +995,6 @@
           }
         },
         {
-          "id": "b15db63d-a6bd-4ff5-9787-114a9994a10a",
-          "type": "gallery",
-          "content": {
-            "intro": "",
-            "title": "Экраны из работ.",
-            "images": [
-              {
-                "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
-                "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
-                "caption": "Yerkir Real Estate. Новая главная: редизайн в работе, запущен локально на обезличенных данных."
-              },
-              {
-                "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
-                "caption": "Nova Prism: торговый экран на тестовом счёте с заполненными данными."
-              },
-              {
-                "alt": "История CMS сравнивает версию 46 с версией 47: порядок секций /about до и после и добавленные секции, на английском и на русском.",
-                "href": "/work/norav",
-                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
-                "caption": "norav.dev: две опубликованные версии, сравнение по секциям."
-              },
-              {
-                "alt": "Yerevan Hood ночью под дождём: Даво и трое врагов в круге света фонаря на улице Конда.",
-                "href": "/work/yerevan-hood",
-                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
-                "caption": "Yerevan Hood: ночной режим на улице Конда."
-              },
-              {
-                "alt": "Ночной двор в Yerevan Hood: двор с гирляндами, фонтаном и беседкой в винограде, за ним Арарат; Даво против четырёх врагов.",
-                "href": "/work/yerevan-hood",
-                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
-                "caption": "Yerevan Hood: Ночной двор, бесконечные волны во дворе."
-              }
-            ]
-          },
-          "anchorId": "screens",
-          "settings": {
-            "layout": "strip"
-          }
-        },
-        {
           "id": "63c6ab75-159f-4ff1-8bef-15263cf02b40",
           "type": "metrics",
           "content": {
@@ -1223,49 +1179,37 @@
               {
                 "alt": "Главная norav.dev на 1440 px: имя крупным шрифтом, заголовок и строка о поиске работы слева, портрет справа.",
                 "image": "/assets/case-studies/norav/home-desktop-v1.webp",
-                "video": "",
                 "caption": "Сайт: каждая страница заранее отрисована из опубликованного снапшота.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Та же главная на ширине телефона.",
                 "image": "/assets/case-studies/norav/home-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "Редактор CMS на этом кейсе: секции страницы слева и форма кейса с надзаголовком, заголовком и описанием, под вкладками EN и RU.",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp",
-                "video": "",
                 "caption": "CMS: каждая секция — форма, которую проверяет та же схема блока, по которой рисует сайт.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Форма кейса в CMS на ширине телефона.",
                 "image": "/assets/case-studies/norav/editor-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "История CMS сравнивает версию 46 с версией 47: порядок секций /about до и после и добавленные секции, на английском и на русском.",
                 "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
-                "video": "",
                 "caption": "История: любые две опубликованные версии, сравнение по секциям.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Сравнение двух версий на ширине телефона.",
                 "image": "/assets/case-studies/norav/compare-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               }
             ],
@@ -1468,66 +1412,38 @@
               {
                 "alt": "Лендинг Nova Prism: заголовок «Five markets. One account.» рядом с панелью из пяти цен, над бегущей строкой котировок.",
                 "image": "/assets/case-studies/nova-prism/landing-desktop-v2.webp",
-                "video": "",
                 "caption": "Лендинг. Локальный запуск со смоделированными ценами.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Лендинг на ширине телефона: заголовок, две кнопки и три цены под ними.",
                 "image": "/assets/case-studies/nova-prism/landing-phone-v2.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
                 "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
-                "video": "",
                 "caption": "Торговый экран на тестовом счёте с заполненными данными.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Торговый экран на ширине телефона: показатели маржи, цена BTC/USD и кнопки Short и Long над панелью вкладок.",
                 "image": "/assets/case-studies/nova-prism/trading-phone-v2.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "Дашборд клиента: баланс, пополнения и выводы, эквити, плавающий и закрытый P/L, кривая эквити и доля прибыльных сделок.",
                 "image": "/assets/case-studies/nova-prism/dashboard-desktop-v1.webp",
-                "video": "",
                 "caption": "Дашборд того же тестового счёта.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Дашборд на ширине телефона: баланс, эквити и открытые позиции с уровнем маржи.",
                 "image": "/assets/case-studies/nova-prism/dashboard-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
-              },
-              {
-                "alt": "Пятнадцать секунд в клиентском портале: с дашборда на торговый экран, где сумма ордера ставится на 25%, затем на 50% от максимума счёта, и дальше в портфель.",
-                "image": "/assets/case-studies/nova-prism/walkthrough-poster-v1.webp",
-                "video": "/assets/case-studies/nova-prism/walkthrough-v1.mp4",
-                "caption": "Прогулка по порталу, на смоделированных ценах.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "Портфель за десять секунд: эквити, плавающий P/L, уровень маржи и P/L двух открытых позиций меняются с каждым новым тиком цены.",
-                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
-                "video": "/assets/case-studies/nova-prism/positions-v1.mp4",
-                "caption": "Десять секунд тиков. Эквити, P/L и уровень маржи меняются с каждым.",
-                "autoplay": true,
-                "portrait": false
               }
             ],
             "metrics": [
@@ -1663,41 +1579,31 @@
               {
                 "alt": "Титульный экран: логотип Yerevan Hood, меню «Играть», «Трофеи», «Приёмы», «Настройки» и Даво в синем спортивном костюме на улице из розового туфа.",
                 "image": "/assets/case-studies/yerevan-hood/title-desktop-v1.webp",
-                "video": "",
                 "caption": "Титульный экран: сверху выбор языка и статус геймпадов.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Даво сбивает с ног громилу на улице Конда в сумерках; над ними цифры урона, сверху «×6 Heating up!».",
                 "image": "/assets/case-studies/yerevan-hood/street-desktop-v1.webp",
-                "video": "",
                 "caption": "Первая глава, улица Конда: комбо поднимает ранг стиля.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Та же улица ночью под дождём: Даво и трое врагов в круге света фонаря.",
                 "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
-                "video": "",
                 "caption": "Ночной режим: дождь, и свет только под фонарями.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Ночной двор с гирляндами, фонтаном и беседкой в винограде, за ним Арарат; Даво против четырёх врагов.",
                 "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
-                "video": "",
                 "caption": "Ночной двор: бесконечные волны в ереванском дворе.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Панель перед боем: сюжет, кооператив, дуэль, Ночной двор, Boss Rush и Додзё, бойцы Даво, Айк и Вардан, глава, сложность и модификаторы.",
                 "image": "/assets/case-studies/yerevan-hood/setup-desktop-v1.webp",
-                "video": "",
                 "caption": "Перед боем: шесть режимов, три бойца, сложность и модификаторы.",
-                "autoplay": false,
                 "portrait": false
               }
             ],
@@ -1818,33 +1724,25 @@
               {
                 "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
-                "video": "",
                 "caption": "Новая главная: редизайн в работе, запущен локально на обезличенных данных.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Та же новая главная на ширине телефона.",
                 "image": "/assets/case-studies/yerkir/redesign-home-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "Новая CRM на английском: меню разделов слева, справа таблица квартир, данные в строках размыты.",
                 "image": "/assets/case-studies/yerkir/crm-list-desktop-v1.webp",
-                "video": "",
                 "caption": "Новая CRM: список квартир на продажу, запущена локально на обезличенных данных.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Тот же список на ширине телефона.",
                 "image": "/assets/case-studies/yerkir/crm-list-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               }
             ],
@@ -2032,8 +1930,8 @@
     }
   ],
   "locale": "ru",
-  "version": 66,
-  "checksum": "1f1bdbfaa0f194327dc36b831b619e1bc0fd022e30d007257cbdd3bf8c670ed4",
+  "version": 67,
+  "checksum": "644dd7f9c3e3926a5f962a3616b53f94237e43cf7dd481e9b1303bf71c2bb0c2",
   "settings": {
     "site": {},
     "theme": {
@@ -2923,5 +2821,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T12:15:27.540Z"
+  "publishedAt": "2026-12-18T13:32:31.645Z"
 }

@@ -1357,50 +1357,6 @@
           }
         },
         {
-          "id": "b15db63d-a6bd-4ff5-9787-114a9994a10a",
-          "type": "gallery",
-          "content": {
-            "intro": "",
-            "title": "Screens from the work.",
-            "images": [
-              {
-                "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
-                "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
-                "caption": "Yerkir Real Estate. The new home page: a redesign in progress, run locally on anonymised data."
-              },
-              {
-                "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
-                "href": "/work/nova-prism",
-                "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
-                "caption": "Nova Prism: the trading screen, on a seeded sample account."
-              },
-              {
-                "alt": "The CMS history comparing version 46 with version 47: /about's order of sections before and after, and the sections added, in English and in Russian.",
-                "href": "/work/norav",
-                "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
-                "caption": "norav.dev: two published versions, compared section by section."
-              },
-              {
-                "alt": "Yerevan Hood at night in the rain: Davo and three enemies in the cone of a street lamp on Kond's street.",
-                "href": "/work/yerevan-hood",
-                "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
-                "caption": "Yerevan Hood: night mode on Kond's street."
-              },
-              {
-                "alt": "Yerevan Hood's Night Yard: a courtyard with string lights, a fountain and a vine-covered arbour, Mount Ararat behind; Davo against four enemies.",
-                "href": "/work/yerevan-hood",
-                "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
-                "caption": "Yerevan Hood: the Night Yard, endless waves in a courtyard."
-              }
-            ]
-          },
-          "anchorId": "screens",
-          "settings": {
-            "layout": "strip"
-          }
-        },
-        {
           "id": "63c6ab75-159f-4ff1-8bef-15263cf02b40",
           "type": "metrics",
           "content": {
@@ -1585,49 +1541,37 @@
               {
                 "alt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, the portrait on the right.",
                 "image": "/assets/case-studies/norav/home-desktop-v1.webp",
-                "video": "",
                 "caption": "The site: every route prerendered from the published snapshot.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The same home page at phone width.",
                 "image": "/assets/case-studies/norav/home-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "The CMS editor on this case study: the page's sections on the left, and the case study's form with its eyebrow, heading and summary, under English and Russian tabs.",
                 "image": "/assets/case-studies/norav/editor-desktop-v1.webp",
-                "video": "",
                 "caption": "The CMS: each section is a form, checked against the block schema the site renders.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The case study's form in the CMS at phone width.",
                 "image": "/assets/case-studies/norav/editor-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "The CMS history comparing version 46 with version 47: /about's order of sections before and after, and the sections added, in English and in Russian.",
                 "image": "/assets/case-studies/norav/compare-desktop-v1.webp",
-                "video": "",
                 "caption": "History: any two published versions, compared section by section.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The comparison of two versions at phone width.",
                 "image": "/assets/case-studies/norav/compare-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               }
             ],
@@ -1830,66 +1774,38 @@
               {
                 "alt": "Nova Prism's landing page: the headline \"Five markets. One account.\" beside a panel of five prices, over a scrolling ticker.",
                 "image": "/assets/case-studies/nova-prism/landing-desktop-v2.webp",
-                "video": "",
                 "caption": "The landing site. A local run, with simulated prices.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The landing page at phone width: the headline, the two buttons, and three of the prices under them.",
                 "image": "/assets/case-studies/nova-prism/landing-phone-v2.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
                 "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp",
-                "video": "",
                 "caption": "The trading screen, on a seeded sample account.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The trading screen at phone width: the margin figures, the BTC/USD price, and Short and Long buttons over the tab bar.",
                 "image": "/assets/case-studies/nova-prism/trading-phone-v2.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "The client dashboard: balance, deposits and withdrawals, equity, floating and closed P/L, an equity curve and the win rate of closed trades.",
                 "image": "/assets/case-studies/nova-prism/dashboard-desktop-v1.webp",
-                "video": "",
                 "caption": "The dashboard of the same sample account.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The dashboard at phone width: the balance, equity, and the open positions with the margin level.",
                 "image": "/assets/case-studies/nova-prism/dashboard-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
-              },
-              {
-                "alt": "Fifteen seconds in the client portal: from the dashboard to the trading screen, where the order amount is set to 25% and then 50% of the most the account can open, and on to the portfolio.",
-                "image": "/assets/case-studies/nova-prism/walkthrough-poster-v1.webp",
-                "video": "/assets/case-studies/nova-prism/walkthrough-v1.mp4",
-                "caption": "A walk through the portal, on simulated prices.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "The portfolio over ten seconds: equity, floating P/L, margin level and the P/L of two open positions change as each price tick arrives.",
-                "image": "/assets/case-studies/nova-prism/positions-poster-v1.webp",
-                "video": "/assets/case-studies/nova-prism/positions-v1.mp4",
-                "caption": "Ten seconds of ticks. Equity, P/L and margin level move with every one.",
-                "autoplay": true,
-                "portrait": false
               }
             ],
             "metrics": [
@@ -2025,41 +1941,31 @@
               {
                 "alt": "The title screen: the Yerevan Hood logo, a menu of Play, Trophies, Moves and Settings, and Davo in a navy tracksuit on a street of pink tuff buildings.",
                 "image": "/assets/case-studies/yerevan-hood/title-desktop-v1.webp",
-                "video": "",
                 "caption": "The title screen, with the language switch and the pads' status at the top.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "Davo knocks down a thug on Kond's street at dusk, with damage numbers over them and \"×6 Heating up!\" at the top.",
                 "image": "/assets/case-studies/yerevan-hood/street-desktop-v1.webp",
-                "video": "",
                 "caption": "Chapter one, on Kond's street: a combo raises the style rank.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The same street at night in the rain: Davo and three enemies in the cone of a street lamp.",
                 "image": "/assets/case-studies/yerevan-hood/night-desktop-v1.webp",
-                "video": "",
                 "caption": "Night mode: rain, and light only under the street lamps.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "A courtyard at night with string lights, a fountain and a vine-covered arbour, Mount Ararat behind; Davo against four enemies.",
                 "image": "/assets/case-studies/yerevan-hood/yard-desktop-v1.webp",
-                "video": "",
                 "caption": "Night Yard: endless waves in a Yerevan courtyard.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The Fight setup panel: Story, 2P co-op, 1v1 duel, Night Yard, Boss Rush and Dojo, the fighters Davo, Hayk and Vardan, a chapter, a difficulty and modifiers.",
                 "image": "/assets/case-studies/yerevan-hood/setup-desktop-v1.webp",
-                "video": "",
                 "caption": "Fight setup: six modes, three fighters, difficulty and run modifiers.",
-                "autoplay": false,
                 "portrait": false
               }
             ],
@@ -2180,33 +2086,25 @@
               {
                 "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
-                "video": "",
                 "caption": "The new home page: a redesign in progress, run locally on anonymised data.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The same new home page at phone width.",
                 "image": "/assets/case-studies/yerkir/redesign-home-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               },
               {
                 "alt": "The new CRM in English: the sections on the left, and a table of apartments with the data in its rows blurred.",
                 "image": "/assets/case-studies/yerkir/crm-list-desktop-v1.webp",
-                "video": "",
                 "caption": "The new CRM: the list of apartments for sale, run locally on anonymised data.",
-                "autoplay": false,
                 "portrait": false
               },
               {
                 "alt": "The same list at phone width.",
                 "image": "/assets/case-studies/yerkir/crm-list-phone-v1.webp",
-                "video": "",
                 "caption": "",
-                "autoplay": false,
                 "portrait": true
               }
             ],
@@ -2394,8 +2292,8 @@
     }
   ],
   "locale": "en",
-  "version": 66,
-  "checksum": "1f1bdbfaa0f194327dc36b831b619e1bc0fd022e30d007257cbdd3bf8c670ed4",
+  "version": 67,
+  "checksum": "644dd7f9c3e3926a5f962a3616b53f94237e43cf7dd481e9b1303bf71c2bb0c2",
   "settings": {
     "site": {},
     "theme": {
@@ -3285,5 +3183,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T12:15:27.540Z"
+  "publishedAt": "2026-12-18T13:32:31.645Z"
 }
