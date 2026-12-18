@@ -379,7 +379,7 @@ below. The portrait is the block's `photo`, a file in the site's own folder,
 empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
 from 640 px it bleeds off the right edge, under the nav, and fades into the
 ground at its left and bottom. From 1024 px the hero is the screen less the
-ribbon's two rows, at most 940 px, so both rows show without a scroll (owner,
+tools' ribbon, at most 940 px, so the ribbon shows without a scroll (owner,
 2026-12-19); the words stand in its middle and the portrait's width follows its
 height, so the head stays whole. Its layout is `.hero` and `.hero-photo` in
 `src/index.css`, not utilities: three rules cost the stylesheet less than the
@@ -498,6 +498,19 @@ finding in review.
   `(hover: hover)`, which is enough for a colour. Motion on hover needs the
   full query: in CSS a media query, and in code a `matchMedia` check before any
   pointer listener is added.
+
+### The tools' ribbon
+
+`TechMarquee.tsx` (owner, 2026-12-19) is one ribbon in the ink, waving across the
+page under the hero, with the names along it in the ground's colour. The idea is
+React Bits' TextLoop; the code is ours, with no GSAP. The wave is in the
+prerendered page and scales with its height alone, `--wave`, so a wider screen
+shows more of it. `lib/text-loop.ts` moves only the text's `startOffset`, while
+the ribbon is on screen: each frame lays the text out again, about 2 ms with the
+processor slowed four times, so a page takes one of these. Pointing at it, or
+reaching it from the keyboard, eases it to a stop. Reduced motion gets the names
+as a list. No letter spacing on the ribbon: Safari leaves it out of a text's
+length, and the loop would jump.
 
 ### Static first
 
