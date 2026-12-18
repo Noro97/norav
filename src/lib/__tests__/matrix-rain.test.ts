@@ -34,7 +34,7 @@ describe('createMatrixRain', () => {
     vi.restoreAllMocks()
   })
 
-  it('rises from nothing while held, then fades and leaves no frame waiting once let go', () => {
+  it('rises from nothing while shown, then fades and leaves no frame waiting once hidden', () => {
     reduceMotion(false)
     const canvas = canvasOf()
     const rain = createMatrixRain(canvas)
@@ -58,7 +58,7 @@ describe('createMatrixRain', () => {
     expect(frames.size).toBe(0)
   })
 
-  it('picks the same rain up when held again before it has faded', () => {
+  it('picks the same rain up when shown again before it has faded', () => {
     reduceMotion(false)
     const canvas = canvasOf()
     const rain = createMatrixRain(canvas)

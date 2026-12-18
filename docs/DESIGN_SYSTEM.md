@@ -415,11 +415,15 @@ claims. None of these sections has an eyebrow: the heading says what it is.
 `text-heading-xlarge` at 900 in capitals, then the role, the availability dot,
 the lede (its highlighted runs in `tertiary-muted`), the paragraphs, the facts
 as a two-column `dl` with mono terms, the CV as the coral button, the address
-with its copy button, and the profiles. The portrait is the same file as the
-home page's, with the same 360 px copy in its `srcset`, frameless: on a phone
-it takes columns 9 to 12 beside the name, rounded; from 640 px it runs down
-beside the words and fades into the ground at its foot (`.about-photo`). It is
-asked for at low priority, so on a phone the words, not the picture, are the
+with its copy button, and the profiles. The portrait is a badge on a strap
+(owner, 2026-12-19; the idea is React Bits' Lanyard, the code ours with no
+three.js): `BadgePortrait.tsx`, on a phone in columns 9 to 12 beside the name,
+from 640 px beside the words, at most 20 rem wide (`.about-photo`). It can be
+dragged and thrown, and a click or Enter turns it to the second photo, with
+digital rain behind him. `lib/lanyard.ts` is the physics, in units of the
+badge's width; `badge-motion.ts` draws it with transforms and the strap's path,
+and its frames stop when it rests or leaves the screen. Under reduced motion it
+hangs still and turns at once. The photo is asked for at low priority, so on a phone the words, not the picture, are the
 largest paint and the page gets its stylesheet in the head. The roles below
 are the full timeline: the company in `text-heading-company` and the role and
 period on four columns, the words and the stack line on eight from 1024 px. The

@@ -5,7 +5,7 @@ import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { focusBeside, focusStyle } from '@/content/focus'
 import { aboutPortrait } from '@/content/portrait'
-import { RevealPortrait } from '@/components/sections/RevealPortrait'
+import { BadgePortrait } from '@/components/sections/BadgePortrait'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
@@ -48,12 +48,12 @@ function CopyAddress({ address }: { address: string }) {
 }
 
 /** What the photo is drawn at, for `srcset`: four columns of a phone, then of the page from 640 px. */
-const PHOTO_SIZES = '(min-width: 1440px) 26rem, (min-width: 640px) 30vw, 28vw'
+const PHOTO_SIZES = '(min-width: 1120px) 20rem, (min-width: 640px) 30vw, 28vw'
 
 /**
  * Who I am, as comp B sets a title card (D5, S30): the name large as the page's H1, the role and
- * whether I'm open to work under it, and the portrait beside them, a square card that shows a
- * second photo under the pointer (owner, 2026-12-16). Then the bio, the facts, and every way to
+ * whether I'm open to work under it, and the portrait beside them, a badge on a strap with a second
+ * photo on its back (owner, 2026-12-19). Then the bio, the facts, and every way to
  * reach me: the CV, the address itself, and the profiles.
  *
  * The portrait asks at low priority, at the width it is drawn (`aboutPortrait`). On a phone
@@ -73,7 +73,8 @@ export function AboutHero({ blockId }: BlockComponentProps) {
   const photo = aboutPortrait(settings.photo)
 
   return (
-    <section className="pt-36 pb-section-y md:pt-44">
+    // A badge dragged past the edge is cut off there rather than widening the page.
+    <section className="overflow-x-clip pt-36 pb-section-y md:pt-44">
       <PageGrid columns>
         <div className="col-span-8 grid content-start gap-3 sm:col-span-7">
           <h1 className="font-display text-heading-xlarge font-black uppercase text-pretty text-tertiary-ink">{content.name}</h1>
@@ -87,7 +88,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
         </div>
 
         <div data-about-photo="" className="about-photo">
-          <RevealPortrait
+          <BadgePortrait
             photo={photo}
             sizes={PHOTO_SIZES}
             alt={content.name || profile.name}

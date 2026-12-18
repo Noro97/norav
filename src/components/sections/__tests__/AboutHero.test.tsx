@@ -1,5 +1,6 @@
-import { act, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutHero } from '../AboutHero'
 
 const useBlock = vi.hoisted(() => vi.fn())
@@ -46,7 +47,10 @@ const renderAbout = (settings: Record<string, unknown> = {}) => {
 describe('AboutHero', () => {
   beforeEach(() => {
     useBlock.mockReset()
+    // Less motion, so the badge turns at once, with no frames to play.
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   })
+  afterEach(() => vi.unstubAllGlobals())
 
   it('makes the name the page\'s one H1, the role under it, and draws no eyebrow above it (S30)', () => {
     renderAbout()
@@ -83,21 +87,29 @@ describe('AboutHero', () => {
     expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
   })
 
-  it('draws the pair as a card named by the alt, focusable, that fetches the second photo only on focus or when idle (owner, 2026-12-16)', () => {
+  it('hangs the photo as a badge a button turns over, with the second photo on its back (owner, 2026-12-19)', () => {
     const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
-    const card = screen.getByRole('img', { name: 'Norayr Avetisyan' })
-    expect(card).toHaveAttribute('tabindex', '0')
-    expect(card).toHaveAttribute('data-radius', '0.22')
-    expect(card).toHaveAttribute('data-aspect', '1.16')
-    const base = card.querySelector('img')!
-    expect(base).toHaveAttribute('alt', '')
-    expect(base).toHaveAttribute('fetchpriority', 'low')
-    expect(base.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
-    expect(container.querySelector('img[src*="portrait-matrix"]')).toBeNull()
-    act(() => card.focus())
-    const second = container.querySelector('img[src*="portrait-matrix"]')!
-    expect(second).toHaveAttribute('alt', '')
-    expect(second).toHaveAttribute('aria-hidden', 'true')
+    const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
+    expect(photo).toHaveAttribute('fetchpriority', 'low')
+    expect(photo.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
+    expect(container.querySelector('img[src*="portrait-matrix"]')).toHaveAttribute('alt', '')
+
+    const turn = screen.getByRole('button', { name: 'badge.turn' })
+    const card = container.querySelector('[data-side]')
+    expect(turn).toHaveAttribute('aria-pressed', 'false')
+    expect(card).toHaveAttribute('data-side', 'front')
+    fireEvent.click(turn)
+    expect(turn).toHaveAttribute('aria-pressed', 'true')
+    expect(card).toHaveAttribute('data-side', 'back')
+    fireEvent.click(turn)
+    expect(card).toHaveAttribute('data-side', 'front')
+  })
+
+  it('leaves the second photo out of the page as it is prerendered', () => {
+    useBlock.mockReturnValue({ ...about, settings: { ...about.settings, photo: '/assets/img/portrait-normal-v1.webp' } })
+    const html = renderToString(<AboutHero />)
+    expect(html).toContain('portrait-normal-v1.webp')
+    expect(html).not.toContain('portrait-matrix')
   })
 
   it('shows another photo as it is, with no copies it does not have', () => {

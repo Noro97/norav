@@ -1,0 +1,97 @@
+/* About's portrait as a badge on a strap. BadgePortrait carries these in its own markup, so they cost
+   the other pages nothing and the badge is never drawn without them. src/index.css gives it its place. */
+.badge {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+/* Both drawings start where the badge hangs, 100 units to the badge's width, and run out of their box. */
+.badge-drawing { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 100; overflow: visible; pointer-events: none; }
+.badge-strap-edge,
+.badge-strap-band { fill: none; stroke-linejoin: round; }
+/* The strap, the metal and the card are things in a picture, so their colours aren't the page's roles. */
+.badge-strap-edge { stroke: #343c50; stroke-width: 14.6; }
+.badge-strap-band { stroke: #1b2130; stroke-width: 13.2; }
+.badge-mark-ink { fill: var(--color-tertiary-ink); }
+.badge-mark-accent { fill: var(--color-primary-500); }
+.badge-ring { fill: none; stroke-width: 1.5; }
+.badge-metal-light { stop-color: #f1f2f5; }
+.badge-metal-mid { stop-color: #8d929c; }
+.badge-metal-dark { stop-color: #6d727d; }
+.badge-metal-edge { stop-color: #c3c7cf; }
+.badge-clamp-face { fill: #7d828d; opacity: 0.55; }
+
+.badge-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* The ring's top, which it turns and swings about. */
+  transform-origin: 50% 0;
+}
+.badge-face {
+  --badge-color: #d5d4d7;
+  /* The logo's notch is cut in the colour behind it. */
+  --color-background: var(--badge-color);
+  position: absolute;
+  inset: 2.2% 0 0;
+  overflow: hidden;
+  color: #10141f;
+  /* The photo's own backdrop, side to side, so the two meet with no seam. */
+  background: linear-gradient(90deg, #d0d0d2, #d7d4d7 45%, #c5c5c5);
+  border-radius: 7% / 5%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+}
+.badge-back { --badge-color: #07100f; color: var(--color-tertiary-ink); background: var(--badge-color); transform: scaleX(-1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+/* One side at a time, as badge-motion.ts turns it. */
+.badge-card[data-side='back'] .badge-face:not(.badge-back),
+.badge-card:not([data-side='back']) .badge-back { visibility: hidden; }
+/* The slot the ring goes through. */
+.badge-face::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 4.2%;
+  left: 50%;
+  width: 22%;
+  height: 3.1%;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: var(--color-tertiary-bg);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+/* Light on the lacquer, which slides across as the badge turns. */
+.badge-face::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.3) 50%, transparent 58%);
+  translate: calc((var(--sheen, 0) - 55) * 1%) 0;
+}
+.badge-logo { position: absolute; top: 11%; left: 50%; height: 8%; translate: -50% 0; }
+/* The photo is the badge's lower part, as wide as it is, and its backdrop runs on into the badge's colour. */
+.badge-face img,
+.badge-face canvas {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.badge-face img { object-position: center; mask-image: linear-gradient(transparent, #000 6%); }
+.badge-face canvas { mask-size: 100% 100%; }
+
+.badge-handle {
+  position: absolute;
+  inset: 2.2% 0 0;
+  border-radius: 7% / 5%;
+  cursor: grab;
+  /* A finger moving up or down still scrolls the page, and two still zoom it. Sideways takes the badge. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.badge[data-held] .badge-handle { cursor: grabbing; }
+.badge-face > * { pointer-events: none; }

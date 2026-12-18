@@ -7,9 +7,9 @@ describe('aboutPortrait', () => {
     expect(photo.srcSet).toBe(
       '/assets/img/portrait-normal-v1.400w.webp 400w, /assets/img/portrait-normal-v1.640w.webp 640w, /assets/img/portrait-normal-v1.webp 1024w',
     )
-    expect(photo.reveal?.src).toBe('/assets/img/portrait-matrix-v1.webp')
-    expect(photo.reveal?.srcSet).toContain('/assets/img/portrait-matrix-v1.400w.webp 400w')
-    expect(photo.reveal?.backdrop).toBe('/assets/img/portrait-matrix-backdrop-v1.webp')
+    expect(photo.back?.src).toBe('/assets/img/portrait-matrix-v1.webp')
+    expect(photo.back?.srcSet).toContain('/assets/img/portrait-matrix-v1.400w.webp 400w')
+    expect(photo.back?.backdrop).toBe('/assets/img/portrait-matrix-backdrop-v1.webp')
   })
 
   it('draws another photo on its own, as the hero does', () => {

@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**About's portrait is a badge on a strap, 2026-12-19** (`.tasks/done/badge-portrait.md`): it took the place of the reveal card; the second photo is on its back.
+
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 
 **Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits. The first screen holds the ribbon's two rows from 1024 px.
