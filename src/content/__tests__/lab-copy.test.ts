@@ -32,7 +32,7 @@ describe('the Lab in migration 0036', () => {
 
   it.each(rows)('$slug passes the lab collection', ({ data }) => {
     expect(validateEntryData('lab', data)).toMatchObject({ ok: true })
-    for (const path of [data.poster, data.clip].filter(Boolean)) expect(existsSync(join(ROOT, 'public', path!))).toBe(true)
+    expect(existsSync(join(ROOT, 'public', data.poster!))).toBe(true)
   })
 
   it.each(copy)('$slug has copy that passes the lab collection', ({ content }) => {

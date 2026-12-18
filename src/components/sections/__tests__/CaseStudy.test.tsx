@@ -184,23 +184,21 @@ describe('CaseStudy', () => {
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
   })
 
-  it('shows a screenshot with its alt text, and no player', () => {
-    withContent({ figures: [{ image: '/shot.png', video: '', alt: 'The ledger', caption: 'The ledger view', portrait: false, autoplay: false }] })
-    const { container } = render(<CaseStudy blockId="a" />)
+  it('shows a screenshot with its alt text', () => {
+    withContent({ figures: [{ image: '/shot.png', alt: 'The ledger', caption: 'The ledger view', portrait: false }] })
+    render(<CaseStudy blockId="a" />)
 
     expect(screen.getByRole('img', { name: 'The ledger' })).toHaveAttribute('src', '/shot.png')
     expect(screen.getByText('The ledger view')).toBeInTheDocument()
-    expect(container.querySelector('video')).toBeNull()
     expect(screen.getByRole('button', { name: 'The ledger' })).toHaveAttribute('aria-haspopup', 'dialog')
   })
 
-  it('opens a still full size and steps through the stills, not the clips (owner, 2026-12-16)', async () => {
+  it('opens a picture full size and steps through them (owner, 2026-12-16)', async () => {
     const user = userEvent.setup()
     withContent({
       figures: [
-        { image: '/a.png', video: '', alt: 'First', caption: 'One', portrait: false, autoplay: false },
-        { image: '/b.png', video: '/b.mp4', alt: 'Clip', caption: '', portrait: false, autoplay: false },
-        { image: '/c.png', video: '', alt: 'Second', caption: 'Two', portrait: false, autoplay: false },
+        { image: '/a.png', alt: 'First', caption: 'One', portrait: false },
+        { image: '/c.png', alt: 'Second', caption: 'Two', portrait: false },
       ],
     })
     render(<CaseStudy blockId="a" />)
@@ -217,8 +215,8 @@ describe('CaseStudy', () => {
   it('keeps the still\'s own frame before it loads, so what follows stays where it will be', () => {
     withContent({
       figures: [
-        { image: 'https://blob.example/shot.webp', video: '', alt: 'Library', caption: '', portrait: true, autoplay: false, width: 1600, height: 1000 },
-        { image: '/assets/case-studies/norav/validation-v1.webp', video: '', alt: 'Site file', caption: '', portrait: true, autoplay: false },
+        { image: 'https://blob.example/shot.webp', alt: 'Library', caption: '', portrait: true, width: 1600, height: 1000 },
+        { image: '/assets/case-studies/norav/validation-v1.webp', alt: 'Site file', caption: '', portrait: true },
       ],
     })
     render(<CaseStudy blockId="a" />)
@@ -234,7 +232,7 @@ describe('CaseStudy', () => {
   it('keeps a 9:16 frame for an upright still nothing knows the size of', () => {
     withContent({
       figures: [
-        { image: '/tall.png', video: '', alt: 'Tall', caption: '', portrait: true, autoplay: false },
+        { image: '/tall.png', alt: 'Tall', caption: '', portrait: true },
       ],
     })
     render(<CaseStudy blockId="a" />)
@@ -243,29 +241,26 @@ describe('CaseStudy', () => {
     expect(screen.getByRole('img', { name: 'Tall' })).not.toHaveAttribute('width')
   })
 
-  it('puts the captures on the devices and leaves a clip in the grid under them (owner, 2026-12-18)', () => {
+  it('puts the captures on the devices and leaves an upright one on its own in the grid under them (owner, 2026-12-18)', () => {
     withContent({
       figures: [
-        { image: '/home-desktop.webp', video: '', alt: 'Home at 1440', caption: 'Home', portrait: false, autoplay: false },
-        { image: '/home-phone.webp', video: '', alt: 'Home at 375', caption: '', portrait: true, autoplay: false },
-        { image: '/clip-poster.webp', video: '/clip.mp4', alt: 'A walkthrough', caption: '', portrait: false, autoplay: false },
+        { image: '/home-desktop.webp', alt: 'Home at 1440', caption: 'Home', portrait: false },
+        { image: '/home-phone.webp', alt: 'Home at 375', caption: '', portrait: true },
+        { image: '/alone.webp', alt: 'On its own', caption: '', portrait: true },
       ],
     })
     render(<CaseStudy blockId="a" />)
 
     const figureOf = (name: string) => screen.getByRole('img', { name }).closest('figure')
     expect(figureOf('Home at 1440')).toBe(figureOf('Home at 375'))
-    const clip = screen.getByRole('button', { name: /A walkthrough/ }).closest('figure')
-    expect(clip).not.toBe(figureOf('Home at 1440'))
-    expect(clip).toHaveClass('md:col-span-12')
+    expect(figureOf('On its own')).not.toBe(figureOf('Home at 1440'))
   })
 
-  it('turns a figure with a video into a player, with the image as its poster', () => {
-    withContent({ figures: [{ image: '/poster.png', video: '/clip.mp4', alt: 'A set of reps', caption: '', portrait: true, autoplay: false }] })
+  it('skips a clip, which a version restored from before 2026-12-18 can still hold', () => {
+    withContent({ figures: [{ image: '/poster.png', video: '/clip.mp4', alt: 'A set of reps', caption: 'Reps', portrait: false, autoplay: true }] })
     const { container } = render(<CaseStudy blockId="a" />)
 
-    expect(screen.getByRole('button', { name: /A set of reps/ })).toBeInTheDocument()
-    expect(container.querySelector('img')).toHaveAttribute('src', '/poster.png')
-    expect(container.querySelector('video')).toBeNull()
+    expect(container.querySelector('video, img')).toBeNull()
+    expect(screen.queryByText('Reps')).toBeNull()
   })
 })

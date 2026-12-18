@@ -29,10 +29,11 @@ describe('the case_study block', () => {
     expect(result.ok && result.data).toEqual({ ...(definition.defaults.content as object), title: 'Nova Prism' })
   })
 
-  it('needs an image and alt text on every figure, so a clip always has a poster', () => {
+  it('needs an image and alt text on every figure, and keeps no video (owner, 2026-12-18)', () => {
     expect(validateBlockContent('case_study', { figures: [figure] }).ok).toBe(true)
-    expect(validateBlockContent('case_study', { figures: [{ ...figure, video: 'media:y' }] }).ok).toBe(true)
-    expect(validateBlockContent('case_study', { figures: [{ alt: 'No poster', video: 'media:y' }] }).ok).toBe(false)
+    const old = validateBlockContent('case_study', { figures: [{ ...figure, video: 'media:y', autoplay: true }] })
+    expect(old.ok && (old.data as { figures: object[] }).figures[0]).not.toHaveProperty('video')
+    expect(validateBlockContent('case_study', { figures: [{ alt: 'No picture' }] }).ok).toBe(false)
     expect(validateBlockContent('case_study', { figures: [{ image: 'media:x', alt: '' }] }).ok).toBe(false)
   })
 
@@ -107,11 +108,5 @@ describe('the case_study block', () => {
   it('picks the diagram once for every language, and translates its caption', () => {
     const translated = pickLocalized(definition.form, { diagram: 'publish-pipeline', diagramCaption: 'A caption' })
     expect(translated).toEqual({ diagramCaption: 'A caption' })
-  })
-
-  it('marks the video field, so the picker offers videos there and not images', () => {
-    const fields = definition.form.find((field) => field.field === 'figures')!.fields!
-    expect(fields.find((field) => field.field === 'video')!.accept).toBe('video')
-    expect(fields.find((field) => field.field === 'image')!.accept).toBeUndefined()
   })
 })

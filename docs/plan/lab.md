@@ -145,7 +145,6 @@ The exhibit is built in the creative-lab repo, and its page is a page of this si
    - Run `pnpm build:lab`, then `pnpm --dir apps/portfolio exec vite preview --port 4180`, then `pnpm posters --only <id>`.
    - For a full-screen exhibit, add its id to `FULLSCREEN` in `scripts/poster-shots.mjs` first.
    - Set `poster: "<id>.webp"` in the catalog, and copy the poster to this site's `public/assets/lab/<id>-v<n>.webp` for its card. A new picture takes the next `n`, and the old file stays while a published version names it.
-   - A hover clip under `/assets/lab/` is recorded from the exhibit as it is. When the exhibit changes, record it again or clear the row's clip.
 5. **Check it.**
    - `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build:lab && pnpm check:lab`.
    - Look at the exhibit in this site's dev server at 1440 and 375 px, with an empty console: `LAB_ORIGIN=http://localhost:4180 npm run dev` sends the frame to the Lab's local preview.

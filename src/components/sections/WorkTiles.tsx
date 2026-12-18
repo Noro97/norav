@@ -8,12 +8,10 @@ import { hrefFor } from '@/content/routing'
 import type { WorkCard } from '@/content/work'
 import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
-import { useHoverClip, type HoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { DemoClip } from './DemoClip'
+import { demoStill } from './demoStills'
 import { BAND, ListLine, listHeading } from './WorkCards'
-import { clipFor, type WorkClip } from './workClips'
 import type { WorkIndexContent } from '@norav/content-schema'
 
 /** The schematics' packet, a chunk of its own that comes once the list is near. */
@@ -30,16 +28,15 @@ interface WorkTilesProps {
 
 /**
  * The work as smaller cards (S30): two across from 768 px, each its picture over its words, as
- * `/work` lists the demos under the case studies' large cards. A demo's band is its first frame,
- * and five seconds of the demo in use while it's pointed at or focused (S18's clip), so the
- * section's one moving idea shows the demo working. No eyebrow and no label on a tile: the
- * heading says what the list is. The whole tile is the link, and its title names it.
+ * `/work` lists the demos under the case studies' large cards. A demo's band is a still of it
+ * in use. No eyebrow and no label on a tile: the heading says what the list is. The whole tile
+ * is the link, and its title names it.
  */
 export function WorkTiles({ content, cards, first }: WorkTilesProps) {
   const { locale } = useContent()
   const Heading = first ? 'h1' : 'h2'
   const TileHeading = first ? 'h2' : 'h3'
-  const drawsSchematics = cards.some((card) => !clipFor(card.page) && !card.picture && specFor(card.diagram))
+  const drawsSchematics = cards.some((card) => !demoStill(card.page) && !card.picture && specFor(card.diagram))
   const list = (
     <ul data-layout="tiles" className="grid gap-x-8 gap-y-12 md:grid-cols-2">
       {cards.map((card) => (
@@ -76,12 +73,9 @@ interface TileProps {
 }
 
 function Tile({ card, href, cta, TileHeading }: TileProps) {
-  const clip = clipFor(card.page)
-  const hover = useHoverClip(clip?.webm)
-
   return (
-    <li className="work-card group grid content-start gap-3" {...hover.triggers}>
-      <TileBand card={card} clip={clip} hover={hover} />
+    <li className="work-card group grid content-start gap-3">
+      <TileBand card={card} />
       <TileHeading className="mt-3 font-display text-heading-small text-tertiary-ink break-words">
         {/* The tile's one link: its box covers the tile, so the whole tile answers a click. */}
         <Link to={href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
@@ -103,27 +97,21 @@ function Tile({ card, href, cta, TileHeading }: TileProps) {
   )
 }
 
-/** What a tile shows: the demo playing on a hover, else the picture the list names, else the case study's schematic. */
-function TileBand({ card, clip, hover }: { card: WorkCard; clip: WorkClip | undefined; hover: HoverClip }) {
-  if (clip) {
-    return (
-      <div data-work-band="" className={TILE_BAND}>
-        <DemoClip clip={clip} hover={hover} />
-      </div>
-    )
-  }
-  if (card.picture) {
+/** What a tile shows: the demo's still, else the picture the list names, else the case study's schematic. */
+function TileBand({ card }: { card: WorkCard }) {
+  const picture = demoStill(card.page) ?? card.picture
+  if (picture) {
     return (
       <div data-work-band="" className={TILE_BAND}>
         {/* The title names the link; the page describes the picture in full. */}
         <img
-          src={card.picture.src}
+          src={picture.src}
           alt=""
-          width={card.picture.width}
-          height={card.picture.height}
+          width={picture.width}
+          height={picture.height}
           loading="lazy"
           decoding="async"
-          style={focusStyle(card.picture.focus)}
+          style={focusStyle(picture.focus)}
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>

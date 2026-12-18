@@ -5,13 +5,11 @@ import { hrefFor } from '@/content/routing'
 import { workCards, type WorkCard } from '@/content/work'
 import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
-import { useHoverClip } from '@/hooks/useHoverClip'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { DemoClip } from './DemoClip'
+import { demoStill } from './demoStills'
 import { ListLine, WorkCards } from './WorkCards'
 import { WorkTiles } from './WorkTiles'
-import { clipFor } from './workClips'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 
@@ -98,19 +96,15 @@ interface WorkRowProps {
 
 /**
  * One row: the title and its picture on the left, what it is on the right. The
- * whole row is the link. A case study's picture is its diagram; a demo's is the
- * demo in use, a still until someone points at the row or tabs into it.
+ * whole row is the link. A case study's picture is its diagram; a demo's is a still
+ * of the demo in use.
  */
 function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
   const drawsSchematic = Boolean(specFor(card.diagram))
-  const clip = drawsSchematic ? undefined : clipFor(card.page)
-  const hover = useHoverClip(clip?.webm)
+  const still = drawsSchematic ? undefined : demoStill(card.page)
 
   return (
-    <li
-      className="group relative grid gap-3 border-b border-tertiary-ink/15 py-7 md:grid-cols-12 md:gap-8 md:py-9"
-      {...hover.triggers}
-    >
+    <li className="group relative grid gap-3 border-b border-tertiary-ink/15 py-7 md:grid-cols-12 md:gap-8 md:py-9">
       <div className="md:col-span-4">
         {label && <p className="text-caption text-tertiary-ink/55">{label}</p>}
         <CardHeading className="mt-1 font-display text-heading-small font-black text-tertiary-ink break-words">
@@ -127,9 +121,18 @@ function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
             </div>
           </div>
         )}
-        {clip && (
+        {still && (
           <div data-work-picture="" className={PICTURE_BOX}>
-            <DemoClip clip={clip} hover={hover} />
+            {/* The title names the link, so the picture adds nothing for a screen reader. */}
+            <img
+              src={still.src}
+              alt=""
+              width={still.width}
+              height={still.height}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </div>
         )}
       </div>

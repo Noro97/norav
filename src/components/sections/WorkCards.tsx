@@ -11,8 +11,7 @@ import { Drawing } from '@/diagrams/kit/Drawing'
 import { diagramFor } from '@/diagrams/registry'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { CLIP_POSTER } from './DemoClip'
-import { clipFor } from './workClips'
+import { demoStill } from './demoStills'
 import type { Locale, WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 
 /** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
@@ -45,11 +44,9 @@ interface WorkCardsProps {
   pictureSide?: PictureSide
 }
 
-/** What a card shows large: its picture; else, for a demo, the first frame of its clip. */
+/** What a card shows large: its picture; else, for a demo, its still. */
 function pictureFor(card: WorkCard): WorkPicture | undefined {
-  if (card.picture) return card.picture
-  const clip = clipFor(card.page)
-  return clip ? { src: clip.poster, ...CLIP_POSTER } : undefined
+  return card.picture ?? demoStill(card.page)
 }
 
 /**

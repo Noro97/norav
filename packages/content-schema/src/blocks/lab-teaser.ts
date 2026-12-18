@@ -7,8 +7,8 @@ import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
  * collection, and a link to the rest.
  *
  * It must cost the page nothing it can measure (docs/plan D11): posters load
- * lazily below the fold, a clip loads only when someone points at its card, and
- * none of the Lab's code comes with it. The exhibits run in the Lab itself.
+ * lazily below the fold, and none of the Lab's code comes with it. The
+ * exhibits run in the Lab itself.
  */
 const content = sectionHeader.extend({
   linkLabel: z.string().min(1).max(60),

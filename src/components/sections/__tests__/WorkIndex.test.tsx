@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkIndex } from '../WorkIndex'
 
 const useBlock = vi.hoisted(() => vi.fn())
@@ -93,9 +93,9 @@ describe('WorkIndex', () => {
     expect(container.querySelector('svg text')).toBeNull()
   })
 
-  it("shows a demo's first frame in its row, in the HTML, and no clip until someone points at it", () => {
+  it("shows a demo's still in its row, in the HTML", () => {
     useBlock.mockReturnValue(list(['demos/nexusroute', 'demos/omnigrid']))
-    const { container } = renderList()
+    renderList()
     const posters = screen.getAllByRole('listitem').map((row) => row.querySelector('[data-work-picture] img'))
     expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
       '/assets/work/nexusroute-v2.webp',
@@ -108,39 +108,6 @@ describe('WorkIndex', () => {
       expect(poster).toHaveAttribute('height', '400')
       expect(poster).toHaveAttribute('loading', 'lazy')
     }
-    expect(container.querySelector('video')).toBeNull()
-  })
-
-  describe('with a mouse', () => {
-    beforeEach(() => {
-      vi.stubGlobal('matchMedia', (query: string) => ({
-        matches: !query.includes('reduced-motion'),
-        addEventListener() {},
-        removeEventListener() {},
-      }))
-      vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
-      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
-    })
-    afterEach(() => {
-      vi.unstubAllGlobals()
-      vi.restoreAllMocks()
-    })
-
-    it('plays the demo while the pointer is on its row, WebM first and MP4 where WebM will not play', () => {
-      useBlock.mockReturnValue(list(['demos/nexusroute']))
-      const { container } = renderList()
-      fireEvent.pointerEnter(screen.getByRole('listitem'), { pointerType: 'mouse' })
-      const sources = [...container.querySelectorAll('video source')].map((source) => [
-        source.getAttribute('src'),
-        source.getAttribute('type'),
-      ])
-      expect(sources).toEqual([
-        ['/assets/work/nexusroute-v2.webm', 'video/webm'],
-        ['/assets/work/nexusroute-v2.mp4', 'video/mp4'],
-      ])
-      expect(container.querySelector('video')).toHaveAttribute('aria-hidden', 'true')
-      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
-    })
   })
 
   it('hides when none of its pages is published', () => {
@@ -334,7 +301,7 @@ describe('WorkIndex', () => {
       })
     })
 
-    it("shows each demo's first frame in its tile, in the HTML, lazily, with no clip until someone points at it", () => {
+    it("shows each demo's still in its tile, in the HTML, lazily", () => {
       useBlock.mockReturnValue(tiles(['demos/nexusroute', 'demos/omnigrid']))
       const { container } = renderList()
       expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'tiles')
@@ -349,7 +316,6 @@ describe('WorkIndex', () => {
         expect(poster).toHaveAttribute('height', '400')
         expect(poster).toHaveAttribute('loading', 'lazy')
       }
-      expect(container.querySelector('video')).toBeNull()
     })
 
     it('crops a tile’s picture round its focal point', () => {
@@ -395,30 +361,6 @@ describe('WorkIndex', () => {
       const [proof, later] = screen.getAllByRole('listitem')
       expect(proof!.querySelector('[data-work-band] svg[data-schematic="judging-queue"]')).not.toBeNull()
       expect(later!.querySelector('[data-work-band]')).toBeNull()
-    })
-
-    describe('with a mouse', () => {
-      beforeEach(() => {
-        vi.stubGlobal('matchMedia', (query: string) => ({
-          matches: !query.includes('reduced-motion'),
-          addEventListener() {},
-          removeEventListener() {},
-        }))
-        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
-        vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
-      })
-      afterEach(() => {
-        vi.unstubAllGlobals()
-        vi.restoreAllMocks()
-      })
-
-      it('plays the demo while the pointer is on its tile', () => {
-        useBlock.mockReturnValue(tiles(['demos/nexusroute']))
-        const { container } = renderList()
-        fireEvent.pointerEnter(screen.getByRole('listitem'), { pointerType: 'mouse' })
-        expect(container.querySelector('[data-work-band] video source')).toHaveAttribute('src', '/assets/work/nexusroute-v2.webm')
-        expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
-      })
     })
   })
 

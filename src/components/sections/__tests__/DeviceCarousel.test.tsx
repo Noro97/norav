@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { DeviceCarousel } from '../DeviceCarousel'
 
-const still = (name: string, portrait: boolean) => ({ image: `/${name}.webp`, video: '', alt: name, caption: `About ${name}`, portrait, autoplay: false })
+const still = (name: string, portrait: boolean) => ({ image: `/${name}.webp`, alt: name, caption: `About ${name}`, portrait })
 const FIGURES = [still('home', false), still('home-phone', true), still('search', false), still('search-phone', true)]
 const SLIDES = [{ desktop: 0, phone: 1 }, { desktop: 2, phone: 3 }]
 

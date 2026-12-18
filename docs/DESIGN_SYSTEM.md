@@ -660,21 +660,15 @@ box. The rows gain no words.
   reaches it, the packet runs the longest run that ends well once, at about
   two seconds in all, lighting each step it lands on. A tap, reduced motion or
   Save-Data leaves the drawing still.
-- A live demo's row shows the demo's first frame as a lazy WebP, and plays
-  five seconds of the demo in use while a pointer or keyboard focus is on the
-  row (`useHoverClip`, the Lab cards' hook). The `<video>` isn't in the page
-  until then, and never is for touch, reduced motion or Save-Data. The focus a
-  click or tap gives the row doesn't count as keyboard focus. WebM comes
-  first and MP4 second, each within 400 KB (`workClips.test.ts`).
-- `npm run record:demos` records the clips from the built site in the system
-  Chrome, with real clicks and keys, and cuts each widget out at 16:10 below
-  the header. A new take gets a new version in its file names, in
-  `src/components/sections/workClips.ts`.
+- A live demo's row shows a still of the demo in use, a lazy WebP named in
+  `src/components/sections/demoStills.ts`.
+
+The site shows no video (owner, 2026-12-18): no clip plays on a card or in a
+case study, and the CMS has no field for one.
 
 A case study's captures sit on a laptop and a phone side by side
 (`DeviceCarousel.tsx`, owner, 2026-12-18). A wide still goes on the laptop and
-the upright still after it on the phone; one press moves both. Clips stay in the
-grid under them. The screens' transforms are measured from the two photos in
+the upright still after it on the phone; one press moves both. The screens' transforms are measured from the two photos in
 `public/assets/devices/`, so a new photo needs new ones.
 
 A work list whose `layout` setting is `cards` (the home page's, from S28)
@@ -685,8 +679,7 @@ The heading is the only words above the cards: no eyebrow, and no label on each
 card.
 
 - The band is the item's own picture, chosen in the CMS, else the first figure
-  of the page's case study, else its diagram, else the demo's first frame. The
-  demo's clip doesn't play on a card.
+  of the page's case study, else its diagram, else the demo's still.
 - A picture's box has its ratio before the file comes: the size the media
   library gave at publish, else `src/content/image-sizes.json`. An upright or
   unmeasured picture sits whole in a 16:10 band. Only the cards' chunk reads
@@ -702,8 +695,7 @@ card.
 A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
 in `text-heading-small`, the description, the stack in mono and the list's
-"read" line. A demo's band is its first frame, and plays its clip on a hover or
-keyboard focus as a row does; a case study's is its picture, else its
+"read" line. A demo's band is its still; a case study's is its picture, else its
 schematic, else no band. As on a card, the whole tile is the link and the
 heading the only words above the list. `/work` draws its case studies as cards
 and its demos as tiles (0054); `rows`, the default, is left with no list

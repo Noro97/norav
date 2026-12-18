@@ -1,7 +1,6 @@
 // =============================================================================
 // The system Chrome, headless, driven over the DevTools protocol with the
-// WebSocket Node 22+ has: no dependency. `npm run motion:check` and
-// `npm run record:demos` use it.
+// WebSocket Node 22+ has: no dependency. `npm run motion:check` uses it.
 // =============================================================================
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'

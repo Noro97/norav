@@ -3,7 +3,6 @@ import { deviceSlides } from '../deviceSlides'
 
 const wide = { portrait: false }
 const tall = { portrait: true }
-const clip = { portrait: false, video: '/clip.mp4' }
 
 describe('what a case study shows on the devices', () => {
   it('makes one slide of a desktop capture and the phone capture after it', () => {
@@ -14,8 +13,8 @@ describe('what a case study shows on the devices', () => {
     expect(deviceSlides([wide, wide, tall])).toEqual({ slides: [{ desktop: 0 }, { desktop: 1, phone: 2 }], rest: [] })
   })
 
-  it('leaves the clips, and a phone capture nothing leads, to the grid', () => {
-    expect(deviceSlides([tall, wide, clip, tall])).toEqual({ slides: [{ desktop: 1 }], rest: [0, 2, 3] })
+  it('leaves a phone capture nothing leads to the grid', () => {
+    expect(deviceSlides([tall, wide, tall, tall])).toEqual({ slides: [{ desktop: 1, phone: 2 }], rest: [0, 3] })
   })
 
   it('has no slides for no figures', () => {

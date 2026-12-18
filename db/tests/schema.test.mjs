@@ -1210,7 +1210,8 @@ await expectError(
 
   const stories = [proof[1], nova[0], norav[0]].map((row) => row?.content ?? {})
   const figures = stories.flatMap((story) => story.figures ?? [])
-  const files = figures.flatMap((figure) => [figure.image, figure.video].filter(Boolean))
+  // The videos these stories name left the site on 2026-12-18, and the files with them.
+  const files = figures.map((figure) => figure.image)
   check(
     'every figure is a file in the site\'s public folder',
     files.every((path) => path.startsWith('/assets/case-studies/') && existsSync(join(root, '..', 'public', path))),
@@ -1277,9 +1278,10 @@ await expectError(
   )
   check('the catalog holds nine exhibits, thermal, globe and axiom first', lab.length === 9 && lab.slice(0, 3).map((row) => row.slug).join() === 'thermal,globe,axiom', lab.map((row) => row.slug).join())
   check('every exhibit leads to its own place in the Lab', lab.every((row) => row.data.href === `/lab/#${row.slug}`))
-  const media = lab.flatMap((row) => [row.data.poster, row.data.clip].filter(Boolean))
+  // The clips these rows name left the site on 2026-12-18, and the files with them.
+  const media = lab.map((row) => row.data.poster)
   check(
-    "every poster and clip is a file in the site's public folder",
+    "every poster is a file in the site's public folder",
     media.every((path) => path.startsWith('/assets/lab/') && existsSync(join(root, '..', 'public', path))),
     media.filter((path) => !existsSync(join(root, '..', 'public', path))).join(),
   )
@@ -5113,6 +5115,79 @@ await expectError(
       !/[а-я]/i.test(after.gallery.en.images[0].caption),
     JSON.stringify(after.gallery),
   )
+
+  await db.exec(file)
+  check('a second run changes nothing', same(await readAll(), after))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [Object.values(ids)])
+}
+
+// ---------------------------------------------------------------------------
+// 0079: no gallery on Work, and no videos
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0079_no_gallery_and_no_videos.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  // As production has it: Russian holds the words and leaves the files to English.
+  const add = async (slug, type, en, ru) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position) values ($1, $2, 903) returning id`, [await pageId(slug), type])
+    for (const [locale, content] of Object.entries({ en, ru })) {
+      await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify(content),
+      ])
+    }
+    return rows[0].id
+  }
+  const read = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, b.deleted_at, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, deleted: rows[0].deleted_at !== null, en: rows[0].content, ru: rows[1].content }
+  }
+  const names = (content) => content.figures.map((figure) => figure.caption)
+  const still = (name) => ({ image: `/${name}.webp`, video: '', caption: name })
+  const clip = (name) => ({ image: `/${name}.webp`, video: `/${name}.mp4`, caption: name })
+  const words = (...list) => list.map((name) => ({ image: '', caption: `${name} ru` }))
+  const pictures = [{ image: '/a.webp', alt: 'A', caption: 'A' }]
+
+  const ids = {
+    gallery: await add('work', 'gallery', { title: 'Screens', images: pictures }, { title: 'Экраны', images: pictures }),
+    elsewhere: await add('home', 'gallery', { title: 'Screens', images: pictures }, { title: 'Экраны', images: pictures }),
+    clips: await add(
+      'work/nova-prism',
+      'case_study',
+      { title: 'Case', figures: [still('one'), clip('two'), still('three'), clip('four')] },
+      { title: 'Кейс', figures: words('one', 'two', 'three', 'four') },
+    ),
+    stills: await add('work/norav', 'case_study', { title: 'Case', figures: [still('one')] }, { title: 'Кейс', figures: words('one') }),
+    noFigures: await add('work/norav', 'case_study', { title: 'Case' }, { title: 'Кейс' }),
+  }
+  const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await read(id)])))
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const before = await readAll()
+  await db.exec(file)
+  const after = await readAll()
+
+  check('the gallery leaves Work for the Trash with its content, and stays on another page', after.gallery.deleted && same(after.gallery.en, before.gallery.en) && same(after.elsewhere, before.elsewhere))
+  check(
+    'a case study loses its videos in both languages, at the same places',
+    same(names(after.clips.en), ['one', 'three']) &&
+      same(names(after.clips.ru), ['one ru', 'three ru']) &&
+      after.clips.ru.title === 'Кейс' &&
+      after.clips.version === before.clips.version + 1,
+    JSON.stringify(after.clips),
+  )
+  check('a case study with no video stays as it is', same(after.stills, before.stills) && same(after.noFigures, before.noFigures))
+  const { rows: left } = await db.query(
+    `select 1 from block_translations t join blocks b on b.id = t.block_id
+      where b.type = 'case_study' and b.deleted_at is null and jsonb_path_exists(t.content, '$.figures[*].video ? (@ != "")')`,
+  )
+  check('no case study names a video any more', left.length === 0)
 
   await db.exec(file)
   check('a second run changes nothing', same(await readAll(), after))

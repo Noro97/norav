@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { labTeaserBlock, validateBlockContent, validateBlockSettings } from '../blocks'
 import { labCollection, listCollectionDefinitions, validateEntryContent, validateEntryData } from '../collections'
 
-const row = { href: '/lab/thermal', poster: '/assets/lab/thermal-v1.webp', clip: '' }
+const row = { href: '/lab/thermal', poster: '/assets/lab/thermal-v1.webp' }
 
 describe('lab collection', () => {
   it('accepts its own defaults, so a new row can be created and saved', () => {
@@ -13,7 +13,7 @@ describe('lab collection', () => {
   it('is listed for the admin, with a form for every field it stores', () => {
     const lab = listCollectionDefinitions().find((definition) => definition.key === 'lab')
     expect(lab?.titleField).toBe('title')
-    expect(lab?.form.map((field) => field.field).sort()).toEqual(['clip', 'group', 'href', 'line', 'poster', 'title'])
+    expect(lab?.form.map((field) => field.field).sort()).toEqual(['group', 'href', 'line', 'poster', 'title'])
   })
 
   it('leads only into the Lab or to a full address', () => {
@@ -44,9 +44,7 @@ describe('lab collection', () => {
 
   it('keeps the link and the media out of translation', () => {
     const shared = labCollection.form.filter((field) => field.localized === false).map((field) => field.field)
-    expect(shared.sort()).toEqual(['clip', 'group', 'href', 'poster'])
-    const clip = labCollection.form.find((field) => field.field === 'clip')
-    expect(clip?.accept).toBe('video')
+    expect(shared.sort()).toEqual(['group', 'href', 'poster'])
   })
 })
 
