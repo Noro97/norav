@@ -58,7 +58,8 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
             {email}
           </a>
 
-          <div className="flex flex-wrap gap-3">
+          {/* At 1024 px the Russian pair fits by 2 px; the room in the margin keeps it on one line while the faces load. */}
+          <div className="flex flex-wrap gap-3 lg:-mr-4">
             <a href={mail} className={`${BUTTON} border-transparent bg-primary-fg text-primary-500 hover:bg-tertiary-raised`}>
               {content.emailLabel}
             </a>

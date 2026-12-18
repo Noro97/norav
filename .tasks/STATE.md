@@ -433,7 +433,7 @@ Before: `main` at 9396b65 with version 45. After: the branch's build, the build 
     - `/work` reads 0.003 at 375 px.
     - `/writing` reads 0.03 at 320 px, where the post's title wraps at another word in the fallback face. It is the same string as S25's `/writing/baked-content` row in `DESIGN_SYSTEM.md`.
     - `/ru/about` reads 0.004 to 0.012 at 1024, 768 and 320 px, where the intro's Russian paragraph takes a third line in the fallback face.
-    - `/ru/contact` reads 0.05 at 1024 px, the same on `main`.
+    - `/ru/contact` reads 0.05 at 1024 px, the same on `main`. Fixed on 2026-12-18 (`.tasks/done/contact-footer-shift.md`).
 - **`measure:live`** after the deploy read `/` 1.00 s then 0.99 s and `/ru/` 1.04 s then 1.00 s, against S29's 1.00 and 1.00, and 1.05 and 1.00; S30 left the home page's first screen unchanged.
 
 ## Baseline, 2026-12-13, S29
