@@ -20,7 +20,9 @@
   background-color: #e4e4e2;
   box-shadow: 0 24px 64px -20px rgb(0 0 0 / 0.65), 0 8px 24px -10px rgb(0 0 0 / 0.45);
   isolation: isolate;
-  touch-action: none;
+  /* A finger holds and scrubs sideways; up and down stay the page's scroll, and two zoom it. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   transition: box-shadow 0.45s var(--reveal-ease);
@@ -55,6 +57,9 @@
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+/* The rain, in a layer that opens and closes with the second photo, so it never falls over the light
+   one. Its own mask is that photo's background, so it stays behind him. */
+.reveal-card-rain { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 /* A faint sheen just outside the feathered edge. */
 .reveal-card-aura {
   z-index: 2;
