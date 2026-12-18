@@ -23,8 +23,8 @@ const LINK = 'text-body-small font-semibold text-primary-400 underline-offset-4 
 function LabFooterCard({ content, href }: { content: LabTeaserContent; href: string }) {
   return (
     <div className="group relative col-span-full xl:col-span-4 xl:col-start-9 xl:row-start-1">
-      <p className="font-display text-heading-small text-tertiary-ink text-balance">{content.title}</p>
-      {content.description && <p className="mt-2 max-w-[34.8em] text-body-small text-tertiary-muted">{content.description}</p>}
+      <p className="font-display text-heading-small text-tertiary-ink text-pretty">{content.title}</p>
+      {content.description && <p className="mt-2 max-w-[39.44em] text-body-small text-tertiary-muted">{content.description}</p>}
       {/* A plain link, which useRouterLinks routes: the Lab's index is a page of this site. */}
       <a
         href={href}
@@ -74,9 +74,9 @@ export function LabTeaser({ blockId, chrome = false }: BlockComponentProps) {
         <div className="lab-heading">
           <LabSpecimen plate={plate} />
           <div className="relative max-w-3xl">
-            <h2 className="font-display text-heading-large font-black text-tertiary-ink text-balance">{content.title}</h2>
+            <h2 className="font-display text-heading-large font-black text-tertiary-ink text-pretty">{content.title}</h2>
             {content.description && (
-              <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em] leading-relaxed">{content.description}</p>
+              <p className="mt-4 max-w-[39.44em] text-body-regular text-tertiary-ink/70 leading-relaxed">{content.description}</p>
             )}
           </div>
         </div>

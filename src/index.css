@@ -410,17 +410,18 @@ html { position: relative; }
   border-radius: 12px;
   border: 1px solid var(--color-tertiary-line);
 }
-/* Russian words run longer than English ones. On a phone, Russian text may hyphenate. */
+/* Russian words run longer than English ones. On a phone, Russian text may hyphenate, but a heading keeps its words whole. */
 @media (max-width: 639px) {
   :lang(ru) {
     hyphens: auto;
     overflow-wrap: break-word;
   }
+  :is(h1, h2, h3):lang(ru), :is(h1, h2, h3) :lang(ru) { hyphens: manual; }
 }
 /* The hero, comp B (S27). Its layout is here rather than in utilities: three rules cost the
    stylesheet, which is at its budget, less than the dozen responsive classes they replace.
    The top clears the 49 px nav, then comp B's clamp. On a phone the name is larger than the
-   display size's floor, a word to a line, and the portrait stands in the grid beside the role.
+   display size's floor, on one line where it fits, and the portrait stands in the grid beside the role.
    From 640 px it bleeds off the right edge, under the nav, and fades into the ground at its
    left and bottom, so the words over its edge stay on the page's own colour. Where its box is
    narrower than the picture, the crop keeps the face right of the words' seven columns. */
@@ -470,13 +471,21 @@ html { position: relative; }
     mask-composite: intersect;
   }
 }
+/* The nav is 72 px from here, so the name stands clear of it on a short screen too. */
+@media (min-width: 768px) {
+  .hero { padding-top: 6.5rem; }
+}
+/* The first screen holds the ribbon's two rows under the hero (owner, 2026-12-19), so the hero is the
+   screen less those rows, and the portrait's width follows its height to keep the whole head in it. */
 @media (min-width: 1024px) {
   .hero {
+    --hero: min(100svh - 1.8 * var(--text-heading-xlarge) - 2rem, 940px);
     display: flex;
-    align-items: flex-end;
-    min-height: min(94svh, 940px);
+    align-items: center;
+    min-height: var(--hero);
   }
-  .hero-photo { width: min(50vw, 760px); }
+  .hero-photo { width: min(46vw, 0.98 * var(--hero), 720px); }
+  .hero-photo img { object-position: 30% 0; }
 }
 
 /* The case-study cards (owner, 2026-12-17): from 1024 px a screenshot over nine parts of the

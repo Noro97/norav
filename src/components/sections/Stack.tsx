@@ -68,7 +68,7 @@ export function Stack({ blockId }: BlockComponentProps) {
           {skills.map((group) => (
             <div key={group.group}>
               <dt className="font-display text-heading-small text-tertiary-ink">{group.group}</dt>
-              <dd className="mt-3 max-w-[35.96em] text-body-regular text-tertiary-muted leading-relaxed">
+              <dd className="mt-3 max-w-[39.44em] text-body-regular text-tertiary-muted leading-relaxed">
                 <Tools items={group.items} chosen={chosen} />
               </dd>
             </div>

@@ -114,7 +114,7 @@ function DemoFrame({ type, first, split, children }: { type: string; first?: boo
       <PageGrid className={split ? 'grid grid-cols-1 items-center gap-12 lg:grid-cols-2' : undefined}>
         <div className={split ? undefined : 'mb-stack'}>
           <Title className={`break-words ${first ? PAGE_TITLE : SECTION_HEADING}`}>{content.title}</Title>
-          <p className="max-w-[26.68em] text-body-large text-pretty text-tertiary-muted">{content.description}</p>
+          <p className="text-body-large text-pretty text-tertiary-muted">{content.description}</p>
           {content.techStack.length > 0 && (
             <p className={`mt-5 break-words ${STACK_LINE}`}>{content.techStack.map((tag) => tag.name).join(' · ')}</p>
           )}

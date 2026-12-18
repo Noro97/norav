@@ -237,7 +237,7 @@ export function DeviceCarousel({ figures, slides, isOpening = false, onOpen }: D
 
       <div className="mt-8 flex items-start justify-between gap-6">
         {/* Every caption holds the same place, so a longer one doesn't move the page as it comes. */}
-        <figcaption className="grid max-w-[35.96em] text-caption text-tertiary-muted">
+        <figcaption className="grid max-w-[39.44em] text-caption text-tertiary-muted">
           {slides.map((slide, index) => (
             <span key={slide.desktop} className={index === current ? undefined : 'invisible'} style={{ gridArea: '1 / 1' }}>
               {figures[slide.desktop]?.caption}

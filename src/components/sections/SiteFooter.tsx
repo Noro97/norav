@@ -52,7 +52,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
           <Logo className="h-7 w-auto" />
         </Link>
         {content.tagline && <p className="mt-5 max-w-[14em] text-body-regular font-semibold text-tertiary-ink">{content.tagline}</p>}
-        {content.colophon && <p className="mt-4 max-w-[34.8em] text-caption text-tertiary-muted">{content.colophon}</p>}
+        {content.colophon && <p className="mt-4 max-w-[39.44em] text-caption text-tertiary-muted">{content.colophon}</p>}
       </div>
 
       <nav aria-label={content.linksLabel || undefined} className="col-span-full sm:col-span-6 lg:col-span-4 xl:col-span-2">

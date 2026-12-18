@@ -27,8 +27,8 @@ export function Faq({ blockId }: BlockComponentProps) {
         <dl className="grid gap-x-8 gap-y-12 lg:grid-cols-2">
           {content.items.map((item, index) => (
             <div key={index}>
-              <dt className="font-display text-heading-small text-balance text-tertiary-ink">{item.q}</dt>
-              <dd className="mt-3 max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted">{item.a}</dd>
+              <dt className="font-display text-heading-small text-pretty text-tertiary-ink">{item.q}</dt>
+              <dd className="mt-3 max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted">{item.a}</dd>
             </div>
           ))}
         </dl>

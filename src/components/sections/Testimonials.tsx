@@ -22,7 +22,7 @@ export function Testimonials({ blockId }: { blockId?: string }) {
           {content.title}
         </h2>
         {content.description && (
-          <p className="text-tertiary-ink/55 text-body-regular max-w-xl mb-12">{content.description}</p>
+          <p className="text-tertiary-ink/55 text-body-regular text-pretty mb-12">{content.description}</p>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">

@@ -1,4 +1,5 @@
 import { PageGrid } from '@/components/layout/PageGrid'
+import { unbroken } from '@/components/layout/section'
 import { BUTTON } from '@/components/ui/button'
 import { useBlock, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -41,13 +42,13 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
               {content.availability}
             </p>
           )}
-          <Heading className="font-display text-heading-xlarge text-balance">{content.title}</Heading>
+          <Heading className="font-display text-heading-xlarge text-pretty">{unbroken(content.title)}</Heading>
         </div>
 
         <div className="col-span-12 mt-stack grid content-start justify-items-start gap-6 lg:col-span-6 lg:mt-2">
           {(content.body || content.timeLabel) && (
             <div className="grid gap-3">
-              {content.body && <p className="max-w-[27.84em] text-body-large font-medium text-pretty">{content.body}</p>}
+              {content.body && <p className="text-body-large font-medium text-pretty">{content.body}</p>}
               {content.timeLabel && location.timezone && (
                 <ContactTime label={content.timeLabel} phrases={phrases} zone={location.timezone} locale={locale} />
               )}

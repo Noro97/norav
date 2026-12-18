@@ -54,7 +54,7 @@ function TileBody({ tile, heading: Heading }: { tile: Tile; heading: 'h2' | 'h3'
         <p className={`font-display font-black tabular-nums text-tertiary-ink ${VALUE[tile.size]}`}>{tile.value}</p>
       )}
       <div className="mt-auto pt-6">
-        <Heading className="flex items-start gap-2.5 font-display text-heading-small text-balance text-tertiary-ink">
+        <Heading className="flex items-start gap-2.5 font-display text-heading-small text-pretty text-tertiary-ink">
           {tile.live && (
             <span aria-hidden="true" className="relative mt-[0.3em] flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inset-0 rounded-full bg-secondary-500 motion-safe:animate-ping" />
@@ -63,7 +63,7 @@ function TileBody({ tile, heading: Heading }: { tile: Tile; heading: 'h2' | 'h3'
           )}
           {title}
         </Heading>
-        {tile.body && <p className="mt-2 max-w-[28em] text-body-small text-pretty text-tertiary-muted">{tile.body}</p>}
+        {tile.body && <p className="mt-2 max-w-[39.44em] text-body-small text-pretty text-tertiary-muted">{tile.body}</p>}
       </div>
     </>
   )

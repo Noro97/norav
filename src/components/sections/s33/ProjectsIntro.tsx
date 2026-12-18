@@ -26,8 +26,8 @@ export function ProjectsIntro({ blockId, first }: BlockComponentProps) {
     <section className={sectionSpace(first)}>
       <PageGrid columns className="items-center gap-y-12">
         <div className={settings.image ? 'col-span-12 lg:col-span-6' : 'col-span-12'}>
-          <Heading className="max-w-[8em] font-display text-heading-display text-balance text-tertiary-ink">{content.title}</Heading>
-          {content.body && <p className="mt-8 max-w-[30em] text-body-large text-pretty text-tertiary-muted">{content.body}</p>}
+          <Heading className="font-display text-heading-display text-pretty text-tertiary-ink">{content.title}</Heading>
+          {content.body && <p className="mt-8 max-w-[39.44em] text-body-large text-pretty text-tertiary-muted">{content.body}</p>}
           {href && (
             <SiteLink href={href} className={`${BUTTON_OUTLINE} mt-10`}>
               {content.linkLabel}

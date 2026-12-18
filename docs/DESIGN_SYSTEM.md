@@ -242,11 +242,11 @@ its caps leave room.
 | `text-heading-xlarge` | 40 → 72 px | 0.9 | 0 | display, 700 | a page title |
 | `text-heading-large` | 36 → 56 px | 0.95 | 0 | display, 700 | **the section heading** |
 | `text-heading-company` | 36 → 48 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
-| `text-heading-thesis` | 32 → 44 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
+| `text-heading-thesis` | 32 → 44 px | 1 | 0 | display, 600 | the H1 thesis |
 | `text-heading-medium` | 32 → 40 px | 0.95 | 0 | display, 700 | the name of a case study's part |
 | `text-heading-small` | 28 px | 1 | 0 | display, 700 | a card title, a metric |
 | `text-body-large` | 20 px | 1.5 | 0.005em | sans | the role line, a lede |
-| `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a lede runs at most 46ch |
+| `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a paragraph runs at most 68ch |
 | `text-body-small` | 15 px | 1.55 | 0.005em | sans | dense UI, table cells |
 | `text-caption` | 13 px | 1.5 | 0 | sans or mono | captions, badges, data |
 | `text-label` | 11.2 px | 1.4 | 0.2em | mono | see `type-label` |
@@ -261,14 +261,22 @@ phone the name takes `clamp(3rem, min(17.5vw, 10svh), 5.5rem)` instead, which `.
 (`src/index.css`). Heading sizes carry their own leading and tracking; do not add
 `leading-tight` or `tracking-tight` next to them.
 
+**Text breaks only where its room ends** (owner, 2026-12-19). A heading has no
+`max-w`, no forced line breaks and no `text-balance`, which breaks a line early:
+`text-pretty` keeps the last line from being one word. An intro of a sentence or two under a
+heading takes the full width too. Only running paragraphs have a measure, one
+for all of them, `max-w-[39.44em]`, and none where a column is narrower. The
+hero's paragraph stops a little sooner, clear of the photo, and the footer's
+line keeps its two sentences on a line each.
+
 **Measures are in em, never ch.** `ch` is the width of the current face's
 zero, and the fallbacks' zeros are narrower: 14 % in the display face, 8 % in
 the text face. A `max-w-[60ch]` box is therefore narrower until the web face
 arrives, and its lines rewrap when it does. Write the measure in `em` at the
 web face's own ratio, which is the same width once the face has loaded and
 keeps it while the fallback stands in. 1ch is 0.58em of Sofia Sans at 400, and
-0.387, 0.398 and 0.416em of the display face at 600, 700 and 800. So comp B's
-46ch lede is `max-w-[26.68em]` and its 18ch thesis `max-w-[6.97em]`. Tailwind's `text-xs…text-9xl`
+0.387, 0.398 and 0.416em of the display face at 600, 700 and 800. So the one
+measure of running text, 68ch, is `max-w-[39.44em]`. Tailwind's `text-xs…text-9xl`
 and any `text-[11px]` are removed and linted. The TypeScript tokens give each
 heading's size at 375, 768 and 1280 px (`fontSizeAt`) for code that needs a
 number.
@@ -361,8 +369,8 @@ at 500, secondary ink at rest, coral under the pointer, and for the page
 you're on ink over a 2 px coral rule.
 
 **The hero** (`HeroSection.tsx`, S27) is comp B's first screen on twelve
-columns. The name is the eyebrow's words before its first " · ", a word to a
-line in `text-heading-display`; the role is the rest, then the availability
+columns. The name is the eyebrow's words before its first " · ", on one
+line where it fits, in `text-heading-display`; the role is the rest, then the availability
 beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run in
 `tertiary-muted`, since coral is for actions), the paragraph, and two
 `type-button` links, 50 px tall: coral with the ground's colour for words, and
@@ -370,7 +378,10 @@ a 40 % ink outline. The words take seven columns from 640 px, the full width
 below. The portrait is the block's `photo`, a file in the site's own folder,
 empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
 from 640 px it bleeds off the right edge, under the nav, and fades into the
-ground at its left and bottom. Its layout is `.hero` and `.hero-photo` in
+ground at its left and bottom. From 1024 px the hero is the screen less the
+ribbon's two rows, at most 940 px, so both rows show without a scroll (owner,
+2026-12-19); the words stand in its middle and the portrait's width follows its
+height, so the head stays whole. Its layout is `.hero` and `.hero-photo` in
 `src/index.css`, not utilities: three rules cost the stylesheet less than the
 dozen responsive classes. The default photo has a copy 360 px wide beside it
 (`norayr-avetisyan.360w.webp`), named in its `srcset`; a test reads both files'

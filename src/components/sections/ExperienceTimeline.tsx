@@ -104,10 +104,10 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
                 </div>
                 <div className="lg:col-span-8">
                   {role.description && (
-                    <p className="max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted">{role.description}</p>
+                    <p className="text-body-regular text-pretty text-tertiary-muted">{role.description}</p>
                   )}
                   {role.achievements.length > 0 && (
-                    <ul className="mt-4 space-y-2 max-w-[35.96em]">
+                    <ul className="mt-4 space-y-2">
                       {role.achievements.map((achievement, index) => (
                         <li key={index} className="flex gap-3 text-body-small text-tertiary-ink/80 leading-relaxed">
                           <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-tertiary-ink/40" />

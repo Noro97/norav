@@ -60,14 +60,14 @@ export function WorkIndex({ blockId, first }: BlockComponentProps) {
   return (
     <section className={`relative px-gutter-x ${first ? 'pt-36 md:pt-44' : 'pt-20 md:pt-28'} pb-8`}>
       <div className="w-full max-w-content mx-auto">
-        <div className="max-w-3xl">
+        <div>
           <Heading
-            className={`font-display font-black text-tertiary-ink text-balance ${first ? 'text-heading-xlarge' : 'text-heading-large'}`}
+            className={`font-display font-black text-tertiary-ink text-pretty ${first ? 'text-heading-xlarge' : 'text-heading-large'}`}
           >
             {content.title}
           </Heading>
           {content.intro && (
-            <p className="mt-4 text-body-regular text-tertiary-ink/70 max-w-[34.8em] leading-relaxed">{content.intro}</p>
+            <p className="mt-4 text-body-regular text-tertiary-ink/70 leading-relaxed">{content.intro}</p>
           )}
         </div>
 
@@ -138,7 +138,7 @@ function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
       </div>
       <div className="md:col-span-8">
         {card.description && (
-          <p className="text-body-regular text-tertiary-ink/70 max-w-[35.96em] leading-relaxed break-words">{card.description}</p>
+          <p className="text-body-regular text-tertiary-ink/70 max-w-[39.44em] leading-relaxed break-words">{card.description}</p>
         )}
         {card.stack.length > 0 && <p className="mt-3 text-caption text-tertiary-ink/55">{card.stack.join(' · ')}</p>}
         <p

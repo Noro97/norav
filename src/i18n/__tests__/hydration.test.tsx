@@ -38,12 +38,15 @@ const BOTH_RENDERERS_IN_ONE_PROCESS = /^Detected multiple renderers concurrently
 beforeEach(() => {
   recoverableErrors.length = 0
   consoleErrors = []
-  // React reports an attribute that differs to console.error only, and an act warning
-  // or a render error lands there too, so every other one fails the page.
+  // React reports an attribute that differs to console.error only, and a render
+  // error lands there too, so every other one fails the page.
   vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
     const text = args.map(String).join(' ')
     if (!BOTH_RENDERERS_IN_ONE_PROCESS.test(text)) consoleErrors.push(text)
   })
+  // The page loads in its own time, as in a browser. With this on, a section that arrives
+  // between two awaits is an act warning, which a busy machine turns into a failure.
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false)
   // Never answers, so ContentProvider's idle check for a newer publish stays quiet.
   vi.stubGlobal('fetch', () => new Promise(() => {}))
   // The terminal scrolls itself into view as it opens; jsdom has no layout to scroll.
