@@ -43,6 +43,9 @@ const figure = z.object({
  */
 const diagram = z.preprocess((value) => (value === '' ? undefined : value), z.enum(DIAGRAM_IDS).optional())
 
+/** Five desktop and phone pairs. */
+const MAX_FIGURES = 10
+
 const content = z.object({
   sectionLabel: z.string().max(60).default(''),
   title: z.string().max(140).default(''),
@@ -54,7 +57,7 @@ const content = z.object({
   // A default, unlike `diagram`: `mergeLocale` walks the English row's keys, so a
   // caption missing there would drop the Russian one at publish.
   diagramCaption: z.string().max(200).default(''),
-  figures: z.array(figure).max(8).default([]),
+  figures: z.array(figure).max(MAX_FIGURES).default([]),
   decisions: z
     .array(z.object({ title: z.string().min(1).max(80), body: z.string().min(1).max(500) }))
     .max(6)
@@ -153,7 +156,7 @@ export const caseStudyBlock = defineBlock({
       control: 'repeater',
       label: 'Screenshots and video',
       itemLabel: 'alt',
-      max: 8,
+      max: MAX_FIGURES,
       help: 'Real captures only. Each one needs an image and alt text. Adding a video turns the image into its poster.',
       fields: [
         { field: 'image', control: 'media', label: 'Image or poster', localized: false },

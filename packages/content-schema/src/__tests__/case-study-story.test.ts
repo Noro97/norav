@@ -36,6 +36,13 @@ describe('the case_study block', () => {
     expect(validateBlockContent('case_study', { figures: [{ image: 'media:x', alt: '' }] }).ok).toBe(false)
   })
 
+  it('takes five desktop and phone pairs, and the form stops where the schema does', () => {
+    const figures = (count: number) => ({ figures: Array.from({ length: count }, () => figure) })
+    expect(validateBlockContent('case_study', figures(10)).ok).toBe(true)
+    expect(validateBlockContent('case_study', figures(11)).ok).toBe(false)
+    expect(definition.form.find((field) => field.field === 'figures')!.max).toBe(10)
+  })
+
   it('keeps a figure\'s pixel size, so the site can hold its real frame before the file arrives', () => {
     expect(figuresOf({ figures: [{ ...figure, width: 1600, height: 1000 }] })).toEqual([
       expect.objectContaining({ width: 1600, height: 1000 }),

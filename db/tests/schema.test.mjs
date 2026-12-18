@@ -4963,6 +4963,72 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0077: the Yerkir case shows the new CRM and the redesign
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0077_yerkir_shows_the_new_crm_and_the_redesign.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const add = async (slug, figures) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position) values ($1, 'case_study', 901) returning id`, [await pageId(slug)])
+    for (const locale of ['en', 'ru']) {
+      await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify({ title: `Case ${locale}`, figures }),
+      ])
+    }
+    return rows[0].id
+  }
+  const read = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, t.locale, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, en: rows[0].content, ru: rows[1].content }
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const first = { image: '/assets/case-studies/yerkir/home-desktop-v1.webp', caption: 'kept' }
+  // Six, as production has: with the new four, the ten the block's schema takes.
+  const yerkir = await add('work/yerkir', Array.from({ length: 6 }, () => first))
+  const other = await add('work/norav', [first])
+  const before = { yerkir: await read(yerkir), other: await read(other) }
+
+  await db.exec(file)
+  const after = { yerkir: await read(yerkir), other: await read(other) }
+  const added = ['redesign-home-desktop', 'redesign-home-phone', 'crm-list-desktop', 'crm-list-phone'].map(
+    (name) => `/assets/case-studies/yerkir/${name}-v1.webp`,
+  )
+  check(
+    'both languages get the two new pairs after the figures they had',
+    ['en', 'ru'].every(
+      (locale) =>
+        same(after.yerkir[locale].figures.slice(0, 6), before.yerkir[locale].figures) &&
+        same(after.yerkir[locale].figures.slice(6).map((figure) => figure.image), added) &&
+        same(after.yerkir[locale].figures.slice(6).map((figure) => figure.portrait), [false, true, false, true]) &&
+        after.yerkir[locale].title === `Case ${locale}`,
+    ),
+    JSON.stringify(after.yerkir),
+  )
+  check(
+    'each language has its own words, and every new picture is described',
+    /[а-я]/i.test(after.yerkir.ru.figures[6].caption) &&
+      !/[а-я]/i.test(after.yerkir.en.figures[6].caption) &&
+      [...after.yerkir.en.figures.slice(6), ...after.yerkir.ru.figures.slice(6)].every((figure) => figure.alt.length > 0),
+  )
+  check(
+    'the case moves to its next version, and another case stays as it is',
+    after.yerkir.version === before.yerkir.version + 1 && same(after.other, before.other),
+  )
+
+  await db.exec(file)
+  check('a second run adds nothing', same(await read(yerkir), after.yerkir))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[yerkir, other]])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
