@@ -4904,6 +4904,65 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0076: Nothing on the site links to /work/proof
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0076_nothing_links_to_the_proof_page.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const add = async (slug, type, content) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position) values ($1, $2, 900) returning id`, [await pageId(slug), type])
+    await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      rows[0].id,
+      JSON.stringify(content),
+    ])
+    return rows[0].id
+  }
+  const block = async (id) =>
+    (await db.query(`select b.version, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1`, [id])).rows[0]
+  const grid = await add('about', 'bento_grid', {
+    title: 'At a glance.',
+    tiles: [{ title: 'Contact', href: '/contact' }, { title: 'Proof', value: '1', href: '/work/proof' }, { title: 'BSc', href: '' }],
+  })
+  const list = await add('work', 'work_index', {
+    title: 'Products',
+    items: [{ page: 'work/yerkir', image: '/a.webp' }, { page: 'work/proof' }, { page: 'work/norav' }],
+  })
+  const untouched = await add('work', 'work_index', { items: [{ page: 'work/norav' }] })
+  const before = { grid: await block(grid), list: await block(list), untouched: await block(untouched) }
+
+  await db.exec(file)
+  const after = { grid: await block(grid), list: await block(list), untouched: await block(untouched) }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  check(
+    'the Proof tile loses its link and keeps its words, its place and its neighbours',
+    same(after.grid.content.tiles.map((tile) => [tile.title, tile.href]), [['Contact', '/contact'], ['Proof', ''], ['BSc', '']]) &&
+      after.grid.content.tiles[1].value === '1' &&
+      after.grid.content.title === 'At a glance.',
+    JSON.stringify(after.grid.content),
+  )
+  check(
+    'the Proof row goes, and the others keep their order and pictures',
+    same(after.list.content.items.map((item) => item.page), ['work/yerkir', 'work/norav']) &&
+      after.list.content.items[0].image === '/a.webp' &&
+      after.list.content.title === 'Products',
+    JSON.stringify(after.list.content),
+  )
+  check(
+    'both sections move to their next version, and a list without the page stays as it is',
+    after.grid.version === before.grid.version + 1 &&
+      after.list.version === before.list.version + 1 &&
+      same(after.untouched, before.untouched),
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', same(await block(grid), after.grid) && same(await block(list), after.list))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[grid, list, untouched]])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

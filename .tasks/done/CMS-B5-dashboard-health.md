@@ -23,5 +23,5 @@
 **Production.** No migration and no publish. Merging deploys it.
 
 **Left.**
-- Owner: two live links lead to `/work/proof`, which is in the trash: tile 5 of the bento grid on `/about` and row 2 of the work list on `/work`.
+- Two sections name `/work/proof`, which is in the trash: tile 5 of the grid on `/about`, a live 404, and row 2 of the list on `/work`, which the site skips. The owner asked to remove both. Migration 0076 takes the tile's link, keeping its words, and the row. On a copy of production at version 63 the dry run shows those changes only, 8 in each language.
 - The dashboard on `cms.norav.dev` waits for the owner's sign-in, since sessions don't sign in to production.
