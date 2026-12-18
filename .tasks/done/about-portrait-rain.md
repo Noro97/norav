@@ -11,4 +11,4 @@
 - `motion:check` on both pages, the session's checks, 1707 tests.
 
 **Left.**
-- The owner's yes to the look, then the merge. Not tried on a real iPhone or Android phone.
+- The owner said yes to the look on 2026-12-18. Not tried on a real iPhone or Android phone.

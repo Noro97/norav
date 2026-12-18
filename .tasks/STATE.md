@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**About's portrait rains while it is held, 2026-12-18.** Press and hold, by mouse or finger, and digital rain falls behind him in the dark photo. The PR waits for the owner's yes to the look, because the merge deploys it. Details in `.tasks/done/about-portrait-rain.md`.
+**About's portrait rains while it is held, 2026-12-18.** Press and hold, by mouse or finger, and digital rain falls behind him in the dark photo. The owner said yes to the look, and the merge deploys it. Details in `.tasks/done/about-portrait-rain.md`.
 
 **The case studies show their screenshots on a laptop and a phone, 2026-12-18** (`.tasks/done/device-carousel.md`). Migration 0077, the Yerkir case's new pictures, is merged but not applied to production: the release waits for the owner's word on the uncommitted files in the main checkout.
 
