@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. Its PR waits for the owner's look before it merges.
+**The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. The owner said yes to the built pages, and the merge deploys it.
 
 **The site has no videos, and Work has no gallery, 2026-12-18** (`.tasks/done/no-videos.md`). Production is at version 67, with 79 migrations.
 
