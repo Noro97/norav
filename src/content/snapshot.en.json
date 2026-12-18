@@ -722,7 +722,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
               },
               {
                 "page": "work/nova-prism",
@@ -1331,7 +1331,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
               },
               {
                 "page": "work/nova-prism",
@@ -1364,10 +1364,10 @@
             "title": "Screens from the work.",
             "images": [
               {
-                "alt": "yerkir-real.com's search: filters on the left, and a card for each apartment with its photo, price, district and street.",
+                "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
                 "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
-                "caption": "Yerkir Real Estate: the public site's search."
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
+                "caption": "Yerkir Real Estate. The new home page: a redesign in progress, run locally on anonymised data."
               },
               {
                 "alt": "The client portal's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage showing the margin it needs.",
@@ -2178,54 +2178,6 @@
             "context": "Yerkir is a real-estate agency in Yerevan that sells and rents out apartments, houses, land and commercial property. Since December 2024 I've worked with it on contract, as a full-stack and DevOps engineer in a small team. There are three products. The public site lists the agency's estates for sale and for rent, with a search, a map and a page for each. The CRM is where brokers and managers keep estates, buyers and contracts; it is for staff only, behind a login. Under both runs one Django REST API, which also keeps the agency's Bitrix24 portal in step. In the team, I led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port.",
             "figures": [
               {
-                "alt": "yerkir-real.com's home page in English: the agency's menu, and one search across apartments, commercial property, land and houses, for sale or for rent.",
-                "image": "/assets/case-studies/yerkir/home-desktop-v1.webp",
-                "video": "",
-                "caption": "The home page: one search for every kind of estate, for sale or for rent.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "The same home page at phone width, with the search form first.",
-                "image": "/assets/case-studies/yerkir/home-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
-                "alt": "Apartments for sale: filters on the left, and cards with a photo, the price, the district and street, the building type, the floor and the rooms.",
-                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
-                "video": "",
-                "caption": "Search, with the filters on the left and a card for each estate.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "The search results at phone width: one estate card to a row, under a button that opens the filters.",
-                "image": "/assets/case-studies/yerkir/search-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
-                "alt": "An estate's page: a two-room apartment for sale in Arabkir, with a photo gallery, and the price, building type, floor, rooms and area beside it.",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
-                "video": "",
-                "caption": "An estate's page: its photos, its facts and a button to request a showing.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "The same estate page at phone width: the gallery first, the facts under it.",
-                "image": "/assets/case-studies/yerkir/estate-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
                 "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
                 "video": "",
@@ -2442,8 +2394,8 @@
     }
   ],
   "locale": "en",
-  "version": 65,
-  "checksum": "a447a4eee8ba4bf0f3503d5891885206ab18e4ac4fd129d31f17957f9c2b5a24",
+  "version": 66,
+  "checksum": "1f1bdbfaa0f194327dc36b831b619e1bc0fd022e30d007257cbdd3bf8c670ed4",
   "settings": {
     "site": {},
     "theme": {
@@ -3333,5 +3285,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T11:46:03.667Z"
+  "publishedAt": "2026-12-18T12:15:27.540Z"
 }

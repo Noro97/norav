@@ -722,7 +722,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
               },
               {
                 "page": "work/nova-prism",
@@ -969,7 +969,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
               },
               {
                 "page": "work/nova-prism",
@@ -1002,10 +1002,10 @@
             "title": "Экраны из работ.",
             "images": [
               {
-                "alt": "Поиск на yerkir-real.com: фильтры слева и карточка у каждой квартиры с фото, ценой, районом и улицей.",
+                "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
                 "href": "/work/yerkir",
-                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
-                "caption": "Yerkir Real Estate: поиск на публичном сайте."
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
+                "caption": "Yerkir Real Estate. Новая главная: редизайн в работе, запущен локально на обезличенных данных."
               },
               {
                 "alt": "Торговый экран клиентского портала: свечной график BTC/USD, показатели маржи счёта сверху и форма ордера с плечом 10x и маржой, которая для него нужна.",
@@ -1816,54 +1816,6 @@
             "context": "Yerkir — агентство недвижимости в Ереване: продаёт и сдаёт квартиры, дома, участки и коммерческие помещения. С декабря 2024 года я работаю с ним по контракту, full-stack и DevOps-инженером в небольшой команде. Продуктов три. Публичный сайт показывает объекты агентства на продажу и в аренду: поиск, карта и страница у каждого объекта. В CRM брокеры и менеджеры ведут объекты, покупателей и договоры; она только для сотрудников, за логином. Под обоими работает один Django REST API, который ещё и держит портал Bitrix24 в согласии с CRM. В команде я вёл синхронизацию с Bitrix24, тесты и проверки бэкенда, деплои, бэкапы и оповещения, переезд сайта на Next 16 и перенос CRM.",
             "figures": [
               {
-                "alt": "Главная страница yerkir-real.com на английском: меню агентства и один поиск по квартирам, коммерческим помещениям, участкам и домам, на продажу или в аренду.",
-                "image": "/assets/case-studies/yerkir/home-desktop-v1.webp",
-                "video": "",
-                "caption": "Главная: один поиск по любым объектам, на продажу или в аренду.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "Та же главная на ширине телефона, с формой поиска первой.",
-                "image": "/assets/case-studies/yerkir/home-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
-                "alt": "Квартиры на продажу: фильтры слева и карточки с фото, ценой, районом и улицей, типом дома, этажом и числом комнат.",
-                "image": "/assets/case-studies/yerkir/search-desktop-v1.webp",
-                "video": "",
-                "caption": "Поиск: фильтры слева, карточка у каждого объекта.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "Результаты поиска на ширине телефона: по одной карточке в ряд, под кнопкой, которая открывает фильтры.",
-                "image": "/assets/case-studies/yerkir/search-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
-                "alt": "Страница объекта: двухкомнатная квартира на продажу в Арабкире, галерея фото, а рядом цена, тип дома, этаж, комнаты и площадь.",
-                "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp",
-                "video": "",
-                "caption": "Страница объекта: фото, факты и кнопка, чтобы записаться на показ.",
-                "autoplay": false,
-                "portrait": false
-              },
-              {
-                "alt": "Та же страница объекта на ширине телефона: сначала галерея, под ней факты.",
-                "image": "/assets/case-studies/yerkir/estate-phone-v1.webp",
-                "video": "",
-                "caption": "",
-                "autoplay": false,
-                "portrait": true
-              },
-              {
                 "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
                 "video": "",
@@ -2080,8 +2032,8 @@
     }
   ],
   "locale": "ru",
-  "version": 65,
-  "checksum": "a447a4eee8ba4bf0f3503d5891885206ab18e4ac4fd129d31f17957f9c2b5a24",
+  "version": 66,
+  "checksum": "1f1bdbfaa0f194327dc36b831b619e1bc0fd022e30d007257cbdd3bf8c670ed4",
   "settings": {
     "site": {},
     "theme": {
@@ -2971,5 +2923,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T11:46:03.667Z"
+  "publishedAt": "2026-12-18T12:15:27.540Z"
 }
