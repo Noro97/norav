@@ -34,7 +34,7 @@ What the CMS can now do:
 
 B5 also fixed a bug that mattered: "publish this page" and the live status sorted versions as text, so with ten or more versions they took version 9 as the live one. Publishing one page would have put the rest of the site back to version 9. Production had never published one page alone, so nothing was lost.
 
-Waiting for the owner: two published links lead to `/work/proof`, which went to the trash on 2026-12-16 and answers 404 (tile 5 of the bento grid on `/about`, row 2 of the work list on `/work`). The dashboard lists both. Details in `.tasks/done/CMS-B5-dashboard-health.md`.
+The dashboard's first find: two sections still name `/work/proof`, which went to the trash on 2026-12-16. Tile 5 of the grid on `/about` links to it and answers 404; the site skips row 2 of the list on `/work`. The owner asked to remove both (2026-12-18): migration 0076 does, and goes live with the next release. Details in `.tasks/done/CMS-B5-dashboard-health.md`.
 
 **Milestone 4 is done, 2026-12-17: S24 to S33.**
 
