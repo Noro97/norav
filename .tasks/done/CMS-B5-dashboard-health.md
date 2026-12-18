@@ -24,4 +24,5 @@
 
 **Left.**
 - Two sections name `/work/proof`, which is in the trash: tile 5 of the grid on `/about`, a live 404, and row 2 of the list on `/work`, which the site skips. The owner asked to remove both. Migration 0076 takes the tile's link, keeping its words, and the row. On a copy of production at version 63 the dry run shows those changes only, 8 in each language.
+- Done: 0076 released as version 64 on 2026-12-18 by the runbook. The rehearsal and production dry runs matched (16 changes, checksum f112d2d0…), and the snapshot PR bakes it in.
 - The dashboard on `cms.norav.dev` waits for the owner's sign-in, since sessions don't sign in to production.
