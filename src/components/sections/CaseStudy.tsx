@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
 import { figureFrame } from '@/content/figure-frame'
+import { DeviceCarousel } from './DeviceCarousel'
+import { deviceSlides } from './deviceSlides'
 import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
@@ -150,9 +152,12 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   if (!written && !listed) return null
 
   const hasHeader = title || description || techStack.length > 0
-  const spans = figureSpans(figures)
+  // The captures go on the devices; the clips, and an upright still on its own, stay in the grid under them.
+  const { slides, rest } = deviceSlides(figures)
+  const spans = figureSpans(rest.map((index) => figures[index]!))
   // The stills, in order, for the lightbox to step through; a clip isn't one of them.
   const stills = figures.flatMap((figure, index) => (figure.video ? [] : [{ index, picture: { image: figure.image, alt: figure.alt, caption: figure.caption ?? '' } }]))
+  const openStill = (figure: number, from: HTMLElement) => lightbox.show(stills.findIndex((still) => still.index === figure), from)
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
   const Heading = first ? 'h1' : 'h2'
 
@@ -180,14 +185,15 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
           </div>
         )}
 
-        {figures.length > 0 && (
+        {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} onOpen={openStill} />}
+        {rest.length > 0 && (
           <div className="grid gap-10 md:grid-cols-12">
-            {figures.map((figure, index) => (
+            {rest.map((index, place) => (
               <CaseStudyFigure
                 key={index}
-                figure={figure}
-                span={spans[index] ?? 'row'}
-                onOpen={(from) => lightbox.show(stills.findIndex((still) => still.index === index), from)}
+                figure={figures[index]!}
+                span={spans[place] ?? 'row'}
+                onOpen={(from) => openStill(index, from)}
               />
             ))}
           </div>

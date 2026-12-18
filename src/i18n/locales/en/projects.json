@@ -114,6 +114,9 @@
   "proof.result.physioPoints": "+{{count}} Physio Points",
   "proof.windowLabel": "verification.pipeline",
 
+  "caseStudy.previous": "Previous picture",
+  "caseStudy.next": "Next picture",
+  "caseStudy.slide": "{{index}} of {{total}}",
   "caseStudy.context": "Context",
   "caseStudy.problem": "The problem",
   "caseStudy.decisions": "Decisions",

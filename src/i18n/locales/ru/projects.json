@@ -114,6 +114,9 @@
   "proof.result.physioPoints": "+{{count}} Physio очков",
   "proof.windowLabel": "verification.pipeline",
 
+  "caseStudy.previous": "Предыдущее изображение",
+  "caseStudy.next": "Следующее изображение",
+  "caseStudy.slide": "{{index}} из {{total}}",
   "caseStudy.context": "Контекст",
   "caseStudy.problem": "Проблема",
   "caseStudy.decisions": "Решения",
