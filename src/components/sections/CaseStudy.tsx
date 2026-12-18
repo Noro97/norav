@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReveal } from '@/hooks/useReveal'
 import { useBlock } from '@/content/ContentProvider'
@@ -7,7 +7,7 @@ import { DeviceCarousel } from './DeviceCarousel'
 import { deviceSlides } from './deviceSlides'
 import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
+import { PROSE, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
 import { LazyLightbox, useLightbox } from './composer/LazyLightbox'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
@@ -15,33 +15,28 @@ import { diagramFor } from '@/diagrams/registry'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyStoryContent } from '@norav/content-schema'
 
-/**
- * A part of the story on the page's twelve columns, as `/about`'s roles are: its name in the
- * display face in the first four from 1024 px, and what it says in the other eight.
- */
-const PART = 'story-part grid gap-4 lg:grid-cols-12 lg:gap-8'
-const PART_NAME = 'font-display text-heading-medium text-balance text-tertiary-ink lg:col-span-4'
-const PART_BODY = 'min-w-0 lg:col-span-8'
-/** Something that belongs under a part's words without a name of its own: in the right eight columns. */
-const UNDER = 'grid lg:grid-cols-12 lg:gap-8'
-const UNDER_BODY = 'story-part min-w-0 lg:col-span-8 lg:col-start-5'
+/** The story's lines that are read first: what it is, and how it ended when that stands alone. */
+const LEDE = 'max-w-[39.44em] text-body-large text-pretty text-tertiary-ink'
+const PART_NAME = 'font-display text-heading-medium text-balance text-tertiary-ink'
+/** A panel on the raised colour: the system, and how it ended. */
+const PANEL = 'story-part min-w-0 rounded-xl bg-tertiary-raised p-card-padding'
 
-function Part({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section className={PART}>
-      <h2 className={PART_NAME}>{label}</h2>
-      <div className={PART_BODY}>{children}</div>
-    </section>
-  )
+interface TextPartProps {
+  label: string
+  text: string
+  /** Larger and brighter, for a part that stands without another beside it. */
+  isLede?: boolean
+  className?: string
 }
 
-/** A labelled part that is only words. No text is no part either. */
-function TextPart({ label, text }: { label: string; text: string }) {
+/** A labelled part that is only words, its name over them. No text is no part either. */
+function TextPart({ label, text, isLede = false, className = '' }: TextPartProps) {
   if (!text) return null
   return (
-    <Part label={label}>
-      <p className={`whitespace-pre-line ${PROSE}`}>{text}</p>
-    </Part>
+    <section className={`min-w-0 ${className}`}>
+      <h2 className={PART_NAME}>{label}</h2>
+      <p className={`mt-4 whitespace-pre-line ${isLede ? LEDE : PROSE}`}>{text}</p>
+    </section>
   )
 }
 
@@ -105,8 +100,9 @@ function StoryLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * One case study, top to bottom: context, the problem and its system, the screens, the
- * decisions, what came of it, and what you'd do differently.
+ * One case study (owner, 2026-12-18): the title and what it is, the screens on their devices,
+ * the numbers, the context and the problem beside the system they live in, the decisions in
+ * columns, and how it ended. A part's name is over its words, so no column stands empty.
  *
  * Every part hides when it has nothing in it, and a study with nothing written
  * renders nothing at all. Repeatable, so it reads its own row by id. Its eyebrow
@@ -142,6 +138,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   if (!written && !listed) return null
 
   const hasHeader = title || description || techStack.length > 0
+  const hasDiagram = diagramFor(diagram) !== undefined
   // The captures go on the devices; an upright one on its own stays in the grid under them.
   const { slides, rest } = deviceSlides(figures)
   const spans = figureSpans(rest.map((index) => figures[index]!))
@@ -154,26 +151,26 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
     // Under a demo, the demo's own padding is the gap.
     <article ref={sectionRef} className={first ? 'pt-36 pb-section-y md:pt-44' : 'pb-section-y'}>
       <PageGrid className="grid gap-16 lg:gap-24">
-        {hasHeader && (
-          <header>
-            {title && <Heading className={`break-words ${first ? PAGE_TITLE : SECTION_HEADING}`}>{title}</Heading>}
-            {description && <p className="max-w-[26.68em] text-body-large text-pretty text-tertiary-muted">{description}</p>}
-            {techStack.length > 0 && (
-              <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>
+        {(hasHeader || slides.length > 0) && (
+          <div className="grid gap-12">
+            {hasHeader && (
+              <header className="grid items-end gap-6 lg:grid-cols-12 lg:gap-8">
+                {title && (
+                  <Heading className="min-w-0 break-words font-display text-heading-display text-balance text-tertiary-ink lg:col-span-7">{title}</Heading>
+                )}
+                {(description || techStack.length > 0) && (
+                  <div className="min-w-0 lg:col-span-5">
+                    {description && <p className={LEDE}>{description}</p>}
+                    {techStack.length > 0 && (
+                      <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>
+                    )}
+                  </div>
+                )}
+              </header>
             )}
-          </header>
-        )}
-
-        <TextPart label={t('caseStudy.context')} text={context} />
-        <TextPart label={t('caseStudy.problem')} text={problem} />
-        {/* The system the problem lives in, under its words. An id the kit doesn't know draws nothing. */}
-        {diagramFor(diagram) && (
-          <div className={UNDER}>
-            <SystemDiagram id={diagram} caption={diagramCaption} className={UNDER_BODY} />
+            {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} isOpening={first} onOpen={lightbox.show} />}
           </div>
         )}
-
-        {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} onOpen={lightbox.show} />}
         {rest.length > 0 && (
           <div className="grid gap-10 md:grid-cols-12">
             {rest.map((index, place) => (
@@ -188,46 +185,62 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
         )}
         <LazyLightbox pictures={pictures} state={lightbox} />
 
+        {metrics.length > 0 && (
+          <dl className="story-part grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {metrics.map((metric, index) => (
+              <div key={index} className="flex min-w-0 flex-col">
+                <dt className="order-2 mt-3 text-body-regular text-pretty break-words text-tertiary-muted">{metric.label}</dt>
+                <dd className="order-1 font-display text-heading-xlarge font-black tabular-nums text-tertiary-ink">{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {(context || problem || hasDiagram) && (
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+            {(context || problem) && (
+              <div
+                className={`story-part col-span-full grid gap-12 lg:grid-cols-2 lg:gap-8${hasDiagram ? ' xl:col-span-5 xl:grid-cols-1 xl:gap-12' : ''}`}
+              >
+                <TextPart label={t('caseStudy.context')} text={context} />
+                <TextPart label={t('caseStudy.problem')} text={problem} />
+              </div>
+            )}
+            {/* The system the problem lives in. An id the kit doesn't know draws nothing. */}
+            {hasDiagram && (
+              <SystemDiagram id={diagram} caption={diagramCaption} className={`${PANEL} col-span-full${context || problem ? ' xl:col-span-7' : ''}`} />
+            )}
+          </div>
+        )}
+
         {decisions.length > 0 && (
-          // Not numbered on screen: three choices with their costs, not steps in an order.
-          <Part label={t('caseStudy.decisions')}>
-            <ol className="grid gap-10">
+          <section>
+            <h2 className={`story-part ${PART_NAME}`}>{t('caseStudy.decisions')}</h2>
+            {/* Not numbered on screen: choices with their costs, not steps in an order. */}
+            <ol className={`mt-8 grid gap-x-8 gap-y-12 ${decisions.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
               {decisions.map((decision, index) => (
-                <li key={index}>
+                <li key={index} className="story-part min-w-0 border-t border-tertiary-ink/15 pt-6">
                   <h3 className="break-words font-display text-heading-small text-balance text-tertiary-ink">{decision.title}</h3>
                   <p className={`mt-3 whitespace-pre-line ${PROSE}`}>{decision.body}</p>
                 </li>
               ))}
             </ol>
-          </Part>
+          </section>
         )}
 
-        <TextPart label={t('caseStudy.outcome')} text={outcome} />
-
-        {metrics.length > 0 && (
-          <div className={UNDER}>
-            <dl className={`${UNDER_BODY} ${CLAIMS}`}>
-              {metrics.map((metric, index) => (
-                <div key={index} className={CLAIM}>
-                  <dt className="min-w-0 text-pretty">{metric.label}</dt>
-                  <dd className={CLAIM_VALUE}>{metric.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
-
-        <TextPart label={t('caseStudy.retro')} text={retro} />
-
-        {links.length > 0 && (
-          <div className={UNDER}>
-            <ul className={`${UNDER_BODY} flex flex-wrap gap-x-8 gap-y-2`}>
-              {links.map((link, index) => (
-                <li key={index}>
-                  <StoryLink href={link.href} label={link.label} />
-                </li>
-              ))}
-            </ul>
+        {(outcome || retro || links.length > 0) && (
+          <div className={`${PANEL} grid items-end gap-12 lg:grid-cols-12 lg:gap-8`}>
+            <TextPart label={t('caseStudy.outcome')} text={outcome} isLede={!retro} className={`col-span-full self-start ${retro ? 'lg:col-span-6' : 'lg:col-span-8'}`} />
+            <TextPart label={t('caseStudy.retro')} text={retro} className="col-span-full self-start lg:col-span-6" />
+            {links.length > 0 && (
+              <ul className={`flex flex-wrap gap-x-8 gap-y-2 col-span-full${retro ? '' : ' lg:col-span-4'}`}>
+                {links.map((link, index) => (
+                  <li key={index}>
+                    <StoryLink href={link.href} label={link.label} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </PageGrid>

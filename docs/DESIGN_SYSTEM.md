@@ -238,12 +238,12 @@ its caps leave room.
 
 | Utility | Size | Leading | Tracking | Family, weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `text-heading-display` | 56 → 112 px | 0.84 | −0.005em | display, 800, uppercase | the name |
+| `text-heading-display` | 56 → 112 px | 0.84 | −0.005em | display, 800, uppercase | the name; a case study's title, in its own case |
 | `text-heading-xlarge` | 40 → 72 px | 0.9 | 0 | display, 700 | a page title |
 | `text-heading-large` | 36 → 56 px | 0.95 | 0 | display, 700 | **the section heading** |
 | `text-heading-company` | 36 → 48 px | 0.9 | 0 | display, 800, uppercase | a company's name, the role under it in `text-body-large` semibold |
 | `text-heading-thesis` | 32 → 44 px | 1 | 0 | display, 600 | the H1 thesis, at most 18ch |
-| `text-heading-medium` | 32 → 40 px | 0.95 | 0 | display, 700 | a case study's H3 |
+| `text-heading-medium` | 32 → 40 px | 0.95 | 0 | display, 700 | the name of a case study's part |
 | `text-heading-small` | 28 px | 1 | 0 | display, 700 | a card title, a metric |
 | `text-body-large` | 20 px | 1.5 | 0.005em | sans | the role line, a lede |
 | `text-body-regular` | 18 px | 1.6 | 0.005em | sans | body; a lede runs at most 46ch |
@@ -666,11 +666,21 @@ box. The rows gain no words.
 The site shows no video (owner, 2026-12-18): no clip plays on a card or in a
 case study, and the CMS has no field for one.
 
+**A case study's page** (`CaseStudy.tsx`, owner, 2026-12-18) opens with the
+title in `text-heading-display` on seven columns and the description with the
+stack on five, then the screens on their devices, then the numbers in a row.
+Context and problem stand in two columns; with a diagram they stack, from
+1280 px, beside its raised panel. Decisions are columns, three when their count divides
+by three, else two, each under a hairline. Outcome, retro and the links share
+one raised panel. A part's name is over its words, never in a column of its
+own beside them. Up to 1024 px all of it is one column, the numbers two.
+
 A case study's captures sit on a laptop and a phone side by side
 (`DeviceCarousel.tsx`, owner, 2026-12-18). A wide still goes on the laptop and
 the upright still after it on the phone; one press moves both. The
 screens' transforms are measured from the two photos in `public/assets/devices/`,
-so a new photo needs new ones.
+so a new photo needs new ones. When the study opens the page, the photos and the
+first slide load at once, and the next slide after the page has loaded.
 
 A work list whose `layout` setting is `cards` (the home page's, from S28)
 draws comp B's case cards instead of rows (`WorkCards.tsx`): each page a band

@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The site has no videos, and Work has no gallery, 2026-12-18** (`.tasks/done/no-videos.md`). The code goes live with the merge; migration 0079 and the release that takes the gallery off follow it. The owner is choosing a new layout for the project page.
+**The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. Its PR waits for the owner's look before it merges.
+
+**The site has no videos, and Work has no gallery, 2026-12-18** (`.tasks/done/no-videos.md`). Production is at version 67, with 79 migrations.
 
 **About's portrait rains while it is held, 2026-12-18.** Press and hold, by mouse or finger, and digital rain falls behind him in the dark photo. The owner said yes to the look, and the merge deploys it. Details in `.tasks/done/about-portrait-rain.md`.
 
