@@ -11,7 +11,7 @@ vi.mock('@/content/ContentProvider', () => ({ useBlock, useCollection }))
 const globe = {
   id: 'globe',
   slug: 'globe',
-  data: { title: 'Bottleneck Globe', line: 'Trade routes on a globe.', href: '/lab/globe', poster: '/assets/lab/globe-v1.webp', clip: '' },
+  data: { title: 'Bottleneck Globe', line: 'Trade routes on a globe.', href: '/lab/globe', poster: '/assets/lab/globe-v1.webp' },
 }
 
 const page = (exhibit = 'globe') => ({

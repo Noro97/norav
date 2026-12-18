@@ -9,7 +9,6 @@ import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { CLAIM, CLAIM_VALUE, CLAIMS, PAGE_TITLE, PROSE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
-import { VideoPlayer } from '@/components/ui/VideoPlayer'
 import { LazyLightbox, useLightbox } from './composer/LazyLightbox'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
 import { diagramFor } from '@/diagrams/registry'
@@ -48,6 +47,9 @@ function TextPart({ label, text }: { label: string; text: string }) {
 
 type Figure = CaseStudyStoryContent['figures'][number]
 
+/** The site shows no video (owner, 2026-12-18). Versions up to 66 still hold clips, and one can be restored. */
+const isStill = (figure: Figure & { video?: string }) => !figure.video
+
 const SPAN_CLASS: Record<FigureSpan, string> = {
   row: 'md:col-span-12',
   'pair-wide': 'md:col-span-9',
@@ -64,41 +66,29 @@ const FIGURE = 'story-part min-w-0 lg:mx-auto lg:max-w-[calc(75svh*var(--figure-
 interface CaseStudyFigureProps {
   figure: Figure
   span: FigureSpan
-  /** Opens the still large; a clip plays where it is. */
-  onOpen?: (from: HTMLElement) => void
+  /** Opens the picture large. */
+  onOpen: (from: HTMLElement) => void
 }
 
 function CaseStudyFigure({ figure, span, onOpen }: CaseStudyFigureProps) {
   const frame = figureFrame(figure)
   return (
     <figure className={`${FIGURE} ${SPAN_CLASS[span]}`} style={{ '--figure-ratio': frame.aspectRatio } as CSSProperties}>
-      {figure.video ? (
-        <VideoPlayer
-          src={figure.video}
-          poster={figure.image}
+      {/* The owner's call (2026-12-16): a still opens full size, as the gallery's pictures do. */}
+      <button type="button" aria-haspopup="dialog" className="block w-full cursor-zoom-in" onClick={(event) => onOpen(event.currentTarget)}>
+        <img
+          src={figure.image}
           alt={figure.alt}
-          portrait={figure.portrait}
-          autoplay={figure.autoplay}
-          aspectRatio={frame.aspectRatio}
+          width={frame.width}
+          height={frame.height}
+          loading="lazy"
+          decoding="async"
+          // Holds the file's own frame before it arrives. Without it a lazy still is
+          // zero high, and everything below it sits closer to the screen than it is.
+          style={{ aspectRatio: frame.aspectRatio }}
+          className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
         />
-      ) : (
-        // The owner's call (2026-12-16): a still opens full size, as the gallery's pictures do.
-        <button type="button" aria-haspopup="dialog" className="block w-full cursor-zoom-in" onClick={(event) => onOpen?.(event.currentTarget)}>
-          <img
-            src={figure.image}
-            alt={figure.alt}
-            width={frame.width}
-            height={frame.height}
-            loading="lazy"
-            decoding="async"
-            // Holds the file's own frame before it arrives. Without it a lazy still is
-            // zero high, and everything below it, an autoplay clip included, sits
-            // closer to the screen than it is.
-            style={{ aspectRatio: frame.aspectRatio }}
-            className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
-          />
-        </button>
-      )}
+      </button>
       {figure.caption && <figcaption className="mt-3 max-w-[35.96em] text-caption text-tertiary-muted">{figure.caption}</figcaption>}
     </figure>
   )
@@ -115,7 +105,7 @@ function StoryLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * One case study, top to bottom: context, the problem and its system, the footage, the
+ * One case study, top to bottom: context, the problem and its system, the screens, the
  * decisions, what came of it, and what you'd do differently.
  *
  * Every part hides when it has nothing in it, and a study with nothing written
@@ -139,25 +129,23 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
     problem,
     diagram,
     diagramCaption,
-    figures,
     decisions,
     outcome,
     metrics,
     retro,
     links,
   } = block.content
+  const figures = block.content.figures.filter(isStill)
 
   const written = [title, description, context, problem, outcome, retro].some(Boolean)
   const listed = [techStack, figures, decisions, metrics, links].some((rows) => rows.length > 0)
   if (!written && !listed) return null
 
   const hasHeader = title || description || techStack.length > 0
-  // The captures go on the devices; the clips, and an upright still on its own, stay in the grid under them.
+  // The captures go on the devices; an upright one on its own stays in the grid under them.
   const { slides, rest } = deviceSlides(figures)
   const spans = figureSpans(rest.map((index) => figures[index]!))
-  // The stills, in order, for the lightbox to step through; a clip isn't one of them.
-  const stills = figures.flatMap((figure, index) => (figure.video ? [] : [{ index, picture: { image: figure.image, alt: figure.alt, caption: figure.caption ?? '' } }]))
-  const openStill = (figure: number, from: HTMLElement) => lightbox.show(stills.findIndex((still) => still.index === figure), from)
+  const pictures = figures.map(({ image, alt, caption }) => ({ image, alt, caption: caption ?? '' }))
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
   const Heading = first ? 'h1' : 'h2'
 
@@ -185,7 +173,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
           </div>
         )}
 
-        {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} onOpen={openStill} />}
+        {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} onOpen={lightbox.show} />}
         {rest.length > 0 && (
           <div className="grid gap-10 md:grid-cols-12">
             {rest.map((index, place) => (
@@ -193,12 +181,12 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
                 key={index}
                 figure={figures[index]!}
                 span={spans[place] ?? 'row'}
-                onOpen={(from) => openStill(index, from)}
+                onOpen={(from) => lightbox.show(index, from)}
               />
             ))}
           </div>
         )}
-        <LazyLightbox pictures={stills.map((still) => still.picture)} state={lightbox} />
+        <LazyLightbox pictures={pictures} state={lightbox} />
 
         {decisions.length > 0 && (
           // Not numbered on screen: three choices with their costs, not steps in an order.

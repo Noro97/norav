@@ -35,7 +35,7 @@ const PORTRAIT = 'auto 9 / 16'
  * `npm run images:sizes` writes. Either is the file's own ratio, so the frame is set
  * to it with no `auto`: Chrome counts a lazy image as sized only when its CSS fixes
  * the ratio, and Tailwind's `height: auto` sets the `width` and `height` attributes
- * aside. Anything else keeps the old guess: 16:9, or 9:16 for phone footage.
+ * aside. Anything else keeps the old guess: 16:9, or 9:16 for a phone capture.
  */
 export function figureFrame(
   figure: SizedFigure,

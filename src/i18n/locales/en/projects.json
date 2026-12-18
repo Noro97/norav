@@ -121,6 +121,5 @@
   "caseStudy.problem": "The problem",
   "caseStudy.decisions": "Decisions",
   "caseStudy.outcome": "Outcome",
-  "caseStudy.retro": "What I'd do differently",
-  "video.play": "Play video: {{title}}"
+  "caseStudy.retro": "What I'd do differently"
 }

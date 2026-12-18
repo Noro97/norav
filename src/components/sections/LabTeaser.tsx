@@ -12,7 +12,7 @@ const LINK = 'text-body-small font-semibold text-primary-400 underline-offset-4 
 /**
  * The Lab in the footer: the teaser's line and one link in. The whole card is that
  * link, and its ring shows when the link has focus. It loads nothing: no exhibit,
- * no clip, no canvas, and since 2026-12-17 no drawing (owner).
+ * no canvas, and since 2026-12-17 no drawing (owner).
  *
  * The `site` page puts it between the footer's links and the terminal
  * (migration 0051), which is where it reads. From 1280 px it takes the last four
@@ -49,8 +49,8 @@ function LabFooterCard({ content, href }: { content: LabTeaserContent; href: str
  * Lab collection and the way into the rest. Craft, shown briefly; it doesn't set
  * the direction (docs/plan, Goal).
  *
- * Nothing here runs an exhibit. The posters are lazy and below the fold, a clip
- * waits for a pointer, and the Lab's own code loads only on an exhibit's page.
+ * Nothing here runs an exhibit. The posters are lazy and below the fold,
+ * and the Lab's own code loads only on an exhibit's page.
  */
 export function LabTeaser({ blockId, chrome = false }: BlockComponentProps) {
   const block = useBlock<LabTeaserContent, LabTeaserSettings>('lab_teaser', blockId)

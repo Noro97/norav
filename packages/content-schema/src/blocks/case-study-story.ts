@@ -17,15 +17,11 @@ import { DIAGRAM_IDS } from '../diagrams'
  * under it reads as an unfinished page. The way to say less is to leave it out.
  */
 const figure = z.object({
-  /** A still, or the poster of the clip: every clip has one, and it's what shows until it plays. */
   image: z.string().min(1).max(300),
-  video: z.string().max(300).default(''),
   alt: z.string().min(1).max(200),
   caption: z.string().max(200).default(''),
-  /** Phone footage. Sets the frame before anything loads, so the page doesn't jump. */
+  /** A phone capture. Sets the frame before anything loads, so the page doesn't jump. */
   portrait: z.boolean().default(false),
-  /** Plays silently while on screen, unless the visitor asked for less motion. Otherwise it waits for a click. */
-  autoplay: z.boolean().default(false),
   /**
    * The image's pixel size, so the page holds its real frame before the file arrives.
    * Publish copies it from the media library; nobody types it, so the form has no
@@ -154,17 +150,15 @@ export const caseStudyBlock = defineBlock({
     {
       field: 'figures',
       control: 'repeater',
-      label: 'Screenshots and video',
+      label: 'Screenshots',
       itemLabel: 'alt',
       max: MAX_FIGURES,
-      help: 'Real captures only. Each one needs an image and alt text. Adding a video turns the image into its poster.',
+      help: 'Real captures only. Each one needs an image and alt text.',
       fields: [
-        { field: 'image', control: 'media', label: 'Image or poster', localized: false },
-        { field: 'video', control: 'media', label: 'Video', localized: false, accept: 'video' },
+        { field: 'image', control: 'media', label: 'Image', localized: false },
         { field: 'alt', control: 'text', label: 'Alt text', help: 'What it shows, for someone who can\'t see it.' },
         { field: 'caption', control: 'text', label: 'Caption' },
         { field: 'portrait', control: 'boolean', label: 'Portrait', localized: false },
-        { field: 'autoplay', control: 'boolean', label: 'Play silently while on screen', localized: false },
       ],
     },
     {

@@ -273,15 +273,10 @@ minute per IP — in memory, so it bounds a loop from one machine and nothing
 more.
 
 **Case studies.** `case_study` is one block type placed once per study, reading its
-own row by id. It holds context, the problem, footage, decisions, the outcome and what
+own row by id. It holds context, the problem, screens, decisions, the outcome and what
 you'd do differently, and every empty part hides. A study with a demo places the
 widget's block above it and leaves its heading empty. The live demos keep their
 `*_detail` blocks, which only need a short explanation.
-
-**Video.** `src/components/ui/VideoPlayer.tsx` loads only the poster with the page.
-The `<video>` doesn't exist until someone presses play or, for a clip marked to
-autoplay, until it nears the screen. Under reduced motion it always waits for a
-click. Every clip has a poster, because a figure can't be saved without an image.
 
 ## Checks
 

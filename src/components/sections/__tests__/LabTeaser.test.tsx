@@ -15,7 +15,6 @@ const exhibit = (slug: string, extra: Record<string, string> = {}) => ({
     line: `${slug} line.`,
     href: `/lab/#${slug}`,
     poster: `/assets/lab/${slug}-v1.webp`,
-    clip: '',
     ...extra,
   },
 })
@@ -74,14 +73,12 @@ describe('LabTeaser', () => {
     expect([...posters].every((img) => img.getAttribute('width') && img.getAttribute('height'))).toBe(true)
   })
 
-  it('crops a poster, and the clip over it, round the focal point published beside it', () => {
+  it('crops a poster round the focal point published beside it', () => {
     useCollection.mockReturnValue([
-      exhibit('thermal', { posterFocus: '20% 80%', clip: '/assets/lab/thermal-v1.mp4' }),
+      exhibit('thermal', { posterFocus: '20% 80%' }),
       exhibit('globe', { posterFocus: 'centre' }),
     ])
     const { container } = render(<LabTeaser blockId="lab" />)
-    fireEvent.pointerEnter(container.querySelector('li')!, { pointerType: 'mouse' })
-    expect(container.querySelector('video')!.style.objectPosition).toBe('20% 80%')
     expect([...container.querySelectorAll('img')].map((img) => img.style.objectPosition)).toEqual(['20% 80%', ''])
   })
 
@@ -114,50 +111,6 @@ describe('LabTeaser', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('loads no clip until a mouse points at the card, and stops it when it leaves', () => {
-    useCollection.mockReturnValue([exhibit('thermal', { clip: '/assets/lab/thermal-v1.mp4' })])
-    const { container } = render(<LabTeaser blockId="lab" />)
-    expect(container.querySelector('video')).toBeNull()
-
-    const card = container.querySelector('li')!
-    fireEvent.pointerEnter(card, { pointerType: 'mouse' })
-    const video = container.querySelector('video')!
-    expect(video.getAttribute('src')).toBe('/assets/lab/thermal-v1.mp4')
-    expect(video.muted).toBe(true)
-    expect(video.getAttribute('aria-hidden')).toBe('true')
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
-
-    fireEvent.pointerLeave(card, { pointerType: 'mouse' })
-    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
-  })
-
-  it('plays for a keyboard user who tabs to the card', () => {
-    useCollection.mockReturnValue([exhibit('thermal', { clip: '/assets/lab/thermal-v1.mp4' })])
-    const { container } = render(<LabTeaser blockId="lab" />)
-    fireEvent.focus(screen.getByRole('link', { name: 'thermal title' }))
-    expect(container.querySelector('video')).not.toBeNull()
-  })
-
-  it('never loads a clip under reduced motion, on a touch screen, or for a tap', () => {
-    useCollection.mockReturnValue([exhibit('thermal', { clip: '/assets/lab/thermal-v1.mp4' })])
-
-    device({ hover: true, reducedMotion: true })
-    const first = render(<LabTeaser blockId="lab" />)
-    fireEvent.pointerEnter(first.container.querySelector('li')!, { pointerType: 'mouse' })
-    expect(first.container.querySelector('video')).toBeNull()
-    first.unmount()
-
-    device({ hover: false, reducedMotion: false })
-    const second = render(<LabTeaser blockId="lab" />)
-    fireEvent.focus(screen.getByRole('link', { name: 'thermal title' }))
-    expect(second.container.querySelector('video')).toBeNull()
-    second.unmount()
-
-    device({ hover: true, reducedMotion: false })
-    const third = render(<LabTeaser blockId="lab" />)
-    fireEvent.pointerEnter(third.container.querySelector('li')!, { pointerType: 'touch' })
-    expect(third.container.querySelector('video')).toBeNull()
-  })
   describe('plate', () => {
     const withPlate = (plate: string, plateCaption?: string) => {
       const block = teaser()
