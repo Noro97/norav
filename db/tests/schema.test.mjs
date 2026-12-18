@@ -5199,6 +5199,78 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0080: Fendr by its own name, and Yerevan Hood third among the roles
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0080_fendr_by_its_name_and_yerevan_hood_among_the_roles.sql'), 'utf8')
+  const read = async () => {
+    const { rows: entries } = await db.query(
+      `select e.slug, e.version, e.position::float as position, e.data, en.data as en, ru.data as ru
+         from entries e
+         join entry_translations en on en.entry_id = e.id and en.locale = 'en'
+         left join entry_translations ru on ru.entry_id = e.id and ru.locale = 'ru'
+        where e.collection = 'experience' and e.deleted_at is null and e.is_visible
+        order by e.position`,
+    )
+    const { rows: profile } = await db.query(`select value -> 'roles' as roles from settings where key = 'profile'`)
+    return { entries, roles: profile[0].roles }
+  }
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'experience' and deleted_at is null returning id`,
+  )
+  const { rows: profileBefore } = await db.query(`select value from settings where key = 'profile'`)
+  // As production has it: the importer, not a migration, put the first roles there.
+  const planted = []
+  for (const [slug, position, en, ru] of [
+    ['fendr', 250, 'Fendr (via TIRSoft LLC)', 'Fendr (через TIRSoft LLC)'],
+    ['yerkir', 500, 'Yerkir Real Estate', 'Yerkir Real Estate'],
+    ['proof-app', 1000, 'Proof App', undefined],
+    ['tirsoft-lead', 2000, 'TIRSoft LLC', undefined],
+  ]) {
+    const { rows } = await db.query(`insert into entries (collection, slug, position) values ('experience', $1, $2) returning id`, [slug, position])
+    planted.push(rows[0].id)
+    for (const [locale, company] of Object.entries({ en, ru })) {
+      await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify(company ? { company, role: slug } : { role: slug }),
+      ])
+    }
+  }
+  const roles = ['Fendr (via TIRSoft LLC)', 'Yerkir Real Estate', 'Proof App', 'TIRSoft LLC'].map((company) => ({ company, highlights: [] }))
+  await db.query(`update settings set value = jsonb_set(value, '{roles}', $1::jsonb) where key = 'profile'`, [JSON.stringify(roles)])
+  await db.exec(file)
+  const after = await read()
+  const bySlug = (slug) => after.entries.find((entry) => entry.slug === slug)
+
+  check(
+    'the first three roles, which the home page shows, are Fendr, Yerkir and Yerevan Hood, with Proof App next',
+    JSON.stringify(after.entries.slice(0, 4).map(({ slug }) => slug)) === '["fendr","yerkir","yerevan-hood","proof-app"]',
+    JSON.stringify(after.entries.map(({ slug, position }) => [slug, position])),
+  )
+  check('Fendr is named without the company in brackets, in both languages', bySlug('fendr').en.company === 'Fendr' && bySlug('fendr').ru.company === 'Fendr')
+  check('the roles at TIRSoft keep its name', bySlug('tirsoft-lead').en.company === 'TIRSoft LLC')
+  check(
+    'Yerevan Hood is current since June 2026, with as many lines in Russian as in English',
+    bySlug('yerevan-hood').data.start === '2026-06' &&
+      !bySlug('yerevan-hood').data.end &&
+      bySlug('yerevan-hood').en.achievements.length === bySlug('yerevan-hood').ru.achievements.length,
+  )
+  check(
+    "the profile's roles follow the same order",
+    JSON.stringify(after.roles.slice(0, 4).map(({ company }) => company)) === '["Fendr","Yerkir Real Estate","Yerevan Hood","Proof App"]',
+    JSON.stringify(after.roles.map(({ company }) => company)),
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', JSON.stringify(await read()) === JSON.stringify(after))
+
+  await db.query(`update entries set deleted_at = now() where id = any($1::uuid[]) or (collection = 'experience' and slug = 'yerevan-hood')`, [planted])
+  await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map(({ id }) => id)])
+  await db.query(`update settings set value = $1::jsonb where key = 'profile'`, [JSON.stringify(profileBefore[0].value)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

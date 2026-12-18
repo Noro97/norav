@@ -26,14 +26,17 @@ Phone numbers don't go on the site or in this repo.
 
 | Role | Company | Dates | Type |
 | --- | --- | --- | --- |
-| Frontend Engineer | Fendr (via TIRSoft LLC) | Sep 2026 – Present | Yerevan |
+| Frontend Engineer | Fendr | Sep 2026 – Present | Yerevan |
 | Full-stack and DevOps Engineer | Yerkir Real Estate | Dec 2024 – Present | Contract |
+| Creator & Developer | Yerevan Hood | Jun 2026 – Present | Own project |
 | Founder & Fullstack Engineer | Proof App | Nov 2025 – Jun 2026 | Remote |
 | Lead Frontend Engineer (Fullstack Delivery) | Vizogen | Sep 2025 – Feb 2026 | Contract, remote |
 | Core Frontend Engineer / UI Architect | MTS Web Services | Feb 2024 – Jun 2025 | Remote |
 | Senior Frontend Engineer | Appfox | Sep 2023 – Jan 2024 | Contract, remote |
 | Lead Frontend Developer | TIRSoft LLC | May 2020 – Sep 2023 | Yerevan |
 | Frontend Developer | TIRSoft LLC | Aug 2018 – May 2020 | Yerevan |
+
+The site names Fendr alone, and the home page shows the first three roles, so Proof App is on `/about` only (owner, 2026-12-19). The CV still says "via TIRSoft LLC".
 
 ## Approved numbers
 

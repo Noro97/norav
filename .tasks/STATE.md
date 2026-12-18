@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Fendr by its name, Yerevan Hood among the roles, 2026-12-19** (`.tasks/done/fendr-and-yerevan-hood.md`): migration 0080, rehearsed and waiting for the owner's yes to publish.
+
 **Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits. The first screen holds the ribbon's two rows from 1024 px.
 
 **The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. The owner said yes to the built pages, and the merge deploys it.
