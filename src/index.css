@@ -418,6 +418,8 @@ html { position: relative; }
   }
   :is(h1, h2, h3):lang(ru), :is(h1, h2, h3) :lang(ru) { hyphens: manual; }
 }
+/* The tools' ribbon's height (TechMarquee), which the hero leaves room for. */
+:root { --wave: clamp(8.5rem, min(25svh, 12vw + 7rem), 15rem); }
 /* The hero, comp B (S27). Its layout is here rather than in utilities: three rules cost the
    stylesheet, which is at its budget, less than the dozen responsive classes they replace.
    The top clears the 49 px nav, then comp B's clamp. On a phone the name is larger than the
@@ -475,11 +477,11 @@ html { position: relative; }
 @media (min-width: 768px) {
   .hero { padding-top: 6.5rem; }
 }
-/* The first screen holds the ribbon's two rows under the hero (owner, 2026-12-19), so the hero is the
-   screen less those rows, and the portrait's width follows its height to keep the whole head in it. */
+/* The first screen holds the tools' ribbon under the hero (owner, 2026-12-19), so the hero is the
+   screen less the ribbon, and the portrait's width follows its height to keep the whole head in it. */
 @media (min-width: 1024px) {
   .hero {
-    --hero: min(100svh - 1.8 * var(--text-heading-xlarge) - 2rem, 940px);
+    --hero: min(100svh - var(--wave) + 0.5rem, 940px);
     display: flex;
     align-items: center;
     min-height: var(--hero);
@@ -584,28 +586,23 @@ html { position: relative; }
 .post-body hr { border: 0; border-top: 1px solid var(--color-tertiary-line); margin: 2.5em 0; }
 
 /* ===== THE SECTIONS S33 BROUGHT BACK =====
-   The tools' ribbon (TechMarquee): a run of names and its copy side by side, moved one run's
-   width and back to the start, so the loop has no seam. Only `transform` moves. Pointing or focus
-   holds it; under reduced motion it stands still, wraps, and drops the copy. */
-.marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+   The tools' ribbon (TechMarquee): a drawing that scales with its height alone, so the wave is the
+   same on every screen and a wider one shows more of it. Only the ribbon takes the pointer, not the
+   box around it, which reaches over the hero. The names' list is for a screen reader, and takes the
+   drawing's place under reduced motion. No letter spacing: Safari leaves it out of a text's length,
+   which the loop runs on. */
+.wave { position: relative; overflow-x: clip; pointer-events: none; }
+@media (min-width: 1024px) {
+  .wave { margin-top: -1.5rem; }
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 70s linear infinite;
-}
-.marquee--reverse .marquee-track { animation-direction: reverse; animation-duration: 90s; }
-.marquee-band:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
-/* A run at least as wide as the screen, so a short list still loops without a gap. */
-.marquee-run { min-width: 100vw; justify-content: space-around; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+.wave svg { display: block; width: 100%; height: var(--wave); overflow: visible; font: 700 44px var(--font-display); }
+.wave path { fill: none; stroke: var(--color-tertiary-ink); pointer-events: auto; }
+.wave text { fill: var(--color-tertiary-bg); }
+.wave ul { position: absolute; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) {
-  .marquee { mask-image: none; padding-inline: var(--spacing-gutter-x); }
-  .marquee-track { animation: none; width: auto; }
-  .marquee-run { min-width: 0; flex-shrink: 1; flex-wrap: wrap; justify-content: flex-start; }
-  .marquee-copy { display: none; }
+  .wave { margin-top: 0; }
+  .wave svg { display: none; }
+  .wave ul { position: static; clip-path: none; display: flex; flex-wrap: wrap; gap: 0.25em 1em; padding-inline: var(--spacing-gutter-x); font: 700 var(--text-heading-medium) / 1 var(--font-display); }
 }
 
 /* The steps' track (Process): a rule down the left edge through the numbers, across through them

@@ -98,20 +98,22 @@ describe('Metrics', () => {
 })
 
 describe('TechMarquee', () => {
-  const names = (count: number) => Array.from({ length: count }, (_, index) => ({ name: `Tool ${index}` }))
+  const items = [{ name: 'Vite' }, { name: 'Next.js' }, { name: 'Docker' }]
 
-  it('runs one row under eight names, and hides the copy that closes the loop', () => {
-    const { container } = show(<TechMarquee blockId="b" />, { label: 'Tools', items: names(5) })
-    expect(screen.getByRole('region', { name: 'Tools' })).toBeInTheDocument()
-    expect(container.querySelectorAll('.marquee')).toHaveLength(1)
-    expect(container.querySelector('.marquee-copy')).toHaveAttribute('aria-hidden', 'true')
-    expect(screen.getAllByText('Tool 0')).toHaveLength(2)
+  it('names the ribbon and reads each tool once to a screen reader', () => {
+    const { container } = show(<TechMarquee blockId="b" />, { label: 'Tools', items })
+    const region = screen.getByRole('region', { name: 'Tools' })
+    expect(within(region).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Vite', 'Next.js', 'Docker'])
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(region).toHaveAttribute('tabindex', '0')
   })
 
-  it('splits into two rows, the second running the other way, from eight names', () => {
-    const { container } = show(<TechMarquee blockId="b" />, { label: 'Tools', items: names(9) })
-    expect(container.querySelectorAll('.marquee')).toHaveLength(2)
-    expect(container.querySelectorAll('.marquee--reverse')).toHaveLength(1)
+  it('sets the names along the wave, over and over, so a short list still fills it', () => {
+    const { container } = show(<TechMarquee blockId="b" />, { label: 'Tools', items })
+    const along = container.querySelector('textPath')!
+    expect(along).toHaveAttribute('href', `#${container.querySelector('path')!.id}`)
+    expect(along.textContent!.split('VITE').length - 1).toBeGreaterThan(10)
+    expect(along.textContent!.replace(/\u00a0/g, '')).toMatch(/^(VITE✦NEXT\.JS✦DOCKER✦)+$/)
   })
 })
 

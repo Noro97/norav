@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { defineBlock } from '../define-block'
 
 /**
- * A ribbon of tool names in the display face, moving slowly (deleted in 60c3e69 with GSAP, back
- * in S33 on CSS alone). Under reduced motion it stands still and wraps. The label names it for a
- * screen reader, which reads the list once.
+ * A ribbon of tool names in the display face, waving across the page with the names moving along
+ * it. Under reduced motion the names are a plain list. The label names it for a screen reader,
+ * which reads the list once.
  */
 const content = z.object({
   label: z.string().min(1).max(80),
@@ -19,7 +19,7 @@ export const techMarqueeBlock = defineBlock({
   label: 'Tech marquee',
   tier: 1,
   singleton: false,
-  description: 'A slow ribbon of tool names in the display face. Still under reduced motion.',
+  description: 'A waving ribbon with tool names moving along it. A plain list under reduced motion.',
   content,
   settings,
   defaults: {
