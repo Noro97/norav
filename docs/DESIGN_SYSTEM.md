@@ -378,7 +378,10 @@ a 40 % ink outline. The words take seven columns from 640 px, the full width
 below. The portrait is the block's `photo`, a file in the site's own folder,
 empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
 from 640 px it bleeds off the right edge, under the nav, and fades into the
-ground at its left and bottom. Its layout is `.hero` and `.hero-photo` in
+ground at its left and bottom. From 1024 px the hero is the screen less the
+ribbon's two rows, at most 940 px, so both rows show without a scroll (owner,
+2026-12-19); the words stand in its middle and the portrait's width follows its
+height, so the head stays whole. Its layout is `.hero` and `.hero-photo` in
 `src/index.css`, not utilities: three rules cost the stylesheet less than the
 dozen responsive classes. The default photo has a copy 360 px wide beside it
 (`norayr-avetisyan.360w.webp`), named in its `srcset`; a test reads both files'

@@ -475,13 +475,17 @@ html { position: relative; }
 @media (min-width: 768px) {
   .hero { padding-top: 6.5rem; }
 }
+/* The first screen holds the ribbon's two rows under the hero (owner, 2026-12-19), so the hero is the
+   screen less those rows, and the portrait's width follows its height to keep the whole head in it. */
 @media (min-width: 1024px) {
   .hero {
+    --hero: min(100svh - 1.8 * var(--text-heading-xlarge) - 2rem, 940px);
     display: flex;
-    align-items: flex-end;
-    min-height: min(94svh, 940px);
+    align-items: center;
+    min-height: var(--hero);
   }
-  .hero-photo { width: min(50vw, 760px); }
+  .hero-photo { width: min(46vw, 0.98 * var(--hero), 720px); }
+  .hero-photo img { object-position: 30% 0; }
 }
 
 /* The case-study cards (owner, 2026-12-17): from 1024 px a screenshot over nine parts of the

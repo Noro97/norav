@@ -13,7 +13,7 @@ import type { HeroContent, HeroSettings } from '@norav/content-schema'
 const TEXT = 'col-span-12 sm:col-span-7'
 
 /** What the photo is drawn at, for `srcset`: a third of a phone, then the box it bleeds into. */
-const PHOTO_SIZES = '(min-width: 1024px) min(50vw, 760px), (min-width: 640px) 56vw, 34vw'
+const PHOTO_SIZES = '(min-width: 1024px) min(46vw, 720px), (min-width: 640px) 56vw, 34vw'
 
 /** Segments are space-joined, except one that opens with punctuation. */
 function needsLeadingSpace(text: string): boolean {
