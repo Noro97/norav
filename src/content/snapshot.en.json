@@ -133,7 +133,7 @@
               },
               {
                 "body": "Proof App: the Mini App, the Postgres backend and 16 Edge Functions.",
-                "href": "/work/proof",
+                "href": "",
                 "live": false,
                 "size": "wide",
                 "image": "",
@@ -1334,9 +1334,6 @@
                 "image": "/assets/case-studies/yerkir/estate-desktop-v1.webp"
               },
               {
-                "page": "work/proof"
-              },
-              {
                 "page": "work/nova-prism",
                 "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
@@ -2413,8 +2410,8 @@
     }
   ],
   "locale": "en",
-  "version": 63,
-  "checksum": "36c2eece566fba09c080b621536b494073e7e1c915e63eb973472181dce45e88",
+  "version": 64,
+  "checksum": "f112d2d0b3f0874ba0cdf81bda696ed3070da4776b5445a2412cff3c5a4de41b",
   "settings": {
     "site": {},
     "theme": {
@@ -3304,5 +3301,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-17T07:37:26.416Z"
+  "publishedAt": "2026-12-18T10:08:56.248Z"
 }
