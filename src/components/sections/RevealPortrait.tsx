@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { PortraitPhoto } from '@/content/portrait'
+import { createMatrixRain } from '@/lib/matrix-rain'
 import { initRevealCard } from '@/lib/reveal-card'
 import './reveal-portrait.css'
 
@@ -24,20 +25,26 @@ function whenIdle(callback: () => void): () => void {
 
 /**
  * About's portrait card (owner, 2026-12-16): the clean photo at rest, the second one under the
- * pointer (`src/lib/reveal-card.ts`). The card is the photo to assistive technology, named by the
+ * pointer (`src/lib/reveal-card.ts`), and digital rain behind him while it is held
+ * (`src/lib/matrix-rain.ts`). The card is the photo to assistive technology, named by the
  * photo's alt, and focusable so Space or Enter can open it; both photos inside are decoration. It loads
  * after the page's first paint, so it never competes with it. A photo without a pair is drawn in
  * the same frame, still.
  */
 export function RevealPortrait({ photo, sizes, alt, style }: RevealPortraitProps) {
   const card = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const rain = useRef<(held: boolean) => void>(undefined)
   const [armed, setArmed] = useState(false)
   const reveal = photo.reveal
+  // The photo is a new object on each render: the effect below keeps to whether there is a pair, so a
+  // render while the card is held doesn't let go of it.
+  const hasReveal = Boolean(reveal)
 
   useEffect(() => {
     const element = card.current
-    if (!element || !reveal) return
-    const destroy = initRevealCard(element)
+    if (!element || !hasReveal) return
+    const destroy = initRevealCard(element, { onHold: (held) => rain.current?.(held) })
     const arming = new AbortController()
     const arm = () => {
       setArmed(true)
@@ -50,7 +57,11 @@ export function RevealPortrait({ photo, sizes, alt, style }: RevealPortraitProps
       arming.abort()
       cancelIdle()
     }
-  }, [reveal])
+  }, [hasReveal])
+
+  useEffect(() => {
+    if (armed && canvas.current) rain.current = createMatrixRain(canvas.current)
+  }, [armed])
 
   return (
     <div
@@ -85,6 +96,15 @@ export function RevealPortrait({ photo, sizes, alt, style }: RevealPortraitProps
           decoding="async"
           draggable={false}
         />
+      )}
+      {reveal && armed && (
+        <div className="reveal-card-layer reveal-card-reveal" aria-hidden="true">
+          <canvas
+            ref={canvas}
+            className="reveal-card-layer reveal-card-rain"
+            style={{ WebkitMaskImage: `url(${reveal.backdrop})`, maskImage: `url(${reveal.backdrop})` }}
+          />
+        </div>
       )}
       {reveal && <div className="reveal-card-layer reveal-card-aura" aria-hidden="true" />}
       <div className="reveal-card-frame" aria-hidden="true" />

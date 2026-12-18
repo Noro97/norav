@@ -9,6 +9,7 @@ describe('aboutPortrait', () => {
     )
     expect(photo.reveal?.src).toBe('/assets/img/portrait-matrix-v1.webp')
     expect(photo.reveal?.srcSet).toContain('/assets/img/portrait-matrix-v1.400w.webp 400w')
+    expect(photo.reveal?.backdrop).toBe('/assets/img/portrait-matrix-backdrop-v1.webp')
   })
 
   it('draws another photo on its own, as the hero does', () => {

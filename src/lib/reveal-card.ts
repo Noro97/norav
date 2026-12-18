@@ -1,8 +1,8 @@
 /**
  * The About portrait's reveal (owner, 2026-12-16), ported from his standalone card: at rest the
  * clean portrait; under the pointer the second one shows through a soft radial mask that blooms
- * and collapses; press and hold opens it over the whole card; on touch a drag scrubs it; Space or
- * Enter toggles it from the keyboard. Smoothing is exponential, so it feels the same at 60 and
+ * and collapses; press and hold opens it over the whole card; on touch a sideways drag scrubs it and
+ * a swipe up or down still scrolls the page; Space or Enter toggles it from the keyboard. Smoothing is exponential, so it feels the same at 60 and
  * 144 Hz, and the frame loop runs only while something still moves.
  *
  * The card's CSS reads five custom properties this writes: `--reveal-x`, `--reveal-y`,
@@ -16,16 +16,23 @@ export interface RevealCardOptions {
   scaleSpeed?: number
   opacitySpeed?: number
   maxVelBoost?: number
+  /** Told when a held press opens the whole card, and when it lets go. */
+  onHold?: (held: boolean) => void
 }
 
 const MIN_RADIUS = 60
 /** How far past the card's diagonal a held press opens the mask, so its feathered edge clears the corners. */
 const EXPANDED_OVERSHOOT = 1.18
 const TOUCH_SCALE = 1.08
+/** A finger that stays within this distance for this long is holding, not scrubbing or scrolling. */
+const TOUCH_HOLD_MS = 200
+const TOUCH_SLOP = 10
 const KEYBOARD_SCALE = 1.25
 /** Where the keyboard opens the mask: the middle, a little above, where the face is. */
 const KEYBOARD_Y = 0.42
 const CLOSED = 0.04
+/** How much slower a card that was held closes, so the rain behind him has the time to fade with it. */
+const RELEASE_PACE = 0.22
 
 export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions = {}): () => void {
   const radiusRatio = Number(overrides.radiusRatio ?? card.dataset.radius ?? 0.22)
@@ -58,6 +65,9 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
   let isPressed = false
   let isKeyboardOpen = false
   let activePointerId: number | null = null
+  let downX = 0
+  let downY = 0
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
   let rafId = 0
   let lastFrameTime = 0
 
@@ -71,6 +81,13 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
 
   function syncActive() {
     card.dataset.active = isHovered || isPressed || isKeyboardOpen ? 'true' : 'false'
+  }
+
+  function setPressed(pressed: boolean) {
+    clearTimeout(holdTimer)
+    if (pressed === isPressed) return
+    isPressed = pressed
+    overrides.onHold?.(pressed)
   }
 
   function applyStyles() {
@@ -102,8 +119,10 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
 
     currX += (targetX - currX) * (1 - Math.exp(-posSpeed * dt))
     currY += (targetY - currY) * (1 - Math.exp(-posSpeed * dt))
-    currScale += (targetScale - currScale) * (1 - Math.exp(-scaleSpeed * dt))
-    currOpacity += (targetOpacity - currOpacity) * (1 - Math.exp(-opacitySpeed * dt))
+    // Only a hold opens the mask past the keyboard's size.
+    const pace = !isPressed && currScale > KEYBOARD_SCALE ? RELEASE_PACE : 1
+    currScale += (targetScale - currScale) * (1 - Math.exp(-scaleSpeed * pace * dt))
+    currOpacity += (targetOpacity - currOpacity) * (1 - Math.exp(-opacitySpeed * pace * dt))
     velBoost *= Math.exp(-8 * dt)
 
     const settled =
@@ -172,13 +191,15 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
     if (event.pointerType === 'touch' && activePointerId !== event.pointerId) return
     const wasClosed = currOpacity < CLOSED
     if (event.pointerType !== 'touch') isHovered = true
+    else if (Math.hypot(event.clientX - downX, event.clientY - downY) > TOUCH_SLOP) clearTimeout(holdTimer)
     isKeyboardOpen = false
     aimAt(event, wasClosed)
     open(isPressed ? expandedScale() : 1)
   })
 
   on('pointerdown', (event) => {
-    if (event.button !== 0 && event.pointerType === 'mouse') return
+    // Control and a click is a Mac's right click: its menu would swallow the release.
+    if (event.pointerType === 'mouse' && (event.button !== 0 || event.ctrlKey)) return
     activePointerId = event.pointerId
     isKeyboardOpen = false
     try {
@@ -188,15 +209,26 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
     }
     aimAt(event, true)
     isHovered = true
-    // A finger scrubs a small mask; a mouse or pen held down opens it over the whole card.
-    isPressed = event.pointerType !== 'touch'
-    open(isPressed ? expandedScale() : TOUCH_SCALE)
+    // A mouse or pen held down opens the mask over the whole card. A finger starts with a small one
+    // to scrub, and opens the card once it has stayed put.
+    if (event.pointerType !== 'touch') {
+      setPressed(true)
+      return open(expandedScale())
+    }
+    downX = event.clientX
+    downY = event.clientY
+    open(TOUCH_SCALE)
+    clearTimeout(holdTimer)
+    holdTimer = setTimeout(() => {
+      setPressed(true)
+      open(expandedScale())
+    }, TOUCH_HOLD_MS)
   })
 
   const release = (event: PointerEvent) => {
     if (activePointerId !== null && event.pointerId !== activePointerId) return
     activePointerId = null
-    isPressed = false
+    setPressed(false)
     if (event.pointerType === 'touch') isHovered = false
     if (isHovered) open(1)
     else close()
@@ -204,10 +236,15 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
   on('pointerup', release)
   on('pointercancel', release)
 
+  // A long press is the hold itself here, so it opens no menu. A right click keeps its own.
+  on('contextmenu', (event) => {
+    if (activePointerId !== null) event.preventDefault()
+  })
+
   on('pointerleave', (event) => {
     if (event.pointerType === 'touch') return
     isHovered = false
-    isPressed = false
+    setPressed(false)
     lastPointerTime = 0
     close()
   })
@@ -249,6 +286,7 @@ export function initRevealCard(card: HTMLElement, overrides: RevealCardOptions =
 
   return () => {
     controller.abort()
+    setPressed(false)
     resize.disconnect()
     if (rafId) cancelAnimationFrame(rafId)
     rafId = 0
