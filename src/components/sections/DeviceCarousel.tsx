@@ -59,17 +59,19 @@ interface ScreenProps {
   current: number
   /** Fetch the neighbours of the current slide, so a press slides in a picture and not a blank. */
   isNear: boolean
+  /** The devices are on the first screen, so they and the first slide don't wait for a scroll. */
+  isOpening: boolean
   onOpen: (slide: number, from: HTMLElement) => void
   /** The share of the row the device takes. */
   width: string
 }
 
 /** A device with every slide's capture in a row behind its glass, moved along to the current one. */
-function DeviceScreen({ device, figures, current, isNear, onOpen, width }: ScreenProps) {
+function DeviceScreen({ device, figures, current, isNear, isOpening, onOpen, width }: ScreenProps) {
   const isPhone = device === PHONE
   return (
     <div className="relative" style={{ width, containerType: 'inline-size', aspectRatio: `${device.width} / ${device.height}` }}>
-      <img src={device.src} alt="" width={device.width} height={device.height} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
+      <img src={device.src} alt="" width={device.width} height={device.height} loading={isOpening ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full" />
       {/* Clipped, not hidden: a hidden box still scrolls from code, and the slides would stop halfway. */}
       <div className="absolute top-0 left-0 bg-tertiary-shade" style={{ overflow: 'clip', transformOrigin: '0 0', ...device.screen }}>
         <div
@@ -78,7 +80,7 @@ function DeviceScreen({ device, figures, current, isNear, onOpen, width }: Scree
         >
           {figures.map((figure, index) => {
             // The browser doesn't count a picture clipped by the screen as near, however close it is.
-            const loading = isNear && Math.abs(index - current) <= 1 ? 'eager' : 'lazy'
+            const loading = (isOpening && index === 0) || (isNear && Math.abs(index - current) <= 1) ? 'eager' : 'lazy'
             return (
             <div key={index} className="h-full w-full shrink-0" inert={index !== current}>
               {figure && (
@@ -130,6 +132,8 @@ function DeviceScreen({ device, figures, current, isNear, onOpen, width }: Scree
 interface DeviceCarouselProps {
   figures: readonly Figure[]
   slides: readonly DeviceSlide[]
+  /** It opens the page, under the title. */
+  isOpening?: boolean
   /** Opens a capture large, by its place in the study's figures. */
   onOpen: (figure: number, from: HTMLElement) => void
 }
@@ -139,7 +143,7 @@ interface DeviceCarouselProps {
  * arrow keys and a swipe move both screens at once. A study with no phone captures has the
  * laptop alone.
  */
-export function DeviceCarousel({ figures, slides, onOpen }: DeviceCarouselProps) {
+export function DeviceCarousel({ figures, slides, isOpening = false, onOpen }: DeviceCarouselProps) {
   const { t } = useTranslation('projects')
   const [current, setCurrent] = useState(0)
   const [isNear, setIsNear] = useState(false)
@@ -158,8 +162,15 @@ export function DeviceCarousel({ figures, slides, onOpen }: DeviceCarouselProps)
       },
       { rootMargin: PRELOAD_MARGIN },
     )
-    observer.observe(root.current)
-    return () => observer.disconnect()
+    const devices = root.current
+    const watch = () => observer.observe(devices)
+    // Devices on the first screen are near at once, and the next slide shouldn't race the page's own files.
+    if (document.readyState === 'complete') watch()
+    else window.addEventListener('load', watch, { once: true })
+    return () => {
+      window.removeEventListener('load', watch)
+      observer.disconnect()
+    }
   }, [])
 
   const last = slides.length - 1
@@ -207,6 +218,7 @@ export function DeviceCarousel({ figures, slides, onOpen }: DeviceCarouselProps)
           figures={slides.map((slide) => figures[slide.desktop])}
           current={current}
           isNear={isNear}
+          isOpening={isOpening}
           onOpen={(slide, from) => onOpen(slides[slide]!.desktop, from)}
           width={hasPhone ? '68%' : 'min(100%, max(66%, 30rem))'}
         />
@@ -216,6 +228,7 @@ export function DeviceCarousel({ figures, slides, onOpen }: DeviceCarouselProps)
             figures={slides.map((slide) => (slide.phone === undefined ? undefined : figures[slide.phone]))}
             current={current}
             isNear={isNear}
+            isOpening={isOpening}
             onOpen={(slide, from) => onOpen(slides[slide]!.phone!, from)}
             width="29%"
           />

@@ -65,7 +65,7 @@ describe('CaseStudy', () => {
     const { container } = render(<CaseStudy blockId="a" first />)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Nova Prism')
-    const order = ['The context.', 'The problem.', 'Contract first', 'The outcome.', '58', 'The retro.', 'Source'].map(
+    const order = ['A trading platform.', '58', 'The context.', 'The problem.', 'Contract first', 'The outcome.', 'The retro.', 'Source'].map(
       (text) => container.textContent!.indexOf(text),
     )
     expect(order.every((position) => position >= 0)).toBe(true)
@@ -88,6 +88,40 @@ describe('CaseStudy', () => {
     const text = container.textContent!
     expect(text.indexOf('The problem.')).toBeLessThan(text.indexOf('How a publish reaches the page'))
     expect(text.indexOf('How a publish reaches the page')).toBeLessThan(text.indexOf('Bake it in'))
+  })
+
+  it('shows the screens right under the title and before the numbers (owner, 2026-12-18)', () => {
+    withContent({
+      title: 'Nova Prism',
+      metrics: [{ label: 'Test files', value: '58' }],
+      figures: [{ image: '/home-desktop.webp', alt: 'Home at 1440', caption: 'Home', portrait: false }],
+    })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    const screens = screen.getByRole('img', { name: 'Home at 1440' })
+    const isBefore = (one: Element, other: Element) => Boolean(one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(isBefore(screen.getByRole('heading', { level: 1 }), screens)).toBe(true)
+    expect(isBefore(screens, container.querySelector('dl')!)).toBe(true)
+  })
+
+  it('loads the first screen at once only when it opens the page', () => {
+    const figures = [
+      { image: '/home-desktop.webp', alt: 'Home', caption: '', portrait: false },
+      { image: '/list-desktop.webp', alt: 'List', caption: '', portrait: false },
+    ]
+    withContent({ title: 'Nova Prism', figures })
+    const { unmount } = render(<CaseStudy blockId="a" first />)
+    expect(screen.getByAltText('Home')).toHaveAttribute('loading', 'eager')
+    expect(screen.getByAltText('List')).toHaveAttribute('loading', 'lazy')
+    unmount()
+    render(<CaseStudy blockId="a" />)
+    expect(screen.getByAltText('Home')).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('ends without an empty part when there is no retro', () => {
+    withContent({ outcome: 'It is live.', links: [{ label: 'Play', href: 'https://example.com' }] })
+    render(<CaseStudy blockId="a" />)
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual(['Outcome'])
+    expect(screen.getByRole('link', { name: 'Play' })).toBeInTheDocument()
   })
 
   it('draws no system for a row without one, as every row before the field', () => {
