@@ -70,7 +70,8 @@ function DeviceScreen({ device, figures, current, isNear, onOpen, width }: Scree
   return (
     <div className="relative" style={{ width, containerType: 'inline-size', aspectRatio: `${device.width} / ${device.height}` }}>
       <img src={device.src} alt="" width={device.width} height={device.height} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
-      <div className="absolute top-0 left-0 overflow-hidden bg-tertiary-shade" style={{ transformOrigin: '0 0', ...device.screen }}>
+      {/* Clipped, not hidden: a hidden box still scrolls from code, and the slides would stop halfway. */}
+      <div className="absolute top-0 left-0 bg-tertiary-shade" style={{ overflow: 'clip', transformOrigin: '0 0', ...device.screen }}>
         <div
           className="flex h-full transition-transform duration-slow ease-arrive"
           style={{ transform: `translateX(${-100 * current}%)` }}
@@ -84,8 +85,8 @@ function DeviceScreen({ device, figures, current, isNear, onOpen, width }: Scree
                 <button
                   type="button"
                   aria-haspopup="dialog"
-                  className="relative block h-full w-full cursor-zoom-in overflow-hidden"
-                  style={{ outlineOffset: -4 }}
+                  className="relative block h-full w-full cursor-zoom-in"
+                  style={{ overflow: 'clip', outlineOffset: -4 }}
                   onClick={(event) => onOpen(index, event.currentTarget)}
                 >
                   {isPhone && (

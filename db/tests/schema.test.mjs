@@ -5029,6 +5029,98 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0078: Yerkir shows only the new design
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0078_yerkir_shows_only_the_new_design.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  // As production has it: Russian holds the words and leaves the pictures to English.
+  const add = async (slug, type, content, ru = content) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position) values ($1, $2, 902) returning id`, [await pageId(slug), type])
+    for (const locale of ['en', 'ru']) {
+      await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify(locale === 'ru' ? ru : content),
+      ])
+    }
+    return rows[0].id
+  }
+  const read = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, t.locale, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, en: rows[0].content, ru: rows[1].content }
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const picture = (name) => `/assets/case-studies/yerkir/${name}-v1.webp`
+  const figures = (names) => names.map((name) => ({ image: picture(name), caption: name }))
+  const words = (names) => names.map((name) => ({ image: '', caption: `${name} по-русски` }))
+  const OLD = ['home-desktop', 'home-phone', 'search-desktop', 'search-phone', 'estate-desktop', 'estate-phone']
+  const NEW = ['redesign-home-desktop', 'redesign-home-phone', 'crm-list-desktop', 'crm-list-phone']
+  const elsewhere = '/assets/case-studies/norav/editor-desktop-v1.webp'
+
+  const ids = {
+    yerkir: await add('work/yerkir', 'case_study', { title: 'Case', figures: figures([...OLD, ...NEW]) }, { title: 'Case', figures: [...words(OLD), ...figures(NEW)] }),
+    // A case with only the old pictures would be left with none.
+    onlyOld: await add('work/yerkir', 'case_study', { title: 'Case', figures: figures(OLD) }),
+    home: await add('home', 'work_index', { items: [{ page: 'work/yerkir', image: picture('estate-desktop') }, { page: 'work/norav', image: elsewhere }] }),
+    list: await add('work', 'work_index', { items: [{ page: 'work/yerkir', image: picture('estate-desktop') }] }),
+    gallery: await add(
+      'work',
+      'gallery',
+      {
+        images: [
+          { alt: 'Search', href: '/work/yerkir', image: picture('search-desktop'), caption: 'Search' },
+          { alt: 'Editor', href: '/work/norav', image: elsewhere, caption: 'Editor' },
+        ],
+      },
+      { images: [{ alt: 'Поиск', image: '', caption: 'Поиск' }, { alt: 'Редактор', image: '', caption: 'Редактор' }] },
+    ),
+  }
+  const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await read(id)])))
+  const before = await readAll()
+  await db.exec(file)
+  const after = await readAll()
+  const both = (test) => ['en', 'ru'].every(test)
+
+  check(
+    'the case keeps its new pictures in order, with their words',
+    both((locale) => same(after.yerkir[locale].figures, figures(NEW)) && after.yerkir[locale].title === 'Case') &&
+      after.yerkir.version === before.yerkir.version + 1,
+    JSON.stringify(after.yerkir),
+  )
+  check('a case with nothing new to show keeps what it has', same(after.onlyOld, before.onlyOld))
+  check(
+    "Yerkir's cards show the new home page, and another case's card stays as it is",
+    both(
+      (locale) =>
+        same(after.home[locale].items, [{ page: 'work/yerkir', image: picture('redesign-home-desktop') }, { page: 'work/norav', image: elsewhere }]) &&
+        after.list[locale].items[0].image === picture('redesign-home-desktop'),
+    ),
+    JSON.stringify(after.home),
+  )
+  check(
+    "the gallery's picture changes with its words, each language its own, and keeps its link",
+    after.gallery.en.images[0].image === picture('redesign-home-desktop') &&
+      after.gallery.en.images[0].href === '/work/yerkir' &&
+      both((locale) => same(after.gallery[locale].images[1], before.gallery[locale].images[1])) &&
+      after.gallery.ru.images[0].image === '' &&
+      after.gallery.ru.images[0].caption.startsWith('Yerkir Real Estate. Новая главная') &&
+      !/[а-я]/i.test(after.gallery.en.images[0].caption),
+    JSON.stringify(after.gallery),
+  )
+
+  await db.exec(file)
+  check('a second run changes nothing', same(await readAll(), after))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [Object.values(ids)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
