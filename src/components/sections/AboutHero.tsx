@@ -5,7 +5,7 @@ import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { focusBeside, focusStyle } from '@/content/focus'
 import { aboutPortrait } from '@/content/portrait'
-import { BadgePortrait } from '@/components/sections/BadgePortrait'
+import { LanyardPortrait } from '@/components/sections/LanyardPortrait'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import { toneOf } from '@/content/accent'
@@ -73,8 +73,8 @@ export function AboutHero({ blockId }: BlockComponentProps) {
   const photo = aboutPortrait(settings.photo)
 
   return (
-    // A badge dragged past the edge is cut off there rather than widening the page.
-    <section className="overflow-x-clip pt-36 pb-section-y md:pt-44">
+    // The badge hangs from this section's top and can be dragged anywhere in it.
+    <section className="relative overflow-x-clip pt-36 pb-section-y md:pt-44">
       <PageGrid columns>
         <div className="col-span-8 grid content-start gap-3 sm:col-span-7">
           <h1 className="font-display text-heading-xlarge font-black uppercase text-pretty text-tertiary-ink">{content.name}</h1>
@@ -88,7 +88,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
         </div>
 
         <div data-about-photo="" className="about-photo">
-          <BadgePortrait
+          <LanyardPortrait
             photo={photo}
             sizes={PHOTO_SIZES}
             alt={content.name || profile.name}

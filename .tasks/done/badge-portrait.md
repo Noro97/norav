@@ -1,11 +1,9 @@
-# About's portrait is a badge on a strap, 2026-12-19
+# About's portrait is React Bits' Lanyard, 2026-12-19
 
-The owner sent React Bits' Lanyard and asked for it in place of the photo on `/about`, as pictured but not copied word for word.
+The owner sent the Lanyard and asked for it in place of the photo on `/about`. The first try was my own badge in CSS with my own physics, to keep three.js out. The owner found it ugly and buggy and asked for the same component, so this is it.
 
-- **`BadgePortrait.tsx`** is the photo on a badge with the logo, hung from a strap with the logo on it. It swings in, can be dragged and thrown, and a click or Enter turns it over. The back has the second photo and the digital rain from the reveal card, which this replaces (`RevealPortrait`, `reveal-card.ts` are deleted).
-- **No three.js:** the plan says it doesn't come back. `src/lib/lanyard.ts` is the physics, CSS turns the badge. The content is the same, so nothing is published.
-- **Not taken from the sample:** the breeze that never stops, since motion over five seconds needs a way to pause it, and the "Try dragging" caption, which is new copy.
-- **New strings,** heard by a screen reader only: "Turn the badge over", «Перевернуть бейдж».
-- **On a phone** a finger going up or down over the badge scrolls the page; sideways takes the badge.
-
-Checked: 1674 tests, types, lint, build, budgets, `motion:check` on `/about` and `/ru/about`, 320 to 1440 px, drag, throw, click, Enter and touch in Chrome, the look in WebKit, 60 fps on a CPU slowed four times. Not seen in Firefox or on a real phone.
+- **`src/lib/lanyard/`** is the component's physics, meshes, light and finish, with types added and the options we don't use left out. Its licence (MIT + Commons Clause) is beside it.
+- **Ours:** the canvas covers the section, so the badge can be dragged over the page; the card's picture (photo, logo, `norav.dev`); the second photo and the rain on the back; a button for the keyboard; a still card where there is no WebGL.
+- **One fix to the original:** it stepped its physics by the screen's uneven frames, which kept the badge trembling with no breeze. The step is constant now, and it comes to rest.
+- **three.js** is a dependency again, 148 KB gzip in a chunk only `/about` fetches, after the page has drawn. The plan says so now.
+- Nothing to publish: the content is the same.

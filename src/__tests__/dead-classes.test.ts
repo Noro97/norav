@@ -27,7 +27,7 @@ const NO_RULE = new Map([
 /** Stylesheets components import besides `src/index.css`. */
 const IMPORTED_STYLESHEETS = [
   'src/styles/site-map.css',
-  'src/components/sections/badge-portrait.css',
+  'src/components/sections/lanyard-portrait.css',
   'src/components/sections/terminal.css',
   'node_modules/leaflet/dist/leaflet.css',
 ]

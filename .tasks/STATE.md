@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**About's portrait is a badge on a strap, 2026-12-19** (`.tasks/done/badge-portrait.md`): it took the place of the reveal card; the second photo is on its back.
+**About's portrait is React Bits' Lanyard, 2026-12-19** (`.tasks/done/badge-portrait.md`): a badge on a strap in three.js, with the second photo on its back. It took the place of the reveal card.
 
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 

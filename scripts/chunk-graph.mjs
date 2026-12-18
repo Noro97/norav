@@ -86,6 +86,7 @@ export const LAZY_ONLY = [
   { what: 'the projects or terminal strings', module: /^src\/i18n\/locales\/[^/]+\/(projects|terminal)\.json$/ },
   { what: 'framer-motion', module: /^node_modules\/(framer-motion|motion-dom|motion-utils)\// },
   { what: 'Leaflet', module: /^node_modules\/leaflet\// },
+  { what: 'three.js', module: /^node_modules\/three\// },
   { what: 'canvas-confetti', module: /^node_modules\/canvas-confetti\// },
   // Only an address nobody published draws it, and main.tsx fetches it before drawing 404.html.
   { what: 'the not-found page and its map', module: /^src\/(components\/NotFound\.tsx|content\/site-map\.ts)$/ },
@@ -119,6 +120,8 @@ export const LAZY_BUDGETS = [
   // Older than these budgets and past 40 KB, each fetched by one demo alone: held where
   // they were on 2026-12-05, with about 1 KB to spare.
   { name: 'OmniGrid', facade: /^src\/components\/sections\/OmniGrid\/OmniGridWidget\.tsx$/, gzip: 57_000 },
+  // About's badge alone, fetched after that page has drawn (owner, 2026-12-19).
+  { name: 'three.js', module: /^node_modules\/three\//, gzip: 160_000 },
   { name: 'Leaflet', module: /^node_modules\/leaflet\//, gzip: 46_000 },
   { name: 'framer-motion', module: /^node_modules\/framer-motion\//, gzip: 45_000 },
   { name: 'any other', gzip: 40_000 },

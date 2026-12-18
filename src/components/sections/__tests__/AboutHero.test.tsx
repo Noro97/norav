@@ -1,9 +1,21 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutHero } from '../AboutHero'
 
 const useBlock = vi.hoisted(() => vi.fn())
+const { acquireGL, isSoftware, scene } = vi.hoisted(() => ({
+  acquireGL: vi.fn(),
+  isSoftware: vi.fn(() => false),
+  scene: { flip: vi.fn(), setBack: vi.fn(), setCalm: vi.fn(), dispose: vi.fn() },
+}))
+vi.mock('@/gl/acquire', () => ({ acquireGL, isSoftware }))
+vi.mock('@/lib/lanyard/scene', () => ({
+  startLanyard: ({ onTurn }: { onTurn: (isBack: boolean) => void }) => {
+    scene.flip.mockImplementation(() => onTurn(true))
+    return scene
+  },
+}))
 vi.mock('@/content/ContentProvider', () => ({ useBlock }))
 vi.mock('@/content/useProfile', () => ({
   useProfile: () => ({
@@ -47,7 +59,12 @@ const renderAbout = (settings: Record<string, unknown> = {}) => {
 describe('AboutHero', () => {
   beforeEach(() => {
     useBlock.mockReset()
-    // Less motion, so the badge turns at once, with no frames to play.
+    vi.clearAllMocks()
+    isSoftware.mockReturnValue(false)
+    acquireGL.mockReturnValue(null)
+    // jsdom has neither of these: pictures that decode, and the page's fonts.
+    HTMLImageElement.prototype.decode = () => Promise.resolve()
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load: () => Promise.resolve([]) } })
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   })
   afterEach(() => vi.unstubAllGlobals())
@@ -87,22 +104,58 @@ describe('AboutHero', () => {
     expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
   })
 
-  it('hangs the photo as a badge a button turns over, with the second photo on its back (owner, 2026-12-19)', () => {
+  it.each([
+    ['there is no WebGL', null, false],
+    ['the processor would draw it', { gl: { getExtension: () => null }, release: vi.fn() }, true],
+  ])('keeps the still card where %s', async (_, lease, software) => {
+    acquireGL.mockReturnValue(lease)
+    isSoftware.mockReturnValue(software)
     const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
     const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
     expect(photo).toHaveAttribute('fetchpriority', 'low')
     expect(photo.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
-    expect(container.querySelector('img[src*="portrait-matrix"]')).toHaveAttribute('alt', '')
+    await waitFor(() => expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still'))
+    expect(screen.queryByRole('button', { name: 'badge.turn' })).not.toBeInTheDocument()
+  })
 
-    const turn = screen.getByRole('button', { name: 'badge.turn' })
-    const card = container.querySelector('[data-side]')
+  it('hangs the badge with the second photo on its back, and a button turns it (owner, 2026-12-19)', async () => {
+    const release = vi.fn()
+    acquireGL.mockReturnValue({ gl: { getExtension: () => null }, release })
+    const { container, unmount } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    const turn = await screen.findByRole('button', { name: 'badge.turn' })
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'live')
+    await waitFor(() => expect(scene.setBack).toHaveBeenCalled())
     expect(turn).toHaveAttribute('aria-pressed', 'false')
-    expect(card).toHaveAttribute('data-side', 'front')
     fireEvent.click(turn)
+    expect(scene.flip).toHaveBeenCalledTimes(1)
     expect(turn).toHaveAttribute('aria-pressed', 'true')
-    expect(card).toHaveAttribute('data-side', 'back')
-    fireEvent.click(turn)
-    expect(card).toHaveAttribute('data-side', 'front')
+
+    unmount()
+    expect(scene.dispose).toHaveBeenCalled()
+    expect(release).toHaveBeenCalled()
+  })
+
+  it('hangs nothing when the context goes, or the page does, while the badge is loading', async () => {
+    const loseContext = vi.fn()
+    const release = vi.fn()
+    acquireGL.mockReturnValue({ gl: { getExtension: () => ({ loseContext }) }, release })
+    const { container, unmount } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    fireEvent(acquireGL.mock.calls[0]![0], new Event('webglcontextlost'))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still')
+    expect(container.querySelector('canvas')).toBeNull()
+    unmount()
+    expect(release).toHaveBeenCalledTimes(1)
+    expect(loseContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the still card back when the browser takes the context away', async () => {
+    acquireGL.mockReturnValue({ gl: { getExtension: () => null }, release: vi.fn() })
+    const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    await screen.findByRole('button', { name: 'badge.turn' })
+    fireEvent(container.querySelector('canvas')!, new Event('webglcontextlost'))
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still')
+    expect(container.querySelector('canvas')).toBeNull()
   })
 
   it('leaves the second photo out of the page as it is prerendered', () => {
