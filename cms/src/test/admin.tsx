@@ -56,6 +56,7 @@ export function fakeAdmin(overrides: Partial<Admin> = {}): Admin {
     setUnsaved: () => undefined,
     setFlush: () => undefined,
     setCommands: () => undefined,
+    run: () => undefined,
     reveal: () => undefined,
     revealing: null,
     revealed: () => undefined,

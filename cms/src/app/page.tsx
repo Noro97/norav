@@ -16,6 +16,7 @@ import { PostsScreen } from '@/components/posts/PostsScreen'
 import { MissingScreen } from '@/components/shell/MissingScreen'
 import { RedirectsScreen } from '@/components/redirects/RedirectsScreen'
 import { TrashScreen } from '@/components/trash/TrashScreen'
+import { DashboardScreen } from '@/components/admin/DashboardScreen'
 import { AccountScreen } from '@/components/admin/AccountScreen'
 import { AuditScreen } from '@/components/admin/AuditScreen'
 import { TranslationsScreen } from '@/components/translations/TranslationsScreen'
@@ -104,6 +105,8 @@ export default function AdminPage() {
 function Screen() {
   const { view, collections } = useAdmin()
   switch (view.kind) {
+    case 'dashboard':
+      return <DashboardScreen />
     case 'theme':
       return <ThemeScreen />
     case 'profile':

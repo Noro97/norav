@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { queryOne } from '@/lib/db'
-import { getStorage } from '@/lib/storage'
+import { readSystemHealth } from '@/lib/system-health'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -18,23 +17,10 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET() {
   try {
-    const migrations = await queryOne<{ count: string }>(
-      `select count(*)::text as count from schema_migrations`,
-    )
-    const publication = await queryOne<{ version: string; published_at: string }>(
-      `select version::text, published_at from publications
-       order by publications.version desc limit 1`,
-    )
-
+    // Named one by one: what the dashboard's reader learns to say later isn't public by default.
+    const { database, migrations, publishedVersion, publishedAt, storage } = await readSystemHealth()
     return NextResponse.json(
-      {
-        status: 'ok',
-        database: 'reachable',
-        migrations: Number(migrations?.count ?? 0),
-        publishedVersion: publication ? Number(publication.version) : null,
-        publishedAt: publication?.published_at ?? null,
-        storage: getStorage().kind,
-      },
+      { status: 'ok', database, migrations, publishedVersion, publishedAt, storage },
       { headers: { 'Cache-Control': 'no-store' } },
     )
   } catch (error) {

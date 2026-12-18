@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getAtPath, setAtPath, type Locale } from '@norav/content-schema'
-import { HOME_VIEW } from '@/lib/admin-route'
+import { PAGES_VIEW } from '@/lib/admin-route'
 import { ROOT_SLUG } from '@/lib/pages'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import {
@@ -42,6 +42,7 @@ import type { ConflictLine } from '../form/ConflictPanel'
 import { PageTree } from './PageTree'
 import { PANEL_ID, SectionEditor } from './SectionEditor'
 import { AddSectionDialog } from './AddSectionDialog'
+import { listingFieldId } from './ListingFields'
 import { NewPageDialog, type NewPageInput } from './NewPageDialog'
 import { PageSettingsDialog, type SectionWords } from './PageSettingsDialog'
 import { BlockHistoryDialog } from './BlockHistoryDialog'
@@ -449,8 +450,9 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     if (revealing?.kind !== 'seo' || revealing.slug !== slug || !page) return
     setSettingsLocale(revealing.locale)
     setOpen('settings')
+    if (revealing.field) requestReveal(listingFieldId(revealing.field, revealing.locale ?? sourceLocale), '')
     revealed()
-  }, [revealing, slug, page, revealed])
+  }, [revealing, slug, page, revealed, requestReveal, sourceLocale])
 
   // A search hit or the palette asked for a section here: open it, in its language, at its field.
   useEffect(() => {
@@ -458,7 +460,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     if (blocks.some((block) => block.id === revealing.id)) {
       select(revealing.id)
       if (revealing.locale) setLocale(revealing.locale)
-      if (revealing.field) requestReveal(`content-${revealing.field}`, revealing.field)
+      if (revealing.field) requestReveal([`content-${revealing.field}`, `settings-${revealing.field}`], revealing.field)
     } else {
       setFeedback({ kind: 'warn', message: 'That section is no longer on this page.' })
     }
@@ -481,7 +483,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
           <button type="button" className="btn btn-primary" onClick={() => void load()}>
             Try again
           </button>
-          <button type="button" className="btn btn-outline" onClick={() => go(HOME_VIEW)}>
+          <button type="button" className="btn btn-outline" onClick={() => go(PAGES_VIEW)}>
             Open the front page
           </button>
         </div>
@@ -675,7 +677,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
           }}
           onDeleted={() => {
             setOpen(null)
-            go(HOME_VIEW)
+            go(PAGES_VIEW)
           }}
         />
       )}

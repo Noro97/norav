@@ -1,0 +1,349 @@
+/* The admin's first screen: sections under rules rather than a wall of cards,
+   what needs fixing on the wide side, what happened on the narrow one. */
+@layer components {
+  .dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dash-grid {
+    display: grid;
+    grid-template: 'health publishing' auto 'health history' 1fr / minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 44px clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+  .dash-publishing {
+    grid-area: publishing;
+  }
+  .dash-health {
+    grid-area: health;
+  }
+  .dash-history {
+    grid-area: history;
+    align-content: start;
+  }
+  .dash-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .dash-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 18px;
+    border-top: 1px solid color-mix(in srgb, var(--color-tertiary-ink) 26%, transparent);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .dash-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--text-heading-small);
+    line-height: 1;
+  }
+  .dash-line {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    color: var(--color-tertiary-muted);
+  }
+  .dash-line > .dot {
+    margin-top: 0.48em;
+  }
+  .dash-rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dash-rows > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+  }
+  .dash-rows > li + li {
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .dash-rows .badge {
+    flex: none;
+  }
+  .dash-activity {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+  .dash-activity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-tertiary-muted);
+  }
+  .dash-facts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .dash-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .dash-facts dt {
+    color: var(--color-tertiary-muted);
+  }
+  .dash-facts dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  /* ===== What needs a look ===== */
+  .health-check + .health-check {
+    border-top: 1px solid var(--color-tertiary-line);
+  }
+  .health-check > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .health-check > summary::-webkit-details-marker {
+    display: none;
+  }
+  .health-check > summary > svg {
+    flex: none;
+    color: var(--color-tertiary-muted);
+    transition: transform var(--motion-duration-quick) var(--motion-easing-arrive);
+  }
+  .health-check[open] > summary > svg {
+    transform: rotate(90deg);
+  }
+  .health-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-tertiary-fg);
+  }
+  .health-check > summary .badge {
+    font-variant-numeric: tabular-nums;
+  }
+  .health-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 0 20px 26px;
+  }
+  .health-items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 -10px;
+    padding: 0;
+    list-style: none;
+  }
+  .health-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 0 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-quick) ease;
+  }
+  .health-item:hover {
+    background: color-mix(in srgb, var(--color-tertiary-ink) 5%, transparent);
+  }
+  .health-label {
+    color: var(--color-tertiary-fg);
+  }
+  .health-locales {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    color: var(--color-tertiary-muted);
+  }
+  .health-detail {
+    grid-column: 1;
+    font-size: 0.8125rem;
+    color: var(--color-tertiary-muted);
+  }
+  .health-item > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    color: var(--color-tertiary-muted);
+  }
+
+  /* ===== The budget over the last publications =====
+     Two hues stepped down to the dark surface's band: the pair was run through
+     the palette check for colour-blind separation against the page. */
+  [data-series='shell'] {
+    --series: color-mix(in srgb, var(--color-secondary-500) 80%, var(--color-tertiary-card));
+  }
+  [data-series='page'] {
+    --series: color-mix(in srgb, var(--color-status-info) 80%, var(--color-tertiary-card));
+  }
+  .trend-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trend-legend > li,
+  .trend-tip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trend-legend strong,
+  .trend-tip strong {
+    color: var(--color-tertiary-fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .trend-key {
+    flex: none;
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--series);
+  }
+  .trend {
+    position: relative;
+    padding: 0 6px 24px 44px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-tertiary-muted);
+  }
+  .trend-axis {
+    position: absolute;
+    inset: 0 auto 24px 0;
+    width: 36px;
+  }
+  .trend-axis > span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+  }
+  .trend-plot {
+    position: relative;
+    height: 168px;
+    touch-action: pan-y;
+  }
+  .trend-plot > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .trend-plot polyline {
+    fill: none;
+    stroke: var(--series);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .trend-grid {
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--color-tertiary-line);
+  }
+  .trend-limit {
+    background: color-mix(in srgb, var(--color-tertiary-ink) 45%, transparent);
+  }
+  .trend-cross {
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--color-tertiary-ink) 30%, transparent);
+  }
+  .trend-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--series);
+    box-shadow: 0 0 0 2px var(--color-tertiary-bg);
+    transform: translate(-50%, -50%);
+  }
+  .trend-tip {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    bottom: 8px;
+    z-index: 1;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    max-width: 220px;
+    padding: 10px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-tertiary-card);
+    /* Slides from its left edge to its right one as the pointer crosses, so it stays inside the plot. */
+    transform: translateX(calc(var(--at) * -100%));
+    pointer-events: none;
+  }
+  .trend-ends {
+    position: absolute;
+    inset: auto 6px 0 44px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .trend-table > summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    color: var(--color-tertiary-muted);
+  }
+  .trend-table table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .trend-table :is(th, td) {
+    padding: 6px 12px 6px 0;
+    border-top: 1px solid var(--color-tertiary-line);
+    text-align: left;
+    font-weight: var(--font-weight-normal);
+  }
+
+  @media (max-width: 1099px) {
+    .dash-grid {
+      grid-template: 'publishing' auto 'health' auto 'history' auto / minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 599px) {
+    .dash-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .health-body {
+      padding-left: 0;
+    }
+  }
+}

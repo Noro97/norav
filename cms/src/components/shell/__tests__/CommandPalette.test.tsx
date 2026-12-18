@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HOME_VIEW } from '@/lib/admin-route'
+import { PAGES_VIEW } from '@/lib/admin-route'
 import type { SearchHit } from '@/lib/content-search'
 import { fakeAdmin, fakeServer, pageSummary, Shell, type Call } from '@/test/admin'
 import type { Admin, ScreenCommands } from '../admin-context'
@@ -55,7 +55,7 @@ describe('the command palette', () => {
     const { user, admin, onClose } = renderPalette()
     expect(options().map((option) => option.textContent)).toEqual(expect.arrayContaining(['Pages', 'Trash', '/', '/about']))
 
-    await user.type(box(), 'tra')
+    await user.type(box(), 'tras')
     expect(options()[0]?.textContent).toBe('Trash')
     await user.keyboard('{Enter}')
 
@@ -77,7 +77,7 @@ describe('the command palette', () => {
     const { user, onRun } = renderPalette()
     expect(screen.queryByRole('option', { name: 'Save all' })).toBeNull()
     await user.click(screen.getByRole('option', { name: 'New page' }))
-    expect(onRun).toHaveBeenCalledWith('newPage', HOME_VIEW)
+    expect(onRun).toHaveBeenCalledWith('newPage', PAGES_VIEW)
     await user.click(screen.getByRole('option', { name: 'Upload files' }))
     expect(onRun).toHaveBeenCalledWith('upload', { kind: 'media' })
   })

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import type { Locale } from '@norav/content-schema'
+import type { ListingField } from '@/lib/admin-route'
 import type { PageSummary } from '../shell/admin-context'
 import { DESCRIPTION_MAX, TITLE_MAX } from '@/lib/serp'
 import { FieldShell } from '../form/FieldShell'
@@ -12,6 +13,10 @@ import { CopyIcon } from '../ui/icons'
 export type Listing = PageSummary['seo'][string]
 /** The listing's words: what a translator writes. The share image is chosen per language. */
 export type ListingWords = 'title' | 'description' | 'ogImageAlt'
+
+/** The id of a listing's field, for a link from elsewhere to open it. */
+export const listingFieldId = (field: ListingField, locale: Locale): string =>
+  field === 'image' ? `share-image-${locale}` : `seo-${field}`
 
 /**
  * A page's search listing in one language. Outside the source each field
@@ -113,7 +118,7 @@ export function ListingFields({
         />
       </FieldShell>
       <MediaField
-        id={`share-image-${locale}`}
+        id={listingFieldId('image', locale)}
         label="Share image"
         help="A PNG or JPEG, 1200 × 630. Empty uses the site’s card."
         value={listing.ogImage ?? ''}

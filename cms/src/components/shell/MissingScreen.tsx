@@ -1,6 +1,6 @@
 'use client'
 
-import { HOME_VIEW } from '@/lib/admin-route'
+import { PAGES_VIEW } from '@/lib/admin-route'
 import { useAdmin } from './admin-context'
 import { ScreenBar, ScreenHead } from '../ui/screen'
 
@@ -15,7 +15,7 @@ export function MissingScreen({ what }: { what: string }) {
         <div className="empty">
           <h2>Nothing to edit here</h2>
           <p>It may have been renamed, or the link is old. Every page and collection is in the menu.</p>
-          <button type="button" className="btn btn-primary" onClick={() => go(HOME_VIEW)}>
+          <button type="button" className="btn btn-primary" onClick={() => go(PAGES_VIEW)}>
             Open Pages
           </button>
         </div>

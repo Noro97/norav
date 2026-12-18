@@ -66,7 +66,8 @@ function measureText(text: string): ChunkSize {
   return { raw: bytes.length, gzip: gzipSync(bytes, { level: GZIP_LEVEL }).length }
 }
 
-const share = (size: ChunkSize, limit: ContentLimit) => Math.max(size.raw / limit.raw, size.gzip / limit.gzip)
+/** How much of its limit a chunk fills, by whichever measure is nearer. 1 is the limit. */
+export const share = (size: ChunkSize, limit: ContentLimit) => Math.max(size.raw / limit.raw, size.gzip / limit.gzip)
 
 /**
  * How large each language's shell and each of its pages would be on the site, measured as the
