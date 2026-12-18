@@ -178,6 +178,7 @@ export async function publishedFiles(files: readonly { id: string; url: string }
 export async function unusedFiles(): Promise<{ ids: string[]; usage: Map<string, string[]> }> {
   const live = await query<{ id: string; url: string }>(`select id, url from media where deleted_at is null`)
   const usage = await findUsage(live)
-  const published = await publishedFiles(live)
-  return { ids: live.filter((file) => !usage.has(file.id) && !published.has(file.id)).map((file) => file.id), usage }
+  const spare = live.filter((file) => !usage.has(file.id))
+  const published = await publishedFiles(spare)
+  return { ids: spare.filter((file) => !published.has(file.id)).map((file) => file.id), usage }
 }

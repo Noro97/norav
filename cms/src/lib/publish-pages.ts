@@ -107,7 +107,7 @@ export async function liveDocument(db: Pick<Queries, 'queryOne'> = { queryOne })
     payload: PublicationPayload
   }>(
     `select version::text, checksum, published_at, restored_from::text, payload
-       from publications order by version desc limit 1`,
+       from publications order by publications.version desc limit 1`,
   )
   if (!row) return null
   return {

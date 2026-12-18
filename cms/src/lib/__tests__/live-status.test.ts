@@ -153,4 +153,13 @@ describe('GET /api/admin/live-status', () => {
     })
     expect((await read()).body.data).toMatchObject({ state: 'unknown', reason: 'The site could not be reached.' })
   })
+
+  it('takes version 10 as newer than version 9', async () => {
+    await sql(
+      `insert into publications (version, payload, locales, checksum, deploy_hook) overriding system value
+       values (9, '{}', array['en','ru'], 'nine', 'triggered'), (10, '{}', array['en','ru'], 'ten', 'triggered')`,
+    )
+    siteAnswers(async () => Response.json({ version: 10, checksum: 'ten', publishedAt: null }))
+    expect((await read()).body.data).toEqual({ state: 'live', site: SITE, version: 10 })
+  })
 })

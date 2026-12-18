@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { HOME_VIEW, hashToView, resolveHash, sameView, viewToHash, type WorkspaceView } from '../admin-route'
 
 const VIEWS: WorkspaceView[] = [
+  { kind: 'dashboard' },
   { kind: 'page', slug: 'home' },
   { kind: 'page', slug: 'work/proof' },
   { kind: 'collection', key: 'experience' },
@@ -46,6 +47,7 @@ describe('admin route', () => {
   })
 
   it('opens the default for no address and says "missing" for one it never wrote', () => {
+    expect(HOME_VIEW).toEqual({ kind: 'dashboard' })
     expect(resolveHash('')).toEqual(HOME_VIEW)
     expect(resolveHash('#/')).toEqual(HOME_VIEW)
     expect(resolveHash('#/theme')).toEqual({ kind: 'theme' })

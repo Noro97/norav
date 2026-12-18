@@ -33,6 +33,13 @@ export const PageIcon = (p: IconProps) => (
     <path d="M14 3v5h5" />
   </Icon>
 )
+export const DashboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 17a8 8 0 1 1 16 0" />
+    <path d="m12 17 4-5" />
+    <path d="M4 20h16" />
+  </Icon>
+)
 export const PagesIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="4" y="3" width="13" height="16" rx="2" />

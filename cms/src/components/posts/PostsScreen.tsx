@@ -93,7 +93,8 @@ export function PostsScreen() {
   }, [loadList, refreshPlan])
   const saving = usePostSaving({ onSaved, setFeedback })
   const { post, draft, dirty, conflict, autosave, recovery, bodyKey, open } = saving
-  const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded' })
+  const extra = useMemo(() => ({ newPost: () => setCreating('') }), [])
+  const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded', extra })
   // Read for the translation even while English is on screen: its tab marks one behind.
   const reviewLocale = translating ? locale : (TRANSLATED_LOCALES[0] ?? sourceLocale)
   const review = useReview(post ? { type: 'post', id: post.id } : null, reviewLocale, sourceLocale, post?.version)

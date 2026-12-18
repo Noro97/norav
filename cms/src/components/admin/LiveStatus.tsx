@@ -56,7 +56,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** The live site's state, read on mount, on focus, after a publish, and every 30 s while it builds. */
-function useLiveStatus(): Status | null {
+export function useLiveStatus(): Status | null {
   const status = useSyncExternalStore(
     subscribe,
     () => store.status,

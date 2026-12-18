@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { HOME_VIEW, resolveHash, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
+import { HOME_VIEW, PAGES_VIEW, resolveHash, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
 import { apiFetch } from '@/lib/api-client'
 import { fetchPublishPlan } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
@@ -41,6 +41,7 @@ import {
   SearchIcon,
   SignOutIcon,
   CloseIcon,
+  DashboardIcon,
   TrashIcon,
   LogIcon,
   RedirectIcon,
@@ -298,6 +299,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
       setUnsaved,
       setFlush,
       setCommands,
+      run: runCommand,
       reveal,
       revealing,
       revealed,
@@ -316,6 +318,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
       setUnsaved,
       setFlush,
       setCommands,
+      runCommand,
       reveal,
       revealing,
       revealed,
@@ -424,9 +427,11 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
         <kbd className="kbd">⌘K</kbd>
       </button>
 
+      <div className="nav-group">{item(HOME_VIEW, 'Dashboard', <DashboardIcon />, view.kind === 'dashboard')}</div>
+
       <div className="nav-group">
         <p className="nav-group-title label-mono">Content</p>
-        {item(HOME_VIEW, 'Pages', <PagesIcon />, view.kind === 'page')}
+        {item(PAGES_VIEW, 'Pages', <PagesIcon />, view.kind === 'page')}
         {item({ kind: 'posts' }, 'Posts', <PenIcon />, view.kind === 'posts')}
         {collections.map((collection) =>
           item(

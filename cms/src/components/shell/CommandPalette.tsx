@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { HOME_VIEW, type WorkspaceView } from '@/lib/admin-route'
+import { HOME_VIEW, PAGES_VIEW, type WorkspaceView } from '@/lib/admin-route'
 import { apiFetch } from '@/lib/api-client'
 import type { SearchHit } from '@/lib/content-search'
 import { rankEntries, type PaletteEntry } from '@/lib/palette'
@@ -224,16 +224,19 @@ function fixedEntries(admin: Admin, commands: ScreenCommands | null, onRun: Pale
     commands?.saveAll && action('save', 'Save all', commands.saveAll),
     commands?.preview && action('preview', 'Show or hide the preview', commands.preview, 'draft open site live split'),
     commands?.addSection && action('add', 'Add a section here', commands.addSection, 'block new'),
-    action('new-page', 'New page', () => onRun('newPage', HOME_VIEW), 'create add'),
+    action('new-page', 'New page', () => onRun('newPage', PAGES_VIEW), 'create add'),
+    action('new-post', 'New post', () => onRun('newPost', { kind: 'posts' }), 'create add write'),
     action('publish', 'Publish', () => openPublish(), 'release deploy go live'),
     action('upload', 'Upload files', () => onRun('upload', { kind: 'media' }), 'image media add'),
   ].filter((entry): entry is Entry => Boolean(entry))
 
   const screens: Entry[] = [
-    screen(HOME_VIEW, 'Pages', 'site map sections'),
+    screen(HOME_VIEW, 'Dashboard', 'home overview health status broken links'),
+    screen(PAGES_VIEW, 'Pages', 'site map sections'),
     screen({ kind: 'posts' }, 'Posts', 'writing blog'),
     ...collections.map((collection) => screen({ kind: 'collection', key: collection.key }, collection.label, collection.key)),
     screen({ kind: 'media' }, 'Media', 'files images library'),
+    screen({ kind: 'translations' }, 'Translations', 'russian missing stale languages'),
     screen({ kind: 'profile' }, 'Profile', 'name contact facts'),
     screen({ kind: 'theme' }, 'Theme', 'colours colors fonts'),
     screen({ kind: 'history' }, 'History', 'versions published restore'),

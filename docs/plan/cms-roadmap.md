@@ -1,5 +1,7 @@
 # CMS roadmap: Milestone 5
 
+**Done, 2026-12-18.** All eleven stages are built. The close-out is in `.tasks/STATE.md`.
+
 The owner liked the CMS admin's new design (PR #214, 2026-12-14), and asked for a plan covering three things: every improvement, every piece of unfinished logic, and what the best CMSes have. They asked that all of it be added. This file is that plan. The stage prompts are in `prompts/CMS-*.md`.
 
 ## The owner's calls, 2026-12-14
