@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LightboxPicture } from './Lightbox'
 
 const Lightbox = lazy(() => import('./Lightbox').then((module) => ({ default: module.Lightbox })))
@@ -41,10 +41,13 @@ export function useLightbox(): LightboxState {
     opener.current = from
     setOpen(index)
   }, [])
-  const close = useCallback(() => {
-    setOpen(null)
+  const close = useCallback(() => setOpen(null), [])
+  // After the dialog has left the page: while a modal is open the browser refuses focus outside it.
+  useEffect(() => {
+    if (open !== null) return
     opener.current?.focus()
-  }, [])
+    opener.current = null
+  }, [open])
   return { open, show, step: setOpen, close }
 }
 

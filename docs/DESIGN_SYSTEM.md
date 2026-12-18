@@ -666,6 +666,12 @@ box. The rows gain no words.
   the header. A new take gets a new version in its file names, in
   `src/components/sections/workClips.ts`.
 
+A case study's captures sit on a laptop and a phone side by side
+(`DeviceCarousel.tsx`, owner, 2026-12-18). A wide still goes on the laptop and
+the upright still after it on the phone; one press moves both. Clips stay in the
+grid under them. The screens' transforms are measured from the two photos in
+`public/assets/devices/`, so a new photo needs new ones.
+
 A work list whose `layout` setting is `cards` (the home page's, from S28)
 draws comp B's case cards instead of rows (`WorkCards.tsx`): each page a band
 at the content's width, then the raised panel over the band's lower-left edge

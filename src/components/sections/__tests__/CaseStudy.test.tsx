@@ -217,8 +217,8 @@ describe('CaseStudy', () => {
   it('keeps the still\'s own frame before it loads, so what follows stays where it will be', () => {
     withContent({
       figures: [
-        { image: 'https://blob.example/shot.webp', video: '', alt: 'Library', caption: '', portrait: false, autoplay: false, width: 1600, height: 1000 },
-        { image: '/assets/case-studies/norav/validation-v1.webp', video: '', alt: 'Site file', caption: '', portrait: false, autoplay: false },
+        { image: 'https://blob.example/shot.webp', video: '', alt: 'Library', caption: '', portrait: true, autoplay: false, width: 1600, height: 1000 },
+        { image: '/assets/case-studies/norav/validation-v1.webp', video: '', alt: 'Site file', caption: '', portrait: true, autoplay: false },
       ],
     })
     render(<CaseStudy blockId="a" />)
@@ -231,34 +231,33 @@ describe('CaseStudy', () => {
     }
   })
 
-  it('keeps a 16:9 frame, or 9:16 for phone footage, for a still nothing knows the size of', () => {
+  it('keeps a 9:16 frame for an upright still nothing knows the size of', () => {
     withContent({
       figures: [
-        { image: '/wide.png', video: '', alt: 'Wide', caption: '', portrait: false, autoplay: false },
         { image: '/tall.png', video: '', alt: 'Tall', caption: '', portrait: true, autoplay: false },
       ],
     })
     render(<CaseStudy blockId="a" />)
 
-    expect(screen.getByRole('img', { name: 'Wide' }).style.aspectRatio).toBe('auto 16 / 9')
     expect(screen.getByRole('img', { name: 'Tall' }).style.aspectRatio).toBe('auto 9 / 16')
-    expect(screen.getByRole('img', { name: 'Wide' })).not.toHaveAttribute('width')
+    expect(screen.getByRole('img', { name: 'Tall' })).not.toHaveAttribute('width')
   })
 
-  it('sets a desktop capture and its phone capture side by side from md up', () => {
+  it('puts the captures on the devices and leaves a clip in the grid under them (owner, 2026-12-18)', () => {
     withContent({
       figures: [
-        { image: '/home-desktop.webp', video: '', alt: 'Home at 1440', caption: '', portrait: false, autoplay: false },
+        { image: '/home-desktop.webp', video: '', alt: 'Home at 1440', caption: 'Home', portrait: false, autoplay: false },
         { image: '/home-phone.webp', video: '', alt: 'Home at 375', caption: '', portrait: true, autoplay: false },
-        { image: '/clip-poster.webp', video: '', alt: 'A walkthrough', caption: '', portrait: false, autoplay: false },
+        { image: '/clip-poster.webp', video: '/clip.mp4', alt: 'A walkthrough', caption: '', portrait: false, autoplay: false },
       ],
     })
     render(<CaseStudy blockId="a" />)
 
     const figureOf = (name: string) => screen.getByRole('img', { name }).closest('figure')
-    expect(figureOf('Home at 1440')).toHaveClass('md:col-span-9')
-    expect(figureOf('Home at 375')).toHaveClass('md:col-span-3')
-    expect(figureOf('A walkthrough')).toHaveClass('md:col-span-12')
+    expect(figureOf('Home at 1440')).toBe(figureOf('Home at 375'))
+    const clip = screen.getByRole('button', { name: /A walkthrough/ }).closest('figure')
+    expect(clip).not.toBe(figureOf('Home at 1440'))
+    expect(clip).toHaveClass('md:col-span-12')
   })
 
   it('turns a figure with a video into a player, with the image as its poster', () => {
