@@ -2224,6 +2224,38 @@
                 "caption": "",
                 "autoplay": false,
                 "portrait": true
+              },
+              {
+                "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
+                "video": "",
+                "caption": "The new home page: a redesign in progress, run locally on anonymised data.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The same new home page at phone width.",
+                "image": "/assets/case-studies/yerkir/redesign-home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "The new CRM in English: the sections on the left, and a table of apartments with the data in its rows blurred.",
+                "image": "/assets/case-studies/yerkir/crm-list-desktop-v1.webp",
+                "video": "",
+                "caption": "The new CRM: the list of apartments for sale, run locally on anonymised data.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "The same list at phone width.",
+                "image": "/assets/case-studies/yerkir/crm-list-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
               }
             ],
             "metrics": [
@@ -2410,8 +2442,8 @@
     }
   ],
   "locale": "en",
-  "version": 64,
-  "checksum": "f112d2d0b3f0874ba0cdf81bda696ed3070da4776b5445a2412cff3c5a4de41b",
+  "version": 65,
+  "checksum": "a447a4eee8ba4bf0f3503d5891885206ab18e4ac4fd129d31f17957f9c2b5a24",
   "settings": {
     "site": {},
     "theme": {
@@ -3301,5 +3333,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T10:08:56.248Z"
+  "publishedAt": "2026-12-18T11:46:03.667Z"
 }

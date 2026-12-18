@@ -1862,6 +1862,38 @@
                 "caption": "",
                 "autoplay": false,
                 "portrait": true
+              },
+              {
+                "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
+                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
+                "video": "",
+                "caption": "Новая главная: редизайн в работе, запущен локально на обезличенных данных.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Та же новая главная на ширине телефона.",
+                "image": "/assets/case-studies/yerkir/redesign-home-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
+              },
+              {
+                "alt": "Новая CRM на английском: меню разделов слева, справа таблица квартир, данные в строках размыты.",
+                "image": "/assets/case-studies/yerkir/crm-list-desktop-v1.webp",
+                "video": "",
+                "caption": "Новая CRM: список квартир на продажу, запущена локально на обезличенных данных.",
+                "autoplay": false,
+                "portrait": false
+              },
+              {
+                "alt": "Тот же список на ширине телефона.",
+                "image": "/assets/case-studies/yerkir/crm-list-phone-v1.webp",
+                "video": "",
+                "caption": "",
+                "autoplay": false,
+                "portrait": true
               }
             ],
             "metrics": [
@@ -2048,8 +2080,8 @@
     }
   ],
   "locale": "ru",
-  "version": 64,
-  "checksum": "f112d2d0b3f0874ba0cdf81bda696ed3070da4776b5445a2412cff3c5a4de41b",
+  "version": 65,
+  "checksum": "a447a4eee8ba4bf0f3503d5891885206ab18e4ac4fd129d31f17957f9c2b5a24",
   "settings": {
     "site": {},
     "theme": {
@@ -2939,5 +2971,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T10:08:56.248Z"
+  "publishedAt": "2026-12-18T11:46:03.667Z"
 }
