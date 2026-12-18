@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits.
+
 **The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. The owner said yes to the built pages, and the merge deploys it.
 
 **The site has no videos, and Work has no gallery, 2026-12-18** (`.tasks/done/no-videos.md`). Production is at version 67, with 79 migrations.

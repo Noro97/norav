@@ -1,7 +1,7 @@
 import { HERO_PHOTO_DEFAULT } from '@norav/content-schema/hero-photo'
 
 export interface HeroName {
-  /** The name's words, each set on its own line. Empty when the line holds no name. */
+  /** The name's words. Empty when the line holds no name. */
   name: string[]
   role: string
 }

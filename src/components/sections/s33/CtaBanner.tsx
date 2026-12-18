@@ -55,9 +55,9 @@ export function CtaBanner({ blockId, first }: BlockComponentProps) {
               {content.backdrop}
             </span>
           )}
-          <Heading className="max-w-[11em] font-display text-heading-xlarge text-balance">{content.title}</Heading>
+          <Heading className="font-display text-heading-xlarge text-pretty">{content.title}</Heading>
           {content.body && (
-            <p className={`mt-6 max-w-[32em] text-body-large text-pretty ${tone.body}`}>{content.body}</p>
+            <p className={`mt-6 max-w-[39.44em] text-body-large text-pretty ${tone.body}`}>{content.body}</p>
           )}
           {(primary || secondary) && (
             <div className="mt-10 flex flex-wrap gap-3">

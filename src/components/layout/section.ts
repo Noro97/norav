@@ -1,21 +1,20 @@
 /**
- * Comp B's section heading (D5): the display face at the section size's own 700, at most 16
- * characters to a line, with the gap under it. No eyebrow above it: the heading says what the
- * section is.
+ * Comp B's section heading (D5): the display face at the section size's own 700, with the gap
+ * under it. No eyebrow above it: the heading says what the section is. No measure either: a
+ * heading breaks only where its column ends (owner, 2026-12-19).
  */
-export const SECTION_HEADING = 'mb-stack max-w-[6.37em] font-display text-heading-large text-balance text-tertiary-ink'
+export const SECTION_HEADING = 'mb-stack font-display text-heading-large text-pretty text-tertiary-ink'
 
 /**
- * A page's own title, when its first section holds the H1: one size up from a section heading,
- * at most 18 characters to a line.
+ * A page's own title, when its first section holds the H1: one size up from a section heading.
  */
-export const PAGE_TITLE = 'mb-stack max-w-[6.97em] font-display text-heading-xlarge text-balance text-tertiary-ink'
+export const PAGE_TITLE = 'mb-stack font-display text-heading-xlarge text-pretty text-tertiary-ink'
 
-/** The line under a section heading, drawn up to it: comp B's lede measure, in the quieter ink. */
-export const SECTION_INTRO = '-mt-4 mb-stack max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted'
+/** The line under a section heading, drawn up to it, in the quieter ink: a sentence or two, so it takes the full width. */
+export const SECTION_INTRO = '-mt-4 mb-stack text-body-regular text-pretty text-tertiary-muted'
 
-/** A run of the page's prose in the quieter ink, at comp B's 62-character measure. */
-export const PROSE = 'max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted'
+/** A run of the page's prose in the quieter ink, at the one measure of running text. */
+export const PROSE = 'max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted'
 
 /** The tools a piece of work was built with, as one line of data, as the work cards show them. */
 export const STACK_LINE = 'font-mono text-caption text-tertiary-muted'
@@ -39,6 +38,9 @@ export function joinedTitle(...parts: (string | undefined)[]): string {
     .join(' ')
     .replace(/ ([.,;:!?])/g, '$1')
 }
+
+/** A title whose hyphenated words stay whole when it wraps: "fullstack-engineer" goes to the next line as one. */
+export const unbroken = (title: string): string => title.replace(/(\p{L})-(?=\p{L})/gu, '$1-\u2060')
 
 /** A section's space: under it always, and above it too when it opens the page, clear of the nav. */
 export function sectionSpace(first = false): string {

@@ -55,11 +55,11 @@ describe('HeroSection', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Interfaces at scale, and the systems under them.')
   })
 
-  it('sets the name large above the H1, a word to a line, and the role under it', () => {
+  it('sets the name large above the H1, with no forced break in it, and the role under it', () => {
     const { container } = renderHero()
     const name = container.querySelector('.hero-name')
     expect(name?.tagName).toBe('P')
-    expect([...name!.children].map((line) => line.textContent)).toEqual(['Norayr', 'Avetisyan'])
+    expect(name!.children).toHaveLength(0)
     // A screen reader hears the name as two words, not one.
     expect(name).toHaveTextContent('Norayr Avetisyan')
     expect(name?.className).toMatch(/\bfont-display\b.*\btext-heading-display\b.*\buppercase\b/)

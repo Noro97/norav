@@ -80,7 +80,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
                 {card.title}
               </Link>
             </CardHeading>
-            {card.description && <p className="max-w-[30em] text-body-large text-pretty text-tertiary-muted break-words">{card.description}</p>}
+            {card.description && <p className="max-w-[39.44em] text-body-large text-pretty text-tertiary-muted break-words">{card.description}</p>}
             {card.stack.length > 0 && <p className="font-mono text-body-small text-tertiary-muted">{card.stack.join(' · ')}</p>}
             <p aria-hidden="true" className="flex items-center gap-2 pt-2 type-button text-primary-500">
               {content.ctaLabel}

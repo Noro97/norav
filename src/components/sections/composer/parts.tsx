@@ -51,9 +51,9 @@ export function headingLevels(parts: readonly ComposerPart[], opensPage: boolean
 const RATIOS = { wide: '16 / 9', landscape: '4 / 3', square: '1', portrait: '4 / 5' } as const
 
 const HEADING_SIZES = {
-  h1: 'text-heading-xlarge max-w-[11em]',
-  large: 'text-heading-large max-w-[14em]',
-  medium: 'text-heading-medium max-w-[26.68em]',
+  h1: 'text-heading-xlarge',
+  large: 'text-heading-large',
+  medium: 'text-heading-medium',
 } as const
 
 /** A stat row's columns by how many stats it holds, so no column stands empty. */
@@ -84,7 +84,7 @@ function Card({ card, level, context }: { card: ComposerCard; level: HeadingLeve
         </div>
       )}
       <div className="flex flex-1 flex-col gap-3 p-card-padding">
-        <Heading className={`font-display text-heading-small text-balance ${tone.ink}`}>
+        <Heading className={`font-display text-heading-small text-pretty ${tone.ink}`}>
           {href && !card.link.label ? (
             <SiteLink href={href} className="underline-offset-4 hover:underline">
               {title}
@@ -112,7 +112,7 @@ export function InnerPart({ part, at, context }: { part: ComposerInnerPart; at: 
       const level = context.levels.get(at) ?? 2
       const Heading = `h${level}` as const
       const size = level === 1 ? HEADING_SIZES.h1 : HEADING_SIZES[part.size]
-      return <Heading className={`font-display text-balance ${size} ${tone.ink}`}>{part.heading}</Heading>
+      return <Heading className={`font-display text-pretty ${size} ${tone.ink}`}>{part.heading}</Heading>
     }
     case 'text':
       return (
@@ -120,8 +120,8 @@ export function InnerPart({ part, at, context }: { part: ComposerInnerPart; at: 
           value={part.body}
           className={
             part.lead
-              ? `max-w-[32em] text-body-large text-pretty ${tone.ink}`
-              : `max-w-[35.96em] text-body-regular text-pretty ${tone.muted}`
+              ? `max-w-[39.44em] text-body-large text-pretty ${tone.ink}`
+              : `max-w-[39.44em] text-body-regular text-pretty ${tone.muted}`
           }
         />
       )
@@ -141,7 +141,7 @@ export function InnerPart({ part, at, context }: { part: ComposerInnerPart; at: 
       return <ComposerGallery pictures={part.images} tone={tone} />
     case 'quote':
       return (
-        <figure className="max-w-[34.8em]">
+        <figure className="max-w-[39.44em]">
           <blockquote>
             <RichText value={part.quote} className={`font-display text-heading-small text-pretty ${tone.ink}`} />
           </blockquote>

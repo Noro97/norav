@@ -86,9 +86,9 @@ export function LabIndex({ blockId, first }: BlockComponentProps) {
           <LabScene />
           <div className="relative">
             {content.sectionLabel && <p className="label-mono">{content.sectionLabel}</p>}
-            <Heading className="mt-3 font-display text-heading-display text-balance text-tertiary-ink">{content.title}</Heading>
+            <Heading className="mt-3 font-display text-heading-display text-pretty text-tertiary-ink">{content.title}</Heading>
             {content.description && (
-              <p className="mt-8 max-w-[30em] text-body-large text-pretty text-tertiary-muted">{content.description}</p>
+              <p className="mt-8 max-w-[39.44em] text-body-large text-pretty text-tertiary-muted">{content.description}</p>
             )}
           </div>
         </div>

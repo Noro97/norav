@@ -17,7 +17,7 @@ import type { CaseStudyStoryContent } from '@norav/content-schema'
 
 /** The story's lines that are read first: what it is, and how it ended when that stands alone. */
 const LEDE = 'max-w-[39.44em] text-body-large text-pretty text-tertiary-ink'
-const PART_NAME = 'font-display text-heading-medium text-balance text-tertiary-ink'
+const PART_NAME = 'font-display text-heading-medium text-pretty text-tertiary-ink'
 /** A panel on the raised colour: the system, and how it ended. */
 const PANEL = 'story-part min-w-0 rounded-xl bg-tertiary-raised p-card-padding'
 
@@ -84,7 +84,7 @@ function CaseStudyFigure({ figure, span, onOpen }: CaseStudyFigureProps) {
           className={`w-full rounded-lg bg-tertiary-card${figure.portrait ? ' mx-auto max-h-[80vh] object-contain' : ''}`}
         />
       </button>
-      {figure.caption && <figcaption className="mt-3 max-w-[35.96em] text-caption text-tertiary-muted">{figure.caption}</figcaption>}
+      {figure.caption && <figcaption className="mt-3 max-w-[39.44em] text-caption text-tertiary-muted">{figure.caption}</figcaption>}
     </figure>
   )
 }
@@ -156,7 +156,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
             {hasHeader && (
               <header className="grid items-end gap-6 lg:grid-cols-12 lg:gap-8">
                 {title && (
-                  <Heading className="min-w-0 break-words font-display text-heading-display text-balance text-tertiary-ink lg:col-span-7">{title}</Heading>
+                  <Heading className="min-w-0 break-words font-display text-heading-display text-pretty text-tertiary-ink lg:col-span-7">{title}</Heading>
                 )}
                 {(description || techStack.length > 0) && (
                   <div className="min-w-0 lg:col-span-5">
@@ -220,7 +220,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
             <ol className={`mt-8 grid gap-x-8 gap-y-12 ${decisions.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
               {decisions.map((decision, index) => (
                 <li key={index} className="story-part min-w-0 border-t border-tertiary-ink/15 pt-6">
-                  <h3 className="break-words font-display text-heading-small text-balance text-tertiary-ink">{decision.title}</h3>
+                  <h3 className="break-words font-display text-heading-small text-pretty text-tertiary-ink">{decision.title}</h3>
                   <p className={`mt-3 whitespace-pre-line ${PROSE}`}>{decision.body}</p>
                 </li>
               ))}

@@ -58,8 +58,8 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
                     <Icon aria-hidden="true" size={26} strokeWidth={1.6} />
                   </span>
                 )}
-                <CardHeading className="font-display text-heading-medium text-balance text-tertiary-ink">{card.title}</CardHeading>
-                <p className="mt-4 max-w-[30em] text-body-regular text-pretty text-tertiary-muted">{card.body}</p>
+                <CardHeading className="font-display text-heading-medium text-pretty text-tertiary-ink">{card.title}</CardHeading>
+                <p className="mt-4 max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted">{card.body}</p>
                 {card.proof && <p className="mt-auto pt-8 font-mono text-caption text-tertiary-muted">{card.proof}</p>}
               </li>
             )

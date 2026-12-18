@@ -50,7 +50,7 @@ export function PostPage({ post }: { post: Post }) {
             {post.title}
           </h1>
           {post.excerpt && (
-            <p lang={post.lang} className="mt-4 max-w-[39.44em] text-body-large text-tertiary-muted">
+            <p lang={post.lang} className="mt-4 text-body-large text-pretty text-tertiary-muted">
               {post.excerpt}
             </p>
           )}

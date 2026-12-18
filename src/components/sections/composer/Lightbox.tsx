@@ -107,7 +107,7 @@ export function Lightbox({
             style={{ minHeight: 0 }}
           />
           {picture.caption && (
-            <figcaption className="max-w-[35.96em] text-center text-body-small text-pretty text-tertiary-muted">
+            <figcaption className="max-w-[39.44em] text-center text-body-small text-pretty text-tertiary-muted">
               {picture.caption}
             </figcaption>
           )}

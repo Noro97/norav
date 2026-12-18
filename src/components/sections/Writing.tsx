@@ -46,7 +46,7 @@ export function Writing({ blockId, first }: BlockComponentProps) {
       <PageGrid>
         <Heading className={listHeading(first)}>{joinedTitle(content.title, content.titleAccent, content.titleTail)}</Heading>
         {posts.length === 0 ? (
-          <p className="max-w-[26.68em] text-body-regular text-pretty text-tertiary-muted">{EMPTY[locale]}</p>
+          <p className="max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted">{EMPTY[locale]}</p>
         ) : (
           <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2">
             {posts.map((post) => (
@@ -93,7 +93,7 @@ function PostCard({ post, locale, cta, CardHeading }: PostCardProps) {
         />
       </div>
       <p className="font-mono text-caption text-tertiary-muted">{`${postDate(post.publishedAt, locale, 'short')} · ${reads}`}</p>
-      <CardHeading lang={lang} className="font-display text-heading-small text-balance text-tertiary-ink break-words">
+      <CardHeading lang={lang} className="font-display text-heading-small text-pretty text-tertiary-ink break-words">
         {/* The card's one link: its box covers the card, so the whole card answers a click. */}
         <Link
           to={hrefFor(`${WRITING_SLUG}/${post.slug}`, locale)}

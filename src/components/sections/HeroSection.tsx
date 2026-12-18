@@ -42,27 +42,21 @@ export function HeroSection() {
       <PageGrid columns>
         {name.length > 0 && (
           <p className="hero-name col-span-12 font-display text-heading-display uppercase text-tertiary-ink">
-            {name.map((word, index) => (
-              <Fragment key={index}>
-                {/* The space keeps the words apart for a screen reader; each line is a block. */}
-                {index > 0 ? ' ' : ''}
-                <span className="block">{word}</span>
-              </Fragment>
-            ))}
+            {name.join(' ')}
           </p>
         )}
 
         <div className="col-span-8 mt-5 grid gap-2.5 self-center sm:col-span-7">
           {role && <p className="text-body-regular leading-snug font-semibold text-tertiary-ink">{role}</p>}
           {content.availability && (
-            <p className="flex max-w-[26.68em] gap-2.5 text-body-small text-tertiary-muted">
+            <p className="flex gap-2.5 text-body-small text-tertiary-muted">
               <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-secondary-500" />
               {content.availability}
             </p>
           )}
         </div>
 
-        <h1 className={`${TEXT} mt-[clamp(1.25rem,4svh,3rem)] max-w-[6.97em] font-display text-heading-thesis text-balance text-tertiary-ink`}>
+        <h1 className={`${TEXT} mt-[clamp(1.25rem,4svh,3rem)] font-display text-heading-thesis text-pretty text-tertiary-ink`}>
           {content.headline.map((run, index) => (
             <Fragment key={index}>
               {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
@@ -73,7 +67,7 @@ export function HeroSection() {
         </h1>
 
         {content.sub && (
-          <p className={`${TEXT} mt-5 max-w-[26.68em] text-body-small text-pretty text-tertiary-muted sm:text-body-regular`}>{content.sub}</p>
+          <p className={`${TEXT} mt-5 max-w-[35.96em] text-body-small text-pretty text-tertiary-muted sm:text-body-regular`}>{content.sub}</p>
         )}
 
         {(content.primaryLabel || content.secondaryLabel) && (

@@ -59,7 +59,7 @@ export function CaseStudyDetail({ type }: Props) {
           <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {decisions.map((decision, index) => (
               <li key={index} className="detail-item">
-                <h3 className="font-display text-heading-small text-balance text-tertiary-ink">{decision.title}</h3>
+                <h3 className="font-display text-heading-small text-pretty text-tertiary-ink">{decision.title}</h3>
                 <p className={`mt-3 ${PROSE}`}>{decision.body}</p>
               </li>
             ))}

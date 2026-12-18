@@ -76,7 +76,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
     <section className="pt-36 pb-section-y md:pt-44">
       <PageGrid columns>
         <div className="col-span-8 grid content-start gap-3 sm:col-span-7">
-          <h1 className="font-display text-heading-xlarge font-black uppercase text-balance text-tertiary-ink">{content.name}</h1>
+          <h1 className="font-display text-heading-xlarge font-black uppercase text-pretty text-tertiary-ink">{content.name}</h1>
           <p className="mt-2 text-body-large font-semibold text-tertiary-ink">{content.role}</p>
           {settings.showStatusBadge && content.statusLabel && (
             <p className="flex items-center gap-2.5 text-body-small text-tertiary-muted">
@@ -96,7 +96,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
         </div>
 
         <div className="col-span-12 mt-stack sm:col-span-7">
-          <p className="max-w-[26.68em] text-body-large font-medium text-pretty text-tertiary-ink">
+          <p className="max-w-[39.44em] text-body-large font-medium text-pretty text-tertiary-ink">
             {content.bio.lead.map((run, index) => (
               <Fragment key={index}>
                 {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
@@ -106,7 +106,7 @@ export function AboutHero({ blockId }: BlockComponentProps) {
             ))}
           </p>
           {content.bio.paragraphs.map((paragraph, index) => (
-            <p key={index} className="mt-5 max-w-[35.96em] text-body-regular text-pretty text-tertiary-muted">
+            <p key={index} className="mt-5 max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted">
               {paragraph.text}
             </p>
           ))}

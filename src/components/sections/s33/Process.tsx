@@ -41,8 +41,8 @@ export function Process({ blockId, first }: BlockComponentProps) {
               >
                 {index + 1}
               </span>
-              <StepHeading className="font-display text-heading-small text-balance text-tertiary-ink">{step.title}</StepHeading>
-              {step.body && <p className="mt-3 max-w-[30em] text-body-regular text-pretty text-tertiary-muted">{step.body}</p>}
+              <StepHeading className="font-display text-heading-small text-pretty text-tertiary-ink">{step.title}</StepHeading>
+              {step.body && <p className="mt-3 max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted">{step.body}</p>}
             </li>
           ))}
         </ol>
