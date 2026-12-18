@@ -11,7 +11,7 @@ const pg = vi.hoisted(() => ({ db: null as PGlite | null }))
 vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => pg.db!))
 
 const { publishDrafts } = await import('../publish-run')
-const { planPages, publishPages } = await import('../publish-pages')
+const { liveDocument, planPages, publishPages } = await import('../publish-pages')
 
 const sql = async <T = Record<string, unknown>>(text: string, params?: unknown[]) =>
   (await pg.db!.query<T>(text, params)).rows
@@ -143,5 +143,14 @@ describe('publish this page', () => {
     const outcome = await publishPages({ selection: { pages: ['about'] }, actorId: owner, expectLive: looked })
     expect(outcome).toEqual({ ok: false, reason: 'moved', live: looked + 1 })
     expect(await publications()).toBe(before)
+  })
+
+  it('builds on version 10 once it is out, not on version 9', async () => {
+    await sql(
+      `insert into publications (version, payload, locales, checksum) overriding system value
+       select n, payload, locales, 'version ' || n from publications, unnest(array[9, 10]) as n
+        where version = (select max(version) from publications)`,
+    )
+    expect(await liveDocument()).toMatchObject({ version: 10, checksum: 'version 10' })
   })
 })

@@ -107,7 +107,8 @@ export function liveState(input: {
 export async function liveStatus(now = new Date()): Promise<LiveStatus> {
   const siteUrl = canonicalSiteOrigin(process.env.SITE_ORIGIN)
   const row = await queryOne<{ version: string; checksum: string; published_at: string; deploy_hook: Rebuild | null }>(
-    `select version::text, checksum, published_at, deploy_hook from publications order by version desc limit 1`,
+    `select version::text, checksum, published_at, deploy_hook from publications
+      order by publications.version desc limit 1`,
   )
   const latest = row
     ? {
