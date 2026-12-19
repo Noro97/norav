@@ -17,6 +17,6 @@ The owner asked for a site a recruiter reads in 30 seconds: the role, how each j
 - The pages at 1440 and 375 px in English and Russian, with version 67 and with the migrated content: empty console, no sideways scroll.
 
 **Left.**
-- PR 296 asks for Fendr without TIRSoft and for Yerevan Hood as the third role. This request came later and names both, so 296 needs the owner's word, and a new migration number.
+- Nothing from PR 296, which asked for Fendr without TIRSoft and for Yerevan Hood as the third role. This request came later and names both, so the owner had 296 closed. Its migration never shipped.
 - The TODO list in `docs/plan/facts.md`.
 - Not checked: Safari, Firefox and a real phone.
