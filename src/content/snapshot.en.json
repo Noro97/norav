@@ -4,11 +4,11 @@
       "seo": {
         "en": {
           "title": "About — Norayr Avetisyan",
-          "description": "Senior Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
+          "description": "Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
         },
         "ru": {
           "title": "Обо мне — Норайр Аветисян",
-          "description": "Senior Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт, стек и вопросы, которые задаёт нанимающий менеджер."
+          "description": "Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт, стек и вопросы, которые задаёт нанимающий менеджер."
         }
       },
       "slug": "about",
@@ -29,15 +29,15 @@
                   "text": "I've written JavaScript and TypeScript since 2018. At MTS Web Services I built a design system of 200+ components used by 15+ teams across a 10M+ MAU ecosystem. At Vizogen I took a multi-tenant AI SaaS module's LCP from 4.1s to 1.3s, and designed its schemas, row-level security and REST contracts."
                 },
                 {
-                  "text": "In 2025 I founded Proof App and built it alone: the Telegram Mini App, a Postgres backend of 40+ tables with row-level security, 16 Edge Functions and the job queues behind them. It reached a closed beta. Now I work on two web apps at Fendr, from the monorepo up."
+                  "text": "My main job is Yerkir Real Estate, full-time on contract since December 2025. Since September 2026 I also work part-time at Fendr, on two web apps, and spend about 10 hours a week supporting Nova Prism, a freelance trading platform that has launched. In 2025 I founded Proof App and took it to a closed beta as its only engineer. It's on pause."
                 },
                 {
-                  "text": "I'm looking for a senior fullstack role at a remote EU or US product company, where the interface and the system under it are the same job."
+                  "text": "I'm looking for a fullstack role at a remote EU or US product company, where the interface and the system under it are the same job."
                 }
               ]
             },
             "name": "Norayr Avetisyan",
-            "role": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
+            "role": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows",
             "facts": [
               {
                 "label": "Location",
@@ -110,7 +110,7 @@
                 "live": true,
                 "size": "wide",
                 "image": "",
-                "title": "Open to senior fullstack roles",
+                "title": "Open to fullstack roles",
                 "value": ""
               },
               {
@@ -132,13 +132,13 @@
                 "value": "3"
               },
               {
-                "body": "Proof App: the Mini App, the Postgres backend and 16 Edge Functions.",
+                "body": "Nova Prism: a landing page, a client portal, a host panel and the API under them.",
                 "href": "",
                 "live": false,
                 "size": "wide",
                 "image": "",
-                "title": "product built alone, to a closed beta",
-                "value": "1"
+                "title": "apps in one trading platform",
+                "value": "4"
               },
               {
                 "body": "Armenian State University of Economics.",
@@ -187,7 +187,7 @@
                 "source": "TIRSoft"
               },
               {
-                "label": "developers mentored, 2 promoted to senior",
+                "label": "developers mentored, 2 promoted",
                 "value": "5",
                 "source": "TIRSoft"
               }
@@ -226,7 +226,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -244,11 +244,11 @@
       "seo": {
         "en": {
           "title": "Contact — Norayr Avetisyan",
-          "description": "Email, LinkedIn, GitHub, Telegram and the CV. Open to senior fullstack roles at remote EU/US product companies."
+          "description": "Email, LinkedIn, GitHub, Telegram and the CV. Open to fullstack roles at remote EU/US product companies."
         },
         "ru": {
           "title": "Контакты — Норайр Аветисян",
-          "description": "Почта, LinkedIn, GitHub, Telegram и CV. Открыт к ролям senior fullstack в удалённых продуктовых компаниях EU/US."
+          "description": "Почта, LinkedIn, GitHub, Telegram и CV. Открыт к fullstack-ролям в удалённых продуктовых компаниях EU/US."
         }
       },
       "slug": "contact",
@@ -259,7 +259,7 @@
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest. I work from Yerevan (UTC+4), remotely, with EU and US hours overlapping.",
             "label": "Contact",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "cvLabel": "Download the CV (PDF)",
             "socials": [
               {
@@ -283,7 +283,7 @@
             "timeLabel": "Time in Yerevan",
             "emailLabel": "Email me",
             "timeBehind": "{gap} behind you",
-            "availability": "Open to senior fullstack roles"
+            "availability": "Open to fullstack roles"
           },
           "anchorId": null,
           "settings": {
@@ -304,7 +304,7 @@
                 "live": true,
                 "size": "wide",
                 "image": "",
-                "title": "Open to senior fullstack roles",
+                "title": "Open to fullstack roles",
                 "value": ""
               },
               {
@@ -607,12 +607,12 @@
     {
       "seo": {
         "en": {
-          "title": "Norayr Avetisyan — Senior Fullstack Engineer",
-          "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
+          "title": "Norayr Avetisyan — Fullstack Engineer",
+          "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
         },
         "ru": {
-          "title": "Норайр Аветисян — Senior Fullstack Engineer",
-          "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. 8+ лет делаю масштабные интерфейсы и системы под ними. Живу в Ереване, работаю удалённо."
+          "title": "Норайр Аветисян — Fullstack Engineer",
+          "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI-воркфлоу. 8+ лет делаю масштабные интерфейсы и системы под ними. Живу в Ереване, работаю удалённо."
         }
       },
       "slug": "home",
@@ -621,9 +621,9 @@
           "id": "e6322352-8555-4eef-b1bc-fd94d236bf76",
           "type": "hero",
           "content": {
-            "sub": "I've written JavaScript and TypeScript since 2018. At MTS Web Services I built a design system of 200+ components that 15+ teams used. At Proof App I built the whole product alone, Postgres backend included. ",
+            "sub": "I've written JavaScript and TypeScript since 2018. At MTS Web Services I built a design system of 200+ components that 15+ teams used. At Yerkir Real Estate I work on the public site, the CRM, the Django API and the deploys. ",
             "photo": "/assets/img/norayr-avetisyan.webp",
-            "eyebrow": "Norayr Avetisyan · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
+            "eyebrow": "Norayr Avetisyan · Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows",
             "headline": [
               {
                 "text": "Interfaces at scale,",
@@ -635,7 +635,7 @@
               }
             ],
             "primaryHref": "/work",
-            "availability": "Open to senior fullstack roles at remote EU/US product companies · Yerevan, UTC+4",
+            "availability": "Open to fullstack roles at remote EU/US product companies · Yerevan, UTC+4",
             "primaryLabel": "See the work",
             "secondaryHref": "mailto:noroavetisyan@gmail.com",
             "secondaryLabel": "Email me"
@@ -763,7 +763,7 @@
               {
                 "body": "Postgres schemas with row-level security, job queues and typed API contracts.",
                 "icon": "database",
-                "proof": "Proof App: 40+ tables, 70+ migrations, 16 Edge Functions · Nova Prism: 70 REST operations",
+                "proof": "Yerkir: Celery and RabbitMQ, 600+ tests · Vizogen: schemas with row-level security · Nova Prism: 70 REST operations",
                 "title": "Backends and data"
               },
               {
@@ -775,7 +775,7 @@
               {
                 "body": "Leading frontend work, mentoring, and the workflows a team ships with.",
                 "icon": "users",
-                "proof": "TIRSoft: mentored 5 developers, 2 promoted to senior · Vizogen: team-wide AI-assisted workflows",
+                "proof": "TIRSoft: mentored 5 developers, 2 promoted · Vizogen: team-wide AI-assisted workflows",
                 "title": "Teams and delivery"
               }
             ],
@@ -808,7 +808,7 @@
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest. I work from Yerevan (UTC+4), remotely, with EU and US hours overlapping.",
             "label": "Contact",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "cvLabel": "Download the CV (PDF)",
             "socials": [
               {
@@ -832,7 +832,7 @@
             "timeLabel": "Time in Yerevan",
             "emailLabel": "Email me",
             "timeBehind": "{gap} behind you",
-            "availability": "Open to senior fullstack roles"
+            "availability": "Open to fullstack roles"
           },
           "anchorId": null,
           "settings": {
@@ -1231,7 +1231,7 @@
                 "label": "Telegram"
               }
             ],
-            "tagline": "Senior Fullstack Engineer. Yerevan, working remotely.",
+            "tagline": "Fullstack Engineer. Yerevan, working remotely.",
             "colophon": "React 19, Vite and Tailwind 4, prerendered. The content comes from a CMS I built on Next.js and PostgreSQL.",
             "emailLabel": "noroavetisyan@gmail.com",
             "linksLabel": "Pages",
@@ -1266,7 +1266,7 @@
           "content": {
             "hire": {
               "burst": "  Or see /contact",
-              "openTo": "  Open to: senior fullstack roles at remote EU/US product companies",
+              "openTo": "  Open to: fullstack roles at remote EU/US product companies",
               "message": "  Thanks. Email reaches me fastest: noroavetisyan@gmail.com",
               "niceTry": "Permission denied. Try 'sudo hire'.",
               "location": "  Location: Yerevan, Armenia (UTC+4), remote"
@@ -1312,9 +1312,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "The case studies are products I built or helped build, and a game I build alone, with their decisions and numbers. The demos run in your browser, on sample data.",
-            "title": "Five projects, four demos.",
-            "imageAlt": "Nova Prism's trading screen: a BTC/USD candle chart, the account's margin figures across the top, and an order form at 10x leverage.",
+            "body": "The client work comes first: Yerkir and Nova Prism. After it, two projects of my own: this site, and a browser game I make with friends. The demos run in your browser, on sample data.",
+            "title": "Four projects, four demos.",
             "linkLabel": "Four demos you can run in the browser"
           },
           "anchorId": "work-intro",
@@ -1363,14 +1362,14 @@
             "intro": "",
             "items": [
               {
-                "label": "Postgres tables with row-level security",
-                "value": "40+",
-                "source": "Proof App"
+                "label": "backend tests",
+                "value": "600+",
+                "source": "Yerkir Real Estate"
               },
               {
-                "label": "Edge Functions, with 3 pgmq job queues",
-                "value": "16",
-                "source": "Proof App"
+                "label": "minutes between Bitrix24 deal syncs",
+                "value": "2",
+                "source": "Yerkir Real Estate"
               },
               {
                 "label": "REST operations in the contract, each called in a test",
@@ -1378,9 +1377,9 @@
                 "source": "Nova Prism"
               },
               {
-                "label": "backend tests",
-                "value": "600+",
-                "source": "Yerkir Real Estate"
+                "label": "typed Socket.IO events",
+                "value": "25",
+                "source": "Nova Prism"
               },
               {
                 "label": "SQL migrations, append-only",
@@ -1435,19 +1434,19 @@
             "title": "What the case studies are built with.",
             "tools": [
               {
+                "mark": "Dj",
+                "name": "Django",
+                "note": "Yerkir's API, with Celery and RabbitMQ"
+              },
+              {
                 "mark": "Pg",
                 "name": "PostgreSQL",
-                "note": "Proof App's 40+ tables, and the CMS with no ORM"
+                "note": "Under Yerkir's API, and the CMS with no ORM"
               },
               {
-                "mark": "Sb",
-                "name": "Supabase",
-                "note": "Edge Functions, row-level security and pgmq in Proof App"
-              },
-              {
-                "mark": "Gm",
-                "name": "Gemini 2.5 Flash",
-                "note": "One pass judges reps, form and liveness"
+                "mark": "Dk",
+                "name": "Docker",
+                "note": "Yerkir's servers, and Nova Prism's two images"
               },
               {
                 "mark": "Fy",
@@ -1455,24 +1454,24 @@
                 "note": "Nova Prism's API, validated against OpenAPI"
               },
               {
-                "mark": "Px",
-                "name": "PixiJS",
-                "note": "Yerevan Hood, with no build step"
-              },
-              {
-                "mark": "Dj",
-                "name": "Django",
-                "note": "Yerkir's API, with Celery and RabbitMQ"
+                "mark": "Io",
+                "name": "Socket.IO",
+                "note": "25 typed events in Nova Prism"
               },
               {
                 "mark": "Nx",
                 "name": "Next.js",
-                "note": "The CMS behind this site"
+                "note": "Yerkir's public site, and the CMS behind this one"
               },
               {
                 "mark": "Vi",
                 "name": "Vite",
                 "note": "This site, prerendered at build time"
+              },
+              {
+                "mark": "Px",
+                "name": "PixiJS",
+                "note": "Yerevan Hood, with no build step"
               }
             ]
           },
@@ -1484,7 +1483,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -1502,14 +1501,14 @@
       "seo": {
         "en": {
           "title": "norav.dev — the site and the CMS behind it",
-          "ogImage": "/assets/share/norav-v1.jpg",
-          "ogImageAlt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, the portrait on the right.",
+          "ogImage": "/assets/share/norav-v2.jpg",
+          "ogImageAlt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, a robot on the right.",
           "description": "How this site works: a CMS on Next.js and raw PostgreSQL, a snapshot baked into every build, and what it costs to run it alone."
         },
         "ru": {
           "title": "norav.dev — сайт и CMS за ним",
-          "ogImage": "/assets/share/norav-v1.jpg",
-          "ogImageAlt": "Главная norav.dev на 1440 px: имя крупным шрифтом, заголовок и строка о поиске работы слева, портрет справа.",
+          "ogImage": "/assets/share/norav-v2.jpg",
+          "ogImageAlt": "Главная norav.dev на 1440 px: имя крупным шрифтом, заголовок и строка о поиске работы слева, робот справа.",
           "description": "Как устроен этот сайт: CMS на Next.js и чистом PostgreSQL, снапшот, запечённый в каждую сборку, и чего стоит поддерживать это одному."
         }
       },
@@ -1535,18 +1534,19 @@
             ],
             "retro": "Was it worth it? As a content tool, no: a hosted CMS would have cost far less time for a site that changes once a month. As evidence of how I work, yes: I can open any layer of it in an interview, from a migration to the first paint. I'd wire the site rebuild into the release script on day one, and publish early. The September rebuild merged 21 PRs, and none of its copy went live for six weeks.",
             "title": "norav.dev",
+            "format": "Personal project",
             "context": "norav.dev is my portfolio, and the CMS behind it is part of the portfolio. The site is Vite and React 19, prerendered at build time. The CMS is Next.js on raw PostgreSQL, with no ORM. The two share one package of block schemas. I wanted the site to show how I work, not just list it, and a CMS I can open in an interview does that. I built both, and I run both, alone.",
             "diagram": "publish-pipeline",
             "figures": [
               {
-                "alt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, the portrait on the right.",
-                "image": "/assets/case-studies/norav/home-desktop-v1.webp",
+                "alt": "norav.dev's home page at 1440 px: the name in large type, the headline and the open-to-work line on the left, a robot on the right.",
+                "image": "/assets/case-studies/norav/home-desktop-v2.webp",
                 "caption": "The site: every route prerendered from the published snapshot.",
                 "portrait": false
               },
               {
                 "alt": "The same home page at phone width.",
-                "image": "/assets/case-studies/norav/home-phone-v1.webp",
+                "image": "/assets/case-studies/norav/home-phone-v2.webp",
                 "caption": "",
                 "portrait": true
               },
@@ -1730,7 +1730,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -1768,6 +1768,7 @@
             "links": [],
             "retro": "I'd split the engine from the API before adding anything else. Today the price feed, the engine, the sockets and the REST API share one Node process and one SQLite file. That kept it simple to build and to test. It's also the first thing to move if it ever needs a second machine.",
             "title": "Nova Prism",
+            "format": "Freelance. Platform launched, now in support, ~10 h/week",
             "context": "Nova Prism is a trading platform in one pnpm monorepo. A landing site shows live prices. In the client portal, people watch markets, open leveraged positions, set alerts and talk to support. In the host panel, the operator manages clients, balances and live positions. Under all three is one API on Node 24: REST, WebSocket, a trading engine and price feeds.",
             "diagram": "api-contract",
             "figures": [
@@ -1889,7 +1890,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -1936,7 +1937,8 @@
             ],
             "retro": "",
             "title": "Yerevan Hood",
-            "context": "Yerevan Hood is a 2D beat-'em-up set in Kond, an old district of Yerevan. Davo goes after the crew that took his grandfather's war medal, through three chapters, nine waves and three bosses. Besides the story there's co-op for two, a 1v1 duel, an endless Night Yard, a Boss Rush and a training Dojo, in Armenian, Russian and English. I've built it alone since June 2026. The art is AI-generated with Google's image model, all sound is synthesized in the browser, and it plays on a desktop with a keyboard or a gamepad.",
+            "format": "My own mini-startup with friends, in my spare time",
+            "context": "Yerevan Hood is a 2D beat-'em-up set in Kond, an old district of Yerevan. Davo goes after the crew that took his grandfather's war medal, through three chapters, nine waves and three bosses. Besides the story there's co-op for two, a 1v1 duel, an endless Night Yard, a Boss Rush and a training Dojo, in Armenian, Russian and English. I've written its code since June 2026. The art is AI-generated with Google's image model, all sound is synthesized in the browser, and it plays on a desktop with a keyboard or a gamepad.",
             "figures": [
               {
                 "alt": "The title screen: the Yerevan Hood logo, a menu of Play, Trophies, Moves and Settings, and Davo in a navy tracksuit on a street of pink tuff buildings.",
@@ -1988,7 +1990,7 @@
               }
             ],
             "outcome": "It's live at yerevan-hood.vercel.app, and the code is on GitHub. On 14 December 2026 it had 24 unit-test files and three recorded playthroughs, run by npm run check with the linter.",
-            "problem": "A brawler is only as good as its feel: a hit lands on the right frame, enemies take turns instead of piling on, and a change to one move can quietly break another. I wanted that in a browser tab, with nothing to install, from one person doing the code, the art direction and the sound.",
+            "problem": "A brawler is only as good as its feel: a hit lands on the right frame, enemies take turns instead of piling on, and a change to one move can quietly break another. I wanted that in a browser tab, with nothing to install.",
             "decisions": [
               {
                 "body": "The game is plain ES modules. PixiJS 8 comes from a CDN through an import map, so the repository is what's served: Vercel and GitHub Pages host it as static files, and it installs as an app from Chrome. The cost: it needs the network on first load, and nothing trims the code before it ships.",
@@ -2038,7 +2040,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -2081,7 +2083,8 @@
             ],
             "retro": "",
             "title": "Yerkir Real Estate",
-            "context": "Yerkir is a real-estate agency in Yerevan that sells and rents out apartments, houses, land and commercial property. Since December 2024 I've worked with it on contract, as a full-stack and DevOps engineer in a small team. There are three products. The public site lists the agency's estates for sale and for rent, with a search, a map and a page for each. The CRM is where brokers and managers keep estates, buyers and contracts; it is for staff only, behind a login. Under both runs one Django REST API, which also keeps the agency's Bitrix24 portal in step. In the team, I led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port.",
+            "format": "One-year contract, full-time",
+            "context": "Yerkir is a real-estate agency in Yerevan that sells and rents out apartments, houses, land and commercial property. Since December 2025 I've worked with it on contract, as a full-stack and DevOps engineer in a small team. There are three products. The public site lists the agency's estates for sale and for rent, with a search, a map and a page for each. The CRM is where brokers and managers keep estates, buyers and contracts; it is for staff only, behind a login. Under both runs one Django REST API, which also keeps the agency's Bitrix24 portal in step. In the team, I led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port.",
             "figures": [
               {
                 "alt": "The new home page in English: the headline \"Find your place in Armenia\", a search form and a city skyline.",
@@ -2236,7 +2239,7 @@
           "type": "cta_banner",
           "content": {
             "body": "Write a line about the team and the problem. Email reaches me fastest.",
-            "title": "Hiring a senior fullstack engineer?",
+            "title": "Hiring a fullstack engineer?",
             "backdrop": "Hello",
             "primaryLabel": "Get in touch",
             "secondaryLabel": "Download the CV (PDF)"
@@ -2292,8 +2295,8 @@
     }
   ],
   "locale": "en",
-  "version": 67,
-  "checksum": "644dd7f9c3e3926a5f962a3616b53f94237e43cf7dd481e9b1303bf71c2bb0c2",
+  "version": 68,
+  "checksum": "6704c3949f77bcd010f56f0098344d6bf278f12609b1987a858ba282e50603a9",
   "settings": {
     "site": {},
     "theme": {
@@ -2354,29 +2357,9 @@
       },
       "roles": [
         {
-          "role": "Frontend Engineer",
-          "type": "Yerevan",
-          "dates": "Sep 2026 – Present",
-          "company": "Fendr (via TIRSoft LLC)",
-          "highlights": [
-            {
-              "text": "Two web apps in a Turborepo monorepo set up from scratch"
-            },
-            {
-              "text": "Design system of 35 components and 24 patterns"
-            },
-            {
-              "text": "Typed API clients generated from OpenAPI with Orval"
-            },
-            {
-              "text": "47 test files"
-            }
-          ]
-        },
-        {
-          "role": "Full-stack and DevOps Engineer",
-          "type": "Contract",
-          "dates": "Dec 2024 – Present",
+          "role": "Full-stack & DevOps Engineer",
+          "type": "One-year contract, full-time",
+          "dates": "Dec 2025 – Present",
           "company": "Yerkir Real Estate",
           "highlights": [
             {
@@ -2397,28 +2380,56 @@
           ]
         },
         {
+          "role": "Frontend Engineer",
+          "type": "6-month contract, part-time, remote",
+          "dates": "Sep 2026 – Present",
+          "company": "Fendr (via TIRSoft LLC)",
+          "highlights": [
+            {
+              "text": "Two web apps in a Turborepo monorepo set up from scratch"
+            },
+            {
+              "text": "Design system of 35 components and 24 patterns"
+            },
+            {
+              "text": "Typed API clients generated from OpenAPI with Orval"
+            },
+            {
+              "text": "47 test files"
+            }
+          ]
+        },
+        {
+          "role": "Fullstack Engineer",
+          "type": "Freelance. Platform launched, now in support, ~10 h/week",
+          "dates": "Sep 2026 – Present",
+          "company": "Nova Prism",
+          "highlights": [
+            {
+              "text": "A trading platform of four apps in one monorepo, with a Fastify and Socket.IO API, a trading engine and price feeds"
+            },
+            {
+              "text": "70 REST operations in the OpenAPI contract, each called in a test"
+            },
+            {
+              "text": "58 test files"
+            }
+          ]
+        },
+        {
           "role": "Founder & Fullstack Engineer",
-          "type": "Remote",
+          "type": "Own project",
           "dates": "Nov 2025 – Jun 2026",
           "company": "Proof App",
           "highlights": [
             {
-              "text": "Built as the only engineer and taken to a closed beta. It has not been in production"
-            },
-            {
-              "text": "40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions, 3 pgmq job queues"
-            },
-            {
-              "text": "One Gemini 2.5 Flash pass judges reps, form and liveness"
-            },
-            {
-              "text": "20-level XP economy, Telegram Stars payments, TON wallet connection. It has no TON transaction code"
+              "text": "Founder and only engineer, took it to a closed beta. The project is on pause."
             }
           ]
         },
         {
           "role": "Lead Frontend Engineer (Fullstack Delivery)",
-          "type": "Contract, remote",
+          "type": "Contract, part-time, remote",
           "dates": "Sep 2025 – Feb 2026",
           "company": "Vizogen",
           "highlights": [
@@ -2441,7 +2452,7 @@
         },
         {
           "role": "Core Frontend Engineer / UI Architect",
-          "type": "Remote",
+          "type": "Full-time, remote",
           "dates": "Feb 2024 – Jun 2025",
           "company": "MTS Web Services",
           "highlights": [
@@ -2460,7 +2471,7 @@
           ]
         },
         {
-          "role": "Senior Frontend Engineer",
+          "role": "Frontend Engineer",
           "type": "Contract, remote",
           "dates": "Sep 2023 – Jan 2024",
           "company": "Appfox",
@@ -2498,7 +2509,7 @@
               "text": "Bootstrap two weeks to three days"
             },
             {
-              "text": "Mentored 5 developers, 2 promoted to senior"
+              "text": "Mentored 5 developers, 2 promoted"
             }
           ]
         },
@@ -2529,8 +2540,8 @@
         }
       ],
       "thesis": "Interfaces at scale, and the systems under them.",
-      "headline": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js",
-      "jobTitle": "Senior Fullstack Engineer",
+      "headline": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows",
+      "jobTitle": "Fullstack Engineer",
       "location": {
         "city": "Yerevan",
         "country": "Armenia",
@@ -2540,12 +2551,8 @@
       },
       "projects": [
         {
-          "name": "Nova Prism",
-          "summary": "Trading platform of 4 apps in a monorepo. Fastify and Socket.IO API, trading engine, price feeds, OpenAPI-validated contracts, Drizzle on SQLite, React and Astro front ends, Docker, 58 test files"
-        },
-        {
           "name": "norav.dev",
-          "summary": "This site, on a custom CMS built with Next.js and raw PostgreSQL"
+          "summary": "Personal project. This site, on a custom CMS built with Next.js and raw PostgreSQL"
         },
         {
           "name": "Nor Events",
@@ -2597,8 +2604,8 @@
           "name": "Telegram Mini Apps"
         }
       ],
-      "description": "Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. Interfaces at scale, and the systems under them.",
-      "availability": "Open to senior fullstack roles at remote EU/US product companies"
+      "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. Interfaces at scale, and the systems under them.",
+      "availability": "Open to fullstack roles at remote EU/US product companies"
     }
   },
   "collections": {
@@ -2795,10 +2802,66 @@
     ],
     "experience": [
       {
+        "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
+        "data": {
+          "role": "Full-stack & DevOps Engineer",
+          "type": "One-year contract, full-time",
+          "image": "",
+          "stack": [
+            {
+              "name": "Python"
+            },
+            {
+              "name": "Django"
+            },
+            {
+              "name": "PostgreSQL"
+            },
+            {
+              "name": "Celery"
+            },
+            {
+              "name": "RabbitMQ"
+            },
+            {
+              "name": "Next.js"
+            },
+            {
+              "name": "React"
+            },
+            {
+              "name": "Docker"
+            },
+            {
+              "name": "Cloudflare"
+            }
+          ],
+          "start": "2025-12",
+          "period": "Dec 2025 — Present",
+          "company": "Yerkir Real Estate",
+          "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync.",
+          "achievements": [
+            {
+              "text": "A CI gate before every deploy, with 600+ backend tests, and production deployed by hand from main"
+            },
+            {
+              "text": "Deploys that leave the servers without GitHub credentials, and containers behind Cloudflare"
+            },
+            {
+              "text": "Nightly backups with an automatic restore check, and an alarm when the Bitrix24 sync stops"
+            },
+            {
+              "text": "The site moved to Next.js 16 and React 19; the CRM being ported to Vite, React 19 and Tailwind 4"
+            }
+          ]
+        },
+        "slug": "yerkir"
+      },
+      {
         "id": "4de8a889-dfb1-48db-b9eb-c7137eff832e",
         "data": {
           "role": "Frontend Engineer",
-          "type": "Yerevan",
+          "type": "6-month contract, part-time, remote",
           "image": "",
           "stack": [
             {
@@ -2833,100 +2896,68 @@
         "slug": "fendr"
       },
       {
-        "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
+        "id": "631c504e-e40f-4bbc-81bb-144561318336",
         "data": {
-          "role": "Full-stack and DevOps Engineer",
-          "type": "Contract",
+          "role": "Fullstack Engineer",
+          "type": "Freelance. Platform launched, now in support, ~10 h/week",
           "image": "",
           "stack": [
             {
-              "name": "Python"
+              "name": "Fastify"
             },
             {
-              "name": "Django"
+              "name": "Socket.IO"
             },
             {
-              "name": "PostgreSQL"
+              "name": "OpenAPI"
             },
             {
-              "name": "Celery"
+              "name": "Drizzle"
             },
             {
-              "name": "RabbitMQ"
-            },
-            {
-              "name": "Next.js"
+              "name": "SQLite"
             },
             {
               "name": "React"
             },
             {
-              "name": "Docker"
+              "name": "Astro"
             },
             {
-              "name": "Cloudflare"
+              "name": "Docker"
             }
           ],
-          "start": "2024-12",
-          "period": "Dec 2024 — Present",
-          "company": "Yerkir Real Estate",
-          "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync.",
+          "start": "2026-09",
+          "period": "Sep 2026 — Present",
+          "company": "Nova Prism",
+          "description": "A trading platform of four apps in one monorepo.",
           "achievements": [
             {
-              "text": "A CI gate before every deploy, with 600+ backend tests, and production deployed by hand from main"
+              "text": "A Fastify and Socket.IO API with a trading engine and price feeds"
             },
             {
-              "text": "Deploys that leave the servers without GitHub credentials, and containers behind Cloudflare"
+              "text": "70 REST operations in the OpenAPI contract, each called in a test"
             },
             {
-              "text": "Nightly backups with an automatic restore check, and an alarm when the Bitrix24 sync stops"
-            },
-            {
-              "text": "The site moved to Next.js 16 and React 19; the CRM being ported to Vite, React 19 and Tailwind 4"
+              "text": "58 test files"
             }
           ]
         },
-        "slug": "yerkir"
+        "slug": "nova-prism"
       },
       {
         "id": "999dfae3-70ff-4baf-a22d-396343a0886a",
         "data": {
           "end": "2026-06",
           "role": "Founder & Fullstack Engineer",
-          "type": "Remote",
+          "type": "Own project",
           "image": "",
-          "stack": [
-            {
-              "name": "React"
-            },
-            {
-              "name": "Supabase"
-            },
-            {
-              "name": "PostgreSQL"
-            },
-            {
-              "name": "Gemini"
-            },
-            {
-              "name": "Telegram Mini Apps"
-            }
-          ],
+          "stack": [],
           "start": "2025-11",
           "period": "Nov 2025 — Jun 2026",
           "company": "Proof App",
-          "description": "A Telegram fitness app I built as the only engineer and took to a closed beta.",
-          "achievements": [
-            {
-              "text": "40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues"
-            },
-            {
-              "text": "One Gemini 2.5 Flash pass judges reps, form and liveness"
-            },
-            {
-              "text": "A 20-level XP economy, Telegram Stars payments and TON wallet connection"
-            }
-          ]
+          "description": "Founder and only engineer, took it to a closed beta. The project is on pause.",
+          "achievements": []
         },
         "slug": "proof-app"
       },
@@ -2935,7 +2966,7 @@
         "data": {
           "end": "2026-02",
           "role": "Lead Frontend Engineer (Fullstack Delivery)",
-          "type": "Contract, remote",
+          "type": "Contract, part-time, remote",
           "image": "",
           "stack": [
             {
@@ -2980,7 +3011,7 @@
         "data": {
           "end": "2025-06",
           "role": "Core Frontend Engineer / UI Architect",
-          "type": "Remote",
+          "type": "Full-time, remote",
           "image": "",
           "stack": [
             {
@@ -3021,7 +3052,7 @@
         "id": "87c4f7da-9a42-407a-9925-2b2f0d87c558",
         "data": {
           "end": "2024-01",
-          "role": "Senior Frontend Engineer",
+          "role": "Frontend Engineer",
           "type": "Contract, remote",
           "image": "",
           "stack": [
@@ -3095,7 +3126,7 @@
               "text": "Project bootstrap from two weeks to three days"
             },
             {
-              "text": "Mentored 5 developers, 2 promoted to senior"
+              "text": "Mentored 5 developers, 2 promoted"
             }
           ]
         },
@@ -3183,5 +3214,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-18T13:32:31.645Z"
+  "publishedAt": "2026-12-19T16:00:52.882Z"
 }

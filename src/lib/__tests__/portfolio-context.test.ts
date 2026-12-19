@@ -11,7 +11,7 @@ describe('buildPortfolioContext', () => {
   it('holds the identity from facts.md', () => {
     for (const fact of [
       'Name: Norayr Avetisyan',
-      'Role: Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+      'Role: Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows',
       '8+ years in JavaScript and TypeScript, since August 2018',
       'Yerevan, Armenia (UTC+4). Remote, EU/US overlap',
       'noroavetisyan@gmail.com',
@@ -30,7 +30,7 @@ describe('buildPortfolioContext', () => {
     for (const { highlights } of PROFILE.roles) {
       for (const { text } of highlights) expect(prompt).toContain(text)
     }
-    expect(prompt).toContain('It has not been in production')
+    expect(prompt).toContain('Founder and only engineer, took it to a closed beta')
     expect(prompt).toContain('LCP 4.1s to 1.3s')
   })
 

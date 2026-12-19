@@ -19,14 +19,14 @@ describe('renderShell', () => {
   it('says what the live site says today, with the published profile missing', () => {
     const doc = parse(renderShell(shell, PROFILE))
 
-    expect(doc.title).toBe('Norayr Avetisyan — Senior Fullstack Engineer')
+    expect(doc.title).toBe('Norayr Avetisyan — Fullstack Engineer')
     expect(content(doc, 'meta[name="author"]')).toBe('Norayr Avetisyan')
     expect(content(doc, 'meta[property="og:site_name"]')).toBe('Norayr Avetisyan')
-    expect(content(doc, 'meta[property="og:title"]')).toBe('Norayr Avetisyan — Senior Fullstack Engineer')
-    expect(content(doc, 'meta[name="twitter:title"]')).toBe('Norayr Avetisyan — Senior Fullstack Engineer')
-    // The site description in facts.md since S5 (version 28).
+    expect(content(doc, 'meta[property="og:title"]')).toBe('Norayr Avetisyan — Fullstack Engineer')
+    expect(content(doc, 'meta[name="twitter:title"]')).toBe('Norayr Avetisyan — Fullstack Engineer')
+    // The site description in facts.md since version 68.
     const description =
-      'Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js. Interfaces at scale, and the systems under them.'
+      'Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. Interfaces at scale, and the systems under them.'
     expect(content(doc, 'meta[name="description"]')).toBe(description)
     expect(content(doc, 'meta[property="og:description"]')).toBe(description)
     expect(content(doc, 'meta[name="twitter:description"]')).toBe(description)
@@ -40,7 +40,7 @@ describe('renderShell', () => {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: 'Norayr Avetisyan',
-      jobTitle: 'Senior Fullstack Engineer',
+      jobTitle: 'Fullstack Engineer',
       url: 'https://norav.dev',
       email: 'noroavetisyan@gmail.com',
       sameAs: ['https://github.com/Noro97', 'https://www.linkedin.com/in/norayravetisyan/', 'https://t.me/antarber'],
