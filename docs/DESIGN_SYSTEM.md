@@ -715,19 +715,34 @@ screens' transforms are measured from the two photos in `public/assets/devices/`
 so a new photo needs new ones. When the study opens the page, the photos and the
 first slide load at once, and the next slide after the page has loaded.
 
-A work list whose `layout` setting is `cards` (the home page's, from S28)
-draws comp B's case cards instead of rows (`WorkCards.tsx`): each page a band
-at the content's width, then the raised panel over the band's lower-left edge
-with the title, the description, the stack and the list's "read" line, coral.
-The heading is the only words above the cards: no eyebrow, and no label on each
-card.
+A work list whose `layout` setting is `cards` (the home page's and `/work`'s)
+stacks its cards (`WorkCards.tsx`, owner, 2026-12-19): "Stacking Cards" by
+vora-aryan (21st.dev, MIT) in the site's colours and type. A card is a row with
+its number and title, then the words, the stack and the list's "read" line as a
+button, then the picture, five parts to seven from 1024 px. The CMS's
+`pictureSide` moves the picture to the left or to each side in turn.
 
+- **Docking is CSS.** Each `li` is `position: sticky` under the header, one row
+  lower than the card before it (`work-stack.css`), so it works with no script.
+  Sticky needs no scroll box between it and the page: the body's overflow is
+  `clip`, never `hidden`.
+- On a phone or in a window under 43em tall, a strip shows instead of a row: the
+  room goes to the card. One taller than the screen docks by its bottom.
+- `tendStack` sets `--card-height`, so the cards are as tall as the tallest.
+- **The depth is a chunk of its own** (`src/motion/work-stack/motion.ts`): a
+  covered card eases back and darkens, and a picture settles from a closer view
+  as its card comes up. It follows the scroll and has no clock. The original
+  also eases the wheel; ours leaves scrolling to the browser.
+- A click on a covered card's row brings it back, as does keyboard focus. Enter,
+  a screen reader's press or a click with a modifier opens the page. `tendStack`
+  listens on the list, ahead of the site's own link handler (`useRouterLinks`).
+- Under reduced motion the cards stand one under another.
 - The band is the item's own picture, chosen in the CMS, else the first figure
   of the page's case study, else its diagram, else the demo's still.
-- A picture's box has its ratio before the file comes: the size the media
-  library gave at publish, else `src/content/image-sizes.json`. An upright or
-  unmeasured picture sits whole in a 16:10 band. Only the cards' chunk reads
-  `image-sizes.json`, so the entry never carries it.
+- The picture's box is the stylesheet's, so nothing moves when the file comes; a
+  wide one fills it from its top or its focal point, an upright or unmeasured one
+  sits whole. Its size comes from publish, else `src/content/image-sizes.json`,
+  which only the cards' chunk reads.
 - A diagram draws labelled from 768 px, at most 44rem wide, on the page's own
   ground, and runs the row's hover packet. Below 768 px its words would be too
   small to read, so a phone gets the wordless schematic.
@@ -735,17 +750,15 @@ card.
   `aria-hidden`, and the focus ring goes round the card.
 - The li makes its own stacking context and the band sits under it at
   `z-index: -1`, so the title link's box covers the band as well as the panel.
-- A screenshot stands turned 9° into the page from 1024 px, towards the words
-  beside it, and faces the reader under a fine pointer or keyboard focus, over
-  `slow` (owner, 2026-12-19). A tile's does the same, the two columns mirrored.
-  It is flat on a touch screen and under reduced motion.
 
 A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
 in `text-heading-small`, the description, the stack in mono and the list's
 "read" line. A demo's band is its still; a case study's is its picture, else its
 schematic, else no band. As on a card, the whole tile is the link and the
-heading the only words above the list. `/work` draws its case studies as cards
+heading the only words above the list. From 1024 px its picture stands turned 9°
+into the page, the two columns mirrored, and faces the reader under a fine pointer
+or keyboard focus. `/work` draws its case studies as cards
 and its demos as tiles (0054); `rows`, the default, is left with no list
 drawing it.
 

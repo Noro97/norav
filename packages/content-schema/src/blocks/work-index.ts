@@ -67,7 +67,7 @@ const content = z.object({
  * Which side a card's picture takes from 1024 px, where cards set it beside their words: the
  * left, the right, or each in turn, starting on the left. Optional with no default, so a list
  * saved before the setting publishes as it did and draws its pictures on the left; the form's
- * first choice arrives as '', and means the left.
+ * first choice arrives as '', and means the right.
  */
 const PICTURE_SIDES = ['left', 'right', 'alternate'] as const
 const pictureSide = z.preprocess((value) => (value === '' ? undefined : value), z.enum(PICTURE_SIDES).optional())
@@ -154,11 +154,11 @@ export const workIndexBlock = defineBlock({
       source: 'settings',
       localized: false,
       when: { field: 'layout', is: 'cards', source: 'settings' },
-      help: 'Where each card\'s picture sits beside its words on a wide screen. On a phone the picture is always above.',
+      help: 'Where each card\'s picture sits beside its words on a wide screen. On a phone the picture is always above them.',
       options: [
-        { value: '', label: 'Left' },
-        { value: 'right', label: 'Right' },
-        { value: 'alternate', label: 'Alternate, starting on the left' },
+        { value: '', label: 'Right' },
+        { value: 'left', label: 'Left' },
+        { value: 'alternate', label: 'Alternate, starting on the right' },
       ],
     },
   ],

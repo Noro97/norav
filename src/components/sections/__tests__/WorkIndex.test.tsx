@@ -159,7 +159,7 @@ describe('WorkIndex', () => {
       }
     })
 
-    it('puts the pictures on the side the CMS chose: the left by default, the right, or each in turn (owner, 2026-12-17)', () => {
+    it('puts the pictures on the side the CMS chose: the right by default, the left, or each in turn', () => {
       const shot = [{ image: LANDING, alt: 'A screen' }]
       useContent.mockReturnValue({
         locale: 'en',
@@ -173,12 +173,11 @@ describe('WorkIndex', () => {
         },
       })
       const items = [{ page: 'work/a' }, { page: 'work/proof' }, { page: 'work/b' }, { page: 'work/c' }]
-      // The diagram card spans the column, so it has no side and `alternate` passes over it.
       for (const [pictureSide, sides] of [
-        [undefined, ['left', null, 'left', 'left']],
-        ['right', ['right', null, 'right', 'right']],
-        ['alternate', ['left', null, 'right', 'left']],
-        ['sideways', ['left', null, 'left', 'left']],
+        [undefined, ['right', 'right', 'right', 'right']],
+        ['left', ['left', 'left', 'left', 'left']],
+        ['alternate', ['right', 'left', 'right', 'left']],
+        ['sideways', ['right', 'right', 'right', 'right']],
       ] as const) {
         const block = cards(items)
         useBlock.mockReturnValue({ ...block, settings: { ...block.settings, pictureSide } })
@@ -188,7 +187,7 @@ describe('WorkIndex', () => {
       }
     })
 
-    it("leads each card with its page's first figure, at the file's own ratio, in the HTML", () => {
+    it("leads each card with its page's first figure, with the file's own size, in the HTML", () => {
       useBlock.mockReturnValue(cards([{ page: 'work/nova-prism' }]))
       const { container } = renderList()
       expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'cards')
@@ -199,7 +198,6 @@ describe('WorkIndex', () => {
       expect(shot).toHaveAttribute('width', '1600')
       expect(shot).toHaveAttribute('height', '889')
       expect(shot).toHaveAttribute('loading', 'lazy')
-      expect(container.querySelector<HTMLElement>('[data-work-band]')!.style.aspectRatio).toBe('1600 / 889')
     })
 
     it("loads the first card's picture at once when the list opens the page, and the rest when they come near", () => {
@@ -274,6 +272,15 @@ describe('WorkIndex', () => {
       expect(screen.queryByText('Case studies')).toBeNull()
       expect(screen.queryByText('Case study')).toBeNull()
       expect(screen.getAllByText('Read the case study')[0]!.closest('[aria-hidden]')).not.toBeNull()
+    })
+
+    it('numbers the cards for the stack, and says so to the stylesheet alone', () => {
+      useBlock.mockReturnValue(cards([{ page: 'work/proof' }, { page: 'work/nova-prism' }]))
+      const { container } = renderList()
+      const stack = container.querySelector<HTMLElement>('[data-layout="cards"]')!
+      expect(stack.style.getPropertyValue('--last')).toBe('1')
+      expect([...stack.children].map((slot) => (slot as HTMLElement).style.getPropertyValue('--i'))).toEqual(['0', '1'])
+      expect(screen.getByText('02')).toHaveAttribute('aria-hidden', 'true')
     })
 
     it('leaves a card whose page has no picture and no diagram it can draw without an empty band', () => {
