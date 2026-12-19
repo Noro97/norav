@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MEDIAN_LIMIT_MS, SAMPLE_FRAMES, WARM_UP_FRAMES, createFrameMeter, type Verdict } from '../frames'
+import { MEDIAN_LIMIT_MS, REST_FRAMES, SAMPLE_FRAMES, WARM_UP_FRAMES, createFrameMeter, type Verdict } from '../frames'
 
 /** Feeds the meter frames `gaps` apart, from a first frame at `from` ms, and returns its last answer. */
 function run(gaps: readonly number[], meter = createFrameMeter(), from = 1000): Verdict {
@@ -14,6 +14,7 @@ function run(gaps: readonly number[], meter = createFrameMeter(), from = 1000): 
 
 const frames = (count: number, gap: number) => Array.from({ length: count }, () => gap)
 const enough = WARM_UP_FRAMES + SAMPLE_FRAMES
+const rest = WARM_UP_FRAMES + REST_FRAMES
 
 describe('the frame meter', () => {
   it('holds at 60 Hz and at 120 Hz', () => {
@@ -21,9 +22,45 @@ describe('the frame meter', () => {
     expect(run(frames(enough, 8.3))).toBe('holds')
   })
 
-  it('drops at a steady 25 ms, and at 24 ms on a 120 Hz screen', () => {
-    expect(run(frames(enough, 25))).toBe('drops')
-    expect(run(frames(enough, 24))).toBe('drops')
+  it('drops where the drawing is what slows the page: a steady 30, and more once it rests', () => {
+    expect(run([...frames(enough, 33.3), ...frames(rest, 16.7)])).toBe('drops')
+    expect(run([...frames(enough, 24), ...frames(rest, 8.3)])).toBe('drops')
+  })
+
+  it('holds where the browser keeps every page to 30, drawing or not', () => {
+    expect(run([...frames(enough, 33.4), ...frames(rest, 33.3)])).toBe('holds')
+  })
+
+  it('tells the two apart at 48 a second as well, through a little jitter', () => {
+    const jitter = (count: number) => Array.from({ length: count }, (_, index) => 20.8 + (index % 3) - 1)
+    expect(run([...jitter(enough), ...jitter(rest)])).toBe('holds')
+    expect(run([...jitter(enough), ...frames(rest, 16.7)])).toBe('drops')
+  })
+
+  it('drops at once at a stutter among quick frames, on a 75 Hz screen and on a 144 Hz one', () => {
+    const stutter = (gap: number, hitch: number) => Array.from({ length: enough }, (_, index) => (index % 6 === 5 ? hitch : gap))
+    expect(run(stutter(13.3, 40))).toBe('drops')
+    expect(run(stutter(6.9, 34.7))).toBe('drops')
+  })
+
+  it('drops at once when the frames are uneven, or slower than 30', () => {
+    const uneven = Array.from({ length: enough }, (_, index) => (index % 2 ? 50 : 16.7))
+    expect(run(uneven)).toBe('drops')
+    expect(run(frames(enough, 50))).toBe('drops')
+  })
+
+  it('rests only to compare, and starts the rest again after a pause', () => {
+    const meter = createFrameMeter()
+    run(frames(enough - 1, 33.3), meter)
+    expect(meter.isResting).toBe(false)
+    meter.tick(1000 + enough * 33.3)
+    expect(meter.isResting).toBe(true)
+    run(frames(rest - 2, 33.3), meter, 1000 + (enough + 1) * 33.3)
+    meter.interrupt()
+    expect(run(frames(rest - 1, 33.3), meter, 60_000)).toBe('measuring')
+    expect(meter.isResting).toBe(true)
+    expect(meter.tick(60_000 + rest * 33.3)).toBe('holds')
+    expect(meter.isResting).toBe(false)
   })
 
   it('drops when one frame in ten misses by a whole frame', () => {
@@ -53,7 +90,7 @@ describe('the frame meter', () => {
 
   it('keeps its verdict once given', () => {
     const meter = createFrameMeter()
-    expect(run(frames(enough, 30), meter)).toBe('drops')
+    expect(run(frames(enough, 60), meter)).toBe('drops')
     expect(meter.tick(1e6)).toBe('drops')
   })
 
