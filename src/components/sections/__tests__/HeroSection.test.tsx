@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroSection } from '../HeroSection'
@@ -69,7 +69,7 @@ describe('HeroSection', () => {
   })
 
   it('reads an eyebrow without " · " as the role alone, with no name drawn and the photo named from the profile', () => {
-    const { container } = renderHero({ eyebrow: 'Senior Fullstack Engineer' })
+    const { container } = renderHero({ eyebrow: 'Senior Fullstack Engineer', photo: '/assets/img/other.webp' } as never)
     expect(container.querySelector('.hero-name')).toBeNull()
     expect(screen.getByText('Senior Fullstack Engineer')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Norayr Avetisyan, from the profile' })).toBeInTheDocument()
@@ -90,13 +90,33 @@ describe('HeroSection', () => {
   })
 
   // The box sizes the picture (.hero-photo in src/index.css), so it needs no width or height.
-  it('shows the cut-out portrait when the hero has no photo, in its box, with a copy for a phone', () => {
+  it('shows the robot when the hero has no photo, in its box, with a copy for a phone', () => {
+    const { container } = renderHero()
+    const robot = container.querySelector('.hero-photo[data-robot] > img')
+    expect(robot).toHaveAttribute('src', '/assets/img/hero-robot-v1.webp')
+    expect(robot).toHaveAttribute('srcset', '/assets/img/hero-robot-v1.360w.webp 360w, /assets/img/hero-robot-v1.webp 680w')
+    expect(robot?.getAttribute('sizes')).toMatch(/\d+vw$/)
+  })
+
+  it('starts the scene over when a publish puts a photo in the robot’s place', async () => {
+    const { container, rerender } = renderHero()
+    await waitFor(() => expect(container.querySelector('.hero-scene')).not.toBeNull())
+    const scene = container.querySelector('.hero-scene')
+    useBlock.mockReturnValue({ ...hero, content: { ...hero.content, photo: '/assets/img/another.webp' } })
+    rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <HeroSection />
+        <Where />
+      </MemoryRouter>,
+    )
+    expect(container.querySelector('.hero-photo')).not.toHaveAttribute('data-robot')
+    expect(container.querySelector('.hero-scene')).not.toBeNull()
+    expect(container.querySelector('.hero-scene')).not.toBe(scene)
+  })
+
+  it('keeps the robot, a decoration, from a screen reader', () => {
     renderHero()
-    const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
-    expect(photo).toHaveAttribute('src', '/assets/img/norayr-avetisyan-cutout-v1.webp')
-    expect(photo).toHaveAttribute('srcset', '/assets/img/norayr-avetisyan-cutout-v1.360w.webp 360w, /assets/img/norayr-avetisyan-cutout-v1.webp 680w')
-    expect(photo.getAttribute('sizes')).toMatch(/\d+vw$/)
-    expect(photo.parentElement).toHaveClass('hero-photo')
+    expect(screen.queryByRole('img')).toBeNull()
   })
 
   it('crops the photo round the focal point published beside it, and keeps the stylesheet’s own crop without one', () => {
@@ -112,8 +132,8 @@ describe('HeroSection', () => {
   // On a phone the text is the LCP: a low-priority picture never counts toward it in
   // Lighthouse's simulation, and a lazy one would wait for layout on a desktop.
   it('asks for the photo at low priority and at once, after the words in reading order', () => {
-    renderHero()
-    const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
+    const { container } = renderHero()
+    const photo = container.querySelector('.hero-photo > img')!
     expect(photo).toHaveAttribute('fetchpriority', 'low')
     expect(photo).not.toHaveAttribute('loading')
     const lastButton = screen.getByRole('link', { name: 'Email me' })
@@ -125,10 +145,11 @@ describe('HeroSection', () => {
     const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
     expect(photo).toHaveAttribute('src', '/assets/img/another.webp')
     expect(photo).not.toHaveAttribute('srcset')
+    expect(photo.parentElement).not.toHaveAttribute('data-robot')
   })
 
   it('names the photo after the name in the eyebrow, in its own language', () => {
-    renderHero({ eyebrow: 'Норайр Аветисян · Senior Fullstack Engineer' })
+    renderHero({ photo: '/assets/img/other.webp', eyebrow: 'Норайр Аветисян · Senior Fullstack Engineer' })
     expect(screen.getByRole('img', { name: 'Норайр Аветисян' })).toBeInTheDocument()
   })
 

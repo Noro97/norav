@@ -40,14 +40,19 @@ export function heroPhoto(path: string | undefined): HeroPhoto {
   return src === HERO_PHOTO_DEFAULT ? { src, srcSet: DEFAULT_SRCSET } : { src }
 }
 
-const CUTOUT = '/assets/img/norayr-avetisyan-cutout-v1'
+const ROBOT = '/assets/img/hero-robot-v1'
+
+export interface HeroFigure extends HeroPhoto {
+  /** The robot, whose still picture this is until `src/gl/hero` draws it moving in the same place. */
+  isRobot: boolean
+}
 
 /**
- * The hero's photo. The default one stands cut out of its background there, so the grid passes behind
- * the head. Another photo is drawn as it is.
+ * Who stands beside the hero's words. The owner's face is on `/about` and not here (owner, 2026-12-19),
+ * so the default photo gives way to the robot. Another photo is drawn as it is.
  */
-export function heroCutout(path: string | undefined): HeroPhoto {
+export function heroFigure(path: string | undefined): HeroFigure {
   const photo = heroPhoto(path)
-  if (photo.src !== HERO_PHOTO_DEFAULT) return photo
-  return { src: `${CUTOUT}.webp`, srcSet: `${CUTOUT}.360w.webp 360w, ${CUTOUT}.webp 680w` }
+  if (photo.src !== HERO_PHOTO_DEFAULT) return { ...photo, isRobot: false }
+  return { src: `${ROBOT}.webp`, srcSet: `${ROBOT}.360w.webp 360w, ${ROBOT}.webp 680w`, isRobot: true }
 }

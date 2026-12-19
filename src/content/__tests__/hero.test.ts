@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { HERO_PHOTO_DEFAULT } from '@norav/content-schema/hero-photo'
 import { imageSize } from '../../../scripts/image-sizes.mjs'
-import { heroCutout, heroPhoto, splitEyebrow } from '../hero'
+import { heroFigure, heroPhoto, splitEyebrow } from '../hero'
 
 const PUBLIC = join(__dirname, '..', '..', '..', 'public')
 
@@ -58,7 +58,7 @@ describe('heroPhoto', () => {
   })
 
   it('names in the srcset the widths the files really have', () => {
-    const entries = [heroPhoto(undefined), heroCutout(undefined)].flatMap(({ srcSet }) => srcSet?.split(', ') ?? [])
+    const entries = [heroPhoto(undefined), heroFigure(undefined)].flatMap(({ srcSet }) => srcSet?.split(', ') ?? [])
     expect(entries).toHaveLength(4)
     for (const entry of entries) {
       const [path = '', width] = entry.split(' ')
@@ -68,6 +68,14 @@ describe('heroPhoto', () => {
 
   it('gives another photo its address alone', () => {
     expect(heroPhoto('/assets/img/other.webp')).toEqual({ src: '/assets/img/other.webp' })
-    expect(heroCutout('/assets/img/other.webp')).toEqual({ src: '/assets/img/other.webp' })
+    expect(heroFigure('/assets/img/other.webp')).toEqual({ src: '/assets/img/other.webp', isRobot: false })
+  })
+})
+
+describe('heroFigure', () => {
+  it("is the robot where the hero names no photo, or the About page's", () => {
+    for (const path of [undefined, '', HERO_PHOTO_DEFAULT]) {
+      expect(heroFigure(path)).toMatchObject({ src: '/assets/img/hero-robot-v1.webp', isRobot: true })
+    }
   })
 })

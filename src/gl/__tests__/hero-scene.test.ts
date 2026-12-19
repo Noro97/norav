@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { THEME_EVENT } from '@/content/theme'
 import { acquireGL } from '../acquire'
-import { start } from '../squircles/motion'
+import { REST } from '../hero/gaze'
+import { start } from '../hero/motion'
+// Read here, so the scene's own import of it resolves at once.
+import '../hero/robot'
 import { installFakeGL, type FakeGL } from './fake-gl'
 
 let fake: ReturnType<typeof installFakeGL>
@@ -29,7 +32,12 @@ async function frames(count: number, gap = 16.7) {
 }
 const gl = () => fake.contexts()[0] as FakeGL
 const canvas = () => root.querySelector('canvas')
-const draws = () => gl().calls.filter(({ name }) => name === 'drawArrays').length
+/** The canvas is drawn last, from the grid's buffer and the robot's, so its passes count the frames. */
+const draws = () => {
+  const { calls } = gl()
+  return calls.filter(({ name, args }, at) => name === 'bindFramebuffer' && args[1] === null && calls.slice(at).some((call) => call.name === 'drawArrays')).length
+}
+const passes = () => gl().calls.filter(({ name }) => name === 'drawArrays').length
 
 beforeEach(() => {
   fake = installFakeGL()
@@ -60,7 +68,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("the hero's squircles", () => {
+describe("the hero's scene", () => {
   it('measure all but unseen, then go live, and move only while they play', async () => {
     const handle = run()
     await frames(20)
@@ -89,8 +97,10 @@ describe("the hero's squircles", () => {
     expect(draws()).toBe(2)
   })
 
-  it('stand still where the frames do not hold', async () => {
+  it('stands still where the frames do not hold, with the robot drawn small either', async () => {
     run()
+    await frames(60, 60)
+    expect(root.dataset.gl).toBeUndefined()
     await frames(60, 60)
     expect(root.dataset.gl).toBe('still')
     const drawn = draws()
@@ -166,7 +176,7 @@ describe("the hero's squircles", () => {
       await frames(60)
       expect(pointer()[2]).toBeGreaterThan(0.9)
 
-      words.parentElement!.dispatchEvent(new Event('pointerleave'))
+      document.documentElement.dispatchEvent(new Event('pointerleave'))
       await frames(60)
       expect(pointer()[2]).toBeLessThan(0.1)
     })
@@ -184,28 +194,31 @@ describe("the hero's squircles", () => {
     })
 
     it('listen only while they move: not where the frames drop, nor once stopped', async () => {
-      const section = words.parentElement!
-      const added = vi.spyOn(section, 'addEventListener')
-      const removed = vi.spyOn(section, 'removeEventListener')
+      const added = vi.spyOn(window, 'addEventListener')
+      const removed = vi.spyOn(window, 'removeEventListener')
+      const moves = (spy: typeof added | typeof removed) => spy.mock.calls.filter(([name]) => name === 'pointermove').map(([, listener]) => listener)
       const slow = run()
-      await frames(60, 60)
-      expect(added).not.toHaveBeenCalled()
+      await frames(120, 60)
+      expect(moves(added)).toEqual([])
       slow.stop()
       removed.mockClear()
 
       const handle = run()
       await frames(60)
-      const listeners = added.mock.calls.map(([name, listener]) => [name, listener])
-      expect(listeners.map(([name]) => name)).toEqual(['pointermove', 'pointerleave'])
+      expect(moves(added)).toHaveLength(1)
       handle.stop()
-      expect(removed.mock.calls.map(([name, listener]) => [name, listener])).toEqual(listeners)
+      expect(moves(removed)).toEqual(moves(added))
     })
   })
 
   it("are drawn in the theme's colours, and again when a newer theme arrives", async () => {
     let lead = 'rgb(255, 102, 51)'
     vi.spyOn(window, 'getComputedStyle').mockImplementation(
-      (element) => ({ color: (element as HTMLElement).style.color === 'var(--color-primary-500)' ? lead : 'rgb(0, 0, 0)' }) as CSSStyleDeclaration,
+      (element) =>
+        ({
+          color: (element as HTMLElement).style.color === 'var(--color-primary-500)' ? lead : 'rgb(0, 0, 0)',
+          getPropertyValue: () => '',
+        }) as unknown as CSSStyleDeclaration,
     )
     const handle = run('gentle')
     await frames(5)
@@ -221,5 +234,84 @@ describe("the hero's squircles", () => {
     handle.stop()
     window.dispatchEvent(new Event(THEME_EVENT))
     expect(draws()).toBe(drawn + 1)
+  })
+
+  describe('with the robot', () => {
+    let box: HTMLElement
+    const pose = () => gl().uniforms.u_pose ?? []
+    const eyes = () => gl().uniforms.u_eyes ?? []
+    const move = (target: Element, clientX: number, clientY: number) =>
+      target.dispatchEvent(Object.assign(new Event('pointermove', { bubbles: true }), { pointerType: 'mouse', clientX, clientY }))
+
+    beforeEach(() => {
+      const section = document.createElement('section')
+      section.className = 'hero'
+      box = document.createElement('div')
+      box.dataset.robot = 'true'
+      section.append(root, box, document.createElement('a'))
+      document.body.append(section)
+      root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1200, height: 800 }) as DOMRect
+      box.getBoundingClientRect = () => ({ left: 700, top: 0, width: 500, height: 663 }) as DOMRect
+    })
+
+    it('draws it in its own box, and holds the still picture’s pose until it is seen', async () => {
+      run()
+      await frames(20)
+      expect(root.dataset.gl).toBeUndefined()
+      expect(gl().uniforms.u_place).toEqual([700 / 1200, 1 - 663 / 800, 500 / 1200, 663 / 800])
+      expect(pose()).toEqual([REST.yaw, REST.pitch, REST.yaw * 0.4, 0])
+      expect(gl().uniforms.u_time).toEqual([14])
+      expect(box).not.toHaveAttribute('data-drawn')
+    })
+
+    it('keeps the grid, and the still picture, where the robot’s shader won’t build', async () => {
+      const handle = run()
+      gl().failLinkOf = 'u_eyes'
+      await frames(60)
+      expect(root.dataset.gl).toBe('live')
+      expect(box).not.toHaveAttribute('data-drawn')
+      expect(gl().uniforms.u_eyes).toBeUndefined()
+      expect(gl().uniforms.u_place).toEqual([0, 0, 0, 0])
+      handle.stop()
+    })
+
+    it('takes the still picture’s place once seen, and gives it back', async () => {
+      const handle = run()
+      await frames(60)
+      expect(root.dataset.gl).toBe('live')
+      expect(box).toHaveAttribute('data-drawn')
+      handle.stop()
+      expect(box).not.toHaveAttribute('data-drawn')
+    })
+
+    it('turns it to the mouse, and has it smile at a link', async () => {
+      run()
+      await frames(60)
+      move(root.parentElement!, 1190, 300)
+      await frames(90)
+      expect(pose()[0]).toBeGreaterThan(0.2)
+      expect(eyes()[3]).toBe(0)
+
+      move(root.parentElement!.querySelector('a')!, 100, 600)
+      await frames(90)
+      expect(pose()[0]).toBeLessThan(-0.5)
+      expect(eyes()[3]).toBeGreaterThan(0.9)
+    })
+
+    it('knows the box before it draws, even where the observer is late', async () => {
+      const handle = start(root, { mode: 'gentle' })
+      handles.push(handle)
+      handle.play()
+      await frames(10)
+      expect(gl().uniforms.u_dim).toHaveLength(3)
+      expect(gl().uniforms.u_place).toEqual([700 / 1200, 1 - 663 / 800, 500 / 1200, 663 / 800])
+    })
+
+    it('draws the robot once under reduced motion, as the still picture has it', async () => {
+      run('gentle')
+      await frames(10)
+      expect(passes()).toBe(3)
+      expect(pose()).toEqual([REST.yaw, REST.pitch, REST.yaw * 0.4, 0])
+    })
   })
 })
