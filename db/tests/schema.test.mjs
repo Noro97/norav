@@ -5288,11 +5288,19 @@ await expectError(
       { eyebrow: 'Norayr Avetisyan · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js', sub: 'Kept.' },
       { eyebrow: 'Норайр Аветисян · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js', sub: 'На месте.' },
     ),
-    study: await addBlock('work/norav', 'case_study', null, { title: 'norav.dev', description: 'A' }, { title: 'norav.dev', description: 'Б' }),
+    study: await addBlock('work/norav', 'case_study', null, { title: 'norav.dev', figures: [{ image: '/assets/case-studies/norav/home-desktop-v1.webp' }] }, { title: 'norav.dev', figures: [{ caption: 'Главная' }] }),
+    numbers: await addBlock(
+      'work',
+      'metrics',
+      'in-numbers',
+      { title: 'Numbers', items: [{ value: '40+', label: 'tables', source: 'Proof App' }] },
+      { title: 'Цифры', items: [{ value: '40+', label: 'таблиц Postgres с row-level security', source: 'Proof App' }] },
+    ),
     written: await addBlock('work/yerkir', 'case_study', null, { title: 'Yerkir', format: 'Edited' }, { title: 'Yerkir', format: 'Своё' }),
     intro: await addBlock('work', 'projects_intro', 'work-intro', { title: 'Edited since.' }, { title: 'Изменено.' }),
     other: await addBlock('contact', 'hero', null, { eyebrow: 'Nothing to change' }, { eyebrow: 'Без изменений' }),
   }
+  const { rows: listing } = await db.query(`select id, seo from pages where id = $1`, [await pageId('contact')])
   await db.query(`update pages set seo = $2::jsonb where id = $1`, [
     await pageId('contact'),
     JSON.stringify({ en: { title: 'Hire a senior fullstack engineer' }, ru: { title: 'Нанять senior fullstack-инженера' } }),
@@ -5320,6 +5328,18 @@ await expectError(
   check(
     'a case study says what it is, and one that already does keeps its words',
     after.blocks.study.en.format === 'Personal project' && after.blocks.study.ru.format === 'Личный проект' && same(after.blocks.written, before.blocks.written),
+  )
+  check(
+    "the norav.dev case shows today's home page, and Russian still leaves the file to English",
+    after.blocks.study.en.figures[0].image === '/assets/case-studies/norav/home-desktop-v2.webp' && same(after.blocks.study.ru.figures, [{ caption: 'Главная' }]),
+  )
+  check(
+    'the numbers on Work leave Proof App, row for row in both languages',
+    after.blocks.numbers.en.title === 'Numbers' &&
+      after.blocks.numbers.en.items.length === 6 &&
+      same(after.blocks.numbers.en.items.map((item) => [item.value, item.source]), after.blocks.numbers.ru.items.map((item) => [item.value, item.source])) &&
+      !JSON.stringify(after.blocks.numbers).includes('Proof App'),
+    JSON.stringify(after.blocks.numbers),
   )
   check('a section edited since, or with nothing to change, stays as it is', same(after.blocks.intro, before.blocks.intro) && same(after.blocks.other, before.blocks.other))
 
@@ -5359,6 +5379,7 @@ await expectError(
   check('a second run changes nothing', same(await readAll(), after))
 
   await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [Object.values(ids)])
+  await db.query(`update pages set seo = $2::jsonb where id = $1`, [listing[0].id, JSON.stringify(listing[0].seo)])
   await db.query(`delete from entries where collection = 'experience' and deleted_at is null`)
   for (const old of renamed) await db.query(`update entries set slug = $2 where id = $1`, [old.id, old.slug])
   await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
