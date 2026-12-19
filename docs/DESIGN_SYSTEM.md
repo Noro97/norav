@@ -893,7 +893,10 @@ context per page.
 - `Enhance` starts it with `when={canRunHeavy}`. It measures its first frames
   at 1% opacity, which over a poster of the same drawing is as good as unseen:
   5 to warm up, then 45. It holds when their median is within 20 ms and their
-  90th percentile within 34 ms, and then fades in over `base`. If it doesn't
+  90th percentile within 34 ms, and then fades in over `base`. Frames that are
+  steady but slower, up to 40 ms, get a second look: 20 frames with nothing
+  drawn. If the pace stays the same, the browser itself is held to it (to 30 a
+  second on a low battery), and the drawing holds too. If it doesn't
   hold, the contour field is measured next, and if that doesn't either, the
   poster stays. `data-gl` on the box says which one shows. Never measure at
   opacity 0: Chrome then skips the GPU's work, and every frame seems to hold.

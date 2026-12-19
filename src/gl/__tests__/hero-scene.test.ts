@@ -108,6 +108,29 @@ describe("the hero's scene", () => {
     expect(draws()).toBe(drawn)
   })
 
+  it('moves at 30 frames a second where the browser allows no more, and draws nothing while it finds out', async () => {
+    run()
+    await frames(52, 33.3)
+    const drawn = draws()
+    await frames(15, 33.3)
+    expect(draws()).toBe(drawn)
+    expect(root.dataset.gl).toBeUndefined()
+    await frames(10, 33.3)
+    expect(root.dataset.gl).toBe('live')
+    expect(draws()).toBeGreaterThan(drawn)
+  })
+
+  it('stands still where drawing it is what halves the frames', async () => {
+    run()
+    let before = 0
+    for (let index = 0; index < 160; index++) {
+      const isDrawing = draws() > before
+      before = draws()
+      await frames(1, isDrawing ? 33.3 : 16.7)
+    }
+    expect(root.dataset.gl).toBe('still')
+  })
+
   it('leave the ground bare, and the context free, where the processor would draw them', () => {
     fake.configure((each) => {
       each.renderer = 'ANGLE (Google, Vulkan (SwiftShader Device))'

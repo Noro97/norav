@@ -122,6 +122,12 @@ describe('the radar', () => {
     expect(draws()).toBeGreaterThan(drawn)
   })
 
+  it('goes live at a steady 30 frames where the browser allows no more', async () => {
+    run()
+    await frames(80, 33.3)
+    expect(root.dataset.gl).toBe('live')
+  })
+
   it('gives the still scope back when the frames do not hold', async () => {
     run()
     await frames(130, 60)
