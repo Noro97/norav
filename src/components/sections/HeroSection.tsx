@@ -45,7 +45,7 @@ export function HeroSection() {
     <section className="hero">
       <Suspense fallback={null}>
         {/* Keyed, because a publish can change who stands here while the page is open, and the scene looks once. */}
-        <HeroScene key={isRobot ? 'robot' : 'photo'} />
+        <HeroScene key={photo.src} />
       </Suspense>
       <PageGrid columns>
         {name.length > 0 && (

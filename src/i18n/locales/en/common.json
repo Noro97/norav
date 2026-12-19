@@ -2,7 +2,6 @@
   "a11y.skip": "Skip to content",
   "nav.label": "Main",
   "nav.menu": "Menu",
-  "labels.commands": "commands",
   "notFound.title": "This page does not exist",
   "notFound.body": "The address is wrong, or the page was unpublished.",
   "notFound.home": "Back to the site",

@@ -28,31 +28,23 @@ export interface HeroPhoto {
   srcSet?: string
 }
 
-/** The default photo and its copy 360 px wide, so a phone, which draws it a third wide, fetches a fifth of the bytes. */
-const DEFAULT_SRCSET = '/assets/img/norayr-avetisyan.360w.webp 360w, /assets/img/norayr-avetisyan.webp 680w'
-
-/**
- * The photo's address, and a `srcset` when it is the default. The box gives the photo its size
- * whatever the file's, so it needs no width or height to hold the layout.
- */
-export function heroPhoto(path: string | undefined): HeroPhoto {
-  const src = path || HERO_PHOTO_DEFAULT
-  return src === HERO_PHOTO_DEFAULT ? { src, srcSet: DEFAULT_SRCSET } : { src }
-}
-
-const ROBOT = '/assets/img/hero-robot-v1'
-
 export interface HeroFigure extends HeroPhoto {
   /** The robot, whose still picture this is until `src/gl/hero` draws it moving in the same place. */
   isRobot: boolean
 }
 
+/** Its picture, and a copy 360 px wide for a phone, which draws it a third wide. */
+const ROBOT: HeroFigure = {
+  src: '/assets/img/hero-robot-v1.webp',
+  srcSet: '/assets/img/hero-robot-v1.360w.webp 360w, /assets/img/hero-robot-v1.webp 680w',
+  isRobot: true,
+}
+
 /**
  * Who stands beside the hero's words. The owner's face is on `/about` and not here (owner, 2026-12-19),
- * so the default photo gives way to the robot. Another photo is drawn as it is.
+ * so the default photo gives way to the robot. Another photo is drawn as it is. The box gives the
+ * picture its size whatever the file's, so it needs no width or height to hold the layout.
  */
 export function heroFigure(path: string | undefined): HeroFigure {
-  const photo = heroPhoto(path)
-  if (photo.src !== HERO_PHOTO_DEFAULT) return { ...photo, isRobot: false }
-  return { src: `${ROBOT}.webp`, srcSet: `${ROBOT}.360w.webp 360w, ${ROBOT}.webp 680w`, isRobot: true }
+  return !path || path === HERO_PHOTO_DEFAULT ? ROBOT : { src: path, isRobot: false }
 }
