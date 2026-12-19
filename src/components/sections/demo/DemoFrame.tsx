@@ -1,6 +1,7 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBlock } from '@/content/ContentProvider'
+import { OrNothing } from '@/components/OrNothing'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { PAGE_TITLE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
 import { whenInView } from '@/motion/schedule'
@@ -18,26 +19,6 @@ const NEAR = '100% 0px'
 const CELL = { gridArea: '1 / 1' }
 
 const neverChanges = () => () => {}
-
-/**
- * A demo whose code fails to load, or that throws, leaves its blueprint and the page around
- * it standing. React has already reported the error by the time this renders.
- */
-class KeepBlueprint extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch() {
-    this.props.onFail()
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
 
 /**
  * Over the blueprint of a demo that didn't load or broke, so the reader knows the drawing
@@ -81,7 +62,8 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
         </div>
       )}
       {inBrowser && (first || near) && (
-        <KeepBlueprint
+        // A demo whose code fails to load, or that throws, leaves its blueprint.
+        <OrNothing
           onFail={() => {
             setArrived(false)
             setFailed(true)
@@ -90,7 +72,7 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
           <Suspense fallback={null}>
             <Section onArrive={setArrived} />
           </Suspense>
-        </KeepBlueprint>
+        </OrNothing>
       )}
       {failed && <DemoFailed />}
     </div>
