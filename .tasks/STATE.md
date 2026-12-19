@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The CV names Yerevan Hood, and Proof App is off it, 2026-12-20** (`.tasks/done/cv-yerevan-hood.md`). The site's timeline and bio still have Proof App, and the profile's projects still list Nor Events: the owner hasn't decided on those.
+
 **A section that throws disappears alone, 2026-12-19** (`.tasks/done/section-boundary.md`): the rest of the page stands.
 
 **A tab older than the deploy no longer goes blank, 2026-12-19** (`.tasks/done/stale-tab.md`): a section whose code is gone reloads the page at its address, once.
