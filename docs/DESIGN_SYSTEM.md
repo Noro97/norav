@@ -726,6 +726,10 @@ card.
   `aria-hidden`, and the focus ring goes round the card.
 - The li makes its own stacking context and the band sits under it at
   `z-index: -1`, so the title link's box covers the band as well as the panel.
+- A screenshot stands turned 9° into the page from 1024 px, towards the words
+  beside it, and faces the reader under a fine pointer or keyboard focus, over
+  `slow` (owner, 2026-12-19). A tile's does the same, the two columns mirrored.
+  It is flat on a touch screen and under reduced motion.
 
 A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
@@ -830,7 +834,7 @@ drawing it.
 
 ### WebGL
 
-The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
+The Lab teaser's specimen and `/work`'s radar are in WebGL, and D11 allows one
 context per page.
 
 - `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
@@ -861,6 +865,16 @@ context per page.
   `drawArrays` calls at rest. CPU throttling doesn't slow a shader. To see the
   fallbacks, keep the main thread busy for 30 ms in each frame, or load the GPU
   with a heavy shader in a visible canvas of its own while the piece measures.
+
+`/work` opens with React Bits' Radar (owner, 2026-12-19) beside its title:
+`RadarScope.tsx` and `src/gl/radar/`, with its licence beside it. The HTML holds
+the scope standing still, which draws its rings in as the page opens. The shader
+lies over the same geometry (`radar/scope.ts`), measures itself as the specimen
+does, waits for the rings, and takes the sweep on from where it stands. Its
+contacts drift, the sweep marks each as it passes, and a fine pointer warms the
+lines under it and is marked too. It is drawn in `secondary-500`, the live
+mark's green, and draws every frame while it is on screen. Without a graphics
+card, under reduced motion or when its frames don't hold, the still scope stays.
 
 ### The gentle form
 

@@ -58,7 +58,6 @@ describe('the sections S33 brought back', () => {
   it('refuses a picture that names another host by a path', () => {
     const picture = { ...BLOCK_REGISTRY.gallery.defaults.content.images[0], image: '//evil.example/x.webp' }
     expect(validateBlockContent('gallery', { ...BLOCK_REGISTRY.gallery.defaults.content, images: [picture] })).toMatchObject({ ok: false })
-    expect(validateBlockSettings('projects_intro', { image: 'javascript:x' })).toMatchObject({ ok: false })
   })
 
   it('accepts a library reference and a site file as a picture', () => {
@@ -67,6 +66,12 @@ describe('the sections S33 brought back', () => {
       { ...BLOCK_REGISTRY.bento_grid.defaults.content.tiles[0], image: '/assets/work/omnigrid-v2.webp' },
     ]
     expect(validateBlockContent('bento_grid', { ...BLOCK_REGISTRY.bento_grid.defaults.content, tiles })).toMatchObject({ ok: true })
+  })
+
+  it('still takes a work intro saved with the picture it had before the radar, and drops it', () => {
+    const result = validateBlockSettings('projects_intro', { image: '/shot.webp', linkHref: '/work#demos' })
+    expect(result).toMatchObject({ ok: true })
+    expect(result).toHaveProperty('data', { linkHref: '/work#demos' })
   })
 
   it('fills the settings a block was saved without', () => {

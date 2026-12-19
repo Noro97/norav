@@ -623,13 +623,13 @@ html { position: relative; }
 /* The call to action's word behind the panel: larger than any heading, so it reads as texture. */
 .cta-backdrop { font-size: clamp(7rem, 22vw, 20rem); line-height: 0.8; }
 
-/* The work intro's picture (ProjectsIntro): turned into the page from 1024 px, facing the reader
-   under a fine pointer, flat under reduced motion. */
-@media (min-width: 1024px) {
-  .intro-stage { perspective: 1400px; }
-  .intro-shot { transform: rotateY(-9deg) rotateX(3deg); transition: transform var(--motion-duration-slow) var(--motion-easing-arrive); }
-  @media (pointer: fine) { .intro-stage:hover .intro-shot { transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .intro-shot { transform: none; transition: none; } }
+/* A project's screenshot, turned into the page from 1024 px and facing the reader under the pointer
+   or on keyboard focus. The turn follows the side it stands on. A finger can't hover, so a touch
+   screen has it flat. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-card > [data-work-band]:has(> img) { --turn: 9deg; transform: perspective(1400px) rotateY(var(--turn)) rotateX(3deg); transition: transform var(--motion-duration-slow) var(--motion-easing-arrive); }
+  .work-card:is([data-picture-side='right'], [data-layout='tiles'] > :nth-child(even)) > [data-work-band] { --turn: -9deg; }
+  .work-card:is(:hover, :has(:focus-visible)) > [data-work-band] { transform: none; }
 }
 
 /* A section after the coral contact field (/contact's tiles) starts a section's space below it:
