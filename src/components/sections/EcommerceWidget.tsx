@@ -122,7 +122,7 @@ function FilterGraph({ filters }: { filters: FilterState }) {
 /** The demo's body. Its words are the frame's (demo/DemoFrame.tsx), and its blueprint is blueprints/ecommerce.tsx. */
 export function EcommerceWidget({ onArrive }: DemoProps) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>('ecommerce')
-  const { t } = useTranslation(['projects', 'common'])
+  const { t } = useTranslation('projects')
   const { pathname } = useLocation()
   const sectionRef = useRef<HTMLDivElement>(null)
   const id = useId()
@@ -326,7 +326,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                 onClick={() => { setPage(0); setFilters((prev) => ({ ...prev, categories: [] })) }}
                 className="text-caption font-semibold text-primary-500 hover:text-primary-400 transition-colors duration-quick"
               >
-                {t('common:buttons.clearFilters')}
+                {t('buttons.clearFilters')}
               </button>
             )}
           </div>
@@ -381,7 +381,7 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
                   onClick={() => setFilters({ categories: [], priceRange: [0, 1000], sortBy: 'price-asc' })}
                   className="text-caption font-semibold text-primary-500 hover:text-primary-400 mt-2 transition-colors duration-quick"
                 >
-                  {t('common:buttons.resetAll')}
+                  {t('buttons.resetAll')}
                 </button>
               </div>
             )}
