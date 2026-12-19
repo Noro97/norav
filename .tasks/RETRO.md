@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-20: Pulling the main checkout doesn't install what the merge added
+
+The owner's dev server runs from the main checkout. Sessions fast-forward it after a merge, but nobody installed `three` there after About's badge needed it, so `/about` showed Vite's error screen while norav.dev was fine. After the fast-forward, if `package-lock.json` changed, stop the `site` server, run `npm install --no-save` in the main checkout and start it again. When the owner reports an error on a page, look at their local server as well as at the live site.
+
 ### 2026-12-19: A `lazy` without a catch blanks the page after a deploy
 
 A deploy removes the old build's files, so an open tab gets 404 for any chunk it hasn't fetched yet. `lazy` throws that failure, and with no boundary above it React unmounts the whole site. A new `lazy` goes through `preloadable`, or falls back to nothing if it is decoration. A fresh tab never shows this: to see it, swap the build under an open one.
