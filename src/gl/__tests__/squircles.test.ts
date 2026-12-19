@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { THEME_EVENT } from '@/content/theme'
 import { acquireGL } from '../acquire'
-import { start } from '../god-rays/motion'
+import { start } from '../squircles/motion'
 import { installFakeGL, type FakeGL } from './fake-gl'
 
 let fake: ReturnType<typeof installFakeGL>
@@ -59,7 +60,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("the hero's rays", () => {
+describe("the hero's squircles", () => {
   it('measure all but unseen, then go live, and move only while they play', async () => {
     const handle = run()
     await frames(20)
@@ -136,5 +137,89 @@ describe("the hero's rays", () => {
     await frames(3)
     expect(canvas()).toBeNull()
     expect(draws()).toBe(0)
+  })
+
+  describe('near a mouse', () => {
+    let words: HTMLElement
+    const move = (clientX: number, clientY: number, pointerType = 'mouse') =>
+      words.dispatchEvent(Object.assign(new Event('pointermove', { bubbles: true }), { pointerType, clientX, clientY }))
+    const pointer = () => gl().uniforms.u_pointer ?? []
+
+    beforeEach(() => {
+      const section = document.createElement('section')
+      words = document.createElement('p')
+      document.body.append(section)
+      section.append(root, words)
+      root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1200, height: 800 }) as DOMRect
+    })
+
+    it('light up where it came in over the words, and let go when it leaves', async () => {
+      run()
+      await frames(60)
+      move(300, 600, 'touch')
+      await frames(5)
+      expect(pointer()[2]).toBe(0)
+
+      move(300, 600)
+      await frames(1)
+      expect(pointer().slice(0, 2)).toEqual([0.25, 0.75])
+      await frames(60)
+      expect(pointer()[2]).toBeGreaterThan(0.9)
+
+      words.parentElement!.dispatchEvent(new Event('pointerleave'))
+      await frames(60)
+      expect(pointer()[2]).toBeLessThan(0.1)
+    })
+
+    it('come back unlit after a pause', async () => {
+      const handle = run()
+      await frames(60)
+      move(300, 600)
+      await frames(60)
+      handle.pause()
+      move(300, 600)
+      handle.play()
+      await frames(1)
+      expect(pointer()[2]).toBe(0)
+    })
+
+    it('listen only while they move: not where the frames drop, nor once stopped', async () => {
+      const section = words.parentElement!
+      const added = vi.spyOn(section, 'addEventListener')
+      const removed = vi.spyOn(section, 'removeEventListener')
+      const slow = run()
+      await frames(60, 60)
+      expect(added).not.toHaveBeenCalled()
+      slow.stop()
+      removed.mockClear()
+
+      const handle = run()
+      await frames(60)
+      const listeners = added.mock.calls.map(([name, listener]) => [name, listener])
+      expect(listeners.map(([name]) => name)).toEqual(['pointermove', 'pointerleave'])
+      handle.stop()
+      expect(removed.mock.calls.map(([name, listener]) => [name, listener])).toEqual(listeners)
+    })
+  })
+
+  it("are drawn in the theme's colours, and again when a newer theme arrives", async () => {
+    let lead = 'rgb(255, 102, 51)'
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (element) => ({ color: (element as HTMLElement).style.color === 'var(--color-primary-500)' ? lead : 'rgb(0, 0, 0)' }) as CSSStyleDeclaration,
+    )
+    const handle = run('gentle')
+    await frames(5)
+    expect(gl().uniforms.u_lead).toEqual([1, 0.4, 0.2])
+    expect(root.querySelector('i')).toBeNull()
+
+    lead = 'rgb(0, 51, 255)'
+    const drawn = draws()
+    window.dispatchEvent(new Event(THEME_EVENT))
+    expect(draws()).toBe(drawn + 1)
+    expect(gl().uniforms.u_lead).toEqual([0, 0.2, 1])
+
+    handle.stop()
+    window.dispatchEvent(new Event(THEME_EVENT))
+    expect(draws()).toBe(drawn + 1)
   })
 })

@@ -25,7 +25,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 
-**God Rays stand behind the hero, 2026-12-19** (`.tasks/done/hero-rays.md`): Paper Shaders' rays, behind the words, the ribbon and the portrait, which is now cut out of its background.
+**Glowing squircles stand behind the hero, 2026-12-19** (`.tasks/done/hero-squircles.md`): our own shader in the theme's corals took the place of the God Rays. The portrait stays cut out of its background.
 
 **Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits. The first screen holds the ribbon's two rows from 1024 px.
 

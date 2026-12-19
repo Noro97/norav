@@ -388,13 +388,16 @@ dozen responsive classes. The default photo is drawn cut out of its background
 in its `srcset`; a test reads both files' widths. The box sizes the picture, so
 it carries no `width` or `height`.
 
-Behind all of it, and behind the ribbon, stand Paper's God Rays (owner,
-2026-12-19; `HeroRays.tsx`, `src/gl/god-rays/`, Apache-2.0 with its notice beside
-it) in the original's violet and blue. They come once the page has loaded, over
-the page's own ground. `.hero-rays` dims them to 30 % under the words: all over
-on a phone, the left half from 640 px. The quieter words there are the ink at
-80 % rather than `tertiary-muted`, which keeps every line above 4.5:1 on the
-brightest ray. Change the rays' colours or the dimming and measure that again.
+Behind all of it, and behind the ribbon, is a grid of glowing rounded squares
+(owner, 2026-12-19; `HeroSquircles.tsx`, `src/gl/squircles/`, our own shader). It
+is drawn in the theme's `primary-500` and `primary-700` with the ink where the
+light is hottest, so here the owner lets coral decorate. It comes once the page
+has loaded, over the page's own ground, and the cells near a mouse light up.
+`.hero-squircles` dims it to 25 % under the words: all over on a phone, the left
+part from 640 px. The quieter words there are the ink at 80 % rather than
+`tertiary-muted`, which keeps every line above 4.5:1 on the brightest line.
+Change the grid's colours, its light or the dimming and measure that again, with
+the mouse over the words.
 
 **Below the case studies** (S29) the home page reads as comp B, with comp A's
 claims. None of these sections has an eyebrow: the heading says what it is.
@@ -528,7 +531,7 @@ length, and the loop would jump.
   waits for script. What only the motion uses, such as a diagram's packet and
   the outlines that light as it lands, may start hidden, because the drawing is
   complete without them.
-- Nothing in the hero waits, and only the rays behind it move. On a phone its LCP
+- Nothing in the hero waits, and only the grid behind it moves. On a phone its LCP
   element is the paragraph under the H1, on `/` and `/ru/`; from 1024 px it is
   the portrait. The portrait asks at low priority, because Lighthouse's
   simulation counts a picture that finishes before a text LCP as blocking it.
@@ -857,7 +860,7 @@ drawing it.
 
 ### WebGL
 
-The Lab teaser's specimen, `/work`'s radar and the hero's rays are in WebGL, and D11 allows one
+The Lab teaser's specimen, `/work`'s radar and the hero's squircles are in WebGL, and D11 allows one
 context per page.
 
 - `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
@@ -899,7 +902,7 @@ lines under it and is marked too. It is drawn in `secondary-500`, the live
 mark's green, and draws every frame while it is on screen. Without a graphics
 card, under reduced motion or when its frames don't hold, the still scope stays.
 
-The hero's rays (`src/gl/god-rays/`) start with `when={canDrawHeavy}`, which is
+The hero's squircles (`src/gl/squircles/`) start with `when={canDrawHeavy}`, which is
 `canRunHeavy` without the question of reduced motion: there, and where the
 frames don't hold, they stand still in one frame. Where the processor would draw
 them the ground stays bare.
