@@ -1,13 +1,16 @@
-import { Fragment } from 'react'
+import { Fragment, lazy, Suspense } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
 import { focusBeside, focusStyle } from '@/content/focus'
-import { heroPhoto, splitEyebrow } from '@/content/hero'
+import { heroCutout, splitEyebrow } from '@/content/hero'
 import { useProfile } from '@/content/useProfile'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
+
+/** Out of the entry chunk, which the first paint waits for. */
+const HeroRays = lazy(() => import('./HeroRays'))
 
 /** Every line of words beside the photo: the full width on a phone, then seven columns, clear of the face. */
 const TEXT = 'col-span-12 sm:col-span-7'
@@ -23,7 +26,7 @@ function needsLeadingSpace(text: string): boolean {
 /**
  * The first screen as comp B draws it (D5): the name like a title card beside the portrait,
  * the role and whether I'm open to work, the thesis as the one H1, a line of proof, two ways
- * forward. Nothing in it moves or waits: on a phone its words are the LCP.
+ * forward. None of it waits, and only the rays behind it move: on a phone its words are the LCP.
  *
  * From 640 px the portrait bleeds off the right edge and runs under the fixed nav, fading into
  * the ground at its left and bottom edges (`.hero` and `.hero-photo` in src/index.css); below that it stands
@@ -35,10 +38,13 @@ export function HeroSection() {
   if (!hero) return null
   const { content } = hero
   const { name, role } = splitEyebrow(content.eyebrow)
-  const photo = heroPhoto(content.photo)
+  const photo = heroCutout(content.photo)
 
   return (
     <section className="hero">
+      <Suspense fallback={null}>
+        <HeroRays />
+      </Suspense>
       <PageGrid columns>
         {name.length > 0 && (
           <p className="hero-name col-span-12 font-display text-heading-display uppercase text-tertiary-ink">
@@ -49,7 +55,7 @@ export function HeroSection() {
         <div className="col-span-8 mt-5 grid gap-2.5 self-center sm:col-span-7">
           {role && <p className="text-body-regular leading-snug font-semibold text-tertiary-ink">{role}</p>}
           {content.availability && (
-            <p className="flex gap-2.5 text-body-small text-tertiary-muted">
+            <p className="flex gap-2.5 text-body-small text-tertiary-ink/80">
               <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-secondary-500" />
               {content.availability}
             </p>
@@ -61,13 +67,13 @@ export function HeroSection() {
             <Fragment key={index}>
               {index > 0 && needsLeadingSpace(run.text) ? ' ' : ''}
               {/* The quieter ink, not the accent: coral is for actions (D5). */}
-              {toneOf(run.accent) === 'highlight' ? <span className="text-tertiary-muted">{run.text}</span> : run.text}
+              {toneOf(run.accent) === 'highlight' ? <span className="text-tertiary-ink/80">{run.text}</span> : run.text}
             </Fragment>
           ))}
         </h1>
 
         {content.sub && (
-          <p className={`${TEXT} mt-5 max-w-[35.96em] text-body-small text-pretty text-tertiary-muted sm:text-body-regular`}>{content.sub}</p>
+          <p className={`${TEXT} mt-5 max-w-[35.96em] text-body-small text-pretty text-tertiary-ink/80 sm:text-body-regular`}>{content.sub}</p>
         )}
 
         {(content.primaryLabel || content.secondaryLabel) && (
