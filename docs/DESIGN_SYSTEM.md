@@ -877,8 +877,8 @@ drawing it.
 
 ### WebGL
 
-The Lab teaser's specimen, `/work`'s radar and the hero's scene are in WebGL, and D11 allows one
-context per page.
+The Lab teaser's specimen, `/work`'s radar, the Lab logo's glass and the hero's scene are in WebGL,
+and D11 allows one context per page.
 
 - `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
   one context, and a second caller gets nothing and keeps its poster.
@@ -921,6 +921,21 @@ contacts drift, the sweep marks each as it passes, and a fine pointer warms the
 lines under it and is marked too. It is drawn in `secondary-500`, the live
 mark's green, and draws every frame while it is on screen. Without a graphics
 card, under reduced motion or when its frames don't hold, the still scope stays.
+
+`/lab` has the Creative Lab logo beside its title (owner, 2026-12-20): `lab/logo/` and
+`src/gl/glass/`, with the licence beside it. The HTML holds the logo. A droplet lands on it, spreads
+into a tile of glass that bends it at the rim, holds it for a second and lets go, 3 s in all. It plays
+once each time the logo comes on screen, and at a click. It doesn't loop: what moves on its own beside
+text for longer than 5 s needs a way to stop it.
+
+- `logo/geometry.ts` is the one drawing: the still logo, the shader's field and the sample's place all
+  read it. Change the logo there.
+- `timeline.ts` turns a moment into the shader's numbers, with no canvas, so its tests read them. It
+  begins and ends on the still logo, so the canvas and the SVG trade places unseen.
+- The canvas is 1.6 tiles wide and reaches past the logo's box, over whatever is there. It takes no
+  clicks. Between two plays it draws nothing.
+- What is measured is the dearest frame, a full tile. If that doesn't hold, it tries once more at one
+  pixel to one, and then the still logo stays.
 
 The hero's scene (`src/gl/hero/`) starts with `when={canDrawHeavy}`, which is
 `canRunHeavy` without the question of reduced motion: there, and where the
