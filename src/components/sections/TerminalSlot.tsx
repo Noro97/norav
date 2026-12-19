@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
+import { preloadable } from '@/content/preloadable'
 import { loadNamespaces } from '@/i18n/lazy-namespaces'
 
 // Its strings answer every command, so they come with it.
-const TerminalFooter = lazy(async () => {
+const TerminalFooter = preloadable(async () => {
   const [module] = await Promise.all([import('./TerminalFooter'), loadNamespaces(['terminal'])])
   return { default: module.TerminalFooter }
 })

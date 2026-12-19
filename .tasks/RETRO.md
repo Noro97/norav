@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-19: A `lazy` without a catch blanks the page after a deploy
+
+A deploy removes the old build's files, so an open tab gets 404 for any chunk it hasn't fetched yet. `lazy` throws that failure, and with no boundary above it React unmounts the whole site. A new `lazy` goes through `preloadable`, or falls back to nothing if it is decoration. A fresh tab never shows this: to see it, swap the build under an open one.
+
 ### 2026-12-14: A build skipped by Vercel's ignored build step still counts as a deployment
 
 The Hobby team hit 100 deployments a day with 14 session PRs open: every push to one deploys a preview of the site and of the CMS. Vercel's "ignored build step" doesn't help, because a deployment it cancels still counts toward the limit. What cuts the count is not starting the deployment: `git.deploymentEnabled` with `"claude/**": false` in each project's `vercel.json`. Session PRs then have no Vercel preview or status, which is why those checks can't be required on `main`.

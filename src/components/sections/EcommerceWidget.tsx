@@ -136,8 +136,8 @@ export function EcommerceWidget({ onArrive }: DemoProps) {
 
   // URL sync
   useEffect(() => {
-    const newUrl = window.location.pathname + filtersToParams(filters)
-    window.history.replaceState(null, '', newUrl)
+    const newUrl = window.location.pathname + filtersToParams(filters) + window.location.hash
+    window.history.replaceState(window.history.state, '', newUrl)
   }, [filters])
 
   const toggleCategory = useCallback((cat: string) => {

@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense } from 'react'
+import { Fragment, lazy, Suspense, type ComponentType } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SiteLink } from '@/components/navigation/SiteLink'
 import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
@@ -9,8 +9,8 @@ import { heroFigure, splitEyebrow } from '@/content/hero'
 import { useProfile } from '@/content/useProfile'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
 
-/** Out of the entry chunk, which the first paint waits for. */
-const HeroScene = lazy(() => import('./HeroScene'))
+/** Out of the entry chunk, which the first paint waits for. A scene that fails to load leaves the words and the picture. */
+const HeroScene = lazy<ComponentType>(() => import('./HeroScene').catch(() => ({ default: () => null })))
 
 /** Every line of words beside the photo: the full width on a phone, then seven columns, clear of the face. */
 const TEXT = 'col-span-12 sm:col-span-7'

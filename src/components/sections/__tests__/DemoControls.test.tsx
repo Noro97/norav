@@ -105,6 +105,14 @@ describe('FilterGraph', () => {
   })
   const renderShop = () => render(<MemoryRouter><EcommerceWidget /></MemoryRouter>)
 
+  it("keeps what the router and a reload left in the history entry, and a preview's key", () => {
+    window.history.replaceState({ idx: 2, redrawn: 'this build' }, '', '/demos/filtergraph#preview=key')
+    renderShop()
+    expect(window.history.state).toEqual({ idx: 2, redrawn: 'this build' })
+    expect(window.location.hash).toBe('#preview=key')
+    window.history.replaceState(null, '', '/')
+  })
+
   it('says which categories are chosen, not only in colour', () => {
     renderShop()
     const clothing = within(screen.getByRole('group', { name: 'Categories' })).getByRole('button', { name: /^Clothing/ })
