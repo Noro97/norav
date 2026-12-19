@@ -994,6 +994,9 @@ depends on what the paint depended on, not on bytes alone.
   document past 14.6 KB gzip, the first round trip, costs one round trip more,
   150 ms. That is why a text page carries the stylesheet and a picture page
   links it.
+- A character our fonts lack, such as the ribbon's "✦", sends the browser through
+  the system's fonts before the first paint: about 20 ms in Lighthouse
+  (2026-12-19). Name the fonts that have it after ours in `font-family`.
 - Before changing anything for LCP, read which requests finished before the
   observed paint (`lcp-breakdown-insight`, the trace), and test a guess by
   blocking a request in five runs.
