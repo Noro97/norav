@@ -11,4 +11,4 @@
 
 **Checked.** Two builds behind a server that answers as Vercel does, swapped while the tab is open: links to `/work`, `/work#demos` and home, Back, an unknown address, the terminal, and a file that never loads; `/work` and contact in Russian and at 375 px too. Six of the first eight cases were blank before, none is now, and no page reloads more than once. Type check, lint, the site's tests, the size, chunk and prerender checks.
 
-**Good to know.** A tab opened before this deploy still runs the old code: it needs one reload. The entry has about 70 bytes of gzip left.
+**Good to know.** A tab opened before this deploy still runs the old code: it needs one reload. The entry's limit went up by 100 bytes of gzip for this, to 104.9 KB, which leaves about 40 on CI: its gzip counts some 135 bytes more than the Mac's, so a pass here with less than that fails there.

@@ -6,7 +6,7 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ### 2026-12-19: A `lazy` without a catch blanks the page after a deploy
 
-A deploy removes the old build's files, so an open tab gets 404 for any chunk it hasn't fetched yet. `lazy` throws that failure, and with no boundary above it React unmounts the whole site. A new `lazy` either goes through `preloadable`, ends in `.catch(redrawFromServer)`, or falls back to nothing if it is decoration. A fresh tab never shows this: to see it, swap the build under an open one.
+A deploy removes the old build's files, so an open tab gets 404 for any chunk it hasn't fetched yet. `lazy` throws that failure, and with no boundary above it React unmounts the whole site. A new `lazy` goes through `preloadable`, or falls back to nothing if it is decoration. A fresh tab never shows this: to see it, swap the build under an open one.
 
 ### 2026-12-14: A build skipped by Vercel's ignored build step still counts as a deployment
 

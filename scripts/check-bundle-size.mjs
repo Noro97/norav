@@ -64,6 +64,11 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * (owner) and the menu lighting the Lab, whose item is a plain link, took most of the 100
  * bytes back. Both draw on the first paint of every page, so neither can be lazy.
  *
+ * Raised to 104.9 KB gzip on 2026-12-19: main had about 20 bytes of gzip left on CI, whose
+ * gzip counts some 135 bytes more than the Mac's, and the reload that saves a tab older than
+ * the deploy (src/content/redraw.ts) took about 80. It runs when a file can't be fetched, so
+ * it can't be a file of its own.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -73,7 +78,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
-  js: { raw: 322_500, gzip: 104_800 },
+  js: { raw: 322_500, gzip: 104_900 },
   css: { raw: 127_000, gzip: 17_500 },
   shell: CONTENT_BUDGET.shell,
   page: CONTENT_BUDGET.page,
