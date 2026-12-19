@@ -98,18 +98,26 @@ describe('the Lab specimen', () => {
 
   it('falls back to the contour field, and then to the poster, where frames drop', async () => {
     run().play()
-    await frames(60, 30)
+    await frames(60, 60)
     expect(root.dataset.gl).toBe('contour')
     expect(gl().shaders.slice(-1)[0]!.source).toContain('fract(k')
     // The reader never saw the specimen it gave up, so nothing swaps in front of them.
     expect(canvas()?.style.opacity).toBe('0.01')
 
-    await frames(60, 30)
+    await frames(60, 60)
     expect(root.dataset.gl).toBe('poster')
     expect(canvas()).toBeNull()
     const lease = acquireGL(document.createElement('canvas'))
     expect(lease).not.toBeNull()
     lease?.release()
+  })
+
+  it('keeps the specimen at a steady 30 frames where the browser allows no more', async () => {
+    run().play()
+    await frames(75, 33.3)
+    expect(root.dataset.gl).toBe('specimen')
+    expect(canvas()?.style.opacity).toBe('1')
+    expect(queue.size).toBe(0)
   })
 
   it('puts the poster back, quietly, when the browser takes the context away', async () => {
@@ -260,10 +268,10 @@ describe('the Lab specimen', () => {
     fake.configure((each) => (each.parallelPolls = 3))
     const handle = run()
     handle.play()
-    for (let frame = 0; frame < 120 && gl().programs.length < 2; frame++) await frames(1, 30)
+    for (let frame = 0; frame < 120 && gl().programs.length < 2; frame++) await frames(1, 60)
     expect(gl().programs).toHaveLength(2)
     handle.stop()
-    await frames(10, 30)
+    await frames(10, 60)
     expect(root.dataset.gl).toBeUndefined()
     expect(canvas()).toBeNull()
   })

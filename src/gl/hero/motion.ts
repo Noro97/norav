@@ -172,7 +172,7 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     const gaze = isLive ? gazing.advance(seconds, aim, isPleased) : before
     const isTurning =
       !isShown || gaze.blink > 0 || Math.abs(gaze.yaw - before.yaw) + Math.abs(gaze.eyeX - before.eyeX) + Math.abs(gaze.pitch - before.pitch) > STEADY * seconds
-    paint(gaze, isTurning)
+    if (isShown || !meter.isResting) paint(gaze, isTurning)
     if (!isShown) measure(now)
     request()
   }

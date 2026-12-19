@@ -138,7 +138,7 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
       warm(dt)
       traffic.advance(dt)
     }
-    renderer.draw(traffic, heat)
+    if (!meter.isResting) renderer.draw(traffic, heat)
     if (verdict === 'measuring') {
       verdict = meter.tick(now)
       if (verdict === 'holds') void reveal()
