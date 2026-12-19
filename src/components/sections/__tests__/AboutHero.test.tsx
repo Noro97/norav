@@ -1,8 +1,21 @@
-import { act, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutHero } from '../AboutHero'
 
 const useBlock = vi.hoisted(() => vi.fn())
+const { acquireGL, isSoftware, scene } = vi.hoisted(() => ({
+  acquireGL: vi.fn(),
+  isSoftware: vi.fn(() => false),
+  scene: { flip: vi.fn(), setBack: vi.fn(), setCalm: vi.fn(), dispose: vi.fn() },
+}))
+vi.mock('@/gl/acquire', () => ({ acquireGL, isSoftware }))
+vi.mock('@/lib/lanyard/scene', () => ({
+  startLanyard: ({ onTurn }: { onTurn: (isBack: boolean) => void }) => {
+    scene.flip.mockImplementation(() => onTurn(true))
+    return scene
+  },
+}))
 vi.mock('@/content/ContentProvider', () => ({ useBlock }))
 vi.mock('@/content/useProfile', () => ({
   useProfile: () => ({
@@ -46,7 +59,15 @@ const renderAbout = (settings: Record<string, unknown> = {}) => {
 describe('AboutHero', () => {
   beforeEach(() => {
     useBlock.mockReset()
+    vi.clearAllMocks()
+    isSoftware.mockReturnValue(false)
+    acquireGL.mockReturnValue(null)
+    // jsdom has neither of these: pictures that decode, and the page's fonts.
+    HTMLImageElement.prototype.decode = () => Promise.resolve()
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load: () => Promise.resolve([]) } })
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   })
+  afterEach(() => vi.unstubAllGlobals())
 
   it('makes the name the page\'s one H1, the role under it, and draws no eyebrow above it (S30)', () => {
     renderAbout()
@@ -83,21 +104,65 @@ describe('AboutHero', () => {
     expect(screen.getByRole('img', { name: 'Norayr Avetisyan' }).style.objectPosition).toBe('')
   })
 
-  it('draws the pair as a card named by the alt, focusable, that fetches the second photo only on focus or when idle (owner, 2026-12-16)', () => {
+  it.each([
+    ['there is no WebGL', null, false],
+    ['the processor would draw it', { gl: { getExtension: () => null }, release: vi.fn() }, true],
+  ])('keeps the still card where %s', async (_, lease, software) => {
+    acquireGL.mockReturnValue(lease)
+    isSoftware.mockReturnValue(software)
     const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
-    const card = screen.getByRole('img', { name: 'Norayr Avetisyan' })
-    expect(card).toHaveAttribute('tabindex', '0')
-    expect(card).toHaveAttribute('data-radius', '0.22')
-    expect(card).toHaveAttribute('data-aspect', '1.16')
-    const base = card.querySelector('img')!
-    expect(base).toHaveAttribute('alt', '')
-    expect(base).toHaveAttribute('fetchpriority', 'low')
-    expect(base.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
-    expect(container.querySelector('img[src*="portrait-matrix"]')).toBeNull()
-    act(() => card.focus())
-    const second = container.querySelector('img[src*="portrait-matrix"]')!
-    expect(second).toHaveAttribute('alt', '')
-    expect(second).toHaveAttribute('aria-hidden', 'true')
+    const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
+    expect(photo).toHaveAttribute('fetchpriority', 'low')
+    expect(photo.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
+    await waitFor(() => expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still'))
+    expect(screen.queryByRole('button', { name: 'badge.turn' })).not.toBeInTheDocument()
+  })
+
+  it('hangs the badge with the second photo on its back, and a button turns it (owner, 2026-12-19)', async () => {
+    const release = vi.fn()
+    acquireGL.mockReturnValue({ gl: { getExtension: () => null }, release })
+    const { container, unmount } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    const turn = await screen.findByRole('button', { name: 'badge.turn' })
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'live')
+    await waitFor(() => expect(scene.setBack).toHaveBeenCalled())
+    expect(turn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(turn)
+    expect(scene.flip).toHaveBeenCalledTimes(1)
+    expect(turn).toHaveAttribute('aria-pressed', 'true')
+
+    unmount()
+    expect(scene.dispose).toHaveBeenCalled()
+    expect(release).toHaveBeenCalled()
+  })
+
+  it('hangs nothing when the context goes, or the page does, while the badge is loading', async () => {
+    const loseContext = vi.fn()
+    const release = vi.fn()
+    acquireGL.mockReturnValue({ gl: { getExtension: () => ({ loseContext }) }, release })
+    const { container, unmount } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    fireEvent(acquireGL.mock.calls[0]![0], new Event('webglcontextlost'))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still')
+    expect(container.querySelector('canvas')).toBeNull()
+    unmount()
+    expect(release).toHaveBeenCalledTimes(1)
+    expect(loseContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the still card back when the browser takes the context away', async () => {
+    acquireGL.mockReturnValue({ gl: { getExtension: () => null }, release: vi.fn() })
+    const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    await screen.findByRole('button', { name: 'badge.turn' })
+    fireEvent(container.querySelector('canvas')!, new Event('webglcontextlost'))
+    expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still')
+    expect(container.querySelector('canvas')).toBeNull()
+  })
+
+  it('leaves the second photo out of the page as it is prerendered', () => {
+    useBlock.mockReturnValue({ ...about, settings: { ...about.settings, photo: '/assets/img/portrait-normal-v1.webp' } })
+    const html = renderToString(<AboutHero />)
+    expect(html).toContain('portrait-normal-v1.webp')
+    expect(html).not.toContain('portrait-matrix')
   })
 
   it('shows another photo as it is, with no copies it does not have', () => {

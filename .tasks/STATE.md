@@ -23,6 +23,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 **The project cards are a stack, 2026-12-19** (`.tasks/done/work-stack.md`): "Stacking Cards" from 21st.dev took the place of the picture-beside-words cards on the home page and `/work`.
 
+**About's portrait is React Bits' Lanyard, 2026-12-19** (`.tasks/done/badge-portrait.md`): a badge on a strap in three.js, with the second photo on its back. It took the place of the reveal card.
+
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 
 **Glowing squircles stand behind the hero, 2026-12-19** (`.tasks/done/hero-squircles.md`): our own shader in the theme's corals took the place of the God Rays. The portrait stays cut out of its background.

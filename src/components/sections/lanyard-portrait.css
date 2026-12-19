@@ -1,0 +1,35 @@
+/* About's portrait, a badge on a strap. LanyardPortrait carries these in its own markup, so they cost the
+   other pages nothing. src/index.css gives the badge its place, and the section is what it hangs in. */
+.lanyard { display: grid; width: 100%; height: 100%; }
+.lanyard > div, .lanyard > button { grid-area: 1 / 1; }
+.lanyard-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+/* The still card, where the badge isn't drawn. */
+.lanyard-still {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #10141f;
+  --color-background: #d6d5d8;
+  background: linear-gradient(90deg, #d0d0d2, #d7d4d7 45%, #c5c5c5);
+  border-radius: 7.3% / 5.2%;
+}
+.lanyard-still img {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 7%);
+}
+.lanyard-logo { position: absolute; top: 10.4%; left: 6.25%; height: 5.8%; }
+.lanyard[data-state='live'] .lanyard-still { opacity: 0; }
+/* Where the badge is about to drop in, the card isn't shown first. If nothing comes, it is. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lanyard[data-state='waiting'] .lanyard-still { animation: lanyard-wait 6s step-end backwards; }
+}
+@keyframes lanyard-wait { from { opacity: 0; } to { opacity: 1; } }
+
+/* For the keyboard and a screen reader: the pointer has the badge itself. */
+.lanyard-turn { border-radius: 7.3% / 5.2%; pointer-events: none; }
