@@ -85,11 +85,12 @@ const OBSERVE = `
 /**
  * Where every heading, text, link, control, drawing and image on the first screen is, and the
  * rest of the record. A live demo counts as one box, its stage: the demo replaces its blueprint
- * there, so what's inside changes by design, and the stage keeping its size is what matters.
+ * there, so what's inside changes by design, and the stage keeping its size is what matters. So does
+ * About's badge, which swings in its place.
  */
 const READ = `JSON.stringify({
-  boxes: [...document.querySelectorAll('h1,h2,h3,p,a,button,svg[data-drawing],figure,img,[data-demo]')]
-    .filter((element) => !element.parentElement?.closest('[data-demo]'))
+  boxes: [...document.querySelectorAll('h1,h2,h3,p,a,button,svg[data-drawing],figure,img,[data-demo],[data-swings]')]
+    .filter((element) => !element.parentElement?.closest('[data-demo],[data-swings]'))
     .map((element) => [element.dataset.demo ? 'demo ' + element.dataset.demo : element.tagName.toLowerCase(), element.getBoundingClientRect()])
     .filter(([, box]) => box.width && box.top < innerHeight)
     .map(([tag, box]) => tag + ' ' + [box.top, box.left, box.width, box.height].map(Math.round).join(',')),

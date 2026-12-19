@@ -72,7 +72,8 @@ describe('the framed preview', () => {
     expect(parent.postMessage).toHaveBeenCalledWith({ channel: PREVIEW_CHANNEL, type: 'ready' }, CMS)
     expect(await screen.findByText(/DRAFT PREVIEW/)).toBeTruthy()
     expect(fetchMock.mock.calls[0]?.[0]).toContain('token=key-1')
-    expect(lastShown()?.pages[0]?.blocks[0]?.content.title).toBe('Saved')
+    // The badge can come a moment before the draft does.
+    await waitFor(() => expect(lastShown()?.pages[0]?.blocks[0]?.content.title).toBe('Saved'))
   })
 
   it('ignores a message from another origin, from another window, or off its channel', async () => {

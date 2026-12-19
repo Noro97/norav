@@ -130,7 +130,7 @@ The owner's own track blocks none of these: the Lab plate, testimonials (D19), d
 - **Static first.** Every visual is in the prerendered HTML in its final, readable state. Motion adds to it after hydration and never hides it first. The hero's text and the H1 don't move, because one of them is the LCP element. The impact numbers are final from the first frame.
 - **Heavy after first paint.** Animation code, canvas, WebGL and video sit in their own chunks, loaded after `load`, on idle and on visibility, behind a static poster. They pause off screen and in a hidden tab.
 - **One WebGL context per page,** none under reduced motion, Save-Data or on a low-end device.
-- **No new runtime dependency.** WebGL is the site's own small helper. framer-motion stays only in the widgets that already use it, and three.js doesn't come back.
+- **No new runtime dependency.** WebGL is the site's own small helper. framer-motion stays only in the widgets that already use it, and three.js is About's badge alone, in a lazy chunk with its own limit (owner, 2026-12-19, who asked for React Bits' Lanyard as it is).
 - **Labels come from copy.** A diagram, caption or label says only what published copy or `facts.md` says. A session that adds words gets one review before it publishes (G3).
 - **Budgets hold.** The entry chunk keeps its budget, and from S13 each lazy chunk has its own.
 
