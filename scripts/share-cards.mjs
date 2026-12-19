@@ -35,7 +35,7 @@ export const HEIGHT = 630
 /** What og.png says: the profile's name and headline, and the H1's thesis (facts.md, D2). */
 export const SHELL_CARD = {
   name: 'Norayr Avetisyan',
-  headline: 'Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+  headline: 'Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows',
   thesis: 'Interfaces at scale, and the systems under them.',
 }
 
@@ -156,7 +156,7 @@ export function shellCardTree({ palette, card = SHELL_CARD }) {
       { marginTop: 'auto', fontFamily: INTER_TIGHT, fontWeight: 900, fontSize: 104, lineHeight: 0.98, letterSpacing: '-0.03em' },
       card.name,
     ),
-    h('div', { marginTop: 28, fontWeight: 500, fontSize: 34, lineHeight: 1.3, opacity: 0.86 }, card.headline),
+    h('div', { marginTop: 28, fontWeight: 500, fontSize: 31, lineHeight: 1.3, opacity: 0.86 }, card.headline),
     h('div', { display: 'flex', alignItems: 'center', marginTop: 44, fontSize: 24, lineHeight: 1.2 }, [
       h('div', { width: 56, height: 6, borderRadius: 3, backgroundColor: palette.accent }, []),
       h('div', { marginLeft: 18, opacity: 0.62 }, card.thesis),

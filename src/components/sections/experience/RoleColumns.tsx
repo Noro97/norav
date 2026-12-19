@@ -1,5 +1,5 @@
 import { PageGrid } from '@/components/layout/PageGrid'
-import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
+import { FORMAT_LINE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import type { ExperienceContent, ExperienceData } from '@norav/content-schema'
 
@@ -16,7 +16,7 @@ interface RoleColumnsProps {
 
 /**
  * The home page's roles as comp B sets them (D5, S29): each a column of its own from 1024 px,
- * the company large, then the role, the period and one line, and a way to the rest. No axis
+ * the company large, then the role, the period, its format and one line, and a way to the rest. No axis
  * and no eyebrow: three roles need no timeline, and the heading says what the list is.
  */
 export function RoleColumns({ title, description, roles, more }: RoleColumnsProps) {
@@ -31,6 +31,7 @@ export function RoleColumns({ title, description, roles, more }: RoleColumnsProp
               <h3 className="font-display text-heading-company uppercase text-tertiary-ink break-words">{role.company}</h3>
               <p className="mt-2 text-body-large font-semibold text-tertiary-ink">{role.role}</p>
               <p className="font-mono text-caption tabular-nums text-tertiary-muted">{role.period}</p>
+              {role.type && <p className={FORMAT_LINE}>{role.type}</p>}
               {role.description && <p className="text-body-regular text-pretty text-tertiary-muted">{role.description}</p>}
             </li>
           ))}

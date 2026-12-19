@@ -16,20 +16,21 @@
   :root { --ink: #1a2338; --text: #2c3446; --accent: #1f3f8f; --rule: #1f3f8f; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { width: 210mm; height: 297mm; padding: 10mm 12mm 0; font: 400 8.5pt/1.3 Inter, sans-serif; color: var(--text); }
+  body { width: 210mm; height: 297mm; padding: 8.5mm 12mm 0; font: 400 8.5pt/1.28 Inter, sans-serif; color: var(--text); }
   a { color: var(--accent); text-decoration: none; }
   h1 { font-size: 19pt; font-weight: 700; line-height: 1.1; color: var(--ink); letter-spacing: -0.01em; }
   .headline { margin-top: 2pt; font-size: 10.4pt; font-weight: 600; color: var(--accent); }
   .contact { margin-top: 4pt; font-size: 8.3pt; line-height: 1.35; }
   .contact a { font-weight: 600; }
-  h2 { margin-top: 7pt; padding-bottom: 1.5pt; border-bottom: 0.8pt solid var(--rule); font-size: 8.8pt; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent); }
+  h2 { margin-top: 5.5pt; padding-bottom: 1.5pt; border-bottom: 0.8pt solid var(--rule); font-size: 8.8pt; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent); }
   h2 + * { margin-top: 3pt; }
   .skills p + p { margin-top: 1pt; }
   .skills b, .role b { font-weight: 600; color: var(--ink); }
-  .role { margin-top: 4pt; }
+  .role { margin-top: 3.4pt; }
   .role header { display: flex; justify-content: space-between; gap: 8pt; }
   .role header .org { font-weight: 700; color: var(--accent); }
   .role header span { white-space: nowrap; font-weight: 600; color: var(--ink); font-size: 8.2pt; }
+  .format { font-weight: 600; color: var(--ink); }
   ul { list-style: none; margin-top: 1pt; }
   li { position: relative; padding-left: 8pt; }
   li + li { margin-top: 1pt; }
@@ -39,7 +40,7 @@
 </head>
 <body>
   <h1>Norayr Avetisyan</h1>
-  <p class="headline">Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js</p>
+  <p class="headline">Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows</p>
   <p class="contact">
     Yerevan, Armenia (UTC+4) · Remote, EU/US overlap · <a href="mailto:noroavetisyan@gmail.com">noroavetisyan@gmail.com</a><br>
     <a href="https://www.linkedin.com/in/norayravetisyan">linkedin.com/in/norayravetisyan</a> · <a href="https://github.com/Noro97">github.com/Noro97</a> · <a href="https://norav.dev">norav.dev</a>
@@ -58,29 +59,38 @@
 
   <h2>Experience</h2>
   <section class="role">
-    <header><b>Frontend Engineer — <span class="org">Fendr (via TIRSoft LLC)</span></b><span>Sep 2026 — Present · Yerevan, Armenia</span></header>
-    <ul>
-      <li>Build both web apps, a Partner Portal for body shops and tow companies and an Admin Dashboard, in a Turborepo monorepo set up from scratch: React 19, TypeScript, Vite, TanStack Query, React Router.</li>
-      <li>Built the design system (35 components, 24 patterns; shadcn/ui, Storybook) and typed API clients generated from OpenAPI with Orval: TanStack Query hooks, Zod models, MSW mocks. 47 Vitest and Playwright test files.</li>
-    </ul>
-  </section>
-  <section class="role">
-    <header><b>Full-stack and DevOps Engineer — <span class="org">Yerkir Real Estate</span></b><span>Dec 2024 — Present · Contract</span></header>
+    <header><b>Full-stack &amp; DevOps Engineer — <span class="org">Yerkir Real Estate</span></b><span>Dec 2024 — Present</span></header>
+    <p class="format">One-year contract, full-time</p>
     <ul>
       <li>Three connected products for a real-estate agency, in Armenian, Russian and English: the public site on Next.js 16 and React 19, a staff CRM being ported to Vite, React 19 and Tailwind 4, and a Django REST API with Celery, RabbitMQ and a Bitrix24 sync.</li>
       <li>A CI gate before every deploy (flake8, ruff, mypy, a migration check, 600+ tests), deploys that leave the servers without GitHub credentials, containers behind Cloudflare, and nightly backups with an automatic restore check and alerts.</li>
     </ul>
   </section>
   <section class="role">
-    <header><b>Founder &amp; Fullstack Engineer — <span class="org">Proof App</span></b><span>Nov 2025 — Jun 2026 · Remote</span></header>
+    <header><b>Frontend Engineer — <span class="org">Fendr (via TIRSoft LLC)</span></b><span>Sep 2026 — Present</span></header>
+    <p class="format">6-month contract, part-time, remote</p>
     <ul>
-      <li>Built an AI-verified fitness product on Telegram end to end as the only engineer (Mini App, bot, backend) and took it to a closed beta: React, TypeScript, Vite, Supabase, Gemini 2.5 Flash, FFmpeg.wasm on the device.</li>
-      <li>Designed the Postgres backend: 40+ tables with row-level security, 70+ migrations, 16 Edge Functions and 3 pgmq job queues, including asynchronous video processing and verification.</li>
-      <li>One model pass judges reps, form and liveness per video; 20-level XP economy, Telegram Stars payments, TON wallet.</li>
+      <li>Build both web apps, a Partner Portal for body shops and tow companies and an Admin Dashboard, in a Turborepo monorepo set up from scratch: React 19, TypeScript, Vite, TanStack Query, React Router.</li>
+      <li>Built the design system (35 components, 24 patterns; shadcn/ui, Storybook) and typed API clients generated from OpenAPI with Orval: TanStack Query hooks, Zod models, MSW mocks. 47 Vitest and Playwright test files.</li>
     </ul>
   </section>
   <section class="role">
-    <header><b>Lead Frontend Engineer (Fullstack Delivery) — <span class="org">Vizogen</span></b><span>Sep 2025 — Feb 2026 · Contract · Remote</span></header>
+    <header><b>Fullstack Engineer — <span class="org">Nova Prism</span></b><span>Sep 2026 — Present</span></header>
+    <p class="format">Freelance. Platform launched, now in support, ~10 h/week</p>
+    <ul>
+      <li>4-app trading platform in a monorepo: Fastify and Socket.IO API with a trading engine and price feeds, OpenAPI-validated contracts, Drizzle on SQLite, React and Astro front ends, Docker, 58 test files.</li>
+    </ul>
+  </section>
+  <section class="role">
+    <header><b>Founder &amp; Fullstack Engineer — <span class="org">Proof App</span></b><span>Nov 2025 — Jun 2026</span></header>
+    <p class="format">Own project</p>
+    <ul>
+      <li>Founder and only engineer, took it to a closed beta. The project is on pause.</li>
+    </ul>
+  </section>
+  <section class="role">
+    <header><b>Lead Frontend Engineer (Fullstack Delivery) — <span class="org">Vizogen</span></b><span>Sep 2025 — Feb 2026</span></header>
+    <p class="format">Contract, remote</p>
     <ul>
       <li>Owned a multi-tenant AI SaaS module end to end on Next.js and Supabase for 500+ enterprise users: designed schemas, row-level security for tenant isolation and REST contracts alongside the frontend architecture.</li>
       <li>Cut LCP from 4.1s to 1.3s and integration defects by 80% by rebuilding the data layer (TanStack Query, SSG/ISR, SSE).</li>
@@ -88,31 +98,33 @@
     </ul>
   </section>
   <section class="role">
-    <header><b>Core Frontend Engineer / UI Architect — <span class="org">MTS Web Services</span></b><span>Feb 2024 — Jun 2025 · Remote</span></header>
+    <header><b>Core Frontend Engineer / UI Architect — <span class="org">MTS Web Services</span></b><span>Feb 2024 — Jun 2025</span></header>
+    <p class="format">Remote</p>
     <ul>
       <li>Cut time-to-market by 25% with a 200+ component React design system used by 15+ teams in a 10M+ MAU ecosystem.</li>
       <li>Removed 3–5 release blockers per sprint by splitting 8 verticals into separate micro-frontends (Module Federation).</li>
     </ul>
   </section>
   <section class="role">
-    <header><b>Senior Frontend Engineer — <span class="org">Appfox</span></b><span>Sep 2023 — Jan 2024 · Contract · Remote</span></header>
+    <header><b>Frontend Engineer — <span class="org">Appfox</span></b><span>Sep 2023 — Jan 2024</span></header>
+    <p class="format">Contract, remote</p>
     <ul>
       <li>Held a high-load iGaming portal at 50K+ concurrent sessions with zero state-desync incidents: designed WebSocket routing in a Node.js BFF and put 4 payment and KYC providers behind one typed API layer with idempotency keys.</li>
       <li>Cut storefront bundle size by 62% and, with Sentry and PostHog, median time-to-root-cause from 2 hours to 25 minutes.</li>
     </ul>
   </section>
   <section class="role">
-    <header><b>Frontend Developer, then Lead Frontend Developer — <span class="org">TIRSoft LLC</span></b><span>Aug 2018 — Sep 2023 · Yerevan, Armenia</span></header>
+    <header><b>Frontend Developer, then Lead Frontend Developer — <span class="org">TIRSoft LLC</span></b><span>Aug 2018 — Sep 2023</span></header>
+    <p class="format">Yerevan, Armenia</p>
     <ul>
       <li>Across 8+ SaaS products, cut API latency by 40% by batching queries with Apollo GraphQL; cut LCP by 68% (3.5s to 1.1s) on 3 flagship products by migrating to Next.js SSR/ISR.</li>
-      <li>Cut new-project bootstrap from two weeks to three days with a 40+ component design system and Node.js CLI tooling. Led code review and mentored 5 developers, 2 of them promoted to senior.</li>
+      <li>Cut new-project bootstrap from two weeks to three days with a 40+ component design system and Node.js CLI tooling. Led code review and mentored 5 developers, 2 of them promoted.</li>
     </ul>
   </section>
 
   <h2>Selected projects</h2>
   <ul class="projects">
-    <li><b>Nova Prism</b>: 4-app trading platform in a monorepo: Fastify and Socket.IO API with a trading engine and price feeds, OpenAPI-validated contracts, Drizzle on SQLite, React and Astro front ends, Docker, 58 test files.</li>
-    <li><a href="https://norav.dev"><b>norav.dev</b></a>: portfolio on a custom CMS: Next.js, raw PostgreSQL, 35+ migrations, 25+ API routes, Zod validation, CI.</li>
+    <li><a href="https://norav.dev"><b>norav.dev</b></a> (personal project): portfolio on a custom CMS: Next.js, raw PostgreSQL, 35+ migrations, 25+ API routes, Zod validation, CI.</li>
     <li><b>Nor Events</b> (in development): event SaaS with AI matching: NestJS, Postgres, pgvector, Drizzle, Better Auth, Inngest, CI.</li>
   </ul>
 

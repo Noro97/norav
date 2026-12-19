@@ -29,6 +29,13 @@ describe('workCards', () => {
     ])
   })
 
+  it('carries what the work is, and no field at all for a page that does not say', () => {
+    const own = { pages: [...snapshot.pages, page('work/norav', { title: 'norav.dev', format: 'Personal project' })] } as unknown as Snapshot
+    const [norav, demo] = workCards(own, items('work/norav', 'demos/nexusroute'))
+    expect(norav?.format).toBe('Personal project')
+    expect(demo).not.toHaveProperty('format')
+  })
+
   it('leaves out a page that is not published, is empty, or has no title', () => {
     const cards = workCards(snapshot, items('work/nova-prism', 'demos/empty', 'demos/untitled', 'demos/nexusroute'))
     expect(cards.map((card) => card.page)).toEqual(['demos/nexusroute'])

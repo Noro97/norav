@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
+import { FORMAT_LINE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { useAnchorPages, useBlock, useCollection, useContent } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { careerAxis, usesTool } from '@/content/career'
@@ -14,7 +14,7 @@ import { TimeAxis } from './experience/TimeAxis'
 type ExperienceRow = ExperienceData & ExperienceContent
 
 /**
- * The roles a block shows, from the top of the collection, which lists the newest first. Publish
+ * The roles a block shows, from the top of the collection, in the order the CMS keeps. Publish
  * passes settings through unchecked, so a limit that isn't a whole number from 1 shows them all.
  */
 function rolesShown<T>(roles: T[], limit: unknown): T[] {
@@ -42,8 +42,8 @@ function StackLine({ stack, tool }: { stack: ExperienceRow['stack']; tool: strin
 }
 
 /**
- * The roles, newest first, as comp B sets a role (D5, S30): the company large, the role and its
- * period under it, and the work beside them from 1024 px, with air between roles rather than
+ * The roles, the main current job first, as comp B sets a role (D5, S30): the company large, the
+ * role, its period and its format under it, and the work beside them from 1024 px, with air between roles rather than
  * rules. Above them, the same roles on one time axis, once the published rows carry their dates.
  *
  * Compact is the home page's version, comp B's columns (`RoleColumns`): a few
@@ -97,10 +97,8 @@ export function ExperienceTimeline({ blockId }: BlockComponentProps) {
                 <div className="lg:col-span-4">
                   <h3 className="font-display text-heading-company uppercase text-tertiary-ink break-words">{role.company}</h3>
                   <p className="mt-2 text-body-large font-semibold text-tertiary-ink">{role.role}</p>
-                  <p className="mt-1 font-mono text-caption tabular-nums text-tertiary-muted">
-                    {role.period}
-                    {role.type && ` · ${role.type}`}
-                  </p>
+                  <p className="mt-1 font-mono text-caption tabular-nums text-tertiary-muted">{role.period}</p>
+                  {role.type && <p className={`mt-2 ${FORMAT_LINE}`}>{role.type}</p>}
                 </div>
                 <div className="lg:col-span-8">
                   {role.description && (

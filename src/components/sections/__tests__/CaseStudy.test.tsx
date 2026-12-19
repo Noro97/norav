@@ -73,6 +73,23 @@ describe('CaseStudy', () => {
     expect(screen.getByRole('link', { name: 'Source' })).toHaveAttribute('target', '_blank')
   })
 
+  it('says what the work is, a contract or a project of my own, between the title and the summary', () => {
+    withContent({ title: 'Nova Prism', description: 'A trading platform.', format: 'Freelance, about 10 h a week' })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    expect(screen.getByText('Freelance, about 10 h a week')).toBeInTheDocument()
+    expect(container.textContent).toMatch(/^Nova Prism.*Freelance, about 10 h a week.*A trading platform\./)
+  })
+
+  it('draws no format line for a study published before the field', () => {
+    useBlock.mockReturnValue({
+      content: { ...EMPTY, title: 'Nova Prism', description: 'A trading platform.', format: undefined },
+      settings: {},
+      anchorId: null,
+    })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    expect([...container.querySelectorAll('p')].map((line) => line.textContent)).toEqual(['A trading platform.'])
+  })
+
   it('draws its system after the problem, named by its caption', () => {
     withContent({
       problem: 'The problem.',

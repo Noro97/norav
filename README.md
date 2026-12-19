@@ -1,6 +1,6 @@
 # norav.dev
 
-The portfolio of Norayr Avetisyan, a senior fullstack engineer, live at
+The portfolio of Norayr Avetisyan, a fullstack engineer, live at
 [norav.dev](https://norav.dev), and the small CMS that runs it. One repository,
 three deployable pieces, no CMS framework and no ORM anywhere in it.
 [The norav.dev case study](https://norav.dev/work/norav) explains why it's built

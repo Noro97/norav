@@ -51,7 +51,7 @@ export const heroBlock = defineBlock({
   settings,
   defaults: {
     content: {
-      eyebrow: 'Norayr Avetisyan · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+      eyebrow: 'Norayr Avetisyan · Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows',
       headline: [
         { text: 'Interfaces at scale,', accent: 'main' },
         { text: 'and the systems under them.', accent: 'highlight' },

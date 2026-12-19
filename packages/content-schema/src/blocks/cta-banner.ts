@@ -35,7 +35,7 @@ export const ctaBannerBlock = defineBlock({
   defaults: {
     content: {
       backdrop: 'Hello',
-      title: 'Hiring a senior fullstack engineer?',
+      title: 'Hiring a fullstack engineer?',
       body: '',
       primaryLabel: 'Get in touch',
       secondaryLabel: '',

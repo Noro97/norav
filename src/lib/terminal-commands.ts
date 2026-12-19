@@ -63,7 +63,6 @@ const COMMANDS: Record<string, CommandHandler> = {
         t('ls.merchforge'),
         t('ls.filtergraph'),
         t('ls.omnigrid'),
-        t('ls.proof'),
         '',
         t('ls.stacktxt'),
         t('ls.abouttxt'),
@@ -82,7 +81,6 @@ const COMMANDS: Record<string, CommandHandler> = {
         t('ls.merchforge'),
         t('ls.filtergraph'),
         t('ls.omnigrid'),
-        t('ls.proof'),
         t('ls.stacktxt'),
         t('ls.abouttxt'),
         t('ls.experiencetxt'),
@@ -136,9 +134,10 @@ const COMMANDS: Record<string, CommandHandler> = {
         t('cat.experience.title'),
         '  ──────────────────────────────────',
         '',
-        ...profile().roles.flatMap(({ role, company, dates, highlights }) => [
+        ...profile().roles.flatMap(({ role, company, dates, type, highlights }) => [
           `  ${dates}`,
           ...wrapWords(`${role} @ ${company}`, 48).map((line) => `  ${line}`),
+          ...wrapWords(type, 48).map((line) => `  ${line}`),
           ...highlights.flatMap(({ text }) =>
             wrapWords(text, 44).map((line, i) => `${i === 0 ? '    - ' : '      '}${line}`),
           ),

@@ -42,7 +42,7 @@ export const aboutBlock = defineBlock({
     content: {
       sectionLabel: 'About Me',
       name: 'Norayr Avetisyan',
-      role: 'Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+      role: 'Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows',
       bio: {
         lead: [{ text: 'I build interfaces that feel alive.', accent: 'main' }],
         paragraphs: [{ text: 'A second paragraph about the work.' }],

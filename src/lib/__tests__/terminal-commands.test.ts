@@ -52,6 +52,12 @@ describe('executeCommand', () => {
     expect(contents.some((c) => c.includes('stack.txt'))).toBe(true)
   })
 
+  it('lists no Proof App, whose page is gone', () => {
+    for (const command of ['ls', 'ls -la']) {
+      expect(executeCommand(command).map((l) => l.content).join('\n')).not.toMatch(/proof/i)
+    }
+  })
+
   it('returns stack info for cat stack.txt', () => {
     const result = executeCommand('cat stack.txt')
     const contents = result.map((l) => l.content).join('\n')
@@ -143,14 +149,29 @@ describe('executeCommand', () => {
         ...BAKED_SNAPSHOTS.en.settings,
         profile: {
           ...PROFILE,
-          roles: [{ role: 'Tester', company: 'Acme', dates: '2030', type: 'Remote', highlights: [{ text: 'Found it' }] }],
+          roles: [
+            {
+              role: 'Tester',
+              company: 'Acme',
+              dates: '2030',
+              type: '6-month contract, part-time, remote, ten hours a week',
+              highlights: [{ text: 'Found it' }],
+            },
+          ],
         },
       },
     }
     setCurrentSnapshots({ en: published, ru: published })
     try {
       const lines = executeCommand('cat experience.txt').map((l) => l.content)
-      expect(lines).toEqual(expect.arrayContaining(['  2030', '  Tester @ Acme', '    - Found it']))
+      const first = lines.indexOf('  2030')
+      expect(lines.slice(first, first + 5)).toEqual([
+        '  2030',
+        '  Tester @ Acme',
+        '  6-month contract, part-time, remote, ten hours a',
+        '  week',
+        '    - Found it',
+      ])
       expect(lines.join('\n')).not.toContain('Vizogen')
     } finally {
       setCurrentSnapshots(BAKED_SNAPSHOTS)

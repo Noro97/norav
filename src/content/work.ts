@@ -14,6 +14,8 @@ export interface WorkCard {
   page: string
   title: string
   description: string
+  /** What the work is and how it's arranged, in a line. A demo has none. */
+  format?: string
   stack: string[]
   /** The diagram a case study on the page names, which its row draws small. */
   diagram?: string
@@ -33,6 +35,7 @@ export interface WorkItem {
 interface Described {
   title?: unknown
   description?: unknown
+  format?: unknown
   techStack?: unknown
 }
 
@@ -84,10 +87,12 @@ export function workCards(snapshot: Snapshot, items: readonly WorkItem[]): WorkC
       .map((entry) => pictureOf(entry))
       .find(Boolean)
     const picture = pictureOf(item) ?? figure
+    const format = text(opening?.format)
     cards.push({
       page: item.page,
       title,
       description: text(opening?.description),
+      ...(format ? { format } : {}),
       stack,
       ...(diagram ? { diagram } : {}),
       ...(picture ? { picture } : {}),

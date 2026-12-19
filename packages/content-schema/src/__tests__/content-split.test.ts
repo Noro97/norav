@@ -18,6 +18,7 @@ const study: SnapshotPage = {
     block('a', 'case_study', {
       title: 'Еркир',
       description: 'Платформа',
+      format: 'Контракт',
       techStack: [{ name: 'React', note: 'UI' }, { name: 'Go' }],
       body: 'Много текста',
       diagram: 'yerkir-flow',
@@ -80,13 +81,14 @@ describe('summarizePage', () => {
     expect(summary.seo).toEqual({ ru: { title: 'Еркир' }, en: { title: 'Yerkir' } })
   })
 
-  it("keeps the card a work list draws: the opening's title, description and stack, the diagram and the first picture", () => {
+  it("keeps the card a work list draws: the opening's title, description, format and stack, the diagram and the first picture", () => {
     expect(summary.blocks[0]).toEqual({
       type: 'case_study',
       anchorId: 'study',
       content: {
         title: 'Еркир',
         description: 'Платформа',
+        format: 'Контракт',
         techStack: [{ name: 'React' }, { name: 'Go' }],
         diagram: 'yerkir-flow',
         figures: [{ image: '/shot.png', imageFocus: 'top', width: 1440, height: 900 }],

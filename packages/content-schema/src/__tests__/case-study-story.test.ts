@@ -29,6 +29,14 @@ describe('the case_study block', () => {
     expect(result.ok && result.data).toEqual({ ...(definition.defaults.content as object), title: 'Nova Prism' })
   })
 
+  it('says what the work is in a line of its own, which each language writes', () => {
+    const format = 'My own mini-startup with friends, in my spare time'
+    const result = validateBlockContent('case_study', { format })
+    expect(result.ok && result.data).toMatchObject({ format })
+    expect(validateBlockContent('case_study', { format: 'x'.repeat(121) }).ok).toBe(false)
+    expect(mergeLocale({ format }, { format: 'Мини-стартап' })).toEqual({ format: 'Мини-стартап' })
+  })
+
   it('needs an image and alt text on every figure, and keeps no video (owner, 2026-12-18)', () => {
     expect(validateBlockContent('case_study', { figures: [figure] }).ok).toBe(true)
     const old = validateBlockContent('case_study', { figures: [{ ...figure, video: 'media:y', autoplay: true }] })

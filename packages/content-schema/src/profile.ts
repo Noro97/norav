@@ -27,7 +27,7 @@ const role = z.object({
   role: line(120),
   company: line(80),
   dates: line(60),
-  type: line(40),
+  type: line(120),
   highlights: z.array(z.object({ text: line(300) })).max(8),
 })
 

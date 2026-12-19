@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Every job says its format, and no title says Senior, 2026-12-19** (`.tasks/done/timeline-formats.md`): built and checked on `claude/timeline-formats`, not pushed. It waits for the owner's yes, then the PR, the merge and migration 0080 through the runbook. Until that release production shows version 67.
+
 **The WebGL scenes move at 30 frames a second, 2026-12-19** (`.tasks/done/steady-thirty.md`): where the browser holds every page to 30, the hero, the radar and the Lab's specimen no longer freeze. Where the drawing itself is too slow, they still do.
 
 **A robot stands in the hero, 2026-12-19** (`.tasks/done/hero-robot.md`): the owner wants no face in the banner, since it is on `/about`. Our own shader draws it in the squircles' canvas; it looks at the mouse. The owner said yes to the look.
