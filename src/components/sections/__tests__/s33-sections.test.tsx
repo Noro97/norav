@@ -324,32 +324,21 @@ describe('BentoGrid, with a focal point', () => {
 })
 
 describe('ProjectsIntro', () => {
-  it('crops its picture round the focal point beside it, and keeps the top edge without one', () => {
-    show(<ProjectsIntro blockId="b" />, { title: 'T', body: '', imageAlt: 'Shot', linkLabel: '' }, { image: '/shot.png', imageFocus: '70% 10%', linkHref: '/work' })
-    expect(screen.getByRole('img', { name: 'Shot' }).style.objectPosition).toBe('70% 10%')
-  })
-
-  it('keeps the top edge of a picture with no focal point', () => {
-    show(<ProjectsIntro blockId="b" />, { title: 'T', body: '', imageAlt: 'Shot', linkLabel: '' }, { image: '/shot.png', linkHref: '/work' })
-    const picture = screen.getByRole('img', { name: 'Shot' })
-    expect(picture.style.objectPosition).toBe('')
-    expect(picture).toHaveClass('object-top')
-  })
-
-  it('opens the page with the H1 and loads its picture at once', () => {
-    show(
+  it('opens the page with the H1 and a link, beside a radar a screen reader passes over', () => {
+    const { container } = show(
       <ProjectsIntro blockId="b" first />,
+      // As published before the radar: a picture the block no longer draws.
       { title: 'Three products.', body: 'Built end to end.', imageAlt: 'The trading screen', linkLabel: 'The demos' },
       { image: '/shot.png', linkHref: '/work' },
     )
     expect(screen.getByRole('heading', { level: 1, name: 'Three products.' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'The trading screen' })).toHaveAttribute('loading', 'eager')
     expect(screen.getByRole('link', { name: 'The demos' })).toHaveAttribute('href', '/work')
+    expect(container.querySelector('.radar-scope')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('img')).toBeNull()
   })
 
-  it('draws no picture and no link when they are left empty', () => {
-    show(<ProjectsIntro blockId="b" />, { title: 'Three products.', body: '', imageAlt: '', linkLabel: '' }, { image: '', linkHref: '/work' })
-    expect(screen.queryByRole('img')).toBeNull()
+  it('draws no link when its label is left empty', () => {
+    show(<ProjectsIntro blockId="b" />, { title: 'Three products.', body: '', linkLabel: '' }, { linkHref: '/work' })
     expect(screen.queryByRole('link')).toBeNull()
   })
 })

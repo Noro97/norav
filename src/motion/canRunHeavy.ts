@@ -13,6 +13,16 @@ const SLOW_CONNECTIONS = new Set(['slow-2g', '2g'])
 const MIN_MEMORY_GB = 4
 const MIN_CORES = 4
 
+/** Whether this machine can draw a WebGL scene at all, if only one frame of it. */
+export function canDrawHeavy(view: HeavyView = window): boolean {
+  const { connection, deviceMemory, hardwareConcurrency } = view.navigator
+  if (connection?.saveData) return false
+  if (connection?.effectiveType && SLOW_CONNECTIONS.has(connection.effectiveType)) return false
+  if (deviceMemory !== undefined && deviceMemory < MIN_MEMORY_GB) return false
+  if (hardwareConcurrency !== undefined && hardwareConcurrency < MIN_CORES) return false
+  return view.WebGL2RenderingContext !== undefined
+}
+
 /**
  * Whether this machine should get the heavy form of something, a WebGL scene
  * rather than its drawing. Pass it to `Enhance` as `when`.
@@ -23,11 +33,5 @@ const MIN_CORES = 4
  * handle by keeping its drawing.
  */
 export function canRunHeavy(view: HeavyView = window): boolean {
-  if (view.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  const { connection, deviceMemory, hardwareConcurrency } = view.navigator
-  if (connection?.saveData) return false
-  if (connection?.effectiveType && SLOW_CONNECTIONS.has(connection.effectiveType)) return false
-  if (deviceMemory !== undefined && deviceMemory < MIN_MEMORY_GB) return false
-  if (hardwareConcurrency !== undefined && hardwareConcurrency < MIN_CORES) return false
-  return view.WebGL2RenderingContext !== undefined
+  return !view.matchMedia('(prefers-reduced-motion: reduce)').matches && canDrawHeavy(view)
 }

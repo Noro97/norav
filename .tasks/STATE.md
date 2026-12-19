@@ -25,7 +25,11 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 **Fendr by its name, Yerevan Hood among the roles, 2026-12-19** (`.tasks/done/fendr-and-yerevan-hood.md`): migration 0080, rehearsed and waiting for the owner's yes to publish.
 
+**God Rays stand behind the hero, 2026-12-19** (`.tasks/done/hero-rays.md`): Paper Shaders' rays, behind the words, the ribbon and the portrait, which is now cut out of its background.
+
 **Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits. The first screen holds the ribbon's two rows from 1024 px.
+
+**`/work` opens with a radar, and its screenshots turn under the pointer, 2026-12-19** (`.tasks/done/work-radar.md`): React Bits' Radar took the place of the tilted Nova Prism screenshot, whose hover the project cards now have.
 
 **The project page has a new layout, 2026-12-18** (`.tasks/done/case-study-layout.md`): mockup A, which the owner picked. The owner said yes to the built pages, and the merge deploys it.
 

@@ -371,21 +371,30 @@ you're on ink over a 2 px coral rule.
 **The hero** (`HeroSection.tsx`, S27) is comp B's first screen on twelve
 columns. The name is the eyebrow's words before its first " · ", on one
 line where it fits, in `text-heading-display`; the role is the rest, then the availability
-beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run in
-`tertiary-muted`, since coral is for actions), the paragraph, and two
+beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run
+quieter, since coral is for actions), the paragraph, and two
 `type-button` links, 50 px tall: coral with the ground's colour for words, and
 a 40 % ink outline. The words take seven columns from 640 px, the full width
 below. The portrait is the block's `photo`, a file in the site's own folder,
 empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
-from 640 px it bleeds off the right edge, under the nav, and fades into the
-ground at its left and bottom. From 1024 px the hero is the screen less the
+from 640 px it bleeds off the right edge, under the nav, and fades at its left
+and bottom. From 1024 px the hero is the screen less the
 tools' ribbon, at most 940 px, so the ribbon shows without a scroll (owner,
 2026-12-19); the words stand in its middle and the portrait's width follows its
 height, so the head stays whole. Its layout is `.hero` and `.hero-photo` in
 `src/index.css`, not utilities: three rules cost the stylesheet less than the
-dozen responsive classes. The default photo has a copy 360 px wide beside it
-(`norayr-avetisyan.360w.webp`), named in its `srcset`; a test reads both files'
-widths. The box sizes the picture, so it carries no `width` or `height`.
+dozen responsive classes. The default photo is drawn cut out of its background
+(`norayr-avetisyan-cutout-v1.webp`, `heroCutout`), with a copy 360 px wide named
+in its `srcset`; a test reads both files' widths. The box sizes the picture, so
+it carries no `width` or `height`.
+
+Behind all of it, and behind the ribbon, stand Paper's God Rays (owner,
+2026-12-19; `HeroRays.tsx`, `src/gl/god-rays/`, Apache-2.0 with its notice beside
+it) in the original's violet and blue. They come once the page has loaded, over
+the page's own ground. `.hero-rays` dims them to 30 % under the words: all over
+on a phone, the left half from 640 px. The quieter words there are the ink at
+80 % rather than `tertiary-muted`, which keeps every line above 4.5:1 on the
+brightest ray. Change the rays' colours or the dimming and measure that again.
 
 **Below the case studies** (S29) the home page reads as comp B, with comp A's
 claims. None of these sections has an eyebrow: the heading says what it is.
@@ -519,7 +528,7 @@ length, and the loop would jump.
   waits for script. What only the motion uses, such as a diagram's packet and
   the outlines that light as it lands, may start hidden, because the drawing is
   complete without them.
-- The hero has no motion, and nothing in it waits or moves. On a phone its LCP
+- Nothing in the hero waits, and only the rays behind it move. On a phone its LCP
   element is the paragraph under the H1, on `/` and `/ru/`; from 1024 px it is
   the portrait. The portrait asks at low priority, because Lighthouse's
   simulation counts a picture that finishes before a text LCP as blocking it.
@@ -726,6 +735,10 @@ card.
   `aria-hidden`, and the focus ring goes round the card.
 - The li makes its own stacking context and the band sits under it at
   `z-index: -1`, so the title link's box covers the band as well as the panel.
+- A screenshot stands turned 9° into the page from 1024 px, towards the words
+  beside it, and faces the reader under a fine pointer or keyboard focus, over
+  `slow` (owner, 2026-12-19). A tile's does the same, the two columns mirrored.
+  It is flat on a touch screen and under reduced motion.
 
 A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
@@ -830,7 +843,7 @@ drawing it.
 
 ### WebGL
 
-The site has one WebGL piece, the Lab teaser's specimen, and D11 allows one
+The Lab teaser's specimen, `/work`'s radar and the hero's rays are in WebGL, and D11 allows one
 context per page.
 
 - `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
@@ -861,6 +874,21 @@ context per page.
   `drawArrays` calls at rest. CPU throttling doesn't slow a shader. To see the
   fallbacks, keep the main thread busy for 30 ms in each frame, or load the GPU
   with a heavy shader in a visible canvas of its own while the piece measures.
+
+`/work` opens with React Bits' Radar (owner, 2026-12-19) beside its title:
+`RadarScope.tsx` and `src/gl/radar/`, with its licence beside it. The HTML holds
+the scope standing still, which draws its rings in as the page opens. The shader
+lies over the same geometry (`radar/scope.ts`), measures itself as the specimen
+does, waits for the rings, and takes the sweep on from where it stands. Its
+contacts drift, the sweep marks each as it passes, and a fine pointer warms the
+lines under it and is marked too. It is drawn in `secondary-500`, the live
+mark's green, and draws every frame while it is on screen. Without a graphics
+card, under reduced motion or when its frames don't hold, the still scope stays.
+
+The hero's rays (`src/gl/god-rays/`) start with `when={canDrawHeavy}`, which is
+`canRunHeavy` without the question of reduced motion: there, and where the
+frames don't hold, they stand still in one frame. Where the processor would draw
+them the ground stays bare.
 
 ### The gentle form
 
