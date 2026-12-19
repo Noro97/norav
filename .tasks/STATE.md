@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Deleting an SVG no longer breaks a running dev server, 2026-12-20** (`.tasks/done/svg-not-a-source.md`): Tailwind doesn't read SVGs any more.
+
 **The Lab has its logo, and liquid glass lands on it, 2026-12-20** (`.tasks/done/creative-lab-logo.md`): beside the title of `/lab`, in place of the drawing of the scientist.
 
 **The CV names Yerevan Hood, and Proof App is off it, 2026-12-20** (`.tasks/done/cv-yerevan-hood.md`). The site's timeline and bio still have Proof App, and the profile's projects still list Nor Events: the owner hasn't decided on those.

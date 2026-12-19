@@ -11,6 +11,9 @@
 @source not "../.tasks";
 @source not "../docs";
 @source not "../cms";
+/* A drawing names no classes. Vite also reads every SVG the sheet depends on, so deleting one under a
+   running dev server broke every page until a restart. */
+@source not "../**/*.svg";
 
 /* ===== THE PAGE =====
    The body paints the published background and foreground — `--color-background`
