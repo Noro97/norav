@@ -1,4 +1,5 @@
 import { createElement, lazy, useState, type ComponentType } from 'react'
+import { redrawFromServer } from './redraw'
 
 export type Preloadable<P extends object> = ComponentType<P> & {
   /** Fetches the chunk ahead of the first render. */
@@ -15,8 +16,9 @@ export type Preloadable<P extends object> = ComponentType<P> & {
  * transition that commits its fallback: a skeleton for a frame, or an empty
  * not-found page. An instance keeps the form it started with, so a section
  * hydrated through `lazy` isn't remounted when its parent renders again. A
- * failed `preload` is forgotten, so the next one asks again; an instance that
- * already rendered through `lazy` keeps that failure, as `lazy` does.
+ * failed `preload` is forgotten, so the next one asks again. One that fails as it's
+ * drawn is the server's to draw (`redrawFromServer`): `lazy` would keep the failure
+ * and throw it, and the whole page would go with it.
  */
 export function preloadable<P extends object>(factory: () => Promise<{ default: ComponentType<P> }>): Preloadable<P> {
   let loading: Promise<{ default: ComponentType<P> }> | undefined
@@ -32,7 +34,7 @@ export function preloadable<P extends object>(factory: () => Promise<{ default: 
         throw error
       },
     ))
-  const Lazy = lazy(load)
+  const Lazy = lazy(() => load().catch(redrawFromServer))
 
   function Preloaded(props: P) {
     const [Component] = useState<ComponentType<P>>(() => loaded ?? Lazy)

@@ -1,13 +1,15 @@
 import { lazy, Suspense } from 'react'
 import { useAppStore } from '@/store/useAppStore'
 import type { BlockComponentProps } from '@/content/blocks'
+import { redrawFromServer } from '@/content/redraw'
 import { loadNamespaces } from '@/i18n/lazy-namespaces'
 
 // Its strings answer every command, so they come with it.
-const TerminalFooter = lazy(async () => {
-  const [module] = await Promise.all([import('./TerminalFooter'), loadNamespaces(['terminal'])])
-  return { default: module.TerminalFooter }
-})
+const TerminalFooter = lazy(() =>
+  Promise.all([import('./TerminalFooter'), loadNamespaces(['terminal'])])
+    .then(([module]) => ({ default: module.TerminalFooter }))
+    .catch(redrawFromServer),
+)
 
 /**
  * Where the terminal block is placed on the `site` page: the terminal's window, while it's
