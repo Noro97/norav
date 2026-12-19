@@ -31,6 +31,18 @@ describe('the frame meter', () => {
     expect(run([...frames(enough, 33.4), ...frames(rest, 33.3)])).toBe('holds')
   })
 
+  it('tells the two apart at 48 a second as well, through a little jitter', () => {
+    const jitter = (count: number) => Array.from({ length: count }, (_, index) => 20.8 + (index % 3) - 1)
+    expect(run([...jitter(enough), ...jitter(rest)])).toBe('holds')
+    expect(run([...jitter(enough), ...frames(rest, 16.7)])).toBe('drops')
+  })
+
+  it('drops at once at a stutter among quick frames, on a 75 Hz screen and on a 144 Hz one', () => {
+    const stutter = (gap: number, hitch: number) => Array.from({ length: enough }, (_, index) => (index % 6 === 5 ? hitch : gap))
+    expect(run(stutter(13.3, 40))).toBe('drops')
+    expect(run(stutter(6.9, 34.7))).toBe('drops')
+  })
+
   it('drops at once when the frames are uneven, or slower than 30', () => {
     const uneven = Array.from({ length: enough }, (_, index) => (index % 2 ? 50 : 16.7))
     expect(run(uneven)).toBe('drops')

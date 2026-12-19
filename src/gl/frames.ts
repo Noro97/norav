@@ -18,7 +18,7 @@ export const STEADY_LIMIT_MS = 40
 export const REST_FRAMES = 15
 
 const SLOW_SHARE = 0.9
-/** Drawing that adds less than this to the browser's own pace costs it nothing. */
+/** Paces within this of each other count as the same. */
 const SAME_PACE = 1.2
 
 export type Verdict = 'measuring' | 'holds' | 'drops'
@@ -58,7 +58,9 @@ export function createFrameMeter(): FrameMeter {
     const { typical, slow } = measure(gaps)
     if (drawn !== null) return drawn <= typical * SAME_PACE ? 'holds' : 'drops'
     if (typical <= MEDIAN_LIMIT_MS && slow <= SLOW_FRAME_LIMIT_MS) return 'holds'
-    if (slow > STEADY_LIMIT_MS) return 'drops'
+    // Only a slow pace that is even can be the browser's. Quick frames with hitches among them are the drawing's.
+    const isSteady = typical > MEDIAN_LIMIT_MS && slow <= Math.min(STEADY_LIMIT_MS, typical * SAME_PACE)
+    if (!isSteady) return 'drops'
     drawn = typical
     warm = 0
     gaps = []

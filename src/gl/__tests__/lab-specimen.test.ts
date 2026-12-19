@@ -114,7 +114,11 @@ describe('the Lab specimen', () => {
 
   it('keeps the specimen at a steady 30 frames where the browser allows no more', async () => {
     run().play()
-    await frames(75, 33.3)
+    await frames(60, 33.3)
+    // Nothing is drawn while the meter rests, and once as it shows: a box resized meanwhile is empty.
+    const drawn = draws()
+    await frames(15, 33.3)
+    expect(draws()).toBe(drawn + 1)
     expect(root.dataset.gl).toBe('specimen')
     expect(canvas()?.style.opacity).toBe('1')
     expect(queue.size).toBe(0)

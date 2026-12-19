@@ -152,14 +152,15 @@ export function start(root: HTMLElement, { mode }: { mode: MotionMode }): Motion
     const moving = follow(last ? now - last : 16)
     last = now
     setLamp()
-    if (!meter.isResting) stage!.draw()
+    const isResting = meter.isResting
+    if (!isResting) stage!.draw()
     if (measuring) {
       const verdict = meter.tick(now)
       if (verdict !== 'measuring') measuring = false
       // Measured unseen, so a reader never watches one drawing swap for another.
       if (verdict === 'holds' && !revealed) {
         // A box resized while the meter rested is empty, and nothing more may come to draw it.
-        stage!.draw()
+        if (isResting) stage!.draw()
         reveal()
       }
       if (verdict === 'drops') void fallBack()
