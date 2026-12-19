@@ -17,7 +17,7 @@ import { useEffect, useState } from 'react'
  * do: they copy a colour string when they mount, and a theme that arrives
  * afterwards would leave them painted in the one they happened to catch.
  */
-const THEME_EVENT = 'norav:themechange'
+export const THEME_EVENT = 'norav:themechange'
 
 /** Cleared on every theme change, so non-React readers stay current cheaply. */
 let cached: Record<string, string> = {}

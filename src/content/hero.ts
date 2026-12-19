@@ -43,7 +43,7 @@ export function heroPhoto(path: string | undefined): HeroPhoto {
 const CUTOUT = '/assets/img/norayr-avetisyan-cutout-v1'
 
 /**
- * The hero's photo. The default one stands cut out of its background there, so the rays pass behind
+ * The hero's photo. The default one stands cut out of its background there, so the grid passes behind
  * the head. Another photo is drawn as it is.
  */
 export function heroCutout(path: string | undefined): HeroPhoto {
