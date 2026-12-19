@@ -29,7 +29,8 @@ const data = z
 const content = z.object({
   role: z.string().min(1).max(120),
   company: z.string().min(1).max(80),
-  type: z.string().max(40),
+  /** How the work is arranged and how much of the week it takes, a line of its own on the page. */
+  type: z.string().max(120),
   period: z.string().min(1).max(60),
   description: z.string().min(1).max(600),
   achievements: z.array(z.object({ text: z.string().min(1).max(400) })).max(8),
@@ -38,7 +39,7 @@ const content = z.object({
 export const experienceCollection = defineCollection({
   key: 'experience',
   label: 'Experience',
-  description: 'Roles in the career timeline, newest first.',
+  description: 'Roles in the career timeline: the main current job first, then the rest from the newest.',
   titleField: 'company',
   card: { text: 'role' },
   data,
@@ -50,7 +51,7 @@ export const experienceCollection = defineCollection({
   form: [
     { field: 'role', control: 'text', label: 'Role' },
     { field: 'company', control: 'text', label: 'Company' },
-    { field: 'type', control: 'text', label: 'Arrangement', help: 'Remote, On-site, Founder…' },
+    { field: 'type', control: 'text', label: 'Format and load', help: 'Contract or staff, full-time or part-time, remote. Its own line under the dates.' },
     { field: 'period', control: 'text', label: 'Period' },
     { field: 'description', control: 'textarea', label: 'Summary' },
     {

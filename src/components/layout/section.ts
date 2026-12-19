@@ -20,6 +20,12 @@ export const PROSE = 'max-w-[39.44em] text-body-regular text-pretty text-tertiar
 export const STACK_LINE = 'font-mono text-caption text-tertiary-muted'
 
 /**
+ * How a job or a project is arranged and how much of the week it takes, a line of its own.
+ * In the ink rather than the quieter colour: overlapping dates read as honest only with it.
+ */
+export const FORMAT_LINE = 'text-body-small font-semibold text-pretty break-words text-tertiary-ink'
+
+/**
  * A number as comp A's claim, in comp B's display face (D5): the value, then what it counts,
  * as one line rather than a row of large figures. The term comes first in the markup, as a
  * description list needs, and the row puts the value first on screen.

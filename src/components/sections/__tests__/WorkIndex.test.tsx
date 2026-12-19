@@ -274,6 +274,17 @@ describe('WorkIndex', () => {
       expect(screen.getAllByText('Read the case study')[0]!.closest('[aria-hidden]')).not.toBeNull()
     })
 
+    it("says what a case study's work is when its page does, above the summary", () => {
+      const own = study('work/norav', 'norav.dev', 'drawn-next-year')
+      const [top, ...rest] = own.blocks
+      const blocks = [{ ...top!, content: { ...top!.content, format: 'Personal project', description: 'This site.' } }, ...rest]
+      useContent.mockReturnValue({ locale: 'en', snapshot: { pages: [{ ...own, blocks }] } })
+      useBlock.mockReturnValue(cards([{ page: 'work/norav' }]))
+      renderList()
+      const format = screen.getByText('Personal project')
+      expect(format.compareDocumentPosition(screen.getByText('This site.'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+
     it('tends the stack once the page is live', () => {
       vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
       useBlock.mockReturnValue(cards([{ page: 'work/proof' }]))

@@ -46,6 +46,9 @@ const content = z.object({
   sectionLabel: z.string().max(60).default(''),
   title: z.string().max(140).default(''),
   description: z.string().max(600).default(''),
+  // What the work is and how it's arranged: a contract, freelance, a personal project.
+  // A default, for the reason `diagramCaption` has one.
+  format: z.string().max(120).default(''),
   techStack: z.array(z.object({ name: z.string().min(1).max(40) })).max(12).default([]),
   context: z.string().max(800).default(''),
   problem: z.string().max(800).default(''),
@@ -86,6 +89,7 @@ export const caseStudyBlock = defineBlock({
       sectionLabel: '',
       title: '',
       description: '',
+      format: '',
       techStack: [],
       context: '',
       problem: '',
@@ -121,6 +125,12 @@ export const caseStudyBlock = defineBlock({
       control: 'textarea',
       label: 'Summary',
       help: 'One or two sentences under the heading. Also what a search result says, if the page has no description of its own.',
+    },
+    {
+      field: 'format',
+      control: 'text',
+      label: 'Format',
+      help: 'What the work is, in a line: a contract and its load, freelance, a personal project. On the page and on its card.',
     },
     {
       field: 'techStack',

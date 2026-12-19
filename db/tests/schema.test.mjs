@@ -5199,6 +5199,220 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0080: every job says its format, and no title says Senior
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0080_every_job_says_its_format.sql'), 'utf8')
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const addBlock = async (slug, type, anchor, en, ru) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, anchor_id, position) values ($1, $2, $3, 904) returning id`, [
+      await pageId(slug),
+      type,
+      anchor,
+    ])
+    for (const [locale, content] of Object.entries({ en, ru })) {
+      await db.query(`insert into block_translations (block_id, locale, content, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify(content),
+      ])
+    }
+    return rows[0].id
+  }
+  const readBlock = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, en: rows[0].content, ru: rows[1].content }
+  }
+  const jobs = async () =>
+    (
+      await db.query(
+        `select e.slug, e.version, e.data, jsonb_object_agg(t.locale, t.data) as words
+           from entries e join entry_translations t on t.entry_id = e.id
+          where e.collection = 'experience' and e.deleted_at is null
+          group by e.id order by e.position, e.created_at`,
+      )
+    ).rows
+  const profile = async () => (await db.query(`select value from settings where key = 'profile'`)).rows[0]?.value
+
+  // The timeline as production has it, in place of the rows earlier blocks left.
+  const { rows: kept } = await db.query(`select id from entries where collection = 'experience' and deleted_at is null`)
+  await db.query(`update entries set deleted_at = now() where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+  const { rows: renamed } = await db.query(`select id, slug from entries where collection = 'experience'`)
+  for (const row of renamed) await db.query(`update entries set slug = $2 where id = $1`, [row.id, `${row.slug}-before-0080`])
+  const row = (type, role, extra = {}) => ({ type, role, company: 'Company', period: '', description: 'Long.', achievements: [{ text: 'Did it' }], ...extra })
+  const addJob = async (slug, position, en, ru, dates = {}) => {
+    const { rows } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('experience', $1, $2, true, $3::jsonb) returning id`,
+      [slug, position, JSON.stringify({ stack: [{ name: 'React' }], image: '', ...dates })],
+    )
+    for (const [locale, data] of Object.entries({ en, ru })) {
+      await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, $2, $3::jsonb, 'ready')`, [
+        rows[0].id,
+        locale,
+        JSON.stringify(data),
+      ])
+    }
+  }
+  await addJob('fendr', 1000, row('Yerevan', 'Frontend Engineer'), row('Ереван', 'Frontend Engineer'))
+  await addJob('proof-app', 2000, row('Remote', 'Founder'), row('Удалённо', 'Founder'))
+  await addJob('yerkir', 3000, row('Contract', 'Full-stack and DevOps Engineer'), row('Контракт', 'Full-stack and DevOps Engineer'), { start: '2024-12' })
+  await addJob('vizogen', 3500, row('Contract, remote', 'Lead'), row('Контракт, удалённо', 'Lead'))
+  await addJob('mts-web-services', 3600, row('Remote', 'Core Frontend Engineer'), row('Удалённо', 'Core Frontend Engineer'))
+  await addJob('appfox', 4000, row('Contract, remote', 'Senior Frontend Engineer'), row('Контракт, удалённо', 'Senior Frontend Engineer'))
+  await addJob('tirsoft', 5000, row('Yerevan', 'Frontend Developer'), row('Ереван', 'Frontend Developer'))
+
+  const oldProfile = await profile()
+  const fact = (company, type) => ({ company, type, role: 'Engineer', dates: '', highlights: [{ text: 'Did it' }] })
+  const published = {
+    headline: 'Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+    jobTitle: 'Senior Fullstack Engineer',
+    roles: [fact('Fendr (via TIRSoft LLC)', 'Yerevan'), fact('Proof App', 'Remote'), fact('Yerkir Real Estate', 'Contract'), fact('Appfox', 'Contract, remote')],
+    projects: [
+      { name: 'Nova Prism', summary: 'A platform.' },
+      { name: 'norav.dev', summary: 'This site.' },
+    ],
+  }
+  await db.query(`insert into settings (key, value) values ('profile', $1::jsonb) on conflict (key) do update set value = excluded.value`, [
+    JSON.stringify(published),
+  ])
+
+  const ids = {
+    hero: await addBlock(
+      'home',
+      'hero',
+      null,
+      { eyebrow: 'Norayr Avetisyan · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js', sub: 'Kept.' },
+      { eyebrow: 'Норайр Аветисян · Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js', sub: 'На месте.' },
+    ),
+    study: await addBlock('work/norav', 'case_study', null, { title: 'norav.dev', figures: [{ image: '/assets/case-studies/norav/home-desktop-v1.webp' }] }, { title: 'norav.dev', figures: [{ caption: 'Главная' }] }),
+    numbers: await addBlock(
+      'work',
+      'metrics',
+      'in-numbers',
+      { title: 'Numbers', items: [{ value: '40+', label: 'tables', source: 'Proof App' }] },
+      { title: 'Цифры', items: [{ value: '40+', label: 'таблиц Postgres с row-level security', source: 'Proof App' }] },
+    ),
+    written: await addBlock('work/yerkir', 'case_study', null, { title: 'Yerkir', format: 'Edited' }, { title: 'Yerkir', format: 'Своё' }),
+    tiles: await addBlock(
+      'about',
+      'bento_grid',
+      null,
+      { tiles: [{ title: 'product built alone, to a closed beta', value: '1' }, { title: 'Computer Science', value: '1' }] },
+      { tiles: [{ title: 'продукт, сделанный в одиночку, до закрытой беты' }, { title: 'Компьютерные науки' }] },
+    ),
+    intro: await addBlock('work', 'projects_intro', 'work-intro', { title: 'Edited since.' }, { title: 'Изменено.' }),
+    other: await addBlock('contact', 'hero', null, { eyebrow: 'Nothing to change' }, { eyebrow: 'Без изменений' }),
+  }
+  const { rows: listing } = await db.query(`select id, seo from pages where id = $1`, [await pageId('contact')])
+  await db.query(`update pages set seo = $2::jsonb where id = $1`, [
+    await pageId('contact'),
+    JSON.stringify({ en: { title: 'Hire a senior fullstack engineer' }, ru: { title: 'Нанять senior fullstack-инженера' } }),
+  ])
+  const readAll = async () => ({
+    blocks: Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await readBlock(id)]))),
+    jobs: await jobs(),
+    profile: await profile(),
+    seo: (await db.query(`select seo from pages where id = $1`, [await pageId('contact')])).rows[0].seo,
+  })
+
+  const before = await readAll()
+  await db.exec(file)
+  const after = await readAll()
+
+  check(
+    'the headline drops Senior and leads with the stack, in each language',
+    after.blocks.hero.en.eyebrow === 'Norayr Avetisyan · Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows' &&
+      after.blocks.hero.ru.eyebrow === 'Норайр Аветисян · Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI-воркфлоу' &&
+      after.blocks.hero.ru.sub === 'На месте.' &&
+      after.blocks.hero.version === before.blocks.hero.version + 1,
+    JSON.stringify(after.blocks.hero),
+  )
+  check('so does a listing', same(after.seo, { en: { title: 'Hire a fullstack engineer' }, ru: { title: 'Нанять fullstack-инженера' } }), JSON.stringify(after.seo))
+  check(
+    'a case study says what it is, and one that already does keeps its words',
+    after.blocks.study.en.format === 'Personal project' && after.blocks.study.ru.format === 'Личный проект' && same(after.blocks.written, before.blocks.written),
+  )
+  check(
+    "the norav.dev case shows today's home page, and Russian still leaves the file to English",
+    after.blocks.study.en.figures[0].image === '/assets/case-studies/norav/home-desktop-v2.webp' && same(after.blocks.study.ru.figures, [{ caption: 'Главная' }]),
+  )
+  check(
+    'the numbers on Work leave Proof App, row for row in both languages',
+    after.blocks.numbers.en.title === 'Numbers' &&
+      after.blocks.numbers.en.items.length === 6 &&
+      same(after.blocks.numbers.en.items.map((item) => [item.value, item.source]), after.blocks.numbers.ru.items.map((item) => [item.value, item.source])) &&
+      !JSON.stringify(after.blocks.numbers).includes('Proof App'),
+    JSON.stringify(after.blocks.numbers),
+  )
+  check('a section edited since, or with nothing to change, stays as it is', same(after.blocks.intro, before.blocks.intro) && same(after.blocks.other, before.blocks.other))
+
+  const bySlug = Object.fromEntries(after.jobs.map((job) => [job.slug, job]))
+  check(
+    'the timeline opens with the main job, then the other current ones, and the rest keep their order',
+    same(after.jobs.map((job) => job.slug), ['yerkir', 'fendr', 'nova-prism', 'proof-app', 'vizogen', 'mts-web-services', 'appfox', 'tirsoft']),
+    JSON.stringify(after.jobs.map((job) => job.slug)),
+  )
+  check(
+    'each current job says its format and load in both languages',
+    bySlug.yerkir.words.en.type === 'One-year contract, full-time' &&
+      bySlug.yerkir.words.ru.type === 'Контракт на год, full-time' &&
+      bySlug.fendr.words.en.type === '6-month contract, part-time, remote' &&
+      bySlug.fendr.words.ru.type === 'Контракт на 6 месяцев, part-time, удалённо' &&
+      bySlug['nova-prism'].words.en.type.startsWith('Freelance. ') &&
+      bySlug['nova-prism'].words.ru.type.startsWith('Фриланс. '),
+  )
+  check(
+    'Yerkir began in December 2025, in the words and on the axis, and the jobs beside it say their load',
+    bySlug.yerkir.data.start === '2025-12' &&
+      bySlug.yerkir.words.en.period === 'Dec 2025 — Present' &&
+      bySlug.yerkir.words.ru.period === 'дек 2025 — сейчас' &&
+      bySlug.vizogen.words.ru.type === 'Контракт, part-time, удалённо' &&
+      bySlug['mts-web-services'].words.en.type === 'Full-time, remote',
+    JSON.stringify(bySlug.yerkir),
+  )
+  check(
+    "About's tile counts Nova Prism's apps, and a language that leaves the number to English still does",
+    same(after.blocks.tiles.en.tiles, [{ title: 'apps in one trading platform', value: '4' }, { title: 'Computer Science', value: '1' }]) &&
+      same(after.blocks.tiles.ru.tiles, [{ title: 'приложения в одной торговой платформе' }, { title: 'Компьютерные науки' }]) &&
+      after.blocks.tiles.version === before.blocks.tiles.version + 1,
+    JSON.stringify(after.blocks.tiles),
+  )
+  check(
+    'Proof App is one line, with no list and no tools',
+    ['en', 'ru'].every((lang) => same(bySlug['proof-app'].words[lang].achievements, [])) &&
+      same(bySlug['proof-app'].data.stack, []) &&
+      bySlug['proof-app'].words.ru.description === 'Основатель и единственный инженер, довёл до закрытой беты. Проект на паузе.',
+  )
+  check('a past role loses Senior and nothing else', bySlug.appfox.words.en.role === 'Frontend Engineer' && bySlug.appfox.words.en.type === 'Contract, remote')
+  check('a role with nothing to change keeps its version', bySlug.tirsoft.version === before.jobs.find((job) => job.slug === 'tirsoft').version)
+  check(
+    'the profile lists the same jobs in the same order, and Nova Prism once',
+    same(after.profile.roles.map((role) => role.company), ['Yerkir Real Estate', 'Fendr (via TIRSoft LLC)', 'Nova Prism', 'Proof App', 'Appfox']) &&
+      same(after.profile.projects, [{ name: 'norav.dev', summary: 'Personal project. This site.' }]) &&
+      after.profile.jobTitle === 'Fullstack Engineer',
+    JSON.stringify(after.profile),
+  )
+  check('no language is left saying Senior', !/senior/i.test(JSON.stringify(after)))
+
+  await db.exec(file)
+  check('a second run changes nothing', same(await readAll(), after))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [Object.values(ids)])
+  await db.query(`update pages set seo = $2::jsonb where id = $1`, [listing[0].id, JSON.stringify(listing[0].seo)])
+  await db.query(`delete from entries where collection = 'experience' and deleted_at is null`)
+  for (const old of renamed) await db.query(`update entries set slug = $2 where id = $1`, [old.id, old.slug])
+  await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+  if (oldProfile) await db.query(`update settings set value = $1::jsonb where key = 'profile'`, [JSON.stringify(oldProfile)])
+  else await db.query(`delete from settings where key = 'profile'`)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

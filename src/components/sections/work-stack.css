@@ -30,7 +30,7 @@
 .work-row { display: flex; align-items: center; gap: 0.875rem; min-height: var(--row); padding: 0.25rem 1.125rem; border-bottom: 1px solid var(--color-tertiary-line); }
 .work-body { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; gap: 1.125rem; padding: 0.5rem 0.5rem 1.25rem; }
 .work-words { display: flex; min-width: 0; flex-direction: column; align-items: start; gap: 0.875rem; padding-inline: 0.625rem; }
-.work-shot { position: relative; z-index: -1; aspect-ratio: 16 / 10; max-height: clamp(8rem, 100svh - 33rem, 14.5rem); width: 100%; overflow: clip; border-radius: calc(var(--radius-xl) - 0.5rem); background: var(--color-tertiary-raised); }
+.work-shot { position: relative; z-index: -1; aspect-ratio: 16 / 10; max-height: clamp(8rem, 100svh - 33.5rem, 14.5rem); width: 100%; overflow: clip; border-radius: calc(var(--radius-xl) - 0.5rem); background: var(--color-tertiary-raised); }
 .work-shot img { display: block; width: 100%; height: 100%; object-position: top; transition: scale var(--motion-duration-slow) var(--motion-easing-arrive); }
 .work-plate { position: relative; z-index: -1; display: grid; align-items: center; padding: 1rem; border-radius: calc(var(--radius-xl) - 0.5rem); background: var(--color-tertiary-bg); }
 .work-shade { position: absolute; inset: 0; z-index: 1; opacity: 0; background: var(--color-tertiary-shade); pointer-events: none; }
@@ -38,6 +38,10 @@
 /* One line of the stack on a phone, so the card fits under the header; the case study has it whole. */
 @media (max-width: 767px) {
   .work-tech { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* On a shorter phone its room goes to the format line, or the strips of the cards under this one would go. */
+@media (max-width: 767px) and (max-height: 47.99em) {
+  .work-tech { display: none; }
 }
 @media (min-width: 768px) {
   .work-stack { --row: 4rem; --dock: 5.5rem; gap: 2rem; }

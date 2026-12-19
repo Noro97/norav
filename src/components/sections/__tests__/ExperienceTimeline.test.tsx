@@ -79,6 +79,29 @@ describe('ExperienceTimeline', () => {
     expect(items[0]).toHaveTextContent('Fendr')
   })
 
+  it.each([
+    ['About', false],
+    ['the home page', true],
+  ])("gives a role's format a line of its own on %s, apart from its period and its description", (_page, compact) => {
+    useBlock.mockReturnValue(block(compact))
+    useCollection.mockReturnValue([{ ...dated[0]!, data: { ...dated[0]!.data, type: '6-month contract, part-time, remote' } }])
+    renderAt(compact ? '/' : '/about')
+    const item = screen.getByRole('listitem')
+    expect(within(item).getByText('6-month contract, part-time, remote')).toBeInTheDocument()
+    expect(within(item).getByText('Sep 2026 — Present')).toBeInTheDocument()
+    expect(within(item).getByText('Fendr, described.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['About', false],
+    ['the home page', true],
+  ])('draws no empty line on %s for a role with no format', (_page, compact) => {
+    useBlock.mockReturnValue(block(compact))
+    useCollection.mockReturnValue([{ ...dated[0]!, data: { ...dated[0]!.data, type: '' } }])
+    const { container } = renderAt(compact ? '/' : '/about')
+    expect([...container.querySelectorAll('li p')].filter((line) => line.textContent === '')).toEqual([])
+  })
+
   it('draws no axis for rows without dates, as version 38 publishes them', () => {
     useCollection.mockReturnValue(undated)
     const { axis } = renderAt()

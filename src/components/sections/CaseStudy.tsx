@@ -7,7 +7,7 @@ import { DeviceCarousel } from './DeviceCarousel'
 import { deviceSlides } from './deviceSlides'
 import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { PROSE, STACK_LINE } from '@/components/layout/section'
+import { FORMAT_LINE, PROSE, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
 import { LazyLightbox, useLightbox } from './composer/LazyLightbox'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
@@ -120,6 +120,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const {
     title,
     description,
+    format,
     techStack,
     context,
     problem,
@@ -137,7 +138,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const listed = [techStack, figures, decisions, metrics, links].some((rows) => rows.length > 0)
   if (!written && !listed) return null
 
-  const hasHeader = title || description || techStack.length > 0
+  const hasHeader = title || description || format || techStack.length > 0
   const hasDiagram = diagramFor(diagram) !== undefined
   // The captures go on the devices; an upright one on its own stays in the grid under them.
   const { slides, rest } = deviceSlides(figures)
@@ -158,8 +159,9 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
                 {title && (
                   <Heading className="min-w-0 break-words font-display text-heading-display text-pretty text-tertiary-ink lg:col-span-7">{title}</Heading>
                 )}
-                {(description || techStack.length > 0) && (
+                {(description || format || techStack.length > 0) && (
                   <div className="min-w-0 lg:col-span-5">
+                    {format && <p className={`mb-3 ${FORMAT_LINE}`}>{format}</p>}
                     {description && <p className={LEDE}>{description}</p>}
                     {techStack.length > 0 && (
                       <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>

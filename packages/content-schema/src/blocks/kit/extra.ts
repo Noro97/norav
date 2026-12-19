@@ -38,7 +38,7 @@ export const kitFaqBlock = defineKitBlock({
       },
       {
         q: 'Can you embed with our existing design team?',
-        a: "That's most of what I do. I plug in as a senior IC or fractional lead, run crit, and unblock specific surfaces. I work in your Figma, your Slack, your rituals.",
+        a: "That's most of what I do. I plug in as an IC or fractional lead, run crit, and unblock specific surfaces. I work in your Figma, your Slack, your rituals.",
       },
       {
         q: 'What if we need engineering too?',

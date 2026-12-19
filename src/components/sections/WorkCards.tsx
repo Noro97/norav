@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { PAGE_TITLE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
+import { FORMAT_LINE, PAGE_TITLE, SECTION_HEADING, SECTION_INTRO } from '@/components/layout/section'
 import { Arrow, ArrowLink } from '@/components/ui/ArrowLink'
 import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { useContent } from '@/content/ContentProvider'
@@ -98,6 +98,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
             <div className="work-body">
               <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
               <div className="work-words">
+                {card.format && <p className={FORMAT_LINE}>{card.format}</p>}
                 {card.description && <p className="max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted break-words lg:text-body-large">{card.description}</p>}
                 {card.stack.length > 0 && <p className="work-tech font-mono text-body-small text-tertiary-muted">{card.stack.join(' · ')}</p>}
                 <p aria-hidden="true" className={`${BUTTON_PRIMARY} gap-2 group-hover:bg-primary-400`}>

@@ -11,7 +11,7 @@ import type { Snapshot, SnapshotBlock, SnapshotPage } from './snapshot'
  * The shell is the snapshot with each page but the chrome cut down to a summary: what one page
  * reads of another. That is its address and search title (the not-found page's map), its
  * sections' types and anchors (menus, links to a section, the sections fetched on hover), the
- * card a work list draws for it (its opening's title, description and stack, its case study's
+ * card a work list draws for it (its opening's title, description, format and stack, its case study's
  * diagram and first picture) and the pages its own work lists name (the map again). The head,
  * the share cards and the sitemap are drawn at build from the whole snapshot, so a summary
  * keeps only the title of its SEO.
@@ -73,7 +73,7 @@ function summarizeBlock(block: SnapshotBlock, index: number): BlockSummary {
   const source = record(block.content)
   const content: Record<string, unknown> = {}
   if (index === 0) {
-    Object.assign(content, pick(source, ['title', 'description']))
+    Object.assign(content, pick(source, ['title', 'description', 'format']))
     if (Array.isArray(source.techStack)) content.techStack = source.techStack.map((entry) => pick(record(entry), ['name']))
   }
   if (block.type === 'case_study') {

@@ -10,9 +10,9 @@ export interface HeroName {
 const SEPARATOR = /\s+·\s+/
 
 /**
- * The hero's eyebrow holds the name and the role in one line, "Norayr Avetisyan · Senior
- * Fullstack Engineer", as it was published before comp B. Comp B sets the name large and the
- * role under it, so the line splits at its first " · ". Without one, it is all role.
+ * The hero's eyebrow holds the name and the role in one line, "Norayr Avetisyan · Fullstack
+ * Engineer", as it was published before comp B. Comp B sets the name large and the role under
+ * it, so the line splits at its first " · ". Without one, it is all role.
  */
 export function splitEyebrow(eyebrow: string): HeroName {
   const match = SEPARATOR.exec(eyebrow)

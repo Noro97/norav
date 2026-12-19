@@ -51,7 +51,7 @@ export const siteFooterBlock = defineBlock({
   settings,
   defaults: {
     content: {
-      tagline: 'Senior fullstack engineer. Yerevan, working remotely.',
+      tagline: 'Fullstack engineer. Yerevan, working remotely.',
       linksLabel: 'Pages',
       reachLabel: 'Reach me',
       emailLabel: 'noroavetisyan@gmail.com',
