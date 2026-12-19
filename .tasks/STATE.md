@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Every job says its format, and no title says Senior, 2026-12-19** (`.tasks/done/timeline-formats.md`): built and checked on `claude/timeline-formats`, not pushed. It waits for the owner's yes, then the PR, the merge and migration 0080 through the runbook. Until that release production shows version 67.
+**Every job says its format, and no title says Senior, 2026-12-19** (`.tasks/done/timeline-formats.md`): the timeline, the headline, the project labels and the CV. The owner said yes. The code merges first, then migration 0080 goes out through the runbook, then the snapshots are refreshed. Until that release the site shows version 67.
+
+**The ribbon's star no longer holds up the first paint, 2026-12-19** (`.tasks/done/ribbon-star-font.md`): after the robot's deploy `measure:live` read `/` 0.98 s and `/ru/` 1.04 s. On one local server the ribbon's "✦" cost 20 ms, and naming its font took it back. Live, 20 ms is under the noise: after the deploy `measure:live` read `/` 0.97 s and `/ru/` 1.11 s, then 14 more runs of `/ru/` gave 0.97 to 1.21 s, median 1.02 s.
 
 **The WebGL scenes move at 30 frames a second, 2026-12-19** (`.tasks/done/steady-thirty.md`): where the browser holds every page to 30, the hero, the radar and the Lab's specimen no longer freeze. Where the drawing itself is too slow, they still do.
 

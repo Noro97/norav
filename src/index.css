@@ -611,12 +611,13 @@ html { position: relative; }
    same on every screen and a wider one shows more of it. Only the ribbon takes the pointer, not the
    box around it, which reaches over the hero. The names' list is for a screen reader, and takes the
    drawing's place under reduced motion. No letter spacing: Safari leaves it out of a text's length,
-   which the loop runs on. */
+   which the loop runs on. The star isn't in the display face, so its fonts are named: the browser's own
+   search for one held the first paint back by about 20 ms in Lighthouse. */
 .wave { position: relative; overflow-x: clip; pointer-events: none; }
 @media (min-width: 1024px) {
   .wave { margin-top: -1.5rem; }
 }
-.wave svg { display: block; width: 100%; height: var(--wave); overflow: visible; font: 700 44px var(--font-display); }
+.wave svg { display: block; width: 100%; height: var(--wave); overflow: visible; font: 700 44px var(--font-display), "Zapf Dingbats", "Segoe UI Symbol"; }
 .wave path { fill: none; stroke: var(--color-tertiary-ink); pointer-events: auto; }
 .wave text { fill: var(--color-tertiary-bg); }
 .wave ul { position: absolute; clip-path: inset(50%); }

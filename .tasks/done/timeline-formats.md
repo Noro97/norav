@@ -1,6 +1,6 @@
 # Every job says its format, and no title says Senior (2026-12-19)
 
-The owner asked for a site a recruiter reads in 30 seconds: the role, how each job is arranged, and that the overlaps are honest. Nothing deploys before the owner's yes, so the branch is local.
+The owner asked for a site a recruiter reads in 30 seconds: the role, how each job is arranged, and that the overlaps are honest. The owner said yes to the texts and the CV before anything deployed.
 
 **What changed.**
 - **Headline.** "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows" on the site, in the metadata, the share cards, the terminal and the CV. "Senior" is gone everywhere, the Appfox title included. No React Native: no project in `facts.md` shows it.
@@ -17,7 +17,8 @@ The owner asked for a site a recruiter reads in 30 seconds: the role, how each j
 - The pages at 1440 and 375 px in English and Russian, with version 67 and with the migrated content: empty console, no sideways scroll.
 
 **Left.**
-- The owner's yes. Then the PR, the merge, and 0080 through `docs/plan/runbook-publish.md`.
+- 0080 through `docs/plan/runbook-publish.md`, once this has merged and deployed: the content names pictures that ship with it.
+- PR 296 asks for Fendr without TIRSoft and for Yerevan Hood as the third role. This request came later and names both, so 296 needs the owner's word, and a new migration number.
 - The snapshot PR after the release changes the words three tests pin to the published profile: `shell-metadata`, `portfolio-context` and `terminal-commands`.
 - The TODO list in `docs/plan/facts.md`.
 - Not checked: Safari, Firefox and a real phone.
