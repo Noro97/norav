@@ -67,6 +67,14 @@ describe('LabIndex', () => {
     expect(screen.queryByText('camera title')).toBeNull()
   })
 
+  it('stands the Creative Lab logo beside the title, drawn in the HTML', () => {
+    useCollection.mockReturnValue([exhibit('legal')])
+    show()
+    const logo = screen.getByRole('img', { name: 'Creative Lab' })
+    expect(logo.tagName).toBe('svg')
+    expect(logo.querySelectorAll('path, rect')).toHaveLength(2)
+  })
+
   it('draws no heading for a group with no exhibit, and steps its headings down below the page’s first section', () => {
     useCollection.mockReturnValue([exhibit('legal'), exhibit('bomber', { group: 'games' })])
     show(false)
