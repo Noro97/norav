@@ -8,4 +8,4 @@ The owner didn't want their face in the banner: it is on `/about` already. They 
 - **Nothing to publish.** The hero's `photo` is the default path in both languages, and that now means the robot. Another photo set in the CMS is drawn as before.
 - **Checked** at 1440, 1024, 820, 640 and 375 px in English and Russian, with and without reduced motion: the words keep 5.2:1 at their worst pixel with the mouse on them, the still picture and the drawing line up to the pixel, and it holds 60 frames a second on the Mac.
 - **Found on the way:** the motion check caught a WebGL error under reduced motion, where the first frame came before the box's size.
-- Not seen on a real phone.
+- The owner said yes to the look the same day. Not seen on a real phone.

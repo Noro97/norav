@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**A robot stands in the hero, 2026-12-19** (`.tasks/done/hero-robot.md`): the owner wants no face in the banner, since it is on `/about`. Our own shader draws it in the squircles' canvas; it looks at the mouse. The look waits for the owner's yes.
+**A robot stands in the hero, 2026-12-19** (`.tasks/done/hero-robot.md`): the owner wants no face in the banner, since it is on `/about`. Our own shader draws it in the squircles' canvas; it looks at the mouse. The owner said yes to the look.
 
 **The project cards are a stack, 2026-12-19** (`.tasks/done/work-stack.md`): "Stacking Cards" from 21st.dev took the place of the picture-beside-words cards on the home page and `/work`.
 
