@@ -31,7 +31,7 @@ const opener = () => document.querySelector<HTMLElement>('footer button[aria-has
  */
 export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
   const block = useBlock<TerminalFooterContent, TerminalFooterSettings>('terminal_footer', blockId)
-  const { t } = useTranslation(['terminal', 'common'])
+  const { t } = useTranslation('terminal')
   const dialogRef = useRef<HTMLDialogElement>(null)
   const outputRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -146,7 +146,7 @@ export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
 
         <div className="terminal-status">
           <span>
-            {commands} {t('common:labels.commands')}
+            {commands} {t('labels.commands')}
           </span>
           <span>zsh</span>
         </div>

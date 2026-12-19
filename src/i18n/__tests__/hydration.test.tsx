@@ -156,13 +156,13 @@ describe('the home page', () => {
   // `/ru`, as the prerender writes it in `data-prerendered`: main.tsx hydrates only markup
   // written for the address without its trailing slash, and renders anything else afresh.
   it.each([
-    ['/', 'Interfaces at scale,', 'Norayr Avetisyan'],
-    ['/ru', 'Масштабные интерфейсы', 'Норайр Аветисян'],
+    ['/', 'Interfaces at scale,'],
+    ['/ru', 'Масштабные интерфейсы'],
   ])(
-    '%s keeps the H1 and the photo the server drew, and hydrates them without a mismatch',
-    async (path, title, name) => {
+    '%s keeps the H1 and the robot the server drew, and hydrates them without a mismatch',
+    async (path, title) => {
       const { fromServer } = await openPage(path, title)
-      const photo = screen.getByRole('img', { name })
+      const photo = document.querySelector('.hero-photo > img')!
       expect(photo).toHaveAttribute('fetchpriority', 'low')
       await waitFor(() => expect(isHydrated(photo)).toBe(true))
       expect(photo.isConnected).toBe(true)

@@ -1,4 +1,5 @@
 {
+  "labels.commands": "команд",
   "help.title": "Доступные команды:",
   "help.help": "  help              Показать справку",
   "help.ls": "  ls [projects]     Список проектов портфолио",

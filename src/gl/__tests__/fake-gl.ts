@@ -33,6 +33,8 @@ export interface FakeGL {
   /** Makes a shader fail to compile when its source contains this text. */
   failCompile: string | null
   failLink: boolean
+  /** Makes only the program whose fragment shader contains this text fail to link. */
+  failLinkOf: string | null
   /**
    * Offers KHR_parallel_shader_compile when set: a program reports itself
    * done only after this many polls of its completion status.
@@ -69,6 +71,7 @@ export function fakeGL(canvas: HTMLCanvasElement): FakeGL {
     uniforms: {} as Record<string, number[]>,
     failCompile: null as string | null,
     failLink: false,
+    failLinkOf: null as string | null,
     parallelPolls: null as number | null,
     lost: false,
     renderer: 'Apple GPU',
@@ -113,7 +116,10 @@ export function fakeGL(canvas: HTMLCanvasElement): FakeGL {
     }),
     linkProgram: record('linkProgram', () => {}),
     getProgramParameter: record('getProgramParameter', (program: FakeProgram & { polls?: number }, pname: number) => {
-      if (pname !== COMPLETION_STATUS_KHR) return !gl.failLink
+      if (pname !== COMPLETION_STATUS_KHR) {
+        const { failLinkOf } = gl
+        return !gl.failLink && !(failLinkOf && program.shaders.some(({ source }) => source.includes(failLinkOf)))
+      }
       program.polls = (program.polls ?? 0) + 1
       return program.polls > (gl.parallelPolls ?? 0)
     }),

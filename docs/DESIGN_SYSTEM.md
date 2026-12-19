@@ -375,25 +375,34 @@ beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run
 quieter, since coral is for actions), the paragraph, and two
 `type-button` links, 50 px tall: coral with the ground's colour for words, and
 a 40 % ink outline. The words take seven columns from 640 px, the full width
-below. The portrait is the block's `photo`, a file in the site's own folder,
-empty for `/about`'s. On a phone it stands in columns 9 to 12 beside the role;
-from 640 px it bleeds off the right edge, under the nav, and fades at its left
-and bottom. From 1024 px the hero is the screen less the
-tools' ribbon, at most 940 px, so the ribbon shows without a scroll (owner,
-2026-12-19); the words stand in its middle and the portrait's width follows its
-height, so the head stays whole. Its layout is `.hero` and `.hero-photo` in
-`src/index.css`, not utilities: three rules cost the stylesheet less than the
-dozen responsive classes. The default photo is drawn cut out of its background
-(`norayr-avetisyan-cutout-v1.webp`, `heroCutout`), with a copy 360 px wide named
-in its `srcset`; a test reads both files' widths. The box sizes the picture, so
-it carries no `width` or `height`.
+below. Beside them stands a robot, not a face (owner, 2026-12-19: the face is on
+`/about`). `heroFigure` draws it where the block's `photo` is empty or
+`/about`'s; another photo, a file in the site's own folder, is drawn as it is
+and fades at its left and bottom. On a phone the figure stands in columns 9 to
+12 beside the role; from 640 px it stands at the right edge, clear of the words'
+seven columns, and fades at its foot behind the ribbon. From 1024 px the hero is
+the screen less the tools' ribbon, at most 940 px, so the ribbon shows without a
+scroll (owner, 2026-12-19), and the words stand in its middle. Under reduced
+motion the tools are light words on the ground, so the robot ends above them.
+Its layout is `.hero` and `.hero-photo` in `src/index.css`, not utilities: a few
+rules cost the stylesheet less than the responsive classes.
+
+**The robot** is our own drawing, `src/gl/hero/robot.ts`, in the theme's ink,
+corals and green. Its face is a screen with the same rounded corners as the
+squares behind it, and the lamp on its antenna is the green of the availability
+dot. It looks at the mouse, glances about and blinks by itself, and smiles while
+the mouse is on one of the hero's links. It is a decoration, with `alt=""`.
+`hero-robot-v1.webp` is its still picture, with a copy 360 px wide in its
+`srcset`: it stands until the drawing has faded in over it, and for good where
+there is none. `node scripts/robot-still.mjs` draws both files from the shader:
+run it after a change to the robot, its pose at rest or the theme's colours.
 
 Behind all of it, and behind the ribbon, is a grid of glowing rounded squares
-(owner, 2026-12-19; `HeroSquircles.tsx`, `src/gl/squircles/`, our own shader). It
+(owner, 2026-12-19; `HeroScene.tsx`, `src/gl/hero/squircles.ts`, our own shader). It
 is drawn in the theme's `primary-500` and `primary-700` with the ink where the
 light is hottest, so here the owner lets coral decorate. It comes once the page
 has loaded, over the page's own ground, and the cells near a mouse light up.
-`.hero-squircles` dims it to 25 % under the words: all over on a phone, the left
+`.hero-scene` dims it to 25 % under the words: all over on a phone, the left
 part from 640 px. The quieter words there are the ink at 80 % rather than
 `tertiary-muted`, which keeps every line above 4.5:1 on the brightest line.
 Change the grid's colours, its light or the dimming and measure that again, with
@@ -539,9 +548,9 @@ length, and the loop would jump.
   waits for script. What only the motion uses, such as a diagram's packet and
   the outlines that light as it lands, may start hidden, because the drawing is
   complete without them.
-- Nothing in the hero waits, and only the grid behind it moves. On a phone its LCP
+- Nothing in the hero waits, and only the grid and the robot move. On a phone its LCP
   element is the paragraph under the H1, on `/` and `/ru/`; from 1024 px it is
-  the portrait. The portrait asks at low priority, because Lighthouse's
+  the robot's still picture. It asks at low priority, because Lighthouse's
   simulation counts a picture that finishes before a text LCP as blocking it.
 - A drawing reserves its box, with `width`, `height` and `viewBox` on the `svg`
   and `h-auto w-full`, so its motion can't shift anything. Below the width it's
@@ -868,7 +877,7 @@ drawing it.
 
 ### WebGL
 
-The Lab teaser's specimen, `/work`'s radar and the hero's squircles are in WebGL, and D11 allows one
+The Lab teaser's specimen, `/work`'s radar and the hero's scene are in WebGL, and D11 allows one
 context per page.
 
 - `src/gl/` holds the helper and the piece. `acquireGL()` hands out the page's
@@ -910,10 +919,20 @@ lines under it and is marked too. It is drawn in `secondary-500`, the live
 mark's green, and draws every frame while it is on screen. Without a graphics
 card, under reduced motion or when its frames don't hold, the still scope stays.
 
-The hero's squircles (`src/gl/squircles/`) start with `when={canDrawHeavy}`, which is
+The hero's scene (`src/gl/hero/`) starts with `when={canDrawHeavy}`, which is
 `canRunHeavy` without the question of reduced motion: there, and where the
-frames don't hold, they stand still in one frame. Where the processor would draw
-them the ground stays bare.
+frames don't hold, it stands still in one frame. Where the processor would draw
+it the ground stays bare and the robot's still picture stays.
+
+- `layers.ts` draws it in three passes in the page's one context: the grid in a
+  buffer of 600,000 pixels, the robot in one of 900,000, and both on the canvas
+  at the screen's own sharpness. Where the frames don't hold, the robot's buffer
+  drops to 260,000 before the scene gives up moving.
+- `robot.ts` is a distance field, marched for each pixel of the robot's box, in a
+  chunk of its own: a hero with a photo never asks for it. It takes the grid's
+  light on its edges from the grid's buffer.
+- `gaze.ts` is where it looks, as plain numbers with no canvas, so its tests read
+  them. Until the scene has faded in, the robot holds the still picture's pose.
 
 ### The gentle form
 
@@ -1005,7 +1024,7 @@ depends on what the paint depended on, not on bytes alone.
    scroll, when anything on the first screen moves between its two reads, or
    when a drawing's label is wider than its box in the web font. The rest of
    each line is yours to read:
-   - `lcp` on `/` and `/ru/` is the hero's portrait at 1440 and 1024 px and
+   - `lcp` on `/` and `/ru/` is the robot's still picture at 1440 and 1024 px and
      the paragraph under the H1 at 375 and 320.
    - `shifts` are what `main`'s build gives under the same command.
    - `chunks` lists the motion, diagram and WebGL chunks fetched, and any
