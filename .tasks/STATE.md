@@ -21,11 +21,13 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The project cards are a stack, 2026-12-19** (`.tasks/done/work-stack.md`): "Stacking Cards" from 21st.dev took the place of the picture-beside-words cards on the home page and `/work`.
+
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 
-**Fendr by its name, Yerevan Hood among the roles, 2026-12-19** (`.tasks/done/fendr-and-yerevan-hood.md`): migration 0080, rehearsed and waiting for the owner's yes to publish.
+**Glowing squircles stand behind the hero, 2026-12-19** (`.tasks/done/hero-squircles.md`): our own shader in the theme's corals took the place of the God Rays. The portrait stays cut out of its background.
 
-**God Rays stand behind the hero, 2026-12-19** (`.tasks/done/hero-rays.md`): Paper Shaders' rays, behind the words, the ribbon and the portrait, which is now cut out of its background.
+**Fendr by its name, Yerevan Hood among the roles, 2026-12-19** (`.tasks/done/fendr-and-yerevan-hood.md`): migration 0080, rehearsed and waiting for the owner's yes to publish.
 
 **Text breaks only where its room ends, 2026-12-19** (`.tasks/done/no-early-wraps.md`): headings and intros across the site lost their width limits, and the hero name is one line where it fits. The first screen holds the ribbon's two rows from 1024 px.
 

@@ -97,7 +97,7 @@ export const heroBlock = defineBlock({
       control: 'media',
       label: 'Photo',
       localized: false,
-      help: 'A file in the site\'s own folder, a path that starts with /, so it loads with the page. A library image is refused, since it loads from another address. Empty shows the portrait cut out of its background, with the rays behind it; another photo shows its own background.',
+      help: 'A file in the site\'s own folder, a path that starts with /, so it loads with the page. A library image is refused, since it loads from another address. Empty shows the portrait cut out of its background, with the moving background behind it; another photo shows its own background.',
     },
   ],
 })

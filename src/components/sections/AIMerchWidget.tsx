@@ -72,7 +72,7 @@ function syntaxHighlight(json: string): string {
 /** The demo's body. Its words are the frame's (demo/DemoFrame.tsx), and its blueprint is blueprints/merch.tsx. */
 export function AIMerchWidget({ onArrive }: DemoProps) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>('merch')
-  const { t } = useTranslation(['projects', 'common'])
+  const { t } = useTranslation('projects')
   const sectionRef = useRef<HTMLDivElement>(null)
   const [config, setConfig] = useState<MerchConfig>(DEFAULT_CONFIG)
   const id = useId()
@@ -141,7 +141,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
         <div className={`${PANEL} merch-left`}>
           <div className="flex items-center gap-2 mb-2">
             <span className="font-mono text-caption text-tertiary-ink/55">constructor.ui</span>
-            <span className="ml-auto font-mono text-caption text-tertiary-ink/55">{changeCount} {t('common:labels.changes')}</span>
+            <span className="ml-auto font-mono text-caption text-tertiary-ink/55">{changeCount} {t('labels.changes')}</span>
           </div>
 
           {/* Product Type */}
@@ -287,7 +287,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
 
             {/* Price preview */}
             <div className="ml-auto text-right basis-full sm:basis-auto">
-              <span className="type-label text-tertiary-ink/55 block">{t('common:labels.total')}</span>
+              <span className="type-label text-tertiary-ink/55 block">{t('labels.total')}</span>
               <span className="font-mono text-heading-small text-tertiary-ink font-black tabular-nums">
                 ${(fullOutput.pricing.total).toFixed(2)}
               </span>
@@ -305,11 +305,11 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
               />
             </div>
             <div>
-              <span className="font-mono text-caption text-tertiary-ink/55 block">{t('common:labels.sku')}</span>
+              <span className="font-mono text-caption text-tertiary-ink/55 block">{t('labels.sku')}</span>
               <span className="font-mono text-caption text-tertiary-ink/60">{generateSKU(config)}</span>
             </div>
             <div className="ml-auto">
-              <span className="font-mono text-caption text-tertiary-ink/55 block">{t('common:labels.delivery')}</span>
+              <span className="font-mono text-caption text-tertiary-ink/55 block">{t('labels.delivery')}</span>
               <span className="font-mono text-caption text-tertiary-ink/60">{config.premium ? t('projects:merch.delivery.days3') : t('projects:merch.delivery.days7')}</span>
             </div>
           </div>
@@ -324,7 +324,7 @@ export function AIMerchWidget({ onArrive }: DemoProps) {
                 isTyping ? 'text-tertiary-ink/55' : 'text-secondary-400'
               }`}
             >
-              {isTyping ? t('common:status.syncing') : t('common:status.live')}
+              {isTyping ? t('status.syncing') : t('status.live')}
             </span>
           </div>
 
