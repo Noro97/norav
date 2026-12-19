@@ -9,16 +9,14 @@ The owner asked for a site a recruiter reads in 30 seconds: the role, how each j
 - **Projects.** `case_study` has a `format` field, shown on the cards and over the summary: Yerkir and Nova Prism as client work, norav.dev as a personal project, Yerevan Hood as a mini-startup with friends. `/work` counts four projects, and its numbers and tools no longer come from Proof App.
 - **Cards on short phones.** The new line took the room that kept the strips of the covered cards in view, so under 768 px of height a card leaves out its line of tools, which was cut off there anyway.
 - **CV.** The same order, formats and words, on one page.
-- **Content** is in migration 0080, in English and Russian. Until its release the site shows version 67, where the only difference is that a role's format gets its own line.
+- **Content** is migration 0080, in English and Russian, released as version 68 after the code merged (PR 307). The snapshots and the three tests that pin the profile's words followed in their own PR.
 
 **Checked.**
-- 0080 on an in-memory copy of version 67: both languages change alike, no "senior" is left, and a second run changes nothing.
+- 0080 on an in-memory copy of version 67: both languages change alike, no "senior" is left, and a second run changes nothing. Then on a copy of production: its dry run matched production's, 606 lines, most of them roles that moved down the list.
 - tsc, lint, site, CMS and schema tests, both builds, `size:check`, `chunks:check`.
 - The pages at 1440 and 375 px in English and Russian, with version 67 and with the migrated content: empty console, no sideways scroll.
 
 **Left.**
-- 0080 through `docs/plan/runbook-publish.md`, once this has merged and deployed: the content names pictures that ship with it.
-- PR 296 asks for Fendr without TIRSoft and for Yerevan Hood as the third role. This request came later and names both, so 296 needs the owner's word, and a new migration number.
-- The snapshot PR after the release changes the words three tests pin to the published profile: `shell-metadata`, `portfolio-context` and `terminal-commands`.
+- Nothing from PR 296, which asked for Fendr without TIRSoft and for Yerevan Hood as the third role. This request came later and names both, so the owner had 296 closed. Its migration never shipped.
 - The TODO list in `docs/plan/facts.md`.
 - Not checked: Safari, Firefox and a real phone.

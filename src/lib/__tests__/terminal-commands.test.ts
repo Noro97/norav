@@ -70,7 +70,7 @@ describe('executeCommand', () => {
     const result = executeCommand('cat about.txt')
     const contents = result.map((l) => l.content).join('\n')
     expect(contents).toContain('Norayr Avetisyan')
-    expect(contents).toContain('Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js')
+    expect(contents).toContain('Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows')
   })
 
   it('prints exactly what it did when these facts were interface strings', () => {
@@ -78,12 +78,12 @@ describe('executeCommand', () => {
     expect(lines.slice(1, 4)).toEqual([
       '',
       '  Norayr Avetisyan',
-      '  Senior Fullstack Engineer: TypeScript, React, Next.js, Node.js',
+      '  Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows',
     ])
     expect(lines).toContain('  8+ years in JavaScript and TypeScript.')
     expect(lines.slice(-3)).toEqual([
-      '  Currently open to senior fullstack roles',
-      '  at remote EU/US product companies.',
+      '  Currently open to fullstack roles at',
+      '  remote EU/US product companies.',
       '',
     ])
 
