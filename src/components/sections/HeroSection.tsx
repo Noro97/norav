@@ -10,7 +10,7 @@ import { useProfile } from '@/content/useProfile'
 import type { HeroContent, HeroSettings } from '@norav/content-schema'
 
 /** Out of the entry chunk, which the first paint waits for. */
-const HeroRays = lazy(() => import('./HeroRays'))
+const HeroSquircles = lazy(() => import('./HeroSquircles'))
 
 /** Every line of words beside the photo: the full width on a phone, then seven columns, clear of the face. */
 const TEXT = 'col-span-12 sm:col-span-7'
@@ -26,7 +26,7 @@ function needsLeadingSpace(text: string): boolean {
 /**
  * The first screen as comp B draws it (D5): the name like a title card beside the portrait,
  * the role and whether I'm open to work, the thesis as the one H1, a line of proof, two ways
- * forward. None of it waits, and only the rays behind it move: on a phone its words are the LCP.
+ * forward. None of it waits, and only the grid behind it moves: on a phone its words are the LCP.
  *
  * From 640 px the portrait bleeds off the right edge and runs under the fixed nav, fading into
  * the ground at its left and bottom edges (`.hero` and `.hero-photo` in src/index.css); below that it stands
@@ -43,7 +43,7 @@ export function HeroSection() {
   return (
     <section className="hero">
       <Suspense fallback={null}>
-        <HeroRays />
+        <HeroSquircles />
       </Suspense>
       <PageGrid columns>
         {name.length > 0 && (

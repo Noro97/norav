@@ -1,4 +1,12 @@
 {
+  "buttons.clearFilters": "Сбросить фильтры",
+  "buttons.resetAll": "Сбросить всё",
+  "status.live": "live",
+  "status.syncing": "синхронизация...",
+  "labels.total": "Итого",
+  "labels.sku": "Артикул",
+  "labels.delivery": "Доставка",
+  "labels.changes": "изменений",
   "logistics.metrics.nodes": "Узлы",
   "logistics.metrics.routes": "Маршруты",
   "logistics.metrics.hubs": "Хабы",
