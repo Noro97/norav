@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { useScrollToTopOnNavigate } from '@/hooks/useScrollToTopOnNavigate'
 import { useRouterLinks } from '@/hooks/useRouterLinks'
+import { OrNothing } from '@/components/OrNothing'
 import { Navigation } from '@/components/navigation/Navigation'
 import { ScrollProgress } from '@/components/navigation/ScrollProgress'
 import { BlockRenderer } from '@/content/BlockRenderer'
@@ -57,14 +58,12 @@ function App() {
             <PageHead slug={slug} />
             <BlockRenderer slug={slug} />
           </>
-        ) : post ? (
-          <Suspense fallback={<SectionSkeleton tall />}>
-            <LazyPostPage key={post.slug} post={post} />
-          </Suspense>
         ) : (
-          <Suspense fallback={<SectionSkeleton tall />}>
-            <NotFoundPage />
-          </Suspense>
+          <OrNothing resetKey={post}>
+            <Suspense fallback={<SectionSkeleton tall />}>
+              {post ? <LazyPostPage key={post.slug} post={post} /> : <NotFoundPage />}
+            </Suspense>
+          </OrNothing>
         )}
       </main>
 

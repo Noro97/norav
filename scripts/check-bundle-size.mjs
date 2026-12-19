@@ -69,6 +69,10 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the deploy (src/content/redraw.ts) took about 80. It runs when a file can't be fetched, so
  * it can't be a file of its own.
  *
+ * Raised to 105.1 KB gzip the same day: the boundary that keeps a section that throws from
+ * taking the whole site down (src/components/OrNothing.tsx, owner) took about 150. It stands
+ * round every section from the first render, so it can't be lazy.
+ *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
  * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
  * it, and the same bytes are measured from the `<style>`.
@@ -78,7 +82,7 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * the sheet to 17.08 KB. The owner asked for richer pages, and the web rules allow 30 KB.
  */
 export const LIMITS = {
-  js: { raw: 322_500, gzip: 104_900 },
+  js: { raw: 322_500, gzip: 105_100 },
   css: { raw: 127_000, gzip: 17_500 },
   shell: CONTENT_BUDGET.shell,
   page: CONTENT_BUDGET.page,

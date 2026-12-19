@@ -1,27 +1,8 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { OrNothing } from '@/components/OrNothing'
 import type { LightboxPicture } from './Lightbox'
 
 const Lightbox = lazy(() => import('./Lightbox').then((module) => ({ default: module.Lightbox })))
-
-/**
- * A lightbox whose chunk fails to load (a tab kept open across a deploy, a dropped connection)
- * leaves the page standing. React has already reported the error by the time this renders.
- */
-class OrNothing extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch() {
-    this.props.onFail()
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
 
 export interface LightboxState {
   /** The picture open, or null. */

@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { OrNothing } from '@/components/OrNothing'
 import { BLOCK_COMPONENTS } from './blocks'
 import { useContent } from './ContentProvider'
 import { SectionSkeleton } from './SectionSkeleton'
@@ -12,7 +13,7 @@ import { SITE_SLUG } from './routing'
  * here — not even a chunk request. A preview has them, marked
  * `data-preview="hidden"`. An unknown type is skipped with a warning instead
  * of throwing, so a CMS that is ahead of this deployment degrades to missing a
- * section rather than a blank page.
+ * section rather than a blank page. So does a section that throws.
  */
 export function BlockRenderer({ slug }: { slug: string }) {
  const { snapshot, isPreview } = useContent()
@@ -70,9 +71,11 @@ export function BlockRenderer({ slug }: { slug: string }) {
             data-block={isPreview ? block.id : undefined}
           >
             {/* A skeleton in the footer's grid would be a half-screen box at the bottom of the page. */}
-            <Suspense fallback={chrome ? null : <SectionSkeleton />}>
-              <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />
-            </Suspense>
+            <OrNothing resetKey={block}>
+              <Suspense fallback={chrome ? null : <SectionSkeleton />}>
+                <Component blockId={block.id} first={index === 0 && !chrome} chrome={chrome} />
+              </Suspense>
+            </OrNothing>
           </div>
         )
       })}
