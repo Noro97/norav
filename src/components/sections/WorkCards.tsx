@@ -71,7 +71,10 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
   const CardHeading = first ? 'h2' : 'h3'
   const drawsDiagrams = cards.some((card) => !pictureFor(card) && diagramFor(card.diagram))
 
-  useEffect(() => (stack.current ? tendStack(stack.current) : undefined), [cards.length])
+  // Other pages are another stack: its script measures the cards it started with.
+  const pages = cards.map((card) => card.page).join()
+
+  useEffect(() => (stack.current ? tendStack(stack.current) : undefined), [pages])
 
   const list = (
     <ul ref={stack} data-layout="cards" className="work-stack mt-stack" style={{ '--last': cards.length - 1 } as CSSProperties}>
@@ -117,7 +120,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
       <PageGrid>
         <Heading className={listHeading(first)}>{content.title}</Heading>
         {content.intro && <p className={SECTION_INTRO}>{content.intro}</p>}
-        <Enhance load={loadStackMotion}>
+        <Enhance key={pages} load={loadStackMotion}>
           {drawsDiagrams ? (
             // The packet runs for a mouse or keyboard focus, so a touch screen, a reader who
             // asked for less motion and one saving data never fetch it.

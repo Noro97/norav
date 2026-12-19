@@ -13,13 +13,12 @@
   flex-direction: column;
   gap: 1.5rem;
 }
-.work-slot { --top: min(var(--dock) + var(--i) * var(--peek), var(--lowest)); position: relative; }
+.work-slot { --top: min(var(--dock) + var(--i) * var(--peek), var(--lowest)); position: relative; scroll-margin-top: var(--dock); }
 .work-sheet {
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: var(--card-height, 0px);
   overflow: clip;
   border: 1px solid var(--color-tertiary-line);
   border-radius: var(--radius-xl);
@@ -68,4 +67,5 @@
 /* Less motion: the same cards, one under another. */
 @media (prefers-reduced-motion: no-preference) {
   .work-slot { position: sticky; top: var(--top); padding-bottom: calc(var(--top-last) - var(--top)); }
+  .work-sheet { min-height: var(--card-height, 0px); }
 }

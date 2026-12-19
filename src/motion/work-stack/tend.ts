@@ -12,18 +12,29 @@ function keepLevel(list: HTMLElement): () => void {
     const tallest = Math.max(0, ...cards.map((card) => card.offsetHeight))
     list.style.setProperty('--card-height', `${tallest}px`)
   }
-  const observer = new ResizeObserver(level)
+  // Now, so the first paint after this is level; later in a frame of its own, since it changes the
+  // very sizes the observer reports.
+  level()
+  let frame = 0
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(level)
+  })
   cards.forEach((card) => observer.observe(card))
   return () => {
     observer.disconnect()
+    cancelAnimationFrame(frame)
     list.style.removeProperty('--card-height')
   }
 }
 
+/** Whether a card has come up no further than the lower half of the screen. */
+const isLow = (slot: HTMLElement | undefined) => slot !== undefined && slot.getBoundingClientRect().top > window.innerHeight / 2
+
 /**
- * Brings a covered card back: when a pointer finds its row, and when the keyboard reaches its link,
- * which would otherwise stand on something out of sight. A press from the keyboard or a screen reader,
- * or a click that asks for a new tab, always opens the page. On the list itself, since the site's own
+ * Brings a card up: a covered one when a pointer finds its row, and a covered or barely risen one when
+ * the keyboard reaches its link. A press from the keyboard, or a click that asks for a new tab, always
+ * opens the page. On the list itself, since the site's own
  * link handler (`useRouterLinks`) listens below React's and would have left for the page already.
  */
 function answerRows(list: HTMLElement): () => void {
@@ -44,7 +55,9 @@ function answerRows(list: HTMLElement): () => void {
   list.addEventListener(
     'focusin',
     (event) => {
-      if (event.target instanceof Element && event.target.matches(':focus-visible')) bringToTop(list, cardOf(event))
+      if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return
+      const index = cardOf(event)
+      if (isCovered(list, index) || isLow(slotsOf(list)[index])) bringToTop(list, index)
     },
     { signal },
   )

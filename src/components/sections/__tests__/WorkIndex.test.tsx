@@ -274,6 +274,17 @@ describe('WorkIndex', () => {
       expect(screen.getAllByText('Read the case study')[0]!.closest('[aria-hidden]')).not.toBeNull()
     })
 
+    it('tends the stack once the page is live', () => {
+      vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+      useBlock.mockReturnValue(cards([{ page: 'work/proof' }]))
+      const { container, unmount } = renderList()
+      const stack = container.querySelector<HTMLElement>('[data-layout="cards"]')!
+      expect(stack.style.getPropertyValue('--card-height')).toBe('0px')
+      unmount()
+      expect(stack.style.getPropertyValue('--card-height')).toBe('')
+      vi.unstubAllGlobals()
+    })
+
     it('numbers the cards for the stack, and says so to the stylesheet alone', () => {
       useBlock.mockReturnValue(cards([{ page: 'work/proof' }, { page: 'work/nova-prism' }]))
       const { container } = renderList()

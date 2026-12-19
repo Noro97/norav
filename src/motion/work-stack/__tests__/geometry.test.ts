@@ -73,6 +73,14 @@ describe('a list in the page', () => {
     expect(scrollTo).toHaveBeenCalledOnce()
   })
 
+  it("stops with a tall card's row under the header, not where its bottom docks", () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ top: 1000 } as DOMRect)
+    Object.assign((list.children[1] as HTMLElement).style, { top: '-180px', scrollMarginTop: '60px' })
+    bringToTop(list, 1)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1360 })
+  })
+
   it('never calls the last card covered', () => {
     expect(isCovered(list, 1)).toBe(false)
   })

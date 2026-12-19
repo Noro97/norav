@@ -65,8 +65,8 @@ const content = z.object({
  */
 /**
  * Which side a card's picture takes from 1024 px, where cards set it beside their words: the
- * left, the right, or each in turn, starting on the left. Optional with no default, so a list
- * saved before the setting publishes as it did and draws its pictures on the left; the form's
+ * left, the right, or each in turn, starting on the right. Optional with no default, so a list
+ * saved before the setting publishes as it did and draws its pictures on the right; the form's
  * first choice arrives as '', and means the right.
  */
 const PICTURE_SIDES = ['left', 'right', 'alternate'] as const

@@ -733,8 +733,9 @@ button, then the picture, five parts to seven from 1024 px. The CMS's
   covered card eases back and darkens, and a picture settles from a closer view
   as its card comes up. It follows the scroll and has no clock. The original
   also eases the wheel; ours leaves scrolling to the browser.
-- A click on a covered card's row brings it back, as does keyboard focus. Enter,
-  a screen reader's press or a click with a modifier opens the page. `tendStack`
+- A click on a covered card's row brings it back. Keyboard focus brings up a card
+  that is covered or still low on the screen. Enter or a click with a modifier
+  opens the page. `tendStack`
   listens on the list, ahead of the site's own link handler (`useRouterLinks`).
 - Under reduced motion the cards stand one under another.
 - The band is the item's own picture, chosen in the CMS, else the first figure
@@ -748,8 +749,8 @@ button, then the picture, five parts to seven from 1024 px. The CMS's
   small to read, so a phone gets the wordless schematic.
 - The whole card is one link, named by its title. The "read" line is
   `aria-hidden`, and the focus ring goes round the card.
-- The li makes its own stacking context and the band sits under it at
-  `z-index: -1`, so the title link's box covers the band as well as the panel.
+- The card makes its own stacking context and the band sits under it at
+  `z-index: -1`, so the title link's box covers the band as well as the words.
 
 A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title

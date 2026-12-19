@@ -23,6 +23,10 @@ describe('tendStack', () => {
   const nextCardAt = (top: number) => vi.spyOn(list.children[1]!, 'getBoundingClientRect').mockReturnValue(box(top))
 
   beforeEach(() => {
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => {
+      frame(0)
+      return 1
+    })
     vi.spyOn(window, 'scrollTo').mockImplementation(scrollTo)
     vi.stubGlobal(
       'ResizeObserver',
@@ -60,7 +64,7 @@ describe('tendStack', () => {
   })
 
   it.each([
-    ['the keyboard or a screen reader', { detail: 0 }],
+    ['the keyboard', { detail: 0 }],
     ['a click for a new tab', { detail: 1, metaKey: true }],
   ])('opens the page for %s, covered or not', (_name, init) => {
     nextCardAt(144)
@@ -76,12 +80,23 @@ describe('tendStack', () => {
     expect(left).toHaveBeenCalledTimes(2)
   })
 
-  it('brings up the card the keyboard reaches, and not one a pointer pressed', () => {
+  it('brings up a card low on the screen when the keyboard reaches it, and not when a pointer presses it', () => {
+    nextCardAt(window.innerHeight - 50)
     const visible = vi.spyOn(links[1]!, 'matches').mockReturnValue(false)
     fireEvent.focusIn(links[1]!)
     expect(scrollTo).not.toHaveBeenCalled()
     visible.mockReturnValue(true)
     fireEvent.focusIn(links[1]!)
+    expect(scrollTo).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the page where it is when the keyboard reaches a card already in view', () => {
+    nextCardAt(window.innerHeight - 50)
+    vi.spyOn(links[0]!, 'matches').mockReturnValue(true)
+    fireEvent.focusIn(links[0]!)
+    expect(scrollTo).not.toHaveBeenCalled()
+    nextCardAt(144)
+    fireEvent.focusIn(links[0]!)
     expect(scrollTo).toHaveBeenCalledOnce()
   })
 

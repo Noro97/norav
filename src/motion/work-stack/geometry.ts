@@ -60,12 +60,19 @@ export function placesIn(list: HTMLElement): SlotPlace[] {
   })
 }
 
-/** Scrolls until a card is on top. A list that doesn't stack, under reduced motion, is left where it is. */
+/**
+ * Scrolls until a card is on top with its row in view: one taller than the screen docks by its bottom,
+ * so it stops short of that, under the header (`scroll-margin-top`). A list that doesn't stack, under
+ * reduced motion, is left where it is.
+ */
 export function bringToTop(list: HTMLElement, index: number): void {
   const slot = slotsOf(list)[index]
   const place = placesIn(list)[index]
-  if (!slot || !place || getComputedStyle(slot).position !== 'sticky') return
-  window.scrollTo({ top: window.scrollY + list.getBoundingClientRect().top + place.dock })
+  if (!slot || !place) return
+  const { position, top, scrollMarginTop } = getComputedStyle(slot)
+  if (position !== 'sticky') return
+  const short = Math.max(0, pixels(scrollMarginTop) - pixels(top))
+  window.scrollTo({ top: window.scrollY + list.getBoundingClientRect().top + place.dock - short })
 }
 
 /** Whether the next card lies over more than half of this one. */
