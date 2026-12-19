@@ -1,0 +1,71 @@
+/* The project cards, stacked (owner, 2026-12-19). A card docks under the header and the next comes up
+   over it, leaving the row with its title in view, so the finished stack reads as a list. On a phone,
+   or in a short window, only a strip of each card under the top one shows: the room goes to the card.
+   `--i` and `--last` come from the markup, `--card-height` from `keepLevel`. A card taller than the
+   screen docks by its bottom, so no word is covered before it could be read. */
+.work-stack {
+  --row: 3.25rem;
+  --peek: 0.625rem;
+  --dock: 3.75rem;
+  --lowest: calc(100svh - var(--card-height, 0px) - 0.75rem);
+  --top-last: min(var(--dock) + var(--last) * var(--peek), var(--lowest));
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.work-slot { --top: min(var(--dock) + var(--i) * var(--peek), var(--lowest)); position: relative; scroll-margin-top: var(--dock); }
+.work-sheet {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border: 1px solid var(--color-tertiary-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-tertiary-card);
+  box-shadow: 0 -14px 34px -18px var(--color-tertiary-shade);
+  transform-origin: top;
+}
+.work-sheet:has(:focus-visible) { outline: 2px solid var(--color-primary-500); outline-offset: 3px; }
+.work-row { display: flex; align-items: center; gap: 0.875rem; min-height: var(--row); padding: 0.25rem 1.125rem; border-bottom: 1px solid var(--color-tertiary-line); }
+.work-body { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; gap: 1.125rem; padding: 0.5rem 0.5rem 1.25rem; }
+.work-words { display: flex; min-width: 0; flex-direction: column; align-items: start; gap: 0.875rem; padding-inline: 0.625rem; }
+.work-shot { position: relative; z-index: -1; aspect-ratio: 16 / 10; max-height: clamp(8rem, 100svh - 33rem, 14.5rem); width: 100%; overflow: clip; border-radius: calc(var(--radius-xl) - 0.5rem); background: var(--color-tertiary-raised); }
+.work-shot img { display: block; width: 100%; height: 100%; object-position: top; transition: scale var(--motion-duration-slow) var(--motion-easing-arrive); }
+.work-plate { position: relative; z-index: -1; display: grid; align-items: center; padding: 1rem; border-radius: calc(var(--radius-xl) - 0.5rem); background: var(--color-tertiary-bg); }
+.work-shade { position: absolute; inset: 0; z-index: 1; opacity: 0; background: var(--color-tertiary-shade); pointer-events: none; }
+
+/* One line of the stack on a phone, so the card fits under the header; the case study has it whole. */
+@media (max-width: 767px) {
+  .work-tech { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 768px) {
+  .work-stack { --row: 4rem; --dock: 5.5rem; gap: 2rem; }
+  .work-row { gap: 1.25rem; padding-inline: 2rem; }
+  .work-words { padding-inline: 1.5rem; }
+  .work-shot { max-height: 40svh; }
+}
+@media (min-width: 768px) and (min-height: 43em) {
+  .work-stack { --peek: var(--row); }
+}
+/* From 1024 px the words stand beside the picture, five parts to seven, on the side the CMS chose. */
+@media (min-width: 1024px) {
+  .work-body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-content: stretch; gap: 0; padding: 0.5rem; min-height: clamp(20rem, 100svh - 22rem, 26.5rem); }
+  .work-body:not(:has(> [data-work-band])) { grid-template-columns: minmax(0, 1fr); }
+  .work-slot[data-picture-side='left'] > .work-sheet > .work-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .work-slot:not([data-picture-side='left']) [data-work-band] { order: 1; }
+  .work-words { padding: 1.5rem 2.5rem 1.5rem 1.5rem; }
+  .work-slot[data-picture-side='left'] .work-words { padding-inline: 2.5rem 1.5rem; }
+  .work-words > :last-child { margin-top: auto; }
+  .work-shot { aspect-ratio: auto; max-height: none; height: 100%; }
+  /* The picture fills the row without setting its height: the words and the window do. */
+  .work-shot img { position: absolute; inset: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-sheet:hover .work-shot img { scale: 1.03; }
+}
+/* Less motion: the same cards, one under another. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-slot { position: sticky; top: var(--top); padding-bottom: calc(var(--top-last) - var(--top)); }
+  .work-sheet { min-height: var(--card-height, 0px); }
+}

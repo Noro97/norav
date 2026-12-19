@@ -1,0 +1,33 @@
+/* The radar on /work (RadarScope), standing still: the same lines the shader draws over it. */
+.radar { position: relative; width: 100%; max-width: 38rem; margin-inline: auto; aspect-ratio: 1; }
+.radar canvas, .radar-scope { position: absolute; inset: 0; width: 100%; height: 100%; }
+.radar[data-gl='live'] > :is(.radar-scope, .radar-glow) { visibility: hidden; }
+
+/* A hairline, whatever the box's width: the drawing is a thousand units across. */
+.radar-scope { --hairline: 3; fill: none; stroke: var(--color-tertiary-ink); stroke-width: var(--hairline); }
+@media (min-width: 640px) { .radar-scope { --hairline: 1.7; } }
+.radar-ring { opacity: 0.19; rotate: -90deg; stroke-dasharray: 1; animation: radar-draw 0.4s ease-out backwards; }
+.radar-ring--outer { opacity: 0.35; }
+.radar-spoke { opacity: 0.08; }
+.radar-axis { opacity: 0.13; }
+.radar-range { opacity: 0.25; stroke-width: 11; stroke-dasharray: 0.12 0.88; }
+.radar-hub { opacity: 0.33; }
+.radar-bezel { opacity: 0.13; }
+.radar-ticks { opacity: 0.33; stroke-dasharray: calc(var(--dash) * 1) calc(1 - var(--dash)); stroke-dashoffset: calc(var(--dash) / 2); }
+.radar-ticks--minor { --dash: 0.1; opacity: 0.14; }
+.radar-ticks--middle { --dash: 0.02; opacity: 0.24; }
+.radar-ticks--major { --dash: 0.0068; }
+
+/* The sweep with its afterglow, pointing up; the markup turns it to where the shader starts. */
+.radar-glow {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--color-secondary-400), var(--color-secondary-400)) 50% 0 / 2px 50% no-repeat,
+    conic-gradient(transparent 130deg, rgb(from var(--color-secondary-500) r g b / 0.03) 234deg, rgb(from var(--color-secondary-500) r g b / 0.1) 310deg, rgb(from var(--color-secondary-500) r g b / 0.3));
+}
+.radar-marks, .radar-glow { animation: radar-appear 0.9s 0.8s ease-out backwards; }
+@keyframes radar-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes radar-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .radar-ring, .radar-marks, .radar-glow { animation: none; } }

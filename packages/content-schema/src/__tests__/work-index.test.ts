@@ -52,7 +52,7 @@ describe('work list (S28)', () => {
       return result.ok ? (result.data as WorkIndexSettings).pictureSide : result.issues
     }
 
-    it('is absent from a list saved before the setting, so publish adds nothing and the picture stays left', () => {
+    it('is absent from a list saved before the setting, so publish adds nothing and the picture stands on the right', () => {
       expect(sideOf({})).toBeUndefined()
     })
 

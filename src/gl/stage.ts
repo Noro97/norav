@@ -1,4 +1,4 @@
-import { acquireGL } from './acquire'
+import { acquireGL, isSoftware } from './acquire'
 
 /** Sharper costs four times the pixels at 3x and shows little in a soft, dark piece. */
 export const MAX_PIXEL_RATIO = 1.5
@@ -46,11 +46,21 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
  * whole buffer. Null if another piece holds the context or the browser
  * gives none. When the browser takes the context away, `onLost` hears it
  * once and nothing is drawn again; the owner puts its poster back.
+ * With `hardwareOnly` it is null, too, where the processor would do the drawing.
  */
-export function createStage(canvas: HTMLCanvasElement, onLost: () => void): Stage | null {
+export function createStage(
+  canvas: HTMLCanvasElement,
+  onLost: () => void,
+  { hardwareOnly = false }: { hardwareOnly?: boolean } = {},
+): Stage | null {
   const lease = acquireGL(canvas)
   if (!lease) return null
   const { gl } = lease
+  if (hardwareOnly && isSoftware(gl)) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    lease.release()
+    return null
+  }
   const parallel = gl.getExtension('KHR_parallel_shader_compile') as ParallelCompile | null
   const values = new Map<string, number[]>()
   let program: WebGLProgram | null = null

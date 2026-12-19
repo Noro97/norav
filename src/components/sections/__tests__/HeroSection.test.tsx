@@ -85,16 +85,16 @@ describe('HeroSection', () => {
     renderHero()
     const h1 = screen.getByRole('heading', { level: 1 })
     const highlight = within(h1).getByText('and the systems under them.')
-    expect(highlight.className).toMatch(/\btext-tertiary-muted\b/)
+    expect(highlight.className).toMatch(/\btext-tertiary-ink\/80\b/)
     expect(h1.innerHTML).not.toMatch(/primary-/)
   })
 
   // The box sizes the picture (.hero-photo in src/index.css), so it needs no width or height.
-  it('shows the About page\'s photo when the hero has none, in its box, with a copy for a phone', () => {
+  it('shows the cut-out portrait when the hero has no photo, in its box, with a copy for a phone', () => {
     renderHero()
     const photo = screen.getByRole('img', { name: 'Norayr Avetisyan' })
-    expect(photo).toHaveAttribute('src', '/assets/img/norayr-avetisyan.webp')
-    expect(photo).toHaveAttribute('srcset', '/assets/img/norayr-avetisyan.360w.webp 360w, /assets/img/norayr-avetisyan.webp 680w')
+    expect(photo).toHaveAttribute('src', '/assets/img/norayr-avetisyan-cutout-v1.webp')
+    expect(photo).toHaveAttribute('srcset', '/assets/img/norayr-avetisyan-cutout-v1.360w.webp 360w, /assets/img/norayr-avetisyan-cutout-v1.webp 680w')
     expect(photo.getAttribute('sizes')).toMatch(/\d+vw$/)
     expect(photo.parentElement).toHaveClass('hero-photo')
   })

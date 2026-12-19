@@ -39,12 +39,22 @@ export interface FakeGL {
    */
   parallelPolls: number | null
   lost: boolean
+  /** What draws it, as `RENDERER` reports. */
+  renderer: string
   canvas: HTMLCanvasElement
   getExtension(name: string): unknown
   [method: string]: unknown
 }
 
 const COMPLETION_STATUS_KHR = 0x91b1
+
+/** Calls the radar makes that a test only needs to survive. */
+const QUIET = [
+  'bindAttribLocation', 'createVertexArray', 'bindVertexArray', 'createBuffer', 'bindBuffer', 'bufferData',
+  'enableVertexAttribArray', 'vertexAttribPointer', 'vertexAttribDivisor', 'createTexture', 'createFramebuffer',
+  'bindTexture', 'texImage2D', 'texParameteri', 'bindFramebuffer', 'framebufferTexture2D', 'activeTexture',
+  'uniform1i', 'enable', 'disable', 'blendFunc', 'drawArraysInstanced',
+]
 
 export function fakeGL(canvas: HTMLCanvasElement): FakeGL {
   const gl = {
@@ -61,6 +71,7 @@ export function fakeGL(canvas: HTMLCanvasElement): FakeGL {
     failLink: false,
     parallelPolls: null as number | null,
     lost: false,
+    renderer: 'Apple GPU',
     canvas,
   } as FakeGL
 
@@ -129,6 +140,8 @@ export function fakeGL(canvas: HTMLCanvasElement): FakeGL {
     ),
     viewport: record('viewport', () => {}),
     drawArrays: record('drawArrays', () => {}),
+    ...Object.fromEntries(QUIET.map((name) => [name, record(name, () => ({}))])),
+    getParameter: () => gl.renderer,
     isContextLost: () => gl.lost,
     getExtension: (name: string) => {
       if (name === 'KHR_parallel_shader_compile') return gl.parallelPolls === null ? null : { COMPLETION_STATUS_KHR }

@@ -4,7 +4,7 @@ import { Enhance } from '@/motion/Enhance'
 import { canRunHeavy } from '@/motion/canRunHeavy'
 import { SpecimenPoster } from './SpecimenPoster'
 
-/** The site's one WebGL piece, in a chunk of its own under the gl budget. Module scope keeps one identity for `Enhance`. */
+/** The specimen's shader, in a chunk of its own under the gl budget. Module scope keeps one identity for `Enhance`. */
 const loadSpecimen = () => import('@/gl/lab-specimen')
 
 export interface PlateImage {

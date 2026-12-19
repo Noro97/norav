@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canRunHeavy, type HeavyView } from '../canRunHeavy'
+import { canDrawHeavy, canRunHeavy, type HeavyView } from '../canRunHeavy'
 
 /** A capable machine, with `change` applied: a phone on 4G with 8 GB and 8 cores, no preferences set. */
 function view(change: {
@@ -54,5 +54,16 @@ describe('canRunHeavy', () => {
   // Safari and Firefox report no connection and no memory. Unknown is not slow.
   it('says yes when the browser keeps the connection and memory to itself', () => {
     expect(canRunHeavy(view({ connection: undefined, deviceMemory: undefined }))).toBe(true)
+  })
+})
+
+describe('canDrawHeavy', () => {
+  it('lets a capable machine draw one frame under reduced motion', () => {
+    expect(canDrawHeavy(view({ reducedMotion: true }))).toBe(true)
+  })
+
+  it('says no to a machine too slow for the moving form', () => {
+    expect(canDrawHeavy(view({ deviceMemory: 2 }))).toBe(false)
+    expect(canDrawHeavy(view({ webgl2: false }))).toBe(false)
   })
 })

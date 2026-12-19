@@ -39,3 +39,15 @@ export function heroPhoto(path: string | undefined): HeroPhoto {
   const src = path || HERO_PHOTO_DEFAULT
   return src === HERO_PHOTO_DEFAULT ? { src, srcSet: DEFAULT_SRCSET } : { src }
 }
+
+const CUTOUT = '/assets/img/norayr-avetisyan-cutout-v1'
+
+/**
+ * The hero's photo. The default one stands cut out of its background there, so the rays pass behind
+ * the head. Another photo is drawn as it is.
+ */
+export function heroCutout(path: string | undefined): HeroPhoto {
+  const photo = heroPhoto(path)
+  if (photo.src !== HERO_PHOTO_DEFAULT) return photo
+  return { src: `${CUTOUT}.webp`, srcSet: `${CUTOUT}.360w.webp 360w, ${CUTOUT}.webp 680w` }
+}
