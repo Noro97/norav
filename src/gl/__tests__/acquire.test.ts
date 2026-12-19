@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { acquireGL, type Lease } from '../acquire'
+import { acquireGL, isSoftware, type Lease } from '../acquire'
 import { installFakeGL } from './fake-gl'
 
 describe('acquireGL', () => {
@@ -49,5 +49,24 @@ describe('acquireGL', () => {
   it('asks for an opaque, unsmoothed buffer with nothing a full-screen shader leaves unused', () => {
     take()
     expect(fake.options[0]).toMatchObject({ alpha: false, antialias: false, depth: false, stencil: false })
+  })
+})
+
+describe('isSoftware', () => {
+  const drawnBy = (renderer: string) =>
+    ({
+      getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }),
+      getParameter: () => renderer,
+    }) as unknown as WebGL2RenderingContext
+
+  it.each([
+    ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)', true],
+    ['llvmpipe (LLVM 17.0.6, 256 bits)', true],
+    ['ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)', true],
+    ['ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)', false],
+    ['Apple GPU', false],
+    ['Adreno (TM) 740', false],
+  ])('%s: %s', (renderer, expected) => {
+    expect(isSoftware(drawnBy(renderer))).toBe(expected)
   })
 })
