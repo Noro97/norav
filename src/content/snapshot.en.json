@@ -803,6 +803,35 @@
           }
         },
         {
+          "id": "8317cb9a-08fb-4848-bda1-647225d7502b",
+          "type": "testimonials",
+          "content": {
+            "title": "What people I've worked with say",
+            "quotes": [
+              {
+                "tag": "Quality",
+                "role": "Senior Frontend Developer",
+                "quote": "Norayr builds the Fendr frontend: the admin panel and the partner portal in React and TypeScript. He turns every review comment into a rule with an automated check, so it never has to be repeated.",
+                "author": "Karlen G",
+                "company": "Fendr",
+                "linkedin": "https://www.linkedin.com/in/karlen-grigoryan/"
+              },
+              {
+                "tag": "Discipline",
+                "role": "CEO",
+                "quote": "I recommend Norayr as a strong and highly disciplined frontend developer. Mandatory unit and e2e tests in every task, and the habit of checking everything locally exactly the way CI does.",
+                "author": "Artur S.",
+                "company": "TIRSoft",
+                "linkedin": "https://www.linkedin.com/in/artur-soghomonyan/"
+              }
+            ],
+            "description": "",
+            "sectionLabel": "Testimonials"
+          },
+          "anchorId": "testimonials",
+          "settings": {}
+        },
+        {
           "id": "67369beb-80ad-4f29-a9ab-7b7603e5aa73",
           "type": "contact_cta",
           "content": {
@@ -2295,8 +2324,8 @@
     }
   ],
   "locale": "en",
-  "version": 68,
-  "checksum": "6704c3949f77bcd010f56f0098344d6bf278f12609b1987a858ba282e50603a9",
+  "version": 69,
+  "checksum": "afca2bc8b30f49d70044635d565a7674d6853b3c03266f8cd653d278150e75d6",
   "settings": {
     "site": {},
     "theme": {
@@ -3214,5 +3243,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-19T16:00:52.882Z"
+  "publishedAt": "2026-12-19T17:48:01.642Z"
 }

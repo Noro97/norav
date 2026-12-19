@@ -21,9 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The home page has two quotes from people I've worked with, 2026-12-19** (`.tasks/done/testimonials.md`): under the jobs, with migration 0081. A third waits for its author's role and profile.
+**The home page has two quotes from people I've worked with, 2026-12-19** (`.tasks/done/testimonials.md`): under the jobs. Released as version 69, with migration 0081. Production is at 81 migrations. A third waits for its author's role and profile.
 
-**Every job says its format, and no title says Senior, 2026-12-19** (`.tasks/done/timeline-formats.md`): the timeline, the headline, the project labels and the CV. Released as version 68, with migration 0080. Production is at 80 migrations.
+**Every job says its format, and no title says Senior, 2026-12-19** (`.tasks/done/timeline-formats.md`): the timeline, the headline, the project labels and the CV. Released as version 68, with migration 0080.
 
 **The ribbon's star no longer holds up the first paint, 2026-12-19** (`.tasks/done/ribbon-star-font.md`): after the robot's deploy `measure:live` read `/` 0.98 s and `/ru/` 1.04 s. On one local server the ribbon's "✦" cost 20 ms, and naming its font took it back. Live, 20 ms is under the noise: after the deploy `measure:live` read `/` 0.97 s and `/ru/` 1.11 s, then 14 more runs of `/ru/` gave 0.97 to 1.21 s, median 1.02 s.
 
