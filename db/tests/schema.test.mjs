@@ -5413,6 +5413,66 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0081: what people I've worked with say
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0081_what_people_i_worked_with_say.sql'), 'utf8')
+  const homeId =
+    (await db.query(`select id from pages where slug = 'home' and deleted_at is null`)).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ('home', 'published') returning id`)).rows[0].id
+
+  // Home as production has it: the jobs, then the contact block, and nothing earlier tests left.
+  const { rows: kept } = await db.query(`select id from blocks where page_id = $1 and deleted_at is null`, [homeId])
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+  const quotesAtHome = async () =>
+    (
+      await db.query(
+        `select b.id, b.position, b.anchor_id, b.is_visible, jsonb_object_agg(t.locale, t.content) as words
+           from blocks b join block_translations t on t.block_id = b.id
+          where b.page_id = $1 and b.type = 'testimonials' and b.deleted_at is null
+          group by b.id`,
+        [homeId],
+      )
+    ).rows
+
+  await db.exec(file)
+  check('a home page with no jobs on it gets no quotes', (await quotesAtHome()).length === 0)
+
+  const { rows: around } = await db.query(
+    `insert into blocks (page_id, type, position) values ($1, 'experience', 5000), ($1, 'contact_cta', 6000) returning id`,
+    [homeId],
+  )
+  await db.exec(file)
+  const placed = await quotesAtHome()
+  const { en, ru } = placed[0]?.words ?? {}
+  check(
+    'the quotes stand once on home, between the jobs and the contact block',
+    placed.length === 1 && Number(placed[0].position) === 5500 && placed[0].anchor_id === 'testimonials' && placed[0].is_visible,
+    JSON.stringify(placed[0]?.position),
+  )
+  check(
+    'both languages have the two quotes in one order, each with its topic',
+    en?.quotes.map((quote) => quote.tag).join() === 'Quality,Discipline' &&
+      ru?.quotes.map((quote) => quote.tag).join() === 'Качество,Дисциплина' &&
+      [...en.quotes, ...ru.quotes].every((quote) => quote.quote.length > 0 && quote.quote.length <= 400),
+  )
+  check(
+    'a name, a company and a profile are kept once, in English',
+    ru?.quotes.every((quote) => !('author' in quote) && !('company' in quote) && !('linkedin' in quote)),
+  )
+  check(
+    'each quote is signed: a name, a role and a profile, so the site shows them both',
+    en?.quotes.every((quote) => quote.author && quote.role && quote.linkedin) && ru?.quotes.every((quote) => quote.role),
+  )
+
+  await db.exec(file)
+  check('a second run adds nothing', JSON.stringify(await quotesAtHome()) === JSON.stringify(placed))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[...around, ...placed].map((row) => row.id)])
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [kept.map((row) => row.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
