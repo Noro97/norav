@@ -1,4 +1,12 @@
 {
+  "buttons.clearFilters": "Clear filters",
+  "buttons.resetAll": "Reset all",
+  "status.live": "live",
+  "status.syncing": "syncing...",
+  "labels.total": "Total",
+  "labels.sku": "SKU",
+  "labels.delivery": "Delivery",
+  "labels.changes": "changes",
   "logistics.metrics.nodes": "Nodes",
   "logistics.metrics.routes": "Routes",
   "logistics.metrics.hubs": "Hubs",

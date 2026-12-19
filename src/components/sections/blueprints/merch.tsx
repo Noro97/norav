@@ -24,7 +24,7 @@ const ORDER = JSON.stringify(merchOutput(DEFAULT_CONFIG), null, 2)
 
 /** MerchForge as it opens: a T-shirt in the default colour and size, and the order it makes. */
 export function MerchBlueprint() {
-  const { t } = useTranslation(['projects', 'common'])
+  const { t } = useTranslation('projects')
   const config = DEFAULT_CONFIG
   const product = PRODUCTS[config.productType]!
 
@@ -34,7 +34,7 @@ export function MerchBlueprint() {
         <WindowBar name="constructor.ui">
           {/* Three text nodes, as the demo writes it: Chrome hyphenates one node differently, and at 320 px that's a third line. */}
           <Words className="ml-auto font-mono text-caption">
-            {0} {t('common:labels.changes')}
+            {0} {t('labels.changes')}
           </Words>
         </WindowBar>
 
@@ -98,7 +98,7 @@ export function MerchBlueprint() {
           </div>
 
           <div className="ml-auto text-right basis-full sm:basis-auto">
-            <Words className="type-label block">{t('common:labels.total')}</Words>
+            <Words className="type-label block">{t('labels.total')}</Words>
             <Words className="font-mono text-heading-small font-black tabular-nums">{`$${merchOutput(config).pricing.total.toFixed(2)}`}</Words>
           </div>
         </div>
@@ -106,11 +106,11 @@ export function MerchBlueprint() {
         <div className="flex items-center gap-3 pt-2 border-t border-tertiary-ink/5">
           <span className={`block w-12 h-12 rounded-lg shrink-0 ${OUTLINE}`} />
           <div>
-            <Words className="font-mono text-caption block">{t('common:labels.sku')}</Words>
+            <Words className="font-mono text-caption block">{t('labels.sku')}</Words>
             <Words className="font-mono text-caption">{generateSKU(config)}</Words>
           </div>
           <div className="ml-auto">
-            <Words className="font-mono text-caption block">{t('common:labels.delivery')}</Words>
+            <Words className="font-mono text-caption block">{t('labels.delivery')}</Words>
             <Words className="font-mono text-caption">{t('projects:merch.delivery.days7')}</Words>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function MerchBlueprint() {
       <div className={MERCH_RIGHT}>
         <div className="flex items-center gap-2 mb-4">
           <Words className="font-mono text-caption">output.json</Words>
-          <Words className="type-label ml-auto">{t('common:status.live')}</Words>
+          <Words className="type-label ml-auto">{t('status.live')}</Words>
         </div>
         <div className="grid overflow-hidden max-h-[500px]">
           <pre className={MERCH_JSON}>
