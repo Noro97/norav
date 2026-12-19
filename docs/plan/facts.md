@@ -9,7 +9,7 @@ The facts the site reads live in the CMS, in the Profile screen (`settings.profi
 | Fact | Value |
 | --- | --- |
 | Name | Norayr Avetisyan |
-| Headline | Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. No level in it: the case studies show that (owner, 2026-12-19) |
+| Headline | Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. No level in it: the case studies show that. No React Native either, because no project uses it (owner, 2026-12-19) |
 | Thesis (H1) | Interfaces at scale, and the systems under them. |
 | Location | Yerevan, Armenia (UTC+4). Remote, EU/US overlap |
 | Experience | 8+ years in JavaScript and TypeScript, since August 2018 |
@@ -28,22 +28,20 @@ The main job comes first, then the rest from the newest. Every role says its for
 
 | Role | Company | Dates | Format and load |
 | --- | --- | --- | --- |
-| Full-stack & DevOps Engineer | Yerkir Real Estate | Dec 2024 – Present | One-year contract, full-time. The main job |
+| Full-stack & DevOps Engineer | Yerkir Real Estate | Dec 2025 – Present | One-year contract, full-time. The main job. It said Dec 2024 before the owner corrected it (2026-12-19) |
 | Frontend Engineer | Fendr (via TIRSoft LLC) | Sep 2026 – Present | 6-month contract, part-time, remote |
 | Fullstack Engineer | Nova Prism | Sep 2026 – Present | Freelance. Platform launched, now in support, ~10 h/week |
 | Founder & Fullstack Engineer | Proof App | Nov 2025 – Jun 2026 | Own project, on pause |
-| Lead Frontend Engineer (Fullstack Delivery) | Vizogen | Sep 2025 – Feb 2026 | Contract, remote |
-| Core Frontend Engineer / UI Architect | MTS Web Services | Feb 2024 – Jun 2025 | Remote |
+| Lead Frontend Engineer (Fullstack Delivery) | Vizogen | Sep 2025 – Feb 2026 | Contract, part-time, remote |
+| Core Frontend Engineer / UI Architect | MTS Web Services | Feb 2024 – Jun 2025 | Full-time, remote |
 | Frontend Engineer | Appfox | Sep 2023 – Jan 2024 | Contract, remote. The title was Senior Frontend Engineer; the site and the CV leave the level out |
 | Lead Frontend Developer | TIRSoft LLC | May 2020 – Sep 2023 | Yerevan |
 | Frontend Developer | TIRSoft LLC | Aug 2018 – May 2020 | Yerevan |
 
 TODO, for the owner to fill in:
 
-- The load, full-time or part-time, at Vizogen, MTS Web Services, Appfox and TIRSoft.
-- Yerkir's current contract term.
+- The load, full-time or part-time, at Appfox and TIRSoft.
 - Nova Prism's role title. "Fullstack Engineer" stands in for it.
-- A React Native project to point at, before the headline names React Native.
 - Who makes Yerevan Hood with the owner, and what each does.
 
 ## Approved numbers
@@ -52,7 +50,7 @@ TODO, for the owner to fill in:
 | --- | --- |
 | Fendr | Two web apps in a Turborepo monorepo set up from scratch. Design system of 35 components and 24 patterns. Typed API clients generated from OpenAPI with Orval. 47 test files. No backend or CI/CD claims |
 | Yerkir Real Estate | Team work. Three connected products for a real-estate agency in Yerevan, in production, in Armenian, Russian and English: the public site at yerkir-real.com (Next.js 16, React 19), a staff CRM being ported from Create React App to Vite, React 19 and Tailwind 4, and a Django REST API with Celery, RabbitMQ and a Bitrix24 sync (deals every 2 minutes, estate changes every 15, an alert after an hour without a successful sync). A CI gate (flake8, ruff, mypy, Django's system check, a migration check, the tests) before the testing server; production deployed by hand from main; deploys that leave the servers without GitHub credentials; containers behind Cloudflare; nightly backups with an automatic restore check, 30 days kept, and email alerts. The owner led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port (owner, 2026-12-14). Backend on 2026-12-14: 619 tests in 68 files, 41 models, 32 migrations; the site gives 600+ tests. No commit counts, and no claim of off-site backups. Never on the site or in this repo: the server provider, firewall or SSH details, the deploy user, container, service or secret names, the storage endpoint, incident history, customer data, the client's commit messages |
-| Proof App | The timeline and the CV give it one line: founder and only engineer, took it to a closed beta, on pause. No case study or page (owner, 2026-12-19). Built as the only engineer, taken to a closed beta. 40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions, 3 pgmq job queues. One Gemini 2.5 Flash pass judges reps, form and liveness. 20-level XP economy. Telegram Stars payments, TON wallet connection |
+| Proof App | The timeline and the CV give it one line: founder and only engineer, took it to a closed beta, on pause. No case study or page, and no other section uses it as the example (owner, 2026-12-19). Built as the only engineer, taken to a closed beta. 40+ Postgres tables with row-level security, 70+ migrations, 16 Edge Functions, 3 pgmq job queues. One Gemini 2.5 Flash pass judges reps, form and liveness. 20-level XP economy. Telegram Stars payments, TON wallet connection |
 | Vizogen | Multi-tenant AI SaaS module, 500+ enterprise users. Designed schemas, row-level security and REST contracts. LCP 4.1s to 1.3s. Integration defects down 80%. Unit-test coverage 22% to 78% in three months. Rolled out team-wide AI-assisted workflows with Cursor and custom MCP servers |
 | MTS Web Services | Design system of 200+ components, used by 15+ teams in a 10M+ MAU ecosystem. Time-to-market down 25%. 3–5 fewer release blockers per sprint across 8 micro-frontend verticals. Visual regression bugs down 60% across 180+ components |
 | Appfox | High-load iGaming portal at 50K+ concurrent sessions with zero state-desync incidents. WebSocket routing in a Node.js BFF. 4 payment and KYC providers behind one typed API layer with idempotency keys. Bundle size down 62%. Median time-to-root-cause 2 hours to 25 minutes |

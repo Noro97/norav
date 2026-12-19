@@ -5246,10 +5246,10 @@ await expectError(
   const { rows: renamed } = await db.query(`select id, slug from entries where collection = 'experience'`)
   for (const row of renamed) await db.query(`update entries set slug = $2 where id = $1`, [row.id, `${row.slug}-before-0080`])
   const row = (type, role, extra = {}) => ({ type, role, company: 'Company', period: '', description: 'Long.', achievements: [{ text: 'Did it' }], ...extra })
-  const addJob = async (slug, position, en, ru) => {
+  const addJob = async (slug, position, en, ru, dates = {}) => {
     const { rows } = await db.query(
       `insert into entries (collection, slug, position, is_visible, data) values ('experience', $1, $2, true, $3::jsonb) returning id`,
-      [slug, position, JSON.stringify({ stack: [{ name: 'React' }], image: '' })],
+      [slug, position, JSON.stringify({ stack: [{ name: 'React' }], image: '', ...dates })],
     )
     for (const [locale, data] of Object.entries({ en, ru })) {
       await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, $2, $3::jsonb, 'ready')`, [
@@ -5261,7 +5261,9 @@ await expectError(
   }
   await addJob('fendr', 1000, row('Yerevan', 'Frontend Engineer'), row('Ереван', 'Frontend Engineer'))
   await addJob('proof-app', 2000, row('Remote', 'Founder'), row('Удалённо', 'Founder'))
-  await addJob('yerkir', 3000, row('Contract', 'Full-stack and DevOps Engineer'), row('Контракт', 'Full-stack and DevOps Engineer'))
+  await addJob('yerkir', 3000, row('Contract', 'Full-stack and DevOps Engineer'), row('Контракт', 'Full-stack and DevOps Engineer'), { start: '2024-12' })
+  await addJob('vizogen', 3500, row('Contract, remote', 'Lead'), row('Контракт, удалённо', 'Lead'))
+  await addJob('mts-web-services', 3600, row('Remote', 'Core Frontend Engineer'), row('Удалённо', 'Core Frontend Engineer'))
   await addJob('appfox', 4000, row('Contract, remote', 'Senior Frontend Engineer'), row('Контракт, удалённо', 'Senior Frontend Engineer'))
   await addJob('tirsoft', 5000, row('Yerevan', 'Frontend Developer'), row('Ереван', 'Frontend Developer'))
 
@@ -5297,6 +5299,13 @@ await expectError(
       { title: 'Цифры', items: [{ value: '40+', label: 'таблиц Postgres с row-level security', source: 'Proof App' }] },
     ),
     written: await addBlock('work/yerkir', 'case_study', null, { title: 'Yerkir', format: 'Edited' }, { title: 'Yerkir', format: 'Своё' }),
+    tiles: await addBlock(
+      'about',
+      'bento_grid',
+      null,
+      { tiles: [{ title: 'product built alone, to a closed beta', value: '1' }, { title: 'Computer Science', value: '1' }] },
+      { tiles: [{ title: 'продукт, сделанный в одиночку, до закрытой беты' }, { title: 'Компьютерные науки' }] },
+    ),
     intro: await addBlock('work', 'projects_intro', 'work-intro', { title: 'Edited since.' }, { title: 'Изменено.' }),
     other: await addBlock('contact', 'hero', null, { eyebrow: 'Nothing to change' }, { eyebrow: 'Без изменений' }),
   }
@@ -5346,7 +5355,7 @@ await expectError(
   const bySlug = Object.fromEntries(after.jobs.map((job) => [job.slug, job]))
   check(
     'the timeline opens with the main job, then the other current ones, and the rest keep their order',
-    same(after.jobs.map((job) => job.slug), ['yerkir', 'fendr', 'nova-prism', 'proof-app', 'appfox', 'tirsoft']),
+    same(after.jobs.map((job) => job.slug), ['yerkir', 'fendr', 'nova-prism', 'proof-app', 'vizogen', 'mts-web-services', 'appfox', 'tirsoft']),
     JSON.stringify(after.jobs.map((job) => job.slug)),
   )
   check(
@@ -5357,6 +5366,22 @@ await expectError(
       bySlug.fendr.words.ru.type === 'Контракт на 6 месяцев, part-time, удалённо' &&
       bySlug['nova-prism'].words.en.type.startsWith('Freelance. ') &&
       bySlug['nova-prism'].words.ru.type.startsWith('Фриланс. '),
+  )
+  check(
+    'Yerkir began in December 2025, in the words and on the axis, and the jobs beside it say their load',
+    bySlug.yerkir.data.start === '2025-12' &&
+      bySlug.yerkir.words.en.period === 'Dec 2025 — Present' &&
+      bySlug.yerkir.words.ru.period === 'дек 2025 — сейчас' &&
+      bySlug.vizogen.words.ru.type === 'Контракт, part-time, удалённо' &&
+      bySlug['mts-web-services'].words.en.type === 'Full-time, remote',
+    JSON.stringify(bySlug.yerkir),
+  )
+  check(
+    "About's tile counts Nova Prism's apps, and a language that leaves the number to English still does",
+    same(after.blocks.tiles.en.tiles, [{ title: 'apps in one trading platform', value: '4' }, { title: 'Computer Science', value: '1' }]) &&
+      same(after.blocks.tiles.ru.tiles, [{ title: 'приложения в одной торговой платформе' }, { title: 'Компьютерные науки' }]) &&
+      after.blocks.tiles.version === before.blocks.tiles.version + 1,
+    JSON.stringify(after.blocks.tiles),
   )
   check(
     'Proof App is one line, with no list and no tools',

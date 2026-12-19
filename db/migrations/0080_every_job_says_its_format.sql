@@ -9,14 +9,17 @@
 --      section, listing, role and fact the site publishes, and the same words
 --      in the Trash and on unpublished pages, so restoring one keeps it out.
 --   2. The timeline opens with Yerkir, the main job, then Fendr and Nova Prism,
---      which is new here. Each of the three says its format and its load. Proof
---      App is one line. The profile, which the terminal prints, says the same.
+--      which is new here. Each of the three says its format and its load, and so
+--      do MTS (full-time) and Vizogen (part-time). Yerkir began in December 2025,
+--      not 2024, here and in its case study. Proof App is one line. The profile,
+--      which the terminal prints, says the same.
 --   3. Each case study says what it is: a contract, freelance, a personal
 --      project, a game made with friends.
 --   4. /work counts four projects, the client work first, and its numbers and
 --      tools come from them rather than from Proof App, whose page is gone.
---   5. About's second paragraph names the main job, and Yerevan Hood no longer
---      says the game is one person's.
+--   5. The hero, "What I do" and About's tiles cite Yerkir, Vizogen and Nova
+--      Prism where they cited Proof App. About's second paragraph names the main
+--      job, and Yerevan Hood no longer says the game is one person's.
 --   6. The norav.dev case shows today's home page, whose picture has the new
 --      headline.
 --
@@ -47,9 +50,27 @@ declare
     ["2 стали senior", "2 получили повышение"],
 
     ["In 2025 I founded Proof App and built it alone: the Telegram Mini App, a Postgres backend of 40+ tables with row-level security, 16 Edge Functions and the job queues behind them. It reached a closed beta. Now I work on two web apps at Fendr, from the monorepo up.",
-     "My main job is Yerkir Real Estate, full-time on contract since December 2024. Since September 2026 I also work part-time at Fendr, on two web apps, and spend about 10 hours a week supporting Nova Prism, a freelance trading platform that has launched. In 2025 I founded Proof App and took it to a closed beta as its only engineer. It's on pause."],
+     "My main job is Yerkir Real Estate, full-time on contract since December 2025. Since September 2026 I also work part-time at Fendr, on two web apps, and spend about 10 hours a week supporting Nova Prism, a freelance trading platform that has launched. In 2025 I founded Proof App and took it to a closed beta as its only engineer. It's on pause."],
     ["В 2025 году я основал Proof App и сделал его в одиночку: Telegram Mini App, бэкенд на Postgres из 40+ таблиц с row-level security, 16 Edge Functions и очереди задач за ними. Продукт дошёл до закрытой беты. Сейчас я делаю два веб-приложения в Fendr, начиная с монорепозитория.",
-     "Моя основная работа — Yerkir Real Estate: full-time по контракту с декабря 2024 года. С сентября 2026 года я ещё работаю part-time в Fendr над двумя веб-приложениями и около 10 часов в неделю поддерживаю Nova Prism, торговую платформу на фрилансе, которая уже запущена. В 2025 году я основал Proof App и единственным инженером довёл его до закрытой беты. Сейчас он на паузе."],
+     "Моя основная работа — Yerkir Real Estate: full-time по контракту с декабря 2025 года. С сентября 2026 года я ещё работаю part-time в Fendr над двумя веб-приложениями и около 10 часов в неделю поддерживаю Nova Prism, торговую платформу на фрилансе, которая уже запущена. В 2025 году я основал Proof App и единственным инженером довёл его до закрытой беты. Сейчас он на паузе."],
+
+    ["Since December 2024 I've worked with it on contract", "Since December 2025 I've worked with it on contract"],
+    ["С декабря 2024 года я работаю с ним по контракту", "С декабря 2025 года я работаю с ним по контракту"],
+
+    ["At Proof App I built the whole product alone, Postgres backend included.",
+     "At Yerkir Real Estate I work on the public site, the CRM, the Django API and the deploys."],
+    ["В Proof App я один сделал весь продукт, включая бэкенд на Postgres.",
+     "В Yerkir Real Estate я работаю над публичным сайтом, CRM, API на Django и деплоями."],
+    ["Proof App: 40+ tables, 70+ migrations, 16 Edge Functions · Nova Prism: 70 REST operations",
+     "Yerkir: Celery and RabbitMQ, 600+ tests · Vizogen: schemas with row-level security · Nova Prism: 70 REST operations"],
+    ["Proof App: 40+ таблиц, 70+ миграций, 16 Edge Functions · Nova Prism: 70 REST-операций",
+     "Yerkir: Celery и RabbitMQ, 600+ тестов · Vizogen: схемы с row-level security · Nova Prism: 70 REST-операций"],
+    ["product built alone, to a closed beta", "apps in one trading platform"],
+    ["продукт, сделанный в одиночку, до закрытой беты", "приложения в одной торговой платформе"],
+    ["Proof App: the Mini App, the Postgres backend and 16 Edge Functions.",
+     "Nova Prism: a landing page, a client portal, a host panel and the API under them."],
+    ["Proof App: Mini App, бэкенд на Postgres и 16 Edge Functions.",
+     "Nova Prism: лендинг, клиентский портал, панель хоста и API под ними."],
 
     ["I've built it alone since June 2026.", "I've written its code since June 2026."],
     [", with nothing to install, from one person doing the code, the art direction and the sound.", ", with nothing to install."],
@@ -183,8 +204,18 @@ declare
   jobs constant jsonb := $json$[
     {
       "slug": "yerkir",
-      "en": { "holds": { "type": "Contract" }, "gets": { "role": "Full-stack & DevOps Engineer", "type": "One-year contract, full-time" } },
-      "ru": { "holds": { "type": "Контракт" }, "gets": { "role": "Full-stack & DevOps Engineer", "type": "Контракт на год, full-time" } }
+      "en": { "holds": { "type": "Contract" }, "gets": { "role": "Full-stack & DevOps Engineer", "type": "One-year contract, full-time", "period": "Dec 2025 — Present" } },
+      "ru": { "holds": { "type": "Контракт" }, "gets": { "role": "Full-stack & DevOps Engineer", "type": "Контракт на год, full-time", "period": "дек 2025 — сейчас" } }
+    },
+    {
+      "slug": "vizogen",
+      "en": { "holds": { "type": "Contract, remote" }, "gets": { "type": "Contract, part-time, remote" } },
+      "ru": { "holds": { "type": "Контракт, удалённо" }, "gets": { "type": "Контракт, part-time, удалённо" } }
+    },
+    {
+      "slug": "mts-web-services",
+      "en": { "holds": { "type": "Remote" }, "gets": { "type": "Full-time, remote" } },
+      "ru": { "holds": { "type": "Удалённо" }, "gets": { "type": "Full-time, удалённо" } }
     },
     {
       "slug": "fendr",
@@ -247,8 +278,13 @@ declare
 
   -- The profile keeps one language, and its roles take the timeline's order.
   profile_jobs constant jsonb := $json${
-    "Yerkir Real Estate": { "place": 1, "gets": { "role": "Full-stack & DevOps Engineer", "type": "One-year contract, full-time" } },
+    "Yerkir Real Estate": {
+      "place": 1,
+      "gets": { "role": "Full-stack & DevOps Engineer", "type": "One-year contract, full-time", "dates": "Dec 2025 – Present" }
+    },
     "Fendr (via TIRSoft LLC)": { "place": 2, "gets": { "type": "6-month contract, part-time, remote" } },
+    "Vizogen": { "gets": { "type": "Contract, part-time, remote" } },
+    "MTS Web Services": { "gets": { "type": "Full-time, remote" } },
     "Proof App": {
       "gets": {
         "type": "Own project",
@@ -267,6 +303,8 @@ declare
       { "text": "58 test files" }
     ]
   }$json$;
+
+  nova_tiles constant text[] := array['apps in one trading platform', 'приложения в одной торговой платформе'];
 
   change jsonb;
   ids uuid[];
@@ -317,6 +355,19 @@ for change in select value from jsonb_array_elements(sections) loop
   touched := touched || coalesce(ids, '{}');
 end loop;
 
+-- About's tile counts Nova Prism's four apps now, so its number follows its new words.
+with changed as (
+  update block_translations
+     set content = jsonb_set(content, '{tiles}', (
+           select jsonb_agg(case when tile ->> 'title' = any (nova_tiles) then tile || '{"value": "4"}' else tile end order by place)
+             from jsonb_array_elements(content -> 'tiles') with ordinality as listed (tile, place)))
+   where jsonb_path_exists(content, '$.tiles[*] ? (@.value == "1" && (@.title == $en || @.title == $ru))',
+                           jsonb_build_object('en', nova_tiles[1], 'ru', nova_tiles[2]))
+  returning block_id
+)
+select array_agg(distinct block_id) into ids from changed;
+touched := touched || coalesce(ids, '{}');
+
 update blocks set version = version + 1 where id = any (touched);
 
 -- 3. The timeline -------------------------------------------------------------------
@@ -346,6 +397,19 @@ for change in select value from jsonb_array_elements(jobs) loop
   select array_agg(distinct entry_id) into ids from changed;
   touched := touched || coalesce(ids, '{}');
 end loop;
+
+-- The time axis draws Yerkir from the month it began.
+with changed as (
+  update entries
+     set data = data || '{"start": "2025-12"}'
+   where collection = 'experience'
+     and slug = 'yerkir'
+     and deleted_at is null
+     and data ->> 'start' = '2024-12'
+  returning id
+)
+select array_agg(id) into ids from changed;
+touched := touched || coalesce(ids, '{}');
 
 -- Proof App is one line, so it names no tools. About's stack marks them on the other roles.
 with changed as (
