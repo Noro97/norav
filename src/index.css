@@ -502,23 +502,10 @@ html { position: relative; }
   .hero-photo img { object-position: 30% 0; }
 }
 
-/* The case-study cards (owner, 2026-12-17): from 1024 px a screenshot over nine parts of the
-   column and its words beside it over eleven, so the two stand about as tall as each other; under it
-   on a narrower screen. The CMS puts the picture on the left, the right or each in turn
-   (`pictureSide`), which only swaps the columns, so the reading order stays picture, then words.
-   A diagram keeps the column's width, its words under it in two parts, the title and sentence
-   first, then the stack and the call. The band sits under the title's link, stretched over the
-   card, inside the card's own stacking context. The tiles share `.work-card` for that context
-   only: the columns are the large cards' alone. */
+/* A tile's and a post's card: the band sits under the title's link, stretched over the card, inside
+   the card's own stacking context. The large cards are a stack, `work-stack.css`. */
 .work-card { position: relative; isolation: isolate; display: grid; gap: 1.25rem var(--spacing-grid-gap); }
 .work-card-band { position: relative; z-index: -1; }
-.work-card-plate { padding: var(--spacing-card-padding); }
-@media (min-width: 1024px) {
-  [data-layout='cards'] > .work-card:has(> [data-work-band] > img) { grid-template-columns: 9fr 11fr; align-items: center; }
-  .work-card[data-picture-side='right']:has(> [data-work-band] > img) { grid-template-columns: 11fr 9fr; }
-  [data-picture-side='right'] > [data-work-band]:has(> img) + .work-card-panel { order: -1; }
-  .work-card-plate + .work-card-panel { grid: auto 1fr / 7fr 5fr; grid-auto-flow: column; column-gap: var(--spacing-grid-gap); }
-}
 
 /* The home page's numbers (S29), comp A's claims: a number's source beside its sentence at the
    cap height, and under it on a phone, where the sentence takes every line. */
@@ -635,12 +622,12 @@ html { position: relative; }
 /* The call to action's word behind the panel: larger than any heading, so it reads as texture. */
 .cta-backdrop { font-size: clamp(7rem, 22vw, 20rem); line-height: 0.8; }
 
-/* A project's screenshot, turned into the page from 1024 px and facing the reader under the pointer
+/* A tile's picture, turned into the page from 1024 px and facing the reader under the pointer
    or on keyboard focus. The turn follows the side it stands on. A finger can't hover, so a touch
    screen has it flat. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .work-card > [data-work-band]:has(> img) { --turn: 9deg; transform: perspective(1400px) rotateY(var(--turn)) rotateX(3deg); transition: transform var(--motion-duration-slow) var(--motion-easing-arrive); }
-  .work-card:is([data-picture-side='right'], [data-layout='tiles'] > :nth-child(even)) > [data-work-band] { --turn: -9deg; }
+  [data-layout='tiles'] > :nth-child(even) > [data-work-band] { --turn: -9deg; }
   .work-card:is(:hover, :has(:focus-visible)) > [data-work-band] { transform: none; }
 }
 

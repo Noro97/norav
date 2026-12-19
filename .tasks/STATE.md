@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The project cards are a stack, 2026-12-19** (`.tasks/done/work-stack.md`): "Stacking Cards" from 21st.dev took the place of the picture-beside-words cards on the home page and `/work`.
+
 **The tools ride a waving ribbon, 2026-12-19** (`.tasks/done/wave-ribbon.md`): one SVG ribbon under the home hero took the place of the two running rows.
 
 **God Rays stand behind the hero, 2026-12-19** (`.tasks/done/hero-rays.md`): Paper Shaders' rays, behind the words, the ribbon and the portrait, which is now cut out of its background.
