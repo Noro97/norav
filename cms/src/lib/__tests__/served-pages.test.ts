@@ -21,7 +21,7 @@ const isLab = (slug: string) => slug === 'lab' || slug.startsWith('lab/')
 
 describe('isServedIn', () => {
   it('says the Lab’s pages have no Russian address, since vercel.json sends /ru/lab and all under it to /lab/', () => {
-    for (const slug of ['lab', 'lab/globe', 'lab/hands-free']) {
+    for (const slug of ['lab', 'lab/thermal', 'lab/hands-free']) {
       expect(isServedIn(slug, 'en'), slug).toBe(true)
       expect(isServedIn(slug, 'ru'), slug).toBe(false)
     }
@@ -46,14 +46,14 @@ describe('isServedIn', () => {
 
 describe('servedPages', () => {
   it('leaves out what a language doesn’t serve and keeps the rest in order', () => {
-    const pages = [{ slug: 'home' }, { slug: 'lab' }, { slug: 'lab/globe' }, { slug: 'site' }, { slug: 'work' }]
+    const pages = [{ slug: 'home' }, { slug: 'lab' }, { slug: 'lab/thermal' }, { slug: 'site' }, { slug: 'work' }]
     expect(servedPages(pages, 'ru').map((page) => page.slug)).toEqual(['home', 'site', 'work'])
     expect(servedPages(pages, 'en')).toEqual(pages)
   })
 })
 
 describe('danglingReferences', () => {
-  const globe = '11111111-1111-4111-8111-111111111111'
+  const thermal = '11111111-1111-4111-8111-111111111111'
   const gone = '22222222-2222-4222-8222-222222222222'
   const card = (id: string) => ({ ref: `page:${id}`, kind: 'page', title: 't', text: '', href: '/x', image: '' })
   const doc = (slugs: string[], refs: string[]) =>
@@ -65,12 +65,12 @@ describe('danglingReferences', () => {
       collections: {},
     }) as unknown as Snapshot
   const slugById = new Map([
-    [globe, 'lab/globe'],
+    [thermal, 'lab/thermal'],
     [gone, 'work/old'],
   ])
 
   it('doesn’t count a page the language never carries as missing from it', () => {
-    const payload = { locales: { en: doc(['lab/globe'], [globe]), ru: doc([], [globe]) } }
+    const payload = { locales: { en: doc(['lab/thermal'], [thermal]), ru: doc([], [thermal]) } }
     expect(danglingReferences(payload, slugById)).toEqual([])
   })
 
@@ -108,18 +108,18 @@ describe('a publication, on every migration’s content and a Lab', () => {
       description: 'Simulations, 3D and games that run in the browser.',
       groups: { projects: 'Projects', games: 'Games' },
     })
-    await page('lab/globe', 'lab_exhibit', { exhibit: 'globe' }, {
+    await page('lab/thermal', 'lab_exhibit', { exhibit: 'thermal' }, {
       backLabel: 'Lab',
       fullscreenLabel: 'Full screen',
       exitLabel: 'Exit full screen',
     })
     const [row] = await sql<{ id: string }>(
-      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'globe', 1, true, $1) returning id`,
-      [JSON.stringify({ href: '/lab/globe', poster: '/assets/lab/globe-v2.webp', clip: '', group: 'projects' })],
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'thermal', 1, true, $1) returning id`,
+      [JSON.stringify({ href: '/lab/thermal', poster: '/assets/lab/thermal-v2.webp', clip: '', group: 'projects' })],
     )
     await sql(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready')`, [
       row!.id,
-      JSON.stringify({ title: 'Bottleneck Globe', line: 'Where a global network’s bottleneck is.' }),
+      JSON.stringify({ title: 'Heat Island Sandbox', line: 'Which measure cools which street.' }),
     ])
     snapshots = (await assemblePublication()).payload.locales
   })
@@ -129,7 +129,7 @@ describe('a publication, on every migration’s content and a Lab', () => {
   })
 
   it('carries the Lab’s pages in English and none of them in Russian', () => {
-    expect(slugsIn('en')).toEqual(expect.arrayContaining(['lab', 'lab/globe']))
+    expect(slugsIn('en')).toEqual(expect.arrayContaining(['lab', 'lab/thermal']))
     expect(slugsIn('ru').filter(isLab)).toEqual([])
   })
 
@@ -144,7 +144,7 @@ describe('a publication, on every migration’s content and a Lab', () => {
   })
 
   it('keeps the `lab` rows in Russian, which the footer’s Lab teaser reads', () => {
-    expect(snapshots.ru!.collections.lab?.map((row) => row.slug)).toEqual(['globe'])
-    expect(snapshots.en!.collections.lab?.map((row) => row.slug)).toEqual(['globe'])
+    expect(snapshots.ru!.collections.lab?.map((row) => row.slug)).toEqual(['thermal'])
+    expect(snapshots.en!.collections.lab?.map((row) => row.slug)).toEqual(['thermal'])
   })
 })

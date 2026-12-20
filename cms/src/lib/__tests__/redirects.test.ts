@@ -163,7 +163,7 @@ describe('answeredRedirects', () => {
   })
 
   it('keeps one to an address vercel.json redirects itself, whose page the language doesn’t carry', () => {
-    const toLab = { redirects: [{ from: '/ru/g', to: '/ru/lab/globe', permanent: true }] }
+    const toLab = { redirects: [{ from: '/ru/g', to: '/ru/lab/thermal', permanent: true }] }
     expect(answeredRedirects(toLab, [], [], 'ru').map((redirect) => redirect.from)).toEqual(['/ru/g'])
   })
 

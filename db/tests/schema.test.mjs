@@ -1279,9 +1279,10 @@ await expectError(
   check('the catalog holds nine exhibits, thermal, globe and axiom first', lab.length === 9 && lab.slice(0, 3).map((row) => row.slug).join() === 'thermal,globe,axiom', lab.map((row) => row.slug).join())
   check('every exhibit leads to its own place in the Lab', lab.every((row) => row.data.href === `/lab/#${row.slug}`))
   // The clips these rows name left the site on 2026-12-18, and the files with them.
-  const media = lab.map((row) => row.data.poster)
+  // So did the posters of globe, axiom and avatar, with their exhibits (0086).
+  const media = lab.filter((row) => !['globe', 'axiom', 'avatar'].includes(row.slug)).map((row) => row.data.poster)
   check(
-    "every poster is a file in the site's public folder",
+    "every poster of an exhibit still in the Lab is a file in the site's public folder",
     media.every((path) => path.startsWith('/assets/lab/') && existsSync(join(root, '..', 'public', path))),
     media.filter((path) => !existsSync(join(root, '..', 'public', path))).join(),
   )

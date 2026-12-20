@@ -52,8 +52,8 @@ describe('PageHead', () => {
   })
 
   it('names no alternates on the Lab’s pages, which are English only', () => {
-    head({}, 'en', 'lab/globe')
-    expect(canonical()).toBe(`${SITE}/lab/globe`)
+    head({}, 'en', 'lab/thermal')
+    expect(canonical()).toBe(`${SITE}/lab/thermal`)
     expect(alternates()).toBe(0)
   })
 

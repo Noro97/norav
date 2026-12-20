@@ -412,7 +412,7 @@ describe('the Translations screen', () => {
       `insert into pages (slug, status, seo) values ('lab/a5-check', 'published', '{"en":{"title":"Check — Lab"}}') returning id`,
     )
     const [block] = await sql<{ id: string }>(
-      `insert into blocks (page_id, type, position, settings) values ($1, 'lab_exhibit', 1000, '{"exhibit":"globe"}') returning id`,
+      `insert into blocks (page_id, type, position, settings) values ($1, 'lab_exhibit', 1000, '{"exhibit":"thermal"}') returning id`,
       [page!.id],
     )
     await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [

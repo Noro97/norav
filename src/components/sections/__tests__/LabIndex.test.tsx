@@ -53,7 +53,7 @@ describe('LabIndex', () => {
       exhibit('legal'),
       exhibit('tactile-glitch', { group: 'webgl' }),
       exhibit('camera', { poster: '' }),
-      exhibit('globe', { group: 'projects' }),
+      exhibit('thermal', { group: 'projects' }),
     ])
     show()
 
@@ -63,7 +63,7 @@ describe('LabIndex', () => {
     expect(screen.queryByText('tactile-glitch title')).toBeNull()
     // A row written before the index had groups is a project.
     const projects = screen.getByRole('region', { name: 'Projects' })
-    expect([...projects.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/lab/legal', '/lab/globe'])
+    expect([...projects.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/lab/legal', '/lab/thermal'])
     expect(screen.queryByText('camera title')).toBeNull()
   })
 
@@ -83,16 +83,16 @@ describe('LabIndex', () => {
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual(['legal title', 'bomber title'])
   })
 
-  it('takes an old address, /lab/#globe, on to the exhibit’s page', () => {
-    useCollection.mockReturnValue([exhibit('globe')])
-    window.history.replaceState(null, '', '/lab/#globe')
+  it('takes an old address, /lab/#thermal, on to the exhibit’s page', () => {
+    useCollection.mockReturnValue([exhibit('thermal')])
+    window.history.replaceState(null, '', '/lab/#thermal')
     show()
-    expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent('/lab/globe')
+    expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent('/lab/thermal')
   })
 
   it('stays on the index for a hash that names no exhibit, one whose card leads off the site, or one that is not valid encoding', () => {
-    useCollection.mockReturnValue([exhibit('globe', { href: 'https://example.com/globe' })])
-    for (const hash of ['#nothing', '#globe', '#%E0%A4%A']) {
+    useCollection.mockReturnValue([exhibit('thermal', { href: 'https://example.com/thermal' })])
+    for (const hash of ['#nothing', '#thermal', '#%E0%A4%A']) {
       window.history.replaceState(null, '', `/lab/${hash}`)
       const { unmount } = show()
       expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent(/^\/lab$/)

@@ -50,18 +50,18 @@ describe('LabTeaser', () => {
     useCollection.mockReturnValue([
       exhibit('thermal'),
       exhibit('camera', { poster: '' }),
-      exhibit('globe'),
+      exhibit('legal'),
       exhibit('2048'),
       exhibit('bomber'),
     ])
     const { container } = render(<LabTeaser blockId="lab" />)
 
     const cards = screen.getAllByRole('heading', { level: 3 })
-    expect(cards.map((card) => card.textContent)).toEqual(['thermal title', 'globe title', '2048 title'])
+    expect(cards.map((card) => card.textContent)).toEqual(['thermal title', 'legal title', '2048 title'])
     // Plain hrefs, rendered without a router: a router link would stay in this app.
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/lab/#thermal',
-      '/lab/#globe',
+      '/lab/#legal',
       '/lab/#2048',
       '/lab/',
     ])
@@ -76,7 +76,7 @@ describe('LabTeaser', () => {
   it('crops a poster round the focal point published beside it', () => {
     useCollection.mockReturnValue([
       exhibit('thermal', { posterFocus: '20% 80%' }),
-      exhibit('globe', { posterFocus: 'centre' }),
+      exhibit('legal', { posterFocus: 'centre' }),
     ])
     const { container } = render(<LabTeaser blockId="lab" />)
     expect([...container.querySelectorAll('img')].map((img) => img.style.objectPosition)).toEqual(['20% 80%', ''])
@@ -95,7 +95,7 @@ describe('LabTeaser', () => {
 
   it('respects the count it is given', () => {
     useBlock.mockReturnValue(teaser(1))
-    useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])
+    useCollection.mockReturnValue([exhibit('thermal'), exhibit('legal')])
     render(<LabTeaser blockId="lab" />)
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
   })
@@ -179,14 +179,14 @@ describe('LabTeaser', () => {
         wrapper: ({ children }) => <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>,
       })
 
-    it.each(['/work', '/lab', '/lab/globe'])('shows on every page, the Lab’s own included: %s (owner, 2026-12-17)', (path) => {
+    it.each(['/work', '/lab', '/lab/legal'])('shows on every page, the Lab’s own included: %s (owner, 2026-12-17)', (path) => {
       useCollection.mockReturnValue([])
       inFooter(path)
       expect(screen.getByRole('link', { name: 'Open the Lab' })).toBeInTheDocument()
     })
 
     it('is one plain link into the Lab, in the teaser\'s own words, with no picture (owner, 2026-12-17)', () => {
-      useCollection.mockReturnValue([exhibit('thermal'), exhibit('globe')])
+      useCollection.mockReturnValue([exhibit('thermal'), exhibit('legal')])
       const { container } = inFooter()
 
       const link = screen.getByRole('link', { name: 'Open the Lab' })

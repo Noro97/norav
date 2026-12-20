@@ -13,6 +13,9 @@ import { validateBlockContent, validateBlockSettings, validateEntryContent, vali
 const ROOT = resolve(__dirname, '../../..')
 const SQL = readFileSync(join(ROOT, 'db/migrations/0036_the_lab_on_the_home_page.sql'), 'utf8')
 
+/** The owner removed these for good (0086), and their posters with them. */
+const GONE = new Set(['globe', 'axiom', 'avatar', 'organic-pattern', 'black-hole', 'cyber-city'])
+
 const rows = [...SQL.matchAll(/\('lab', '([^']+)', +\d+, true, '(\{[^']*\})'::jsonb\)/g)].map(([, slug, data]) => ({
   slug: slug!,
   data: JSON.parse(data!) as Record<string, string>,
@@ -30,9 +33,9 @@ describe('the Lab in migration 0036', () => {
     expect(copy.map((row) => row.slug)).toEqual(rows.map((row) => row.slug))
   })
 
-  it.each(rows)('$slug passes the lab collection', ({ data }) => {
+  it.each(rows)('$slug passes the lab collection', ({ slug, data }) => {
     expect(validateEntryData('lab', data)).toMatchObject({ ok: true })
-    expect(existsSync(join(ROOT, 'public', data.poster!))).toBe(true)
+    expect(existsSync(join(ROOT, 'public', data.poster!))).toBe(!GONE.has(slug))
   })
 
   it.each(copy)('$slug has copy that passes the lab collection', ({ content }) => {
@@ -107,8 +110,8 @@ describe('the Lab pages in migration 0067', () => {
     const rebuilt = [...list.matchAll(/\('([a-z0-9-]+)'\)/g)].map(([, slug]) => slug!)
     expect(rebuilt.sort()).toEqual(['2048', 'avatar', 'axiom', 'bomber', 'camera', 'globe', 'legal', 'tactile-glitch', 'thermal'])
     for (const slug of rebuilt) {
-      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v2.webp`)), slug).toBe(true)
-      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v1.webp`)), slug).toBe(true)
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v2.webp`)), slug).toBe(!GONE.has(slug))
+      expect(existsSync(join(ROOT, `public/assets/lab/${slug}-v1.webp`)), slug).toBe(!GONE.has(slug))
       expect(validateEntryData('lab', { href: `/lab/${slug}`, poster: `/assets/lab/${slug}-v2.webp` })).toMatchObject({ ok: true })
     }
   })

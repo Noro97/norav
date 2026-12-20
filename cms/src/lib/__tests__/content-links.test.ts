@@ -104,7 +104,7 @@ describe('addressProblem', () => {
     '/about?from=menu',
     'https://norav.dev/about',
     '/writing/first-post',
-    '/lab/globe',
+    '/lab/thermal',
     '/cv',
     '/me',
     '/Norayr_Avetisyan_CV.pdf',

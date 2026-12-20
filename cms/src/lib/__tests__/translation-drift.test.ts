@@ -93,9 +93,9 @@ describe('translationDrift', () => {
   })
 
   it('says nothing of a Lab page, which Russian doesn’t carry, even where an old version had it', () => {
-    const lab = (title: string) => [{ slug: 'lab/globe', seo: { en: { title }, ru: { title: 'Глобус' } }, blocks: [hero({ title }, 'b9')] }]
-    const live = payload({ pages: lab('Globe') }, { pages: [{ slug: 'lab/globe', blocks: [hero({ title: 'Глобус' }, 'b9')] }] })
-    const next = payload({ pages: lab('Bottleneck Globe') }, {})
+    const lab = (title: string) => [{ slug: 'lab/thermal', seo: { en: { title }, ru: { title: 'Тепло' } }, blocks: [hero({ title }, 'b9')] }]
+    const live = payload({ pages: lab('Thermal') }, { pages: [{ slug: 'lab/thermal', blocks: [hero({ title: 'Тепло' }, 'b9')] }] })
+    const next = payload({ pages: lab('Heat Island Sandbox') }, {})
     expect(translationDrift(live, next)).toEqual([])
   })
 

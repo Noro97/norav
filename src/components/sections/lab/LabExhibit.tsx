@@ -9,8 +9,8 @@ import type { LabRow } from './LabCard'
 /** What every frame may use: an exhibit's own full screen, sound and the clipboard. */
 const ALLOW = 'fullscreen; autoplay; clipboard-write'
 
-/** The exhibits that listen through the microphone. */
-const LISTENS = new Set(['avatar', 'voice-booth'])
+/** The exhibit that listens through the microphone. */
+const LISTENS = new Set(['voice-booth'])
 
 /** The exhibits that watch through the camera. */
 const WATCHES = new Set(['hands-free'])

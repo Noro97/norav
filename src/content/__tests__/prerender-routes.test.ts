@@ -45,7 +45,7 @@ describe('the routes and vercel.json’s redirects', () => {
 
   it('agree with isLabSlug, the part of the rule the entry carries for the menu and the head', async () => {
     const { hrefFor } = await import('@/content/routing')
-    const slugs = [...(ru as unknown as Snapshot).pages.map((page) => page.slug), 'lab', 'lab/globe', 'laboratory', 'work/lab']
+    const slugs = [...(ru as unknown as Snapshot).pages.map((page) => page.slug), 'lab', 'lab/thermal', 'laboratory', 'work/lab']
     for (const slug of slugs) expect(isLabSlug(slug), slug).toBe(isRedirectedByServer(hrefFor(slug, 'ru')))
   })
 })

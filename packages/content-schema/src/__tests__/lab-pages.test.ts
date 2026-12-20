@@ -5,10 +5,10 @@ import { isRedirectedByServer, isServerPath } from '../redirects'
 
 describe('the frame an exhibit runs in', () => {
   it('is the Lab entry on this site, with the embed flag and the exhibit as its hash route', () => {
-    expect(labFrameSrc('globe')).toBe('/lab/embed?embed=1#globe')
+    expect(labFrameSrc('thermal')).toBe('/lab/embed?embed=1#thermal')
     expect(labFrameSrc('tactile-glitch')).toBe('/lab/embed?embed=1#tactile-glitch')
     // Relative, so the frame has the page's own origin and the Lab's origin check passes.
-    expect(labFrameSrc('globe').startsWith(LAB_EMBED_PATH)).toBe(true)
+    expect(labFrameSrc('thermal').startsWith(LAB_EMBED_PATH)).toBe(true)
   })
 
   it('cannot be led elsewhere by an odd id', () => {
@@ -18,10 +18,10 @@ describe('the frame an exhibit runs in', () => {
 
 describe('readLabMessage', () => {
   it('reads the two messages the Lab sends', () => {
-    expect(readLabMessage({ channel: LAB_CHANNEL, type: 'ready', id: 'globe', title: 'Bottleneck Globe' })).toEqual({
+    expect(readLabMessage({ channel: LAB_CHANNEL, type: 'ready', id: 'thermal', title: 'Heat Island Sandbox' })).toEqual({
       type: 'ready',
-      id: 'globe',
-      title: 'Bottleneck Globe',
+      id: 'thermal',
+      title: 'Heat Island Sandbox',
     })
     expect(readLabMessage({ channel: LAB_CHANNEL, type: 'back' })).toEqual({ type: 'back' })
   })
@@ -37,7 +37,7 @@ describe('readLabMessage', () => {
     ['no channel', { type: 'back' }],
     ['another channel', { channel: 'vite', type: 'back' }],
     ['an unknown type', { channel: LAB_CHANNEL, type: 'navigate', to: '/' }],
-    ['ready without a title', { channel: LAB_CHANNEL, type: 'ready', id: 'globe' }],
+    ['ready without a title', { channel: LAB_CHANNEL, type: 'ready', id: 'thermal' }],
     ['ready with a numeric id', { channel: LAB_CHANNEL, type: 'ready', id: 1, title: 'x' }],
   ])('ignores %s', (_, data) => {
     expect(readLabMessage(data)).toBeNull()
@@ -72,10 +72,10 @@ describe('lab_exhibit block', () => {
   })
 
   it('names an exhibit by its id, never one of the paths the Lab deployment answers', () => {
-    for (const exhibit of ['globe', 'tactile-glitch', '2048']) {
+    for (const exhibit of ['thermal', 'tactile-glitch', '2048']) {
       expect(validateBlockSettings('lab_exhibit', { exhibit }), exhibit).toMatchObject({ ok: true })
     }
-    for (const exhibit of [...LAB_RESERVED_IDS, '', 'Globe', '../work', 'a/b']) {
+    for (const exhibit of [...LAB_RESERVED_IDS, '', 'Thermal', '../work', 'a/b']) {
       expect(validateBlockSettings('lab_exhibit', { exhibit }), exhibit).toMatchObject({ ok: false })
     }
   })
@@ -89,22 +89,23 @@ describe('lab_exhibit block', () => {
 
 describe('isRedirectedByServer', () => {
   it('knows the Russian Lab addresses vercel.json sends to the English index', () => {
-    for (const path of ['/ru/lab', '/ru/lab/', '/ru/lab/globe']) expect(isRedirectedByServer(path), path).toBe(true)
+    for (const path of ['/ru/lab', '/ru/lab/', '/ru/lab/thermal']) expect(isRedirectedByServer(path), path).toBe(true)
     expect(isRedirectedByServer('/cv')).toBe(true)
   })
 
   it('knows the retired exhibits whose addresses vercel.json sends on', () => {
-    for (const path of ['/lab/tactile-glitch', '/lab/2048', '/lab/bomber']) expect(isRedirectedByServer(path), path).toBe(true)
-    for (const path of ['/lab/arcade', '/lab/cyber-city']) expect(isRedirectedByServer(path), path).toBe(false)
+    const retired = ['tactile-glitch', '2048', 'bomber', 'globe', 'axiom', 'avatar', 'organic-pattern', 'black-hole', 'cyber-city']
+    for (const path of retired.map((id) => `/lab/${id}`)) expect(isRedirectedByServer(path), path).toBe(true)
+    for (const path of ['/lab/arcade', '/lab/voice-booth']) expect(isRedirectedByServer(path), path).toBe(false)
   })
 
   it('leaves the Lab’s own pages and anything merely alike to the build', () => {
-    for (const path of ['/lab', '/lab/', '/lab/globe', '/ru/laboratory', '/ru', '/cvs']) {
+    for (const path of ['/lab', '/lab/', '/lab/thermal', '/ru/laboratory', '/ru', '/cvs']) {
       expect(isRedirectedByServer(path), path).toBe(false)
     }
   })
 
   it('still lets a menu item or a redirect point anywhere under /lab', () => {
-    for (const path of ['/lab', '/lab/', '/lab/globe']) expect(isServerPath(path), path).toBe(true)
+    for (const path of ['/lab', '/lab/', '/lab/thermal']) expect(isServerPath(path), path).toBe(true)
   })
 })

@@ -39,7 +39,7 @@ export const labExhibitBlock = defineBlock({
   settings,
   defaults: {
     content: { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' },
-    settings: { exhibit: 'globe' },
+    settings: { exhibit: 'legal' },
   },
   form: [
     {
@@ -47,7 +47,7 @@ export const labExhibitBlock = defineBlock({
       control: 'text',
       label: 'Exhibit',
       source: 'settings',
-      help: 'Its id in the Lab, the same as its row’s slug in the Lab collection: globe, avatar, legal…',
+      help: 'Its id in the Lab, the same as its row’s slug in the Lab collection: legal, thermal, qr-tree…',
     },
     { field: 'backLabel', control: 'text', label: 'Link to the index' },
     { field: 'fullscreenLabel', control: 'text', label: 'Full-screen button' },

@@ -35,6 +35,13 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
   // Arcade's lobby holds what 2048 and bomber were (migration 0071, version 57).
   { from: '/lab/2048', to: '/lab/arcade', permanent: false },
   { from: '/lab/bomber', to: '/lab/arcade', permanent: false },
+  // The owner removed these six for good (migration 0086, version 74).
+  { from: '/lab/globe', to: '/lab/', permanent: false },
+  { from: '/lab/axiom', to: '/lab/', permanent: false },
+  { from: '/lab/avatar', to: '/lab/', permanent: false },
+  { from: '/lab/organic-pattern', to: '/lab/', permanent: false },
+  { from: '/lab/black-hole', to: '/lab/', permanent: false },
+  { from: '/lab/cyber-city', to: '/lab/', permanent: false },
 ]
 
 /**

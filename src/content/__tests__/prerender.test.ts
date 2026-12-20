@@ -399,10 +399,10 @@ describe('vercel.json', () => {
   })
 
   it('sends the same paths to the Lab from the dev and preview servers', () => {
-    for (const path of ['/lab/embed', '/lab/embed?embed=1', '/lab/assets/index-x.js', '/lab/posters/globe.webp']) {
+    for (const path of ['/lab/embed', '/lab/embed?embed=1', '/lab/assets/index-x.js', '/lab/posters/thermal.webp']) {
       expect(LAB_SERVED.test(path), path).toBe(true)
     }
-    for (const path of ['/lab', '/lab/', '/lab/globe', '/lab/embedded', '/lab/assets-x', '/ru/lab/embed']) {
+    for (const path of ['/lab', '/lab/', '/lab/thermal', '/lab/embedded', '/lab/assets-x', '/ru/lab/embed']) {
       expect(LAB_SERVED.test(path), path).toBe(false)
     }
   })

@@ -71,6 +71,36 @@
       "source": "/lab/bomber",
       "destination": "/lab/arcade",
       "permanent": false
+    },
+    {
+      "source": "/lab/globe",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/axiom",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/avatar",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/organic-pattern",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/black-hole",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/cyber-city",
+      "destination": "/lab/",
+      "permanent": false
     }
   ],
   "rewrites": [

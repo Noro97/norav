@@ -41,11 +41,11 @@ describe('what a publish would change', () => {
 
   it('compares a language’s pages by slug, so one left out mid-list is one change and not a shift', () => {
     const page = (slug: string, title = slug) => ({ slug, seo: { en: { title } }, blocks: [] })
-    const before = { locales: { ru: { pages: [page('home'), page('lab'), page('lab/globe'), page('work')] } } }
+    const before = { locales: { ru: { pages: [page('home'), page('lab'), page('lab/thermal'), page('work')] } } }
     const after = { locales: { ru: { pages: [page('home'), page('work', 'Работы')] } } }
     expect(diffPublications(before, after)).toEqual([
       { path: 'locales.ru.pages[lab]', before: page('lab'), after: undefined },
-      { path: 'locales.ru.pages[lab/globe]', before: page('lab/globe'), after: undefined },
+      { path: 'locales.ru.pages[lab/thermal]', before: page('lab/thermal'), after: undefined },
       { path: 'locales.ru.pages[work].seo.en.title', before: 'work', after: 'Работы' },
     ])
   })
