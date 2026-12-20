@@ -211,6 +211,13 @@ describe('executeCommand', () => {
     expect(contents).toContain('TypeScript')
   })
 
+  it('prints words, never the name of a string that is gone', () => {
+    // i18next answers a missing key with the key itself.
+    for (const command of ['help', 'ls', 'ls -la', 'cat', 'cat stack.txt', 'cat about.txt', 'cat experience.txt', 'cat nothing', 'whoami', 'neofetch', 'sudo hire', 'nonsense']) {
+      for (const { content } of executeCommand(command).slice(1)) expect(content, command).not.toMatch(/(^|\s)(help|ls|cat|neofetch|whoami|sudo)\.[a-z]/)
+    }
+  })
+
   it('returns CLEAR signal for clear', () => {
     const result = executeCommand('clear')
     expect(result).toEqual([{ type: 'input', content: 'CLEAR' }])
