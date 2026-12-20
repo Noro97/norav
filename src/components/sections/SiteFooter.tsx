@@ -4,8 +4,7 @@ import { useNavigation } from '@/content/navigation'
 import { Logo } from '@/components/brand/Logo'
 import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
 import { LanguageSwitch } from '@/components/navigation/Navigation'
-import { ContactGlyph } from '@/components/ui/ContactGlyph'
-import { ICON_BUTTON } from '@/components/ui/button'
+import { ContactIcons } from '@/components/ui/ContactIcons'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
 import { useAppStore } from '@/store/useAppStore'
@@ -20,9 +19,9 @@ const TITLE = 'mb-3 text-body-small font-semibold text-tertiary-ink'
 /**
  * The bottom of every page: where else to go, how to reach me, and how the site
  * is built. The page links are the menu's own list, every item of it, so the two
- * can't disagree. The address and the profiles are icons, each named by its link,
- * from the published profile; the CV stays words, a document rather than a way to
- * reach me (owner, 2026-12-16).
+ * can't disagree. The address and the profiles are icons with no frame, coral under
+ * the pointer (owner, 2026-12-20), each named by its link, from the published profile;
+ * the CV stays words, a document rather than a way to reach me (owner, 2026-12-16).
  * The terminal's button sits under the CV in the same column, the last way in, and opens
  * the terminal as a window in the middle of the screen (TerminalSlot draws it), so it takes
  * no row of its own at the bottom (owner, 2026-12-17).
@@ -36,10 +35,11 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
   const { locale } = useContent()
   const here = readPath(useLocation().pathname).slug
   const links = useNavigation()
-  const contacts = contactLinks(useProfile())
+  const profile = useProfile()
   const setTerminalOpen = useAppStore((state) => state.setTerminalOpen)
   if (!block) return null
   const { content, settings } = block
+  const contacts = contactLinks(profile).map((link) => (link.kind === 'email' ? { ...link, label: content.emailLabel || link.label } : link))
 
   return (
     <div className="col-span-full grid grid-cols-subgrid gap-y-10 xl:col-span-8">
@@ -87,26 +87,7 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
 
       <div className="col-span-full sm:col-span-6 lg:col-span-4 xl:col-span-3">
         {content.reachLabel && <p className={TITLE}>{content.reachLabel}</p>}
-        <ul className="flex flex-wrap gap-2">
-          {contacts.map((contact) => {
-            const away = contact.kind !== 'email'
-            const name = away ? contact.label : content.emailLabel || contact.label
-            return (
-              <li key={contact.kind}>
-                <a
-                  href={contact.href}
-                  target={away ? '_blank' : undefined}
-                  rel={away ? 'noopener noreferrer' : undefined}
-                  aria-label={name}
-                  title={name}
-                  className={ICON_BUTTON}
-                >
-                  <ContactGlyph kind={contact.kind} />
-                </a>
-              </li>
-            )
-          })}
-        </ul>
+        <ContactIcons links={contacts} className="text-tertiary-ink hover:text-primary-500" />
         {content.cvLabel && settings.cvHref && (
           <p className="mt-4">
             <a href={settings.cvHref} className={LINK}>

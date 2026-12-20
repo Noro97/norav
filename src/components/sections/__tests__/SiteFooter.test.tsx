@@ -137,6 +137,9 @@ describe('SiteFooter', () => {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveTextContent('')
       expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+      // No frame, and coral under the pointer (owner, 2026-12-20).
+      expect(link.className).not.toMatch(/\bborder\b/)
+      expect(link).toHaveClass('hover:text-primary-500')
     }
     expect(screen.getByRole('link', { name: 'CV (PDF)' })).toHaveAttribute('href', '/cv')
   })
