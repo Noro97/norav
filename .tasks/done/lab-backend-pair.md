@@ -1,6 +1,6 @@
 # Slow Query and Lost Edits join the Lab
 
-**Status:** 2026-12-20. The owner chose both, approved their briefs and their copy, and asked to publish.
+**Status:** 2026-12-20. The owner chose both, approved their briefs and their copy, and asked to publish. Released as version 73.
 
 **Changed.**
 - In creative-lab: Lost Edits (#39) and Slow Query (#40). 19 exhibits are public, which is the Lab's new limit.

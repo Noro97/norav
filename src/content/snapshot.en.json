@@ -1060,6 +1060,30 @@
     {
       "seo": {
         "en": {
+          "title": "Lost Edits — Lab",
+          "description": "Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits."
+        }
+      },
+      "slug": "lab/lost-edits",
+      "blocks": [
+        {
+          "id": "c811a9ee-fce5-4d8e-b296-31acc37cada8",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "lost-edits"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Modular Type Poster — Lab",
           "description": "Will the poster print as it looks? Type a word and export an A4 page in millimetres: every letter an outline, no font to go missing at the printer."
         }
@@ -1149,6 +1173,30 @@
           "anchorId": null,
           "settings": {
             "exhibit": "showroom"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Slow Query — Lab",
+          "description": "Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs."
+        }
+      },
+      "slug": "lab/slow-query",
+      "blocks": [
+        {
+          "id": "b7da4719-9d67-462a-ad73-169fc52e7c20",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "slow-query"
           }
         }
       ]
@@ -2291,8 +2339,8 @@
     }
   ],
   "locale": "en",
-  "version": 72,
-  "checksum": "ad8decd8d0ca42ff55c937a42f49ae3588da76d029de1fa04335d4c32432feed",
+  "version": 73,
+  "checksum": "839cd6c03f0280c63cd7be455d4e3ea11ca1102c53ca121eea66720c2ccbe673",
   "settings": {
     "site": {},
     "theme": {
@@ -2606,6 +2654,30 @@
   },
   "collections": {
     "lab": [
+      {
+        "id": "d1cc5a5d-f639-49c5-8759-645711f17e98",
+        "data": {
+          "clip": "",
+          "href": "/lab/slow-query",
+          "line": "Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs.",
+          "group": "projects",
+          "title": "Slow Query",
+          "poster": "/assets/lab/slow-query-v1.webp"
+        },
+        "slug": "slow-query"
+      },
+      {
+        "id": "c283e54a-a6e4-4543-9e08-bbbd3ca69a8a",
+        "data": {
+          "clip": "",
+          "href": "/lab/lost-edits",
+          "line": "Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits.",
+          "group": "projects",
+          "title": "Lost Edits",
+          "poster": "/assets/lab/lost-edits-v1.webp"
+        },
+        "slug": "lost-edits"
+      },
       {
         "id": "a2e5fe28-9227-4a5f-8a93-546072c85880",
         "data": {
@@ -3246,5 +3318,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T14:20:07.928Z"
+  "publishedAt": "2026-12-20T14:30:14.741Z"
 }
