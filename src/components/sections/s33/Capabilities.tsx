@@ -42,9 +42,9 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
               <li
                 key={index}
                 data-card
-                className={`grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr] gap-x-4 lg:gap-x-6 p-card-padding transition-[opacity,transform,translate] duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1 ${RAISED}`}
+                className={`grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr] gap-4 p-card-padding transition-[opacity,transform,translate] duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1 ${RAISED}`}
               >
-                <CardHeading className="self-center font-display hyphens-auto text-heading-medium text-pretty text-tertiary-ink lg:self-start">{card.title}</CardHeading>
+                <CardHeading className="self-center font-display hyphens-auto text-heading-medium text-pretty text-tertiary-ink">{card.title}</CardHeading>
                 {drawing && (
                   <img
                     src={drawing}
@@ -53,12 +53,12 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
                     height={256}
                     loading="lazy"
                     decoding="async"
-                    className="col-start-2 row-start-1 h-16 w-16 max-w-none lg:row-span-3 lg:h-32 lg:w-32"
+                    className="col-start-2 row-start-1 h-16 w-16 lg:row-span-3 lg:h-32 lg:w-32"
                   />
                 )}
-                <p className="col-span-2 mt-3 text-body-regular text-pretty text-tertiary-muted lg:col-span-1">{card.body}</p>
+                <p className="col-span-2 text-body-regular text-pretty text-tertiary-muted lg:col-span-1">{card.body}</p>
                 {card.proof && (
-                  <p className="col-span-2 mt-5 self-end font-mono text-caption text-tertiary-muted lg:col-span-1">{card.proof}</p>
+                  <p className="col-span-2 self-end font-mono text-caption text-tertiary-muted lg:col-span-1">{card.proof}</p>
                 )}
               </li>
             )

@@ -436,6 +436,12 @@ claims. None of these sections has an eyebrow: the heading says what it is.
   Spacing is measured from the marks, not the targets. In the footer they turn coral under the
   pointer; on coral the dark marks turn to the ink, 2.5:1, which is for the
   pointer alone: at rest and in focus they keep `primary-fg`'s 6.6:1.
+- **Capability cards** (`sections/s33/Capabilities.tsx`), "What I do" on the home
+  page (owner, 2026-12-20): as tall as their words, with no number and no line
+  icon. The picture stands on the right, 128 px from 1024 px up and 64 px beside
+  the heading below that. The four are one set, ceramic, dark glass and coral,
+  after the hero's robot; a new one follows the prompt in
+  `docs/plan/asset-prompts.md`, section 6.
 
 **`/about`** (S30) opens on the name as the title card, the one H1, in
 `text-heading-xlarge` at 900 in capitals, then the role, the availability dot,
