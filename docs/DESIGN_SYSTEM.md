@@ -426,11 +426,16 @@ claims. None of these sections has an eyebrow: the heading says what it is.
   is a work list's line under its cards or rows (`linkLabel`, `linkHref`).
 - **The contact** (`ContactCTA.tsx`) closes on a coral field, on the home page
   and as `/contact` itself: the availability and the heading on the left, the
-  body, the clock, the address large, the two buttons and the profiles on the
-  right, from 1024 px. Words and the dot take `primary-fg`, the ground's
-  colour, whose contrast on coral is the buttons' own. "Email me" is
-  `primary-fg` with coral words, the CV an outline. The focus ring inside the
-  field is `primary-fg` too, since a coral ring on coral is invisible.
+  body, the address large, the CV as an outline and the profiles on the right,
+  from 1024 px. The address is the only link that writes to me (owner,
+  2026-12-20). Words and the dot take `primary-fg`, the ground's colour, whose
+  contrast on coral is the buttons' own. The focus ring inside the field is
+  `primary-fg` too, since a coral ring on coral is invisible.
+- **Contact icons** (`ui/ContactIcons.tsx`), in the footer and on the coral
+  field (owner, 2026-12-20): bare 20 px marks with no frame on 44 px targets.
+  Spacing is measured from the marks, not the targets. In the footer they turn coral under the
+  pointer; on coral the dark marks turn to the ink, 2.5:1, which is for the
+  pointer alone: at rest and in focus they keep `primary-fg`'s 6.6:1.
 
 **`/about`** (S30) opens on the name as the title card, the one H1, in
 `text-heading-xlarge` at 900 in capitals, then the role, the availability dot,
@@ -863,17 +868,6 @@ drawing it.
   spreads into columns hung from one rule; below, it is an indented list. Its
   styles are `src/styles/site-map.css`, which comes with the not-found chunk
   and is linked in `404.html`, so no other page carries them.
-- **Your time and mine.** `ContactTime` draws the copy's label and the time
-  in the profile's zone in mono, the time at 600 (on the coral field, S29, a
-  second colour for the minute would fail its contrast), and under them, in
-  the text face, how far it runs ahead of the reader's device. The prerendered
-  line is the label and the zone. `useMinute()` gives no minute while
-  hydrating, so the markup matches, then fills in the clock and renews it each
-  minute. The box is two lines tall from the start at every width, so the
-  clock adds no shift: S29 measured a reader 7½ hours behind, whose
-  comparison in mono outgrew one line below 375 px in Russian. `Intl` formats
-  the clock and the gap. No live region: a clock that speaks every minute is
-  noise.
 
 ### WebGL
 
@@ -1076,7 +1070,7 @@ depends on what the paint depended on, not on bytes alone.
 6. Review the motion code with the `review-animations` skill, and record the
    results in the PR.
 
-A box held for text that fills in after hydration, such as the contact clock,
+A box held for text that fills in after hydration
 is measured with the longest text each input can give, not the Mac's: set the
 reader's zone with CDP's `Emulation.setTimezoneOverride` (a half-hour zone such
 as `America/St_Johns` gives the longest gap) and compare the box's height with

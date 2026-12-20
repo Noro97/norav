@@ -657,6 +657,6 @@ html { position: relative; }
   .work-card:is(:hover, :has(:focus-visible)) > [data-work-band] { transform: none; }
 }
 
-/* A section after the coral contact field (/contact's tiles) starts a section's space below it:
+/* A section after the coral contact field starts a section's space below it:
    the field's colour ends at its own edge, where every other section's space is its own. */
 .contents:has(> .contact-field) + .contents > section { padding-top: var(--spacing-section-y); }
