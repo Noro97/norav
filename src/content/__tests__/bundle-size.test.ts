@@ -47,9 +47,9 @@ describe('entryAssets', () => {
     })
   })
 
-  it("leaves out a disabled stylesheet, which the browser doesn't fetch", () => {
+  it('counts the stylesheet behind a disabled link, which the app turns on', () => {
     const html = INDEX.replace('href="/assets/index-c.css">', 'href="/assets/index-c.css" disabled>')
-    expect(entryAssets(html).css).toEqual([])
+    expect(entryAssets(html).css).toEqual(['/assets/index-c.css'])
   })
 
   it('keeps a chunk that only starts with "content" in the code', () => {
@@ -76,12 +76,8 @@ describe('measure', () => {
     expect(totals.js.gzip).toBeLessThan(totals.js.raw)
   })
 
-  it('counts a stylesheet the head carries as CSS, and a style inside the page not at all', () => {
-    const css = 'c'.repeat(300)
-    const html = INDEX.replace('<link rel="stylesheet" crossorigin href="/assets/index-c.css">', `<style>${css}</style>\n  <link rel="stylesheet" crossorigin href="/assets/index-c.css" disabled>`).replace(
-      '</head></html>',
-      '</head><body><svg><style>.x{fill:red}</style></svg></body></html>',
-    )
+  it('counts the whole stylesheet, not the rules of it the head carries, so the file can’t grow unseen', () => {
+    const html = INDEX.replace('<link rel="stylesheet" crossorigin href="/assets/index-c.css">', `<style>${'c'.repeat(100)}</style>\n  <link rel="stylesheet" crossorigin href="/assets/index-c.css" disabled>`)
     const dist = distWith(html, {
       'assets/index-a.js': 'a'.repeat(1000),
       'assets/motion-b.js': 'b'.repeat(500),
@@ -90,7 +86,7 @@ describe('measure', () => {
       'assets/content.en.home-BBBBBBBB.js': 'h'.repeat(300),
     })
     const { files, totals } = measure(dist)
-    expect(files.css.map((file) => file.path)).toEqual(['<style> in the head'])
+    expect(files.css.map((file) => file.path)).toEqual(['/assets/index-c.css'])
     expect(totals.css.raw).toBe(300)
     expect(totals.css.gzip).toBeGreaterThan(0)
   })

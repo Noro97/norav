@@ -98,10 +98,12 @@ describe('fillShell, with the stylesheet in the shell', () => {
     '</head>',
     '  <script type="module" crossorigin src="/assets/index-a1.js"></script>\n    <link rel="stylesheet" crossorigin href="/assets/index-b2.css">\n  </head>',
   )
-  const shell = inlineStylesheet(built, '/assets/index-b2.css', 'body{margin:0}')
+  const shell = inlineStylesheet(built, '/assets/index-b2.css', 'body{margin:0}.used{top:0}.unused{top:0}')
 
-  it('keeps it in the head of a page whose first screen is text', () => {
-    expect(carriesStylesheet(fillShell(shell, route))).toBe(true)
+  it('keeps the rules a page uses in its head, when its first screen is text', () => {
+    const html = fillShell(shell, { ...route, body: '<main class="used">Hello</main>' })
+    expect(carriesStylesheet(html)).toBe(true)
+    expect(html).toContain('<style>body{margin:0}.used{top:0}</style>')
   })
 
   it('links it from a page whose first screen is a picture, so the picture is asked for sooner', () => {

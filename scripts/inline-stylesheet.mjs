@@ -12,12 +12,18 @@
 // production against 915–920 ms when neither did. In the head, `/` reads 781 ms
 // against 903 on the same machine (.tasks/done/home-lcp.md).
 //
+// The page carries only the rules its own markup can use (trimStylesheet): by December a
+// third of the stylesheet belonged to other pages, and on CI's slower machines it put
+// `/ru/` over its 900 ms. The whole file comes beside the entry at low priority, and
+// src/lib/page-styles.ts turns it on before the app starts.
+//
 // A page whose largest first paint is a picture, `/about`'s photo, waits for the
 // picture, and the picture is asked for once the page's markup names it. The
 // stylesheet in the head makes the page 23 KB gzip, past what the first round trip
 // carries, and Lighthouse read `/about` 150 ms slower, 3004 ms against 2853. Those
 // pages link the file.
 // =============================================================================
+import postcss from 'postcss'
 
 /** The page's module script: the stylesheet goes ahead of it, so its bytes arrive before the script is asked for. */
 const MODULE_SCRIPT = /<script type="module"[^>]*>/
@@ -76,6 +82,61 @@ export function linkStylesheet(html) {
   return head.slice(0, style.index) + rest + html.slice(head.length)
 }
 
+/** A class in a selector, escapes and all. */
+const CLASS = /\.((?:\\.|[\w-])+)/g
+
+/** The innermost brackets of a selector. An escaped one is part of a class's name, as in `mt-[clamp(…)]`. */
+const BRACKETS = /(?<!\\)\((?:\\.|[^()\\])*\)/g
+
+/** A selector without what it holds in brackets: a class there may be one the element does without, as in `:not(.open)`. */
+function outsideBrackets(selector) {
+  const without = selector.replace(BRACKETS, '')
+  return without === selector ? selector : outsideBrackets(without)
+}
+
+const decode = (text) =>
+  text.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (entity) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' })[entity] ?? "'")
+
+/** Every class the page's markup names. */
+const classesOf = (html) => new Set([...html.matchAll(/\sclass="([^"]*)"/g)].flatMap(([, names]) => decode(names).split(/\s+/)))
+
+const inKeyframes = (rule) => rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)
+
+/** The stylesheet without the rules that need a class `classes` doesn't have. Whatever else a rule asks for, it stays. */
+export function rulesFor(css, classes) {
+  const root = postcss.parse(css)
+  const matches = (selector) =>
+    [...outsideBrackets(selector).matchAll(CLASS)].every(([, name]) => classes.has(name.replace(/\\(.)/g, '$1')))
+  root.walkRules((rule) => {
+    if (inKeyframes(rule)) return
+    const kept = rule.selectors.filter(matches)
+    if (kept.length === 0) rule.remove()
+    else if (kept.length < rule.selectors.length) rule.selectors = kept
+  })
+  root.walkAtRules((rule) => {
+    if (rule.nodes?.length === 0) rule.remove()
+  })
+  return root.toString()
+}
+
+/**
+ * The page with only the rules its markup can use in its head, and the whole
+ * stylesheet asked for beside the entry. Low priority keeps it out of the first
+ * paint's way; src/lib/page-styles.ts enables the link before the app starts.
+ */
+export function trimStylesheet(html) {
+  const head = headOf(html)
+  const style = INLINED.exec(head)
+  const [link] = siteLinks(head)
+  if (!style || !link) throw new Error('[inline-stylesheet] the page carries no stylesheet to trim')
+  const css = style[0].slice(style[0].indexOf('>') + 1, style[0].lastIndexOf('</style>'))
+  const ask = link.replace(DISABLED, '$1').replace('rel="stylesheet"', 'rel="preload" as="style" fetchpriority="low"')
+  const trimmed = head
+    .replace(style[0], () => style[0].replace(css, () => rulesFor(css, classesOf(html))))
+    .replace(link, () => `${link}\n    ${ask}`)
+  return trimmed + html.slice(head.length)
+}
+
 /** Whether a page's first screen is a picture it asks for at high priority. */
 export const leadsWithPicture = (markup) => PICTURE_FIRST.test(markup)
 
@@ -99,8 +160,14 @@ function linksStylesheet(html) {
   return links.length === 1 && !isDisabled(links[0]) && !head.includes('<style>')
 }
 
-/** Whether a page gets its stylesheet the way its first paint wants: linked if that is a picture, in the head if not. */
+/** Whether a page's head asks for the whole stylesheet beside the entry, at low priority. */
+const asksForStylesheet = (html) => /<link rel="preload" as="style" fetchpriority="low"[^>]*href="\/assets\/index-[\w-]+\.css"/.test(headOf(html))
+
+/**
+ * Whether a page gets its stylesheet the way its first paint wants: linked if that is a
+ * picture, and if not, its own rules in the head and the whole file after them.
+ */
 export function suitsFirstPaint(html) {
   const body = html.slice(headOf(html).length)
-  return leadsWithPicture(body) ? linksStylesheet(html) : carriesStylesheet(html)
+  return leadsWithPicture(body) ? linksStylesheet(html) : carriesStylesheet(html) && asksForStylesheet(html)
 }

@@ -4,7 +4,9 @@ import {
   inlineStylesheet,
   leadsWithPicture,
   linkStylesheet,
+  rulesFor,
   suitsFirstPaint,
+  trimStylesheet,
 } from '../../../scripts/inline-stylesheet.mjs'
 
 /** The head as Vite writes it: its own script and stylesheet last, the copy's preload after them. */
@@ -112,13 +114,71 @@ describe('linkStylesheet', () => {
   })
 })
 
+describe('rulesFor', () => {
+  const rules = (css: string, ...classes: string[]) => rulesFor(css, new Set(classes))
+
+  it('drops a rule whose class the page doesn’t have, and a list’s selectors one by one', () => {
+    expect(rules('.a{color:red}.b{color:blue}', 'a')).toBe('.a{color:red}')
+    expect(rules('.a,.b{color:red}', 'a')).toBe('.a{color:red}')
+    expect(rules('.a .b{color:red}.a.b{color:blue}', 'a')).toBe('')
+  })
+
+  it('keeps what asks for no class, and any state of a class the page has', () => {
+    const css = ':root{--x:1}body{margin:0}[data-open]{top:0}#root>footer{top:0}.a:hover{color:red}.a::before{top:0}.a[aria-expanded=true]{top:0}'
+    expect(rules(css, 'a')).toBe(css)
+  })
+
+  it('keeps a rule for an element without a class, as in :not(.open), whether or not the page has it', () => {
+    const css = '.a:not(.open){color:red}:is(.x,.y) .a{top:0}.a:not(:has(.x)){top:0}'
+    expect(rules(css, 'a')).toBe(css)
+  })
+
+  it('reads a class’s own brackets, dots and colons as its name', () => {
+    const css = String.raw`.mt-\[clamp\(1\.25rem\,4svh\,3rem\)\]{margin-top:1px}.sm\:p-0\.5{padding:0}`
+    expect(rules(css, 'mt-[clamp(1.25rem,4svh,3rem)]', 'sm:p-0.5')).toBe(css)
+    expect(rules(css)).toBe('')
+  })
+
+  it('drops a media query left empty, and leaves keyframes, faces and layers’ order alone', () => {
+    const css = '@layer base,utilities;@font-face{font-family:A}@keyframes run{0%{top:0}to{top:1px}}'
+    expect(rules(`${css}@media (width>=40rem){.b{top:0}}`, 'a')).toBe(css)
+  })
+})
+
+describe('trimStylesheet', () => {
+  const css = `${CSS}.card{top:0}.other{top:0}.\\[\\&_a\\]\\:x a{top:0}`
+  const page = inlineStylesheet(BUILT, '/assets/index-b2.css', css).replace('<div id="root">', '<div id="root"><p class="card [&amp;_a]:x">A $& B</p>')
+  const trimmed = trimStylesheet(page)
+
+  it('leaves in the head only the rules the page’s markup can use', () => {
+    expect(trimmed).toContain(`<style>${css.replace('.other{top:0}', '')}</style>`)
+    expect(carriesStylesheet(trimmed)).toBe(true)
+  })
+
+  it('asks for the whole file at low priority, beside the disabled link the app turns on', () => {
+    expect(trimmed).toContain('<link rel="stylesheet" crossorigin href="/assets/index-b2.css" disabled>')
+    expect(trimmed).toContain('<link rel="preload" as="style" fetchpriority="low" crossorigin href="/assets/index-b2.css">')
+  })
+
+  it('leaves the body as it was', () => {
+    const body = (html: string) => html.slice(html.indexOf('</head>'))
+    expect(body(trimmed)).toBe(body(page))
+  })
+
+  it('refuses a page that carries no stylesheet', () => {
+    expect(() => trimStylesheet(BUILT)).toThrow(/carries no stylesheet to trim/)
+  })
+})
+
 describe('suitsFirstPaint', () => {
-  const inlined = inlineStylesheet(BUILT, '/assets/index-b2.css', CSS)
+  const inlined = trimStylesheet(inlineStylesheet(BUILT, '/assets/index-b2.css', CSS))
   const withPicture = (html: string) => html.replace('<body><div id="root">', `<body><div id="root">${PICTURE}`)
 
   it('wants the stylesheet in the head of a page whose first paint is text', () => {
     expect(suitsFirstPaint(inlined)).toBe(true)
     expect(suitsFirstPaint(BUILT)).toBe(false)
+    // The whole file never asked for: the app would wait for it a round trip longer.
+    expect(suitsFirstPaint(inlineStylesheet(BUILT, '/assets/index-b2.css', CSS))).toBe(false)
   })
 
   it('wants the stylesheet linked from a page whose first paint is a picture, so the head stays small', () => {
