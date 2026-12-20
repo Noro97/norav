@@ -15,7 +15,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CONTENT_CHUNKS } from './chunk-graph.mjs'
-import { leadsWithPicture, linkStylesheet } from './inline-stylesheet.mjs'
+import { carriesStylesheet, leadsWithPicture, linkStylesheet, trimStylesheet } from './inline-stylesheet.mjs'
 
 const escapeAttribute = (value) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -127,8 +127,10 @@ export function fillShell(
     '<div id="root"></div>',
     `<div id="root" data-prerendered="${escapeAttribute(path)}">${body}</div>`,
   )
-  // A page whose first screen is a picture links the stylesheet, so its head stays small (scripts/inline-stylesheet.mjs).
-  return leadsWithPicture(body) ? linkStylesheet(page) : page
+  // A page whose first screen is a picture links the stylesheet, so its head stays small, and
+  // another carries only the rules it uses (scripts/inline-stylesheet.mjs).
+  if (leadsWithPicture(body)) return linkStylesheet(page)
+  return carriesStylesheet(page) ? trimStylesheet(page) : page
 }
 
 /**

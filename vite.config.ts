@@ -7,6 +7,7 @@ import { CONTENT_VERSION_FILE, contentVersion } from './scripts/content-version.
 import { inlineStylesheet } from './scripts/inline-stylesheet.mjs'
 import { apiDevPlugin } from './vite-api-plugin'
 import { bakedContentPlugin, chunkNameOf } from './vite-content-plugin'
+import { keepPlacePlugin } from './vite-keep-place-plugin'
 import { profilePlugin } from './vite-profile-plugin'
 import { LAB_DEPLOYMENT, LAB_SERVED, previewLikeVercelPlugin } from './vite-preview-plugin'
 
@@ -110,6 +111,7 @@ export default defineConfig(({ mode, isPreview, isSsrBuild }) => {
     react(),
     apiDevPlugin(),
     profilePlugin(),
+    keepPlacePlugin(__dirname),
     previewLikeVercelPlugin(),
     bakedContentPlugin(__dirname),
     inlineStylesheetPlugin(),

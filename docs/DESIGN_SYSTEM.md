@@ -1056,10 +1056,12 @@ The current figures are in `.tasks/STATE.md`. Two follow from them:
   637 bytes of gzip, 51 rules no code used. A class built at runtime from pieces would have worked only
   while a note named it in full: write each class as a whole literal.
 - The stylesheet is near its limit, so scroll-linked motion sets its styles
-  inline from its lazy chunk. A page whose first screen is text carries all of
-  it in its head (`scripts/inline-stylesheet.mjs`), so every byte added there
-  lands in every such page. Styles for one page go with its chunk, as the 404
-  map's do.
+  inline from its lazy chunk. A page whose first screen is text carries in its
+  head the rules its markup uses (`scripts/inline-stylesheet.mjs`), and the
+  whole file follows at low priority. The app waits for that file before it
+  starts (`src/lib/page-styles.ts`), so a script that runs earlier can't use a
+  class the markup doesn't name. Styles for one page go with its chunk, as the
+  404 map's do.
 
 ### Measuring LCP
 
@@ -1071,8 +1073,8 @@ depends on what the paint depended on, not on bytes alone.
   handled. A picture LCP counts every request that started before the paint.
 - In the simulation every request starts after the document has finished. A
   document past 14.6 KB gzip, the first round trip, costs one round trip more,
-  150 ms. That is why a text page carries the stylesheet and a picture page
-  links it.
+  150 ms. That is why a text page carries its styles and a picture page
+  links the file.
 - A character our fonts lack, such as the ribbon's "✦", sends the browser through
   the system's fonts before the first paint: about 20 ms in Lighthouse
   (2026-12-19). Name the fonts that have it after ours in `font-family`.

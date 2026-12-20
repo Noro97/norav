@@ -4,6 +4,14 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-21: A page's head carried the stylesheet of every page
+
+Since 2026-12-08 each text page held the whole 94 KB stylesheet in its head, so every section the CMS got back made every page's first layout longer, and by 19 December `/ru/` sat at its 900 ms on CI's slow machines. Its head now carries only the rules its markup uses, about half. A class that appears only after the app starts has no rule until the whole file is on, which is why the app waits for that file. Before blaming the runners, look up the history: Lighthouse's own numbers by date said the pages grew, not that the machines got slower.
+
+### 2026-12-20: What a page does before its first paint shows on CI's slower machines only
+
+Two small things held up the first paint: a read of sessionStorage on every load, and a speculation rule in the markup. Lighthouse on the Mac read the same with them and without. GitHub hands out machines of very different speed, so one comparison on a few fast ones "proved" the first fix was enough, and CI failed again on a slow one. Compare on many machines at once: a throwaway `claude/…` branch whose workflow runs a matrix of 16, swaps the page's variants in turns, includes the unchanged page twice to show the noise, and counts the runs over the limit. Work that can wait goes after `load`, in `requestIdleCallback`.
+
 ### 2026-12-20: Pulling the main checkout doesn't install what the merge added
 
 The owner's dev server runs from the main checkout. Sessions fast-forward it after a merge, but nobody installed `three` there after About's badge needed it, so `/about` showed Vite's error screen while norav.dev was fine. After the fast-forward, if `package-lock.json` changed, stop the `site` server, run `npm install --no-save` in the main checkout and start it again. When the owner reports an error on a page, look at their local server as well as at the live site.

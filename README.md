@@ -148,6 +148,7 @@ api/chat.ts              Vercel edge entry — a four-line adapter
 server/chat.ts           the actual /api/chat handler, shared by both environments
 vite-api-plugin.ts       serves that same handler in dev, so the two cannot drift
 vite-profile-plugin.ts   fills index.html from the published profile
+vite-keep-place-plugin.ts  writes src/lib/keep-place.ts into every page, so a language switch keeps the reader's place
 vite-preview-plugin.ts   makes `vite preview` answer the way Vercel does
 
 scripts/

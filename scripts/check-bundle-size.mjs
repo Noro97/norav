@@ -5,7 +5,8 @@
 //
 // Reads dist/index.html, so it counts what the browser is told to fetch before
 // anything else: the entry script, the chunks preloaded with it, and the
-// stylesheets, linked or carried in the head (scripts/inline-stylesheet.mjs).
+// stylesheet, whole, though a page's head carries only the rules it uses
+// (scripts/inline-stylesheet.mjs).
 // Lazy chunks don't count. The baked copy is preloaded too, a language's shell
 // and the page's own chunk (vite-content-plugin.ts), and each content chunk of
 // the build counts against a budget of its own, so that content and code can't
@@ -21,7 +22,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { CONTENT_BUDGET } from '../packages/content-schema/src/content-budget.ts'
-import { isDisabled } from './inline-stylesheet.mjs'
 
 /**
  * Bytes, on CI's Node 26. Gzip output differs slightly between Node versions, so a
@@ -74,8 +74,8 @@ import { isDisabled } from './inline-stylesheet.mjs'
  * round every section from the first render, so it can't be lazy.
  *
  * One stylesheet holds every class in `src`, lazy or not, so a lazy section still
- * counts here. Since 2026-12-08 (S15) `/` carries it in its head rather than linking
- * it, and the same bytes are measured from the `<style>`.
+ * counts here. Since 2026-12-21 a page's head carries only the rules its markup uses and
+ * the file comes after it, so the file is what's measured: every page still loads it all.
  *
  * Raised to 17.5 KB gzip on 2026-12-14 (S33): the ten sections the CMS got back bring
  * their own rules (the ribbon's loop, the release track, the tilted picture), which took
@@ -118,28 +118,15 @@ export function entryAssets(html) {
     for (const path of [script, preload]) {
       if (path) (isContent(path) ? content : js).push(path)
     }
-    if (rel === 'stylesheet' && href && ASSET.test(href) && !isDisabled(tag)) css.push(href)
+    if (rel === 'stylesheet' && href && ASSET.test(href)) css.push(href)
   }
 
   return { js, css, content }
 }
 
-/**
- * The stylesheets the head carries as text: the site's own, on a page whose first
- * screen is text (scripts/inline-stylesheet.mjs). A style inside the page, such as
- * one in an SVG, isn't a stylesheet the first paint loads, and doesn't count.
- */
-export function headStyles(html) {
-  const head = html.slice(0, Math.max(html.indexOf('</head>'), 0))
-  return [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])
-}
-
-function measureBytes(path, bytes) {
-  return { path, raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length }
-}
-
 function measureFile(dist, path) {
-  return measureBytes(path, readFileSync(join(dist, path)))
+  const bytes = readFileSync(join(dist, path))
+  return { path, raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length }
 }
 
 function total(files) {
@@ -165,8 +152,7 @@ export function contentChunk(path) {
 export function measure(dist) {
   const html = readFileSync(join(dist, 'index.html'), 'utf8')
   const assets = entryAssets(html)
-  const inline = headStyles(html).map((css) => measureBytes('<style> in the head', Buffer.from(css)))
-  if (assets.js.length === 0 || assets.css.length + inline.length === 0) {
+  if (assets.js.length === 0 || assets.css.length === 0) {
     throw new Error(`${join(dist, 'index.html')} lists no entry script or stylesheet. Run the build first.`)
   }
   for (const kind of ['shell', 'page']) {
@@ -174,8 +160,7 @@ export function measure(dist) {
       throw new Error(`${join(dist, 'index.html')} preloads no ${kind} of the baked copy. See vite-content-plugin.ts and scripts/prerender.mjs.`)
     }
   }
-  const linked = Object.fromEntries(['js', 'css', 'content'].map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
-  const files = { ...linked, css: [...linked.css, ...inline] }
+  const files = Object.fromEntries(['js', 'css', 'content'].map((kind) => [kind, assets[kind].map((path) => measureFile(dist, path))]))
   return { files, totals: Object.fromEntries(['js', 'css', 'content'].map((kind) => [kind, total(files[kind])])) }
 }
 

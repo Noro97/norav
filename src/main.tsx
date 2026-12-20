@@ -16,6 +16,7 @@ import { LazyPostPage } from '@/components/posts/LazyPostPage'
 import { WRITING_SLUG } from '@/content/posts'
 import { setCurrentSnapshots } from '@/content/current'
 import { applyTheme, applyRememberedTheme } from '@/content/theme'
+import { loadPageStyles } from '@/lib/page-styles'
 import { reportWebVitals } from '@/lib/webVitals'
 import './index.css'
 
@@ -32,6 +33,7 @@ void Promise.all([
   loadLanguage(locale),
   notFound && NotFoundPage.preload().catch(() => undefined),
   slug.startsWith(`${WRITING_SLUG}/`) && LazyPostPage.preload().catch(() => undefined),
+  loadPageStyles(),
 ]).then(([snapshot]) => {
   const baked = bakedSnapshots({ [locale]: snapshot })
   setCurrentSnapshots(baked)
