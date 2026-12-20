@@ -79,7 +79,7 @@ describe('the footer, since migration 0051', () => {
     const html = await renderRoute('/')
     const main = html.slice(0, html.indexOf('<footer'))
     expect(main).toContain('Open the Lab')
-    expect(main.match(/<article class="lab-slide"/g)!.length).toBeGreaterThan(10)
+    expect(main.match(/<article class="lab-slide\b/g)!.length).toBeGreaterThan(10)
     expect(html.slice(html.indexOf('<footer'))).toContain('Open the Lab')
   })
 })

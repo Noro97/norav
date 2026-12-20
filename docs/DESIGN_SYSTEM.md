@@ -41,10 +41,9 @@ the CMS and the rest a ramp derived from it. Steps to reach for:
 | 700–900 | deep tints behind content (`from-primary-900/40`) |
 
 `primary-fg` is the label on a coral fill: the ground's own colour, 6.55:1,
-because white on coral reads 2.8. D5's hover, `#FF8A70`, is lighter than 500
-and has no step. The hero's buttons (S27) lighten to `primary-400`, `#F0A495`,
-the nearest step on the light side, where the label reads 9.2. An older button
-still darkens to `primary-600`, `#FF2D04`, where it reads 4.97.
+because white on coral reads 2.8. A button's coral face is lit from above, and the
+label reads 7.2 at its top and 5.4 at its foot. Under the pointer the face
+brightens, which only helps a dark label.
 
 The tertiary names, from back to front:
 
@@ -86,6 +85,10 @@ Two kinds of hex are allowed to remain in a component, each behind an
 - **Third-party brand marks**: GitHub, LinkedIn and Telegram icons in their
   own colours, the "open in Telegram" button. `AboutHero.tsx`, `ProofWidget.tsx`.
 - **Content**: the five garment colours a product comes in. `AIMerchWidget.tsx`.
+
+The stylesheet has two of its own: the white and the blue in the buttons' chrome
+(`.metal` in `src/index.css`), which are the metal's, as it splits light. The
+rest of its bands are mixed from the roles.
 
 A `readToken('--color-…', '#fallback')` call is not a hex in a component: the
 fallback is the token's own default, for the one render before the DOM exists.
@@ -332,10 +335,62 @@ and 1280 px, for code that needs a number. `spacing-grid-gap`,
 Breakpoints are Tailwind's (`sm` 640, `md` 768, `lg` 1024, `xl` 1280), and
 the tiers are mobile (below `md`), tablet (`md` to `lg`), desktop (`lg` up).
 
-Radius: `rounded-full` for pills and dots, `rounded-md` (6 px) for a button,
-`rounded-lg` (10 px) for a panel, a screenshot, an input, a small tile, a demo's
-surface or a modal, `rounded-xl` (20 px) for icon wells. Comp B's buttons are
-50 px tall, a demo's own action included (`DEMO_ACTION` is `BUTTON`).
+Radius: `rounded-full` for buttons, pills and dots, `rounded-lg` (10 px) for a
+panel, a screenshot, an input, a small tile, a demo's surface or a modal,
+`rounded-xl` (20 px) for a card and an icon well.
+
+## Metal and glass
+
+The owner asked on 2026-12-20 for every button in the manner of johuniq's
+[Liquid Metal Button](https://21st.dev/community/components/s/button?preview=%2F%40johuniq%2Fcomponents%2Fliquid-metal-button),
+and for a little liquid glass on the cards. Both are CSS in `src/index.css`: no
+script, no WebGL and nothing to load, so they are in the prerendered page and
+work with scripts off.
+
+**A button is liquid metal.** `src/components/ui/button.ts` has them all, and a
+new button takes one of these rather than classes of its own:
+
+| Constant | What it is | Where |
+| --- | --- | --- |
+| `BUTTON_PRIMARY` | a coral face, 50 px tall | the action on the page's ground |
+| `BUTTON_DARK` | a dark face, 50 px tall | the second way forward. On a coral field it is the first, and the coral one the second |
+| `BUTTON_SMALL` | a dark face, a thinner rim | beside words: the terminal's button, the address's copy, a failed demo's reload |
+| `ICON_BUTTON` | a 48 px circle | the lightbox's controls, the carousel's arrows, a profile under a testimonial |
+
+The language switch and the phone menu's glyph wear `metal` directly.
+
+- `::before` is a disc of chrome bands behind the button, and `::after` is the
+  face, inset by the rim (`--rim`, 2 px). Turning the disc makes the metal run
+  along the rim. Only `transform` and `rotate` move.
+- The metal turns once as the page opens, in 4 s, then with the page as it
+  scrolls (`animation-timeline: view()`, where the browser has it). Under a fine
+  pointer or keyboard focus it runs, and it stops where it is when they leave. A
+  button that can't be pressed doesn't answer the pointer.
+  Nothing turns by itself for longer than 5 s, which would need a way to stop it.
+- Under reduced motion the metal stands still. The face still brightens under the
+  pointer and gives under a press. High contrast (`forced-colors`) draws a plain
+  border in its place.
+- `.metal` clips what it holds, with `overflow: clip`. `hidden` would make the
+  button the scroller its own `view()` reads. A focus ring on something inside
+  it has to be drawn inside, as the language switch's is.
+- Not metal: links in words and lines that lead on (`ArrowLink`), the contact
+  icons, which the owner wants bare, a tool's name in the stack, chips and dots.
+
+**A card is a pane of glass, a little.** `.glass` draws a rim that catches the
+light at the top left and the bottom right, a faint sheen where the light comes
+in, and a lit foot. The words stay on the pane's own colour: at the brightest
+point of the sheen the secondary ink reads 6.0 and `text-tertiary-ink/55` 4.7.
+
+- `--pane` is the pane's colour, `tertiary-raised` unless said, and `--lift` the
+  shadow under it. Set those, not a background or a shadow.
+- `glass glass-frame` goes round a picture: the rim, and a glint over the corner
+  the light comes from. The frame needs `relative` and `overflow-hidden`.
+- `RAISED` in `src/components/layout/section.ts` is the raised card, and
+  `.case-study-card` the demo's surface. Both are this glass.
+- Nothing is blurred. What stands behind a card is one flat colour, so a backdrop
+  filter would cost a layer for each card and show nothing.
+
+`src/__tests__/liquid-metal.test.ts` holds the rules a later edit could break.
 
 ## Page grid
 
@@ -372,8 +427,7 @@ columns. The name is the eyebrow's words before its first " · ", on one
 line where it fits, in `text-heading-display`; the role is the rest, then the availability
 beside a `secondary-500` dot, the thesis as the one H1 (its highlighted run
 quieter, since coral is for actions), the paragraph, and two
-`type-button` links, 50 px tall: coral with the ground's colour for words, and
-a 40 % ink outline. The words take seven columns from 640 px, the full width
+buttons, the coral one and the dark one. The words take seven columns from 640 px, the full width
 below. Beside them stands a robot, not a face (owner, 2026-12-19: the face is on
 `/about`). `heroFigure` draws it where the block's `photo` is empty or
 `/about`'s; another photo, a file in the site's own folder, is drawn as it is
@@ -425,7 +479,7 @@ claims. None of these sections has an eyebrow: the heading says what it is.
   is a work list's line under its cards or rows (`linkLabel`, `linkHref`).
 - **The contact** (`ContactCTA.tsx`) closes on a coral field, on the home page
   and as `/contact` itself: the availability and the heading on the left, the
-  body, the address large, the CV as an outline and the profiles on the right,
+  body, the address large, the CV as the dark button and the profiles on the right,
   from 1024 px. The address is the only link that writes to me (owner,
   2026-12-20). Words and the dot take `primary-fg`, the ground's colour, whose
   contrast on coral is the buttons' own. The focus ring inside the field is
@@ -466,7 +520,7 @@ stack is its groups two across, each name in the display face, and the
 questions are two across from 1024 px (Faq). No section has an eyebrow or a
 rule between rows. Section headings and the line under them are
 `SECTION_HEADING` and `SECTION_INTRO` in `src/components/layout/section.ts`;
-buttons are `BUTTON_PRIMARY` and `BUTTON_OUTLINE` in `src/components/ui/button.ts`.
+buttons are in `src/components/ui/button.ts` ("Metal and glass").
 
 **The Lab on the home page** (`lab_carousel`, owner, 2026-12-20) is the page's one
 centred section: the Creative Lab logo, the title at `heading-xlarge`, a line and a
@@ -619,10 +673,10 @@ code arrives, and nothing moves when it does.
   the blueprint's height with the live stage's at each width, in both
   languages.
 - A demo is drawn in comp B's vocabulary (S31): its surface is
-  `.case-study-card`, flat, a hairline on the card colour, nothing blurred
+  `.case-study-card`, the cards' glass on the card colour, nothing blurred
   behind it and nothing glowing; a panel opens with its name in mono, no
-  window dots; its action is comp B's button (`BUTTON_PRIMARY`, and
-  `BUTTON_OUTLINE` for the way back); a chosen option is in the ink; mono is
+  window dots; its action is the site's button (`BUTTON_PRIMARY`, and
+  `BUTTON_DARK` for the way back); a chosen option is in the ink; mono is
   for data (counts, prices, code, logs, node names) and the text face for
   words (labels under a number, product names, notes). A card's label is a
   `p` in `type-label`, not a heading, because the frame's title decides the
@@ -1119,8 +1173,7 @@ A card surface:
 <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-br from-white/[0.03] to-transparent
                 hover:border-crimson-500/20 hover:shadow-[0_0_40px_-12px_color-mix(in_srgb,var(--color-crimson-500)_15%,transparent)]">
 // after
-<div className="rounded-2xl border border-tertiary-ink/[0.06] bg-gradient-to-br from-tertiary-ink/[0.03] to-transparent
-                hover:border-primary-500/20 hover:shadow-[0_0_40px_-12px_color-mix(in_srgb,var(--color-primary-500)_15%,transparent)]">
+<div className="glass rounded-xl">
 ```
 
 A label and a status badge:
@@ -1177,7 +1230,9 @@ fontFamily="var(--font-mono)"
 7. **No hex, no font name.** In a class, a style object or an SVG attribute.
    The two exceptions above are the whole list; a third needs a comment that
    explains why it is content, not palette.
-8. **Read the token where a class cannot reach.** `readToken` /
+8. **A button is one of `ui/button.ts`'s, a card is `glass`.** "Metal and
+   glass" says which.
+9. **Read the token where a class cannot reach.** `readToken` /
    `useThemeColor` from `@/content/theme` for canvas.
 
 `npm run lint` enforces 1, 2, 5, 6 and 7: an off-system class, size, weight,

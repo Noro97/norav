@@ -42,7 +42,7 @@
   left: 0.75rem;
   z-index: 100;
   padding: 0.625rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-full);
   background: var(--color-tertiary-ink);
   color: var(--color-background);
   font-weight: 600;
@@ -147,6 +147,7 @@ html { scroll-behavior: smooth; }
    become one, and the surface behind them goes opaque. */
 @media (prefers-contrast: more) {
   [data-surface],
+  .glass,
   .case-study-card {
     border-color: color-mix(in srgb, var(--color-tertiary-ink) 40%, transparent) !important;
   }
@@ -188,19 +189,15 @@ html { scroll-behavior: smooth; }
   color: color-mix(in srgb, var(--color-tertiary-ink) 62%, transparent);
 }
 
-/* ===== PRIMARY GLOW ===== */
-
-/* ===== SECTION DIVIDER ===== */
-
 /* ===== REVEAL — the one entrance, see src/hooks/useReveal.ts =====
    `transition` is a shorthand: whichever rule wins replaces the other's
    value outright rather than merging with it, so this preset cannot just
    sit before a card's or a utility's own transition and expect source
    order to save it. It is declared here in `base` instead, where
    Tailwind's own utilities and any unlayered component rule both outrank
-   it — that's what lets a card (`.glass-card` below) or a Tailwind
-   `transition-*` utility keep its own hover transition, while an element
-   with no transition of its own still gets the entrance. */
+   it — that's what lets a card's or a Tailwind `transition-*` utility keep
+   its own hover transition, while an element with no transition of its own
+   still gets the entrance. */
 @layer base {
   .reveal {
     /* The site's one curve for things arriving: quick to start, long to settle. */
@@ -268,20 +265,88 @@ html { scroll-behavior: smooth; }
   .career-axis-tick { right: auto; top: auto; bottom: 0; left: calc(var(--a) * 100%); translate: -50% 0; }
 }
 
-/* ===== GLASS CARD — the about facts and the experience entries ===== */
-.glass-card {
-  backdrop-filter: blur(20px);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--color-tertiary-ink) 3%, transparent) 0%, color-mix(in srgb, var(--color-tertiary-ink) 1%, transparent) 100%);
-  border: 1px solid color-mix(in srgb, var(--color-tertiary-ink) 10%, transparent);
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-tertiary-ink) 4%, transparent);
-  transition-property: border-color, box-shadow;
-  transition-duration: var(--motion-duration-base);
-  transition-timing-function: var(--motion-easing-arrive);
+/* ===== LIQUID METAL — every button, see src/components/ui/button.ts =====
+   After johuniq's Liquid Metal Button on 21st.dev (owner, 2026-12-20): a rim of chrome round a
+   dark face, or a coral one for the action. Theirs is a shader in a canvas for each button; this
+   is a disc of bands turning under the face, which costs no script and only ever moves `transform`
+   and `rotate`. The white and the blue are the metal's own, as chrome splits light; the warm edge
+   is the accent. `clip` rather than `hidden`, which would make the button the scroller its own
+   `view()` timeline reads. */
+.metal {
+  --face: linear-gradient(var(--color-tertiary-raised), color-mix(in srgb, var(--color-tertiary-bg) 45%, var(--color-tertiary-shade)));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-full);
+  box-shadow: 0 10px 14px -4px rgb(0 0 0 / 0.35), 0 22px 22px -10px rgb(0 0 0 / 0.3);
 }
-.glass-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary-500) 15%, transparent);
-  box-shadow: 0 20px 40px color-mix(in srgb, var(--color-tertiary-shade) 30%, transparent), 0 0 40px color-mix(in srgb, var(--color-primary-500) 5%, transparent);
+.metal-accent {
+  --from: 130deg;
+  --face: linear-gradient(color-mix(in srgb, var(--color-primary-500) 88%, var(--color-tertiary-ink)), var(--color-primary-500) 45%, color-mix(in srgb, var(--color-primary-500) 90%, var(--color-tertiary-shade)));
+}
+.metal::before, .metal::after { content: ''; position: absolute; z-index: -1; }
+.metal::before {
+  --steel: var(--color-tertiary-muted);
+  --deep: color-mix(in srgb, var(--color-tertiary-bg) 60%, var(--steel));
+  top: 50%;
+  left: 50%;
+  width: calc(100% + 1.5rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(from var(--from, 0deg), var(--steel), #fff 6%, var(--color-primary-400) 7.5%, var(--deep) 9%, var(--steel) 17%, var(--color-tertiary-ink) 22%, var(--deep) 33%, var(--color-tertiary-ink) 43%, #8fb0ff 45%, var(--deep) 47%, var(--steel) 56%, #fff 60%, var(--color-primary-500) 61.5%, var(--deep) 63%, var(--steel) 74%, var(--color-tertiary-ink) 82%, var(--deep) 91%, var(--steel));
+}
+.metal::after { inset: var(--rim, 2px); border-radius: inherit; background: var(--face); transition: filter var(--motion-duration-quick); }
+@media (hover: hover) {
+  .metal:not(:disabled, [aria-disabled='true']):hover::after, .work-sheet:hover .metal::after { filter: brightness(1.12); }
+}
+/* The metal runs once as its page opens, then with the page as it scrolls, and under the pointer or
+   the keyboard for as long as it stays: it stops where it is. Nothing turns by itself for longer
+   than 5 s, which would need a way to stop it. */
+@media (prefers-reduced-motion: no-preference) {
+  .metal::before {
+    animation: metal-run 5s linear infinite paused, metal-settle 4s var(--motion-easing-arrive);
+    animation-composition: replace, add;
+  }
+  .metal:focus-visible::before, .metal:has(:focus-visible)::before, :focus-visible > .metal::before, .work-sheet:has(:focus-visible) .metal::before { animation-play-state: running; }
+  @supports (animation-timeline: view()) {
+    .metal::before { animation: metal-run 5s linear infinite paused, metal-settle 4s var(--motion-easing-arrive), metal-scroll linear both; animation-composition: replace, add, add; animation-timeline: auto, auto, view(); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .metal:not(:disabled, [aria-disabled='true']):hover::before, .work-sheet:hover .metal::before { animation-play-state: running; }
+}
+@keyframes metal-run { to { transform: rotate(1turn); } }
+@keyframes metal-settle { from { rotate: -1turn; } }
+@keyframes metal-scroll { to { rotate: -0.75turn; } }
+/* High contrast draws its own edge. */
+@media (forced-colors: active) {
+  .metal { border: 1px solid; }
+  .metal::before, .metal::after { content: none; }
+}
+
+/* ===== LIQUID GLASS — every card (owner, 2026-12-20: "a little") =====
+   A pane lit from the top left: the rim catches the light at two corners and fades between them,
+   the light lies on the pane where it comes in and gathers at the bottom, where the glass is
+   thickest. What stands behind a card is one flat colour, so nothing is blurred: a backdrop filter
+   would cost a layer for each card and show nothing. The words stay on the pane's own colour.
+   `--pane` is that colour and `--lift` the shadow under it. */
+.glass, .case-study-card {
+  --sheen: radial-gradient(120% 100% at 8% 0, color-mix(in srgb, var(--color-tertiary-ink) 8%, transparent), transparent 60%);
+  border: 1px solid transparent;
+  background:
+    var(--sheen) padding-box,
+    linear-gradient(var(--pane, var(--color-tertiary-raised)) 0 0) padding-box,
+    linear-gradient(150deg, color-mix(in srgb, var(--color-tertiary-ink) 50%, transparent), color-mix(in srgb, var(--color-tertiary-ink) 9%, transparent) 30% 66%, color-mix(in srgb, var(--color-tertiary-ink) 32%, transparent)) border-box;
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--color-tertiary-ink) 12%, transparent), inset 0 -20px 28px -24px color-mix(in srgb, var(--color-tertiary-ink) 26%, transparent), var(--lift, 0 28px 70px -28px rgb(0 0 0 / 0.75));
+}
+/* Round a picture: the rim, and a glint over the corner the light comes from. */
+.glass-frame, .case-study-card { --pane: var(--color-tertiary-card); --lift: 0 0 transparent; }
+.glass-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--color-tertiary-ink) 16%, transparent), transparent 26%);
 }
 
 /* Scrolls without showing it: a row the hand or the arrows move. */
@@ -293,14 +358,8 @@ html { scroll-behavior: smooth; }
 }
 
 /* ===== CASE STUDY CARD — the surface a live demo is drawn on =====
-   Comp B's panel: flat, a step up from the ground, a hairline edge and the
-   panel's radius. Nothing glows, and nothing blurs what is behind it. */
-.case-study-card {
-  position: relative;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-tertiary-line);
-  background: var(--color-tertiary-card);
-}
+   The glass above, at the panel's radius. */
+.case-study-card { position: relative; border-radius: var(--radius-lg); }
 
 .case-study-pill {
   display: inline-flex;
@@ -470,6 +529,7 @@ html { scroll-behavior: smooth; }
 
 /* The contact block's coral field, comp B (S29). A coral ring vanishes on coral, so focus takes the
    words' colour. The address is comp B's size, which keeps it on one line at 320 px. */
+.contact-field { --pane: var(--color-primary-500); }
 .contact-field :focus-visible { outline-color: var(--color-primary-fg); }
 .contact-email { font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 700; line-height: 1; }
 

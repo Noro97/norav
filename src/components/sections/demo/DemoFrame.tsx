@@ -4,6 +4,7 @@ import { useBlock } from '@/content/ContentProvider'
 import { OrNothing } from '@/components/OrNothing'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { PAGE_TITLE, SECTION_HEADING, STACK_LINE } from '@/components/layout/section'
+import { BUTTON_SMALL } from '@/components/ui/button'
 import { whenInView } from '@/motion/schedule'
 import type { BlockComponentProps } from '@/content/blocks'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
@@ -29,7 +30,7 @@ function DemoFailed() {
   return (
     <p role="status" style={CELL} className="relative z-10 self-start justify-self-center mt-4 case-study-pill flex flex-wrap items-center gap-x-3 text-body-small text-tertiary-ink">
       {t('demo.failed')}
-      <button type="button" onClick={() => location.reload()} className="font-semibold text-primary-500 underline underline-offset-4 hover:text-primary-400 transition-colors duration-quick">
+      <button type="button" onClick={() => location.reload()} className={BUTTON_SMALL}>
         {t('demo.reload')}
       </button>
     </p>

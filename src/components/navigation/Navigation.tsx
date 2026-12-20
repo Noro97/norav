@@ -13,8 +13,8 @@ import { PageGrid } from '@/components/layout/PageGrid'
 const ITEM =
   'relative whitespace-nowrap px-1.5 py-2.5 sm:px-2.5 text-body-small font-medium text-tertiary-muted transition-colors duration-quick hover:text-primary-500 aria-[current=page]:text-tertiary-ink'
 
-/** One code of the language switch, padded to 28 px tall, still a finger's target. */
-const LANGUAGE = 'rounded-full px-2.5 py-1 font-mono text-caption font-semibold transition-colors duration-quick'
+/** One code of the language switch, padded to 28 px tall, still a finger's target. Its focus ring is inside it, since the metal round it clips what it holds. */
+const LANGUAGE = 'rounded-full px-2.5 py-1 font-mono text-caption font-semibold transition-colors duration-quick focus-visible:-outline-offset-2'
 
 /** A menu link: a route through the router, or a plain link past it, which opens a new tab only to leave the site. */
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -53,7 +53,7 @@ const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', ru: 'Русск�
 export function LanguageSwitch({ slug, locale, className = '' }: { slug: string; locale: Locale; className?: string }) {
   const target = isLabSlug(slug) ? HOME_SLUG : slug
   return (
-    <div className={`inline-flex items-center rounded-full p-0.5 ring-1 ring-tertiary-ink/[0.08] ${className}`}>
+    <div className={`metal [--rim:1.5px] inline-flex items-center p-[3px] ${className}`}>
       {PUBLISHED_LOCALES.map((code) => {
         const label = (
           <>
@@ -78,7 +78,7 @@ export function LanguageSwitch({ slug, locale, className = '' }: { slug: string;
 /** Three bars, or a cross while the panel is open. Drawn here rather than taken from lucide, whose two icons cost the entry about 0.3 KB more. */
 function MenuGlyph({ open }: { open: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
       <path d={open ? 'M18 6 6 18M6 6l12 12' : 'M4 5h16M4 12h16M4 19h16'} />
     </svg>
   )
@@ -182,10 +182,12 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
             aria-label={t('nav.menu')}
             onClick={() => setOpen(!open)}
             onKeyDown={closeOnEscape}
-            // 44 px to the finger, and no taller in the bar than the links it stands for.
-            className={`${ITEM} -my-1.5 flex size-11 items-center justify-center md:hidden`}
+            // 44 px to the finger, and no taller in the bar than the links it stands for. The ring is inside, clear of the screen's edge.
+            className={`${ITEM} -my-1.5 flex size-11 items-center justify-center rounded-full focus-visible:-outline-offset-2 md:hidden`}
           >
-            <MenuGlyph open={open} />
+            <span className="metal [--rim:1.5px] flex size-9 shrink-0 items-center justify-center text-tertiary-ink">
+              <MenuGlyph open={open} />
+            </span>
           </button>
         </PageGrid>
         {open && (

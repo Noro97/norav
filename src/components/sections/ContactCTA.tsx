@@ -1,6 +1,6 @@
 import { PageGrid } from '@/components/layout/PageGrid'
 import { unbroken } from '@/components/layout/section'
-import { BUTTON } from '@/components/ui/button'
+import { BUTTON_DARK } from '@/components/ui/button'
 import { ContactIcons } from '@/components/ui/ContactIcons'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -52,7 +52,7 @@ export function ContactCTA({ blockId, first }: BlockComponentProps) {
           </a>
 
           {content.cvLabel && settings.cvHref && (
-            <a href={settings.cvHref} className={`${BUTTON} border-primary-fg hover:bg-primary-fg/10`}>
+            <a href={settings.cvHref} className={BUTTON_DARK}>
               {content.cvLabel}
             </a>
           )}

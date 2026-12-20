@@ -6,7 +6,7 @@ import type { DemoProps } from './demo/DemoFrame'
 import { Arrive } from './demo/Arrive'
 import { ACTIVITIES, CHIP, CHIPS, DEMO_CARD, LIVENESS_CHALLENGES, PANEL, PIPELINE_NODES, PROOF_NODE, PROOF_RIGHT, type Activity } from './blueprints/layout'
 import { CHOSEN, UNCHOSEN } from '@/components/ui/selection'
-import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
+import { BUTTON_DARK, BUTTON_PRIMARY } from '@/components/ui/button'
 import { GalleryVariant } from '@/components/ui/effects/GalleryVariant'
 import type { CaseStudyContent, CaseStudySettings } from '@norav/content-schema'
 
@@ -253,7 +253,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
           {pipelineStatus === 'done' ? (
             <button
               onClick={handleReset}
-              className={BUTTON_OUTLINE}
+              className={BUTTON_DARK}
             >
               {t('projects:proof.button.reset')}
             </button>
@@ -261,7 +261,7 @@ export function ProofWidget({ onArrive }: DemoProps) {
             <button
               onClick={handleStart}
               disabled={pipelineStatus === 'running'}
-              className={`${BUTTON_PRIMARY} disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-primary-500`}
+              className={`${BUTTON_PRIMARY} disabled:opacity-60 disabled:cursor-not-allowed`}
             >
               {pipelineStatus === 'running'
                 ? t('projects:proof.button.running')

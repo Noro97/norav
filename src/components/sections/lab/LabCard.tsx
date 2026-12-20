@@ -10,7 +10,7 @@ export type LabRow = LabData & LabContent
 export function LabCard({ row, heading: Heading = 'h3' }: { row: LabRow; heading?: 'h3' | 'h4' }) {
   return (
     <li className="group relative">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-card">
+      <div className="glass glass-frame relative aspect-[16/10] overflow-hidden rounded-2xl">
         {/* The title names the link, so the picture adds nothing for a screen reader. */}
         <img
           src={row.poster}

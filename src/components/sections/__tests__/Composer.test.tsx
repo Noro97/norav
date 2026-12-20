@@ -87,7 +87,7 @@ describe('Composer', () => {
     expect(container.innerHTML).not.toContain('&lt;strong')
   })
 
-  it('puts coral’s buttons in the ground’s colour, and links each where it says', () => {
+  it('leads with the dark button on coral, the field’s own colour, and links each where it says', () => {
     const { container } = show(
       {
         parts: [
@@ -103,7 +103,8 @@ describe('Composer', () => {
       { background: 'coral', align: 'center' },
     )
     expect(container.querySelector('.contact-field')).not.toBeNull()
-    expect(screen.getByRole('link', { name: 'Get in touch' })).toHaveClass('bg-primary-fg')
+    expect(screen.getByRole('link', { name: 'Get in touch' })).not.toHaveClass('metal-accent')
+    expect(screen.getByRole('link', { name: 'The CV' })).toHaveClass('metal-accent')
     expect(screen.getByRole('link', { name: 'The CV' })).toHaveAttribute('href', '/cv')
   })
 

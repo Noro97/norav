@@ -1,5 +1,5 @@
 import { useId, type MouseEvent } from 'react'
-import { BUTTON_OUTLINE } from '@/components/ui/button'
+import { BUTTON_DARK } from '@/components/ui/button'
 import { Enhance } from '@/motion/Enhance'
 import type { MotionModule } from '@/motion/types'
 import { Drawing, word } from './Drawing'
@@ -94,7 +94,7 @@ export function Diagram({ spec, labels, caption, load, className }: DiagramProps
                 data-scenario={scenario.id}
                 data-outcome={word(spec, labels.outcomes, scenario.id)}
                 onClick={remember}
-                className={BUTTON_OUTLINE}
+                className={BUTTON_DARK}
               >
                 {word(spec, labels.scenarios, scenario.id)}
               </button>

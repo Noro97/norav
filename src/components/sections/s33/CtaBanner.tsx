@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { RAISED, sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
-import { BUTTON, BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
+import { BUTTON_DARK, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useSettingLink } from '@/content/useSettingLink'
@@ -14,14 +14,15 @@ const TONES = {
     panel: RAISED,
     word: 'text-tertiary-ink/[0.06]',
     primary: BUTTON_PRIMARY,
-    secondary: BUTTON_OUTLINE,
+    secondary: BUTTON_DARK,
     body: 'text-tertiary-muted',
   },
   coral: {
-    panel: 'contact-field rounded-xl bg-primary-500 text-primary-fg shadow-[0_28px_70px_-28px_rgb(0_0_0/0.75)]',
+    panel: 'glass contact-field rounded-xl text-primary-fg',
     word: 'text-primary-fg/[0.12]',
-    primary: `${BUTTON} border-transparent bg-primary-fg text-primary-500 hover:bg-tertiary-raised`,
-    secondary: `${BUTTON} border-primary-fg hover:bg-primary-fg/10`,
+    // The other way round: a coral button is the field's own colour here.
+    primary: BUTTON_DARK,
+    secondary: BUTTON_PRIMARY,
     body: '',
   },
 } as const

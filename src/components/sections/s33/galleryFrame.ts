@@ -1,6 +1,5 @@
-/** A picture's frame: comp B's corners, the raised ground under it while it loads, and a shadow. */
-export const FRAME =
-  'group relative isolate block overflow-hidden rounded-lg bg-tertiary-raised shadow-[0_28px_70px_-28px_rgb(0_0_0/0.75)]'
+/** A picture's frame: a pane of glass, which is all there is while it loads, and comp B's corners. */
+export const FRAME = 'glass group relative isolate block overflow-hidden rounded-lg'
 
 /** The picture filling its frame from the top, easing larger under the pointer. */
 export const IMAGE =
