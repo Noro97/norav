@@ -5793,6 +5793,166 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0085: Slow Query and Lost Edits have pages
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0085_slow_query_and_lost_edits_have_pages.sql'), 'utf8')
+  const COPY = {
+    'slow-query': {
+      title: 'Slow Query',
+      line: 'Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs.',
+    },
+    'lost-edits': {
+      title: 'Lost Edits',
+      line: 'Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits.',
+    },
+  }
+  const NEW = Object.keys(COPY)
+  const { rows: heroes } = await db.query(`select id from blocks where type = 'hero' and deleted_at is null`)
+  let hero = null
+  if (heroes.length === 0) {
+    const {
+      rows: [home],
+    } = await db.query(
+      `insert into pages (slug, status) values ('home', 'published')
+       on conflict (slug) do update set status = 'published' returning id`,
+    )
+    hero = (await db.query(`insert into blocks (page_id, type, position) values ($1, 'hero', 100) returning id`, [home.id])).rows[0].id
+  }
+  // The collection as version 72 has it around these rows, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const clearNew = async () => {
+    await db.query(`delete from pages where slug = any($1::text[])`, [NEW.map((slug) => `lab/${slug}`)])
+    await db.query(`delete from entries where collection = 'lab' and slug = any($1::text[])`, [NEW])
+  }
+  await clearNew()
+  const { rows: around } = await db.query(
+    `insert into entries (collection, slug, position, is_visible, data)
+     select 'lab', n.slug, n.position, true, jsonb_build_object('href', '/lab/' || n.slug, 'poster', '/assets/lab/' || n.slug || '-v1.webp', 'clip', '', 'group', n.grp)
+       from (values ('thermal', 1000, 'projects'), ('arcade', 8500, 'games')) as n(slug, position, grp)
+     returning id`,
+  )
+
+  const order = async () => {
+    const { rows } = await db.query(`select slug from entries where collection = 'lab' and deleted_at is null order by position`)
+    return rows.map((row) => row.slug)
+  }
+  const rows = async () => {
+    const { rows } = await db.query(
+      `select e.slug, e.position, e.is_visible, e.version, e.data, t.locale, t.data as copy, t.status
+         from entries e
+         left join entry_translations t on t.entry_id = e.id
+        where e.collection = 'lab' and e.deleted_at is null and e.slug = any($1::text[])
+        order by e.position, t.locale`,
+      [NEW],
+    )
+    return rows
+  }
+  const pages = async () => {
+    const { rows } = await db.query(
+      `select p.slug, p.status, p.seo, b.type, b.settings, b.is_visible, t.locale, t.content
+         from pages p
+         left join blocks b on b.page_id = p.id and b.deleted_at is null
+         left join block_translations t on t.block_id = b.id
+        where p.slug = any($1::text[]) and p.deleted_at is null
+        order by p.slug, t.locale`,
+      [NEW.map((slug) => `lab/${slug}`)],
+    )
+    return rows
+  }
+
+  await db.exec(file)
+  const after = await rows()
+  check(
+    "Slow Query and Lost Edits join the collection with the Lab catalog's names and lines, in English only",
+    after.map((row) => row.slug).join() === NEW.join() &&
+      after.every(
+        (row) =>
+          row.locale === 'en' && row.status === 'ready' && row.copy.title === COPY[row.slug].title && row.copy.line === COPY[row.slug].line,
+      ),
+    JSON.stringify(after),
+  )
+  check(
+    'each leads to its page, under Projects, with its -v1 poster and no clip, first in the Lab, before Thermal',
+    after.every(
+      (row) =>
+        row.is_visible &&
+        row.data.href === `/lab/${row.slug}` &&
+        row.data.group === 'projects' &&
+        row.data.poster === `/assets/lab/${row.slug}-v1.webp` &&
+        row.data.clip === '',
+    ) && (await order()).join() === [...NEW, 'thermal', 'arcade'].join(),
+    JSON.stringify(await order()),
+  )
+  const made = await pages()
+  check(
+    'each of the two gets a published page with one lab_exhibit section naming it, and a listing of its whole name and line',
+    made.length === NEW.length &&
+      made.every((page) => {
+        const slug = page.slug.replace('lab/', '')
+        return (
+          page.status === 'published' &&
+          page.type === 'lab_exhibit' &&
+          page.is_visible &&
+          page.settings.exhibit === slug &&
+          page.locale === 'en' &&
+          page.content.exitLabel === 'Exit full screen' &&
+          page.seo.en.title === `${COPY[slug].title} — Lab` &&
+          page.seo.en.description === COPY[slug].line
+        )
+      }),
+    JSON.stringify(made),
+  )
+
+  await db.exec(file)
+  check(
+    'a second run adds no row and no page',
+    JSON.stringify(await rows()) === JSON.stringify(after) && JSON.stringify(await pages()) === JSON.stringify(made),
+  )
+
+  // A row someone made by hand, hidden.
+  await clearNew()
+  await db.query(
+    `with row as (
+       insert into entries (collection, slug, position, is_visible, data)
+       values ('lab', 'slow-query', 100, false, '{"href":"/lab/slow-query","poster":"/assets/lab/slow-query-chosen.webp","clip":""}'::jsonb)
+       returning id
+     )
+     insert into entry_translations (entry_id, locale, data, status)
+     select id, 'en', '{"title":"A name someone wrote","line":"A line someone wrote."}'::jsonb, 'ready' from row`,
+  )
+  await db.exec(file)
+  const byHand = (await rows()).find((row) => row.slug === 'slow-query')
+  const pagesByHand = (await pages()).map((page) => page.slug)
+  check(
+    'a hidden Slow Query row made by hand keeps its copy and its place and gets no page, and Lost Edits gets its own',
+    byHand.copy.title === 'A name someone wrote' &&
+      Number(byHand.position) === 100 &&
+      !byHand.is_visible &&
+      pagesByHand.join() === 'lab/lost-edits',
+    JSON.stringify([byHand, pagesByHand]),
+  )
+
+  const { rows: offHeroes } = await db.query(
+    `update blocks set deleted_at = now() where type = 'hero' and deleted_at is null returning id`,
+  )
+  await clearNew()
+  await db.exec(file)
+  check(
+    'a database without the site gets neither',
+    (await rows()).length === 0 && (await pages()).length === 0,
+  )
+  await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [offHeroes.map((block) => block.id)])
+
+  await clearNew()
+  await db.query(`delete from entries where id = any($1::uuid[])`, [around.map((entry) => entry.id)])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+  if (hero) await db.query(`delete from blocks where id = $1`, [hero])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
