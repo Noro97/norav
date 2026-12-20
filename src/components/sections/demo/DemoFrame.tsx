@@ -81,10 +81,10 @@ function Stage({ type, first, Section, Blueprint }: { type: string; first?: bool
 
 /**
  * A live demo's section: its own words, which are the page's prerendered text and stay
- * put, and under them the stage. NexusRoute's words sit beside its stage from 1024 px.
+ * put, and under them the stage.
  * No eyebrow (`sectionLabel`): in comp B the title says what the page is.
  */
-function DemoFrame({ type, first, split, children }: { type: string; first?: boolean; split?: boolean; children: ReactNode }) {
+function DemoFrame({ type, first, children }: { type: string; first?: boolean; children: ReactNode }) {
   const block = useBlock<CaseStudyContent, CaseStudySettings>(type)
   if (!block) return null
   const { content } = block
@@ -93,8 +93,8 @@ function DemoFrame({ type, first, split, children }: { type: string; first?: boo
   return (
     // Opening the page, it clears the fixed menu as the other first sections do.
     <section className={first ? 'pt-36 pb-section-y md:pt-44' : 'py-section-y'}>
-      <PageGrid className={split ? 'grid grid-cols-1 items-center gap-12 lg:grid-cols-2' : undefined}>
-        <div className={split ? undefined : 'mb-stack'}>
+      <PageGrid>
+        <div className="mb-stack">
           <Title className={`break-words ${first ? PAGE_TITLE : SECTION_HEADING}`}>{content.title}</Title>
           <p className="text-body-large text-pretty text-tertiary-muted">{content.description}</p>
           {content.techStack.length > 0 && (
@@ -113,33 +113,17 @@ function DemoFrame({ type, first, split, children }: { type: string; first?: boo
  * markup until the chunk comes. The demo mounts after hydration if it opens the page, or
  * once it comes near, and fades in over the blueprint.
  */
-export function demoBlock(type: string, Section: ComponentType<DemoProps>, Blueprint: ComponentType, split?: boolean) {
+export function demoBlock(type: string, Section: ComponentType<DemoProps>, Blueprint: ComponentType) {
   return function DemoBlock({ first }: BlockComponentProps) {
     return (
-      <DemoFrame type={type} first={first} split={split}>
+      <DemoFrame type={type} first={first}>
         <Stage type={type} first={first} Section={Section} Blueprint={Blueprint} />
       </DemoFrame>
     )
   }
 }
 
-/**
- * A demo's own code, fetched when it is to mount. One built on framer-motion brings the
- * library with it, and the switch that makes it answer to reduced motion: under `user`,
- * Framer keeps the opacity and drops the transforms.
- */
-export function demoCode<T extends string>(load: () => Promise<Record<T, ComponentType<DemoProps>>>, name: T, framer = false) {
-  return lazy(async () => {
-    if (!framer) return { default: (await load())[name] }
-    const [{ MotionConfig }, module] = await Promise.all([import('framer-motion'), load()])
-    // TypeScript can't resolve a generic index's props in JSX, though it is one.
-    const Demo = module[name] as ComponentType<DemoProps>
-    return {
-      default: (props: DemoProps) => (
-        <MotionConfig reducedMotion="user">
-          <Demo {...props} />
-        </MotionConfig>
-      ),
-    }
-  })
+/** A demo's own code, fetched when it is to mount. */
+export function demoCode<T extends string>(load: () => Promise<Record<T, ComponentType<DemoProps>>>, name: T) {
+  return lazy(async () => ({ default: (await load())[name] as ComponentType<DemoProps> }))
 }

@@ -10,7 +10,6 @@ import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { demoStill } from './demoStills'
 import { BAND, ListLine, listHeading } from './WorkCards'
 import type { WorkIndexContent } from '@norav/content-schema'
 
@@ -27,16 +26,15 @@ interface WorkTilesProps {
 }
 
 /**
- * The work as smaller cards (S30): two across from 768 px, each its picture over its words, as
- * `/work` lists the demos under the case studies' large cards. A demo's band is a still of it
- * in use. No eyebrow and no label on a tile: the heading says what the list is. The whole tile
+ * The work as smaller cards (S30): two across from 768 px, each its picture over its words. No
+ * page places them since the demos they listed went (2026-12-20). No eyebrow and no label on a tile: the heading says what the list is. The whole tile
  * is the link, and its title names it.
  */
 export function WorkTiles({ content, cards, first }: WorkTilesProps) {
   const { locale } = useContent()
   const Heading = first ? 'h1' : 'h2'
   const TileHeading = first ? 'h2' : 'h3'
-  const drawsSchematics = cards.some((card) => !demoStill(card.page) && !card.picture && specFor(card.diagram))
+  const drawsSchematics = cards.some((card) => !card.picture && specFor(card.diagram))
   const list = (
     <ul data-layout="tiles" className="grid gap-x-8 gap-y-12 md:grid-cols-2">
       {cards.map((card) => (
@@ -97,9 +95,9 @@ function Tile({ card, href, cta, TileHeading }: TileProps) {
   )
 }
 
-/** What a tile shows: the demo's still, else the picture the list names, else the case study's schematic. */
+/** What a tile shows: the picture the list names, else the case study's schematic. */
 function TileBand({ card }: { card: WorkCard }) {
-  const picture = demoStill(card.page) ?? card.picture
+  const { picture } = card
   if (picture) {
     return (
       <div data-work-band="" className={TILE_BAND}>

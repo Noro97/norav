@@ -5,18 +5,18 @@ import { workCards } from '../work'
 const page = (slug: string, content: Record<string, unknown> | null) => ({
   slug,
   seo: {},
-  blocks: content ? [{ id: slug, type: 'logistics', anchorId: null, content, settings: {} }] : [],
+  blocks: content ? [{ id: slug, type: 'proof', anchorId: null, content, settings: {} }] : [],
 })
 
 const snapshot = {
   pages: [
-    page('demos/nexusroute', {
-      title: 'NexusRoute',
-      description: 'A logistics map.',
-      techStack: [{ name: 'Leaflet' }, { name: 'GeoJSON' }],
+    page('work/yerkir', {
+      title: 'Yerkir',
+      description: 'A property site.',
+      techStack: [{ name: 'Next.js' }, { name: 'PostgreSQL' }],
     }),
-    page('demos/empty', null),
-    page('demos/untitled', { title: '  ', description: 'No name.' }),
+    page('work/empty', null),
+    page('work/untitled', { title: '  ', description: 'No name.' }),
   ],
 } as unknown as Snapshot
 
@@ -24,21 +24,21 @@ const items = (...pages: string[]) => pages.map((page) => ({ page }))
 
 describe('workCards', () => {
   it('reads a card from the first section of the page it opens', () => {
-    expect(workCards(snapshot, items('demos/nexusroute'))).toEqual([
-      { page: 'demos/nexusroute', title: 'NexusRoute', description: 'A logistics map.', stack: ['Leaflet', 'GeoJSON'] },
+    expect(workCards(snapshot, items('work/yerkir'))).toEqual([
+      { page: 'work/yerkir', title: 'Yerkir', description: 'A property site.', stack: ['Next.js', 'PostgreSQL'] },
     ])
   })
 
   it('carries what the work is, and no field at all for a page that does not say', () => {
     const own = { pages: [...snapshot.pages, page('work/norav', { title: 'norav.dev', format: 'Personal project' })] } as unknown as Snapshot
-    const [norav, demo] = workCards(own, items('work/norav', 'demos/nexusroute'))
+    const [norav, demo] = workCards(own, items('work/norav', 'work/yerkir'))
     expect(norav?.format).toBe('Personal project')
     expect(demo).not.toHaveProperty('format')
   })
 
   it('leaves out a page that is not published, is empty, or has no title', () => {
-    const cards = workCards(snapshot, items('work/nova-prism', 'demos/empty', 'demos/untitled', 'demos/nexusroute'))
-    expect(cards.map((card) => card.page)).toEqual(['demos/nexusroute'])
+    const cards = workCards(snapshot, items('work/nova-prism', 'work/empty', 'work/untitled', 'work/yerkir'))
+    expect(cards.map((card) => card.page)).toEqual(['work/yerkir'])
   })
 
   it('carries the diagram a case study on its page names, from any of its sections', () => {
@@ -51,22 +51,22 @@ describe('workCards', () => {
       ],
     }
     const withStudy = { pages: [...snapshot.pages, study] } as unknown as Snapshot
-    const [proof, demo] = workCards(withStudy, items('work/proof', 'demos/nexusroute'))
+    const [proof, demo] = workCards(withStudy, items('work/proof', 'work/yerkir'))
     expect(proof?.diagram).toBe('judging-queue')
     expect(demo?.diagram).toBeUndefined()
   })
 
   it('lists a page once when the list names it twice, where it first comes', () => {
-    const two = { pages: [...snapshot.pages, page('demos/omnigrid', { title: 'OmniGrid' })] } as unknown as Snapshot
-    const cards = workCards(two, items('demos/nexusroute', 'demos/omnigrid', 'demos/nexusroute'))
-    expect(cards.map((card) => card.page)).toEqual(['demos/nexusroute', 'demos/omnigrid'])
+    const two = { pages: [...snapshot.pages, page('work/hood', { title: 'Hood' })] } as unknown as Snapshot
+    const cards = workCards(two, items('work/yerkir', 'work/hood', 'work/yerkir'))
+    expect(cards.map((card) => card.page)).toEqual(['work/yerkir', 'work/hood'])
   })
 
   it('keeps the order the list gives', () => {
-    const two = { pages: [...snapshot.pages, page('demos/omnigrid', { title: 'OmniGrid' })] } as unknown as Snapshot
-    expect(workCards(two, items('demos/omnigrid', 'demos/nexusroute')).map((card) => card.title)).toEqual([
-      'OmniGrid',
-      'NexusRoute',
+    const two = { pages: [...snapshot.pages, page('work/hood', { title: 'Hood' })] } as unknown as Snapshot
+    expect(workCards(two, items('work/hood', 'work/yerkir')).map((card) => card.title)).toEqual([
+      'Hood',
+      'Yerkir',
     ])
   })
 

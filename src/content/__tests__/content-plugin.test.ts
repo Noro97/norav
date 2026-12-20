@@ -26,7 +26,7 @@ describe('contentModule', () => {
 describe('chunkNameOf', () => {
   it('names the chunk of a shell and of a page, and of nothing else', () => {
     expect(chunkNameOf('\0virtual:baked-content/en')).toBe('content.en')
-    expect(chunkNameOf('\0virtual:baked-content/ru/demos/omnigrid')).toBe('content.ru.demos.omnigrid')
+    expect(chunkNameOf('\0virtual:baked-content/ru/work/yerkir')).toBe('content.ru.work.yerkir')
     expect(chunkNameOf('/src/main.tsx')).toBeUndefined()
   })
 })

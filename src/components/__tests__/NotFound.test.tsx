@@ -35,7 +35,6 @@ describe('NotFound', () => {
     for (const [name, href] of [
       ['Work', '/work'],
       ['Yerkir Real Estate', '/work/yerkir'],
-      ['NexusRoute', '/demos/nexusroute'],
       ['About', '/about'],
       ['Contact', '/contact'],
     ]) {
@@ -44,10 +43,10 @@ describe('NotFound', () => {
     expect(deadEnd()).toBeNull()
   })
 
-  it('hangs the demos under Work and the post under Writing', () => {
+  it('hangs the case studies under Work and the post under Writing', () => {
     renderAt(NOT_FOUND_PATH)
     const work = screen.getByRole('link', { name: /^Work/ }).closest('li')!
-    expect(within(work).getByRole('link', { name: /^OmniGrid/ })).toBeInTheDocument()
+    expect(within(work).getByRole('link', { name: /^Nova Prism/ })).toBeInTheDocument()
     const writing = screen.getByRole('link', { name: /^Writing/ }).closest('li')!
     expect(within(writing).getAllByRole('link')).toHaveLength(2)
   })

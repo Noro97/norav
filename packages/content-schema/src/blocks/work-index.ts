@@ -3,11 +3,11 @@ import { defineBlock } from '../define-block'
 import { isPicture, linkTarget } from './shared'
 
 /**
- * A list of pages: the case studies, or the live demos.
+ * A list of pages, such as the case studies.
  *
  * It holds which pages, in which order, and never their copy. Each card reads
  * the title, description and stack from the first section of the page it opens,
- * so a demo is described in one place, and the home page, `/work` and the page
+ * so a study is described in one place, and the home page, `/work` and the page
  * itself can't disagree. A page that isn't published drops out of the list,
  * the way a menu item does, and a list with nothing left in it hides.
  */
@@ -41,15 +41,14 @@ const content = z.object({
   sectionLabel: z.string().max(60),
   title: z.string().min(1).max(120),
   intro: z.string().max(400),
-  /** Above each card's title: "Demo", "Case study". */
+  /** Above each card's title: "Case study". */
   cardLabel: z.string().max(40),
   /** The link on each card. */
   ctaLabel: z.string().min(1).max(40),
   items: z.array(item).min(1).max(12),
   /**
-   * A line under the list that links elsewhere: the home page's case studies point to the
-   * demos on `/work` this way (D4, S29). Optional with no default, so a list saved before the
-   * fields publishes as it did; no words or no link draws no line. The link is content, not a
+   * A line under the list that links elsewhere (S29). Optional with no default, so a list saved
+   * before the fields publishes as it did; no words or no link draws no line. The link is content, not a
    * setting, so the site gives a path the page's language, as it does every content link.
    */
   linkLabel: z.string().max(80).optional(),
@@ -59,7 +58,7 @@ const content = z.object({
 /**
  * Rows, ruled like a table of contents; cards, each page as a wide band of its picture with what
  * it is on a panel over the band's lower edge (comp B, S28); or tiles, smaller cards two across,
- * the picture over the words, as `/work` lists the demos under the case studies (S30). A
+ * the picture over the words (S30). A
  * migration can write any value here, since publish passes settings through, so the site draws
  * rows for anything it doesn't know.
  */
@@ -78,17 +77,17 @@ export const workIndexBlock = defineBlock({
   type: 'work_index',
   label: 'Work list',
   tier: 1,
-  description: 'Cards for case studies or demos, each read from the page it opens.',
+  description: 'Cards for case studies, each read from the page it opens.',
   content,
   settings,
   defaults: {
     content: {
-      sectionLabel: 'Live demos',
-      title: 'Four demos you can run in the browser.',
+      sectionLabel: 'Case studies',
+      title: 'Work, explained.',
       intro: '',
-      cardLabel: 'Demo',
-      ctaLabel: 'Open the demo',
-      items: [{ page: 'demos/nexusroute' }],
+      cardLabel: 'Case study',
+      ctaLabel: 'Read the case study',
+      items: [{ page: 'work/norav' }],
     },
     settings: { layout: 'rows' },
   },
@@ -125,7 +124,7 @@ export const workIndexBlock = defineBlock({
       field: 'linkLabel',
       control: 'text',
       label: 'Line under the list',
-      help: 'A link after the last page, such as the demos on /work. Leave empty for none.',
+      help: 'A link after the last page. Leave empty for none.',
     },
     {
       field: 'linkHref',

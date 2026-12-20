@@ -12,7 +12,7 @@ const snapshot = {
   pages: [
     { slug: 'home', blocks: [{ type: 'hero' }] },
     { slug: 'about', blocks: [{ type: 'about' }] },
-    { slug: 'work/merch', blocks: [{ type: 'merch' }] },
+    { slug: 'work/merch', blocks: [{ type: 'proof' }] },
     { slug: 'work/proof', blocks: [] },
     { slug: 'site', blocks: [{ type: 'terminal_footer' }] },
   ],

@@ -1,7 +1,7 @@
 // =============================================================================
 // Fills in the image fields the block registry just gained.
 //
-// The thirteen illustrations that used to be hardcoded in components are now
+// The illustrations that used to be hardcoded in components are now
 // content, addressed by the same stable keys as the words beside them. They are
 // already in the media library — this points each field at the right one, by
 // the original path kept in the library entry's alt text.
@@ -11,19 +11,12 @@
 import { assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
 
 /** Which original file belongs to which key, taken from the code it replaces. */
-const BENTO_PROJECTS: Record<string, string> = {
-  nexusroute: '/assets/img/bento-nexusroute.png',
-  merchforge: '/assets/img/bento-merchforge.png',
-  filtergraph: '/assets/img/bento-filtergraph.png',
-  omnigrid: '/assets/img/bento-omnigrid.png',
-}
 const BENTO_TILES: Record<number, string> = {
   0: '/assets/img/bento-perf-audit.png',
   1: '/assets/img/bento-typesafe.png',
   2: '/assets/img/bento-ux.png',
 }
 const BENTO_ILLUSTRATIONS: Record<string, string> = {
-  omnigrid: '/assets/img/bento-omnigrid.png',
   gamification: '/assets/img/bento-gamification.png',
 }
 const BADGES: Record<string, string> = {
@@ -64,18 +57,9 @@ async function main() {
 
   for (const row of bento) {
     const content = row.content as {
-      projects?: { project: string; image?: string }[]
       tiles?: { slot: number; image?: string }[]
       illustrations?: Record<string, string>
       badges?: { rarity: string; image?: string }[]
-    }
-
-    for (const project of content.projects ?? []) {
-      const source = BENTO_PROJECTS[project.project]
-      if (!source) continue
-      if (project.image) { already.push(`project ${project.project}`); continue }
-      project.image = await urlFor(source)
-      filled++
     }
 
     for (const tile of content.tiles ?? []) {
@@ -86,7 +70,7 @@ async function main() {
       filled++
     }
 
-    content.illustrations ??= { omnigrid: '', gamification: '' }
+    content.illustrations ??= { gamification: '' }
     for (const [key, source] of Object.entries(BENTO_ILLUSTRATIONS)) {
       if (content.illustrations[key]) { already.push(`illustration ${key}`); continue }
       content.illustrations[key] = await urlFor(source)

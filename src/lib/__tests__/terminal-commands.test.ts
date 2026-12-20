@@ -48,13 +48,12 @@ describe('executeCommand', () => {
     const result = executeCommand('ls')
     expect(result[0]).toEqual({ type: 'input', content: 'ls' })
     const contents = result.map((l) => l.content)
-    expect(contents.some((c) => c.includes('nexusroute'))).toBe(true)
     expect(contents.some((c) => c.includes('stack.txt'))).toBe(true)
   })
 
-  it('lists no Proof App, whose page is gone', () => {
+  it('lists no project whose page is gone', () => {
     for (const command of ['ls', 'ls -la']) {
-      expect(executeCommand(command).map((l) => l.content).join('\n')).not.toMatch(/proof/i)
+      expect(executeCommand(command).map((l) => l.content).join('\n')).not.toMatch(/proof|nexusroute|merchforge|filtergraph|omnigrid/i)
     }
   })
 

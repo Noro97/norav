@@ -29,7 +29,6 @@ const IMPORTED_STYLESHEETS = [
   'src/styles/site-map.css',
   'src/components/sections/lanyard-portrait.css',
   'src/components/sections/terminal.css',
-  'node_modules/leaflet/dist/leaflet.css',
   'src/components/sections/s33/radar-scope.css',
   'src/components/sections/work-stack.css',
   'src/components/sections/lab/lab-carousel.css',
@@ -69,7 +68,6 @@ it('reads the source', () => {
   const names = new Set(uses.map((use) => use.name))
   expect(names.size).toBeGreaterThan(300)
   expect(names).toContain('reveal') // through useReveal's REVEAL_CLASS constant
-  expect(names).toContain('map-node') // a Leaflet icon's options object
   expect(hooks).toContain('story-part') // CaseStudy's useReveal selector
 })
 

@@ -34,8 +34,9 @@ describe('buildPortfolioContext', () => {
     expect(prompt).toContain('LCP 4.1s to 1.3s')
   })
 
-  it('says the demos are demos', () => {
+  it('says what the Lab is, and names no demo the site has removed', () => {
     expect(prompt).toContain('They are not shipped client or employer work')
+    expect(prompt).not.toMatch(/live demo|NexusRoute|OmniGrid|FilterGraph|MerchForge/i)
   })
 
   it('answers from whatever the profile says, not a copy of its own', () => {

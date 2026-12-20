@@ -43,14 +43,12 @@ describe.each([
   })
 
   it('names libraries the site depends on', () => {
-    expect(strings['neofetch.wm']).toContain('framer-motion')
-    expect(PKG.dependencies['framer-motion']).toBeDefined()
     expect(strings['neofetch.memory']).toContain('Zustand')
     expect(PKG.dependencies.zustand).toBeDefined()
   })
 
   it('names nothing the site has removed', () => {
-    expect(JSON.stringify(strings)).not.toMatch(/gsap/i)
+    expect(JSON.stringify(strings)).not.toMatch(/gsap|framer-motion|leaflet|tanstack/i)
   })
 })
 

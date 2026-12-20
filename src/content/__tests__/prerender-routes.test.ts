@@ -74,11 +74,12 @@ describe('the footer, since migration 0051', () => {
     expect(footer.indexOf('Open the Lab')).toBeGreaterThan(terminal)
   })
 
-  it('ends the home page with the contact block, the Lab having moved into the footer', async () => {
+  it('holds the Lab on the home page too, every exhibit a link in the HTML (migration 0088)', async () => {
     const { renderRoute } = await import('@/entry-server')
     const html = await renderRoute('/')
     const main = html.slice(0, html.indexOf('<footer'))
-    expect(main).not.toContain('Open the Lab')
+    expect(main).toContain('Open the Lab')
+    expect(main.match(/<article class="lab-slide"/g)!.length).toBeGreaterThan(10)
     expect(html.slice(html.indexOf('<footer'))).toContain('Open the Lab')
   })
 })

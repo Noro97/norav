@@ -53,10 +53,10 @@ describe('loadBakedPage', () => {
   })
 
   it('holds a page that has come, for the provider to draw without waiting', async () => {
-    expect(bakedPage('ru', 'demos/merchforge')).toBeUndefined()
-    const page = await loadBakedPage('ru', 'demos/merchforge')
+    expect(bakedPage('ru', 'work/yerkir')).toBeUndefined()
+    const page = await loadBakedPage('ru', 'work/yerkir')
     await Promise.resolve()
-    expect(bakedPage('ru', 'demos/merchforge')).toBe(page)
+    expect(bakedPage('ru', 'work/yerkir')).toBe(page)
   })
 })
 

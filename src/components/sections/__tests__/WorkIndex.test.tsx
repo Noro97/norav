@@ -7,10 +7,10 @@ const useBlock = vi.hoisted(() => vi.fn())
 const useContent = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock, useContent }))
 
-const demo = (slug: string, title: string) => ({
+const summary = (slug: string, title: string) => ({
   slug,
   seo: {},
-  blocks: [{ id: slug, type: 'logistics', anchorId: null, content: { title, description: `${title} demo.` }, settings: {} }],
+  blocks: [{ id: slug, type: 'proof', anchorId: null, content: { title, description: `${title} summary.` }, settings: {} }],
 })
 
 const study = (slug: string, title: string, diagram: string) => ({
@@ -23,14 +23,14 @@ const study = (slug: string, title: string, diagram: string) => ({
 })
 
 const list = (pages: string[]) => ({
-  anchorId: 'demos',
+  anchorId: 'work',
   settings: {},
   content: {
-    sectionLabel: 'Live demos',
-    title: 'Four demos you can run in the browser.',
+    sectionLabel: 'Case studies',
+    title: 'Products I built end to end.',
     intro: '',
-    cardLabel: 'Demo',
-    ctaLabel: 'Open the demo',
+    cardLabel: 'Case study',
+    ctaLabel: 'Read the case study',
     items: pages.map((page) => ({ page })),
   },
 })
@@ -38,7 +38,7 @@ const list = (pages: string[]) => ({
 const renderList = (first?: boolean) =>
   render(
     <MemoryRouter>
-      <WorkIndex blockId="demos" first={first} />
+      <WorkIndex blockId="work" first={first} />
     </MemoryRouter>,
   )
 
@@ -46,26 +46,26 @@ describe('WorkIndex', () => {
   beforeEach(() => {
     useContent.mockReturnValue({
       locale: 'en',
-      snapshot: { pages: [demo('demos/nexusroute', 'NexusRoute'), demo('demos/omnigrid', 'OmniGrid')] },
+      snapshot: { pages: [summary('work/yerkir', 'Yerkir'), summary('work/hood', 'Hood')] },
     })
   })
 
   it('links each card to its page, and only to published ones', () => {
-    useBlock.mockReturnValue(list(['demos/nexusroute', 'work/nova-prism', 'demos/omnigrid']))
+    useBlock.mockReturnValue(list(['work/yerkir', 'work/nova-prism', 'work/hood']))
     renderList()
     const links = screen.getAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/demos/nexusroute', '/demos/omnigrid'])
-    expect(screen.getByText('OmniGrid demo.')).toBeInTheDocument()
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/work/yerkir', '/work/hood'])
+    expect(screen.getByText('Hood summary.')).toBeInTheDocument()
   })
 
   it('titles the page when it opens one, and a section when it does not', () => {
-    useBlock.mockReturnValue(list(['demos/nexusroute']))
+    useBlock.mockReturnValue(list(['work/yerkir']))
     const { unmount } = renderList(true)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Four demos')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Products I built')
     unmount()
     renderList(false)
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Four demos')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Products I built')
   })
 
   it("draws a case study's diagram small in its row, in the HTML, and adds no words", () => {
@@ -91,23 +91,6 @@ describe('WorkIndex', () => {
     expect(rows[2]!.querySelector('[data-work-picture]')).toBeNull()
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['norav.dev', 'Proof App', 'Later'])
     expect(container.querySelector('svg text')).toBeNull()
-  })
-
-  it("shows a demo's still in its row, in the HTML", () => {
-    useBlock.mockReturnValue(list(['demos/nexusroute', 'demos/omnigrid']))
-    renderList()
-    const posters = screen.getAllByRole('listitem').map((row) => row.querySelector('[data-work-picture] img'))
-    expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
-      '/assets/work/nexusroute-v2.webp',
-      '/assets/work/omnigrid-v2.webp',
-    ])
-    for (const poster of posters) {
-      // The title names the link, so the picture says nothing to a screen reader.
-      expect(poster).toHaveAttribute('alt', '')
-      expect(poster).toHaveAttribute('width', '640')
-      expect(poster).toHaveAttribute('height', '400')
-      expect(poster).toHaveAttribute('loading', 'lazy')
-    }
   })
 
   it('hides when none of its pages is published', () => {
@@ -321,8 +304,8 @@ describe('WorkIndex', () => {
         locale: 'en',
         snapshot: {
           pages: [
-            demo('demos/nexusroute', 'NexusRoute'),
-            demo('demos/omnigrid', 'OmniGrid'),
+            summary('work/yerkir', 'Yerkir'),
+            summary('work/hood', 'Hood'),
             study('work/proof', 'Proof App', 'judging-queue'),
             study('work/later', 'Later', 'drawn-next-year'),
           ],
@@ -330,20 +313,23 @@ describe('WorkIndex', () => {
       })
     })
 
-    it("shows each demo's still in its tile, in the HTML, lazily", () => {
-      useBlock.mockReturnValue(tiles(['demos/nexusroute', 'demos/omnigrid']))
+    it("shows each page's picture in its tile, in the HTML, lazily", () => {
+      const base = tiles([])
+      const items = [
+        { page: 'work/yerkir', image: 'https://store.test/a.webp', width: 640, height: 400 },
+        { page: 'work/hood', image: 'https://store.test/b.webp', width: 640, height: 400 },
+      ]
+      useBlock.mockReturnValue({ ...base, content: { ...base.content, items } })
       const { container } = renderList()
       expect(container.querySelector('ul')).toHaveAttribute('data-layout', 'tiles')
-      const posters = screen.getAllByRole('listitem').map((tile) => tile.querySelector('[data-work-band] img'))
-      expect(posters.map((poster) => poster?.getAttribute('src'))).toEqual([
-        '/assets/work/nexusroute-v2.webp',
-        '/assets/work/omnigrid-v2.webp',
-      ])
-      for (const poster of posters) {
-        expect(poster).toHaveAttribute('alt', '')
-        expect(poster).toHaveAttribute('width', '640')
-        expect(poster).toHaveAttribute('height', '400')
-        expect(poster).toHaveAttribute('loading', 'lazy')
+      const pictures = screen.getAllByRole('listitem').map((tile) => tile.querySelector('[data-work-band] img'))
+      expect(pictures.map((picture) => picture?.getAttribute('src'))).toEqual(items.map((item) => item.image))
+      for (const picture of pictures) {
+        // The title names the link, so the picture says nothing to a screen reader.
+        expect(picture).toHaveAttribute('alt', '')
+        expect(picture).toHaveAttribute('width', '640')
+        expect(picture).toHaveAttribute('height', '400')
+        expect(picture).toHaveAttribute('loading', 'lazy')
       }
     })
 
@@ -363,25 +349,25 @@ describe('WorkIndex', () => {
     })
 
     it('names each link by its title alone under the section heading, with no eyebrow and no label on a tile', () => {
-      useBlock.mockReturnValue(tiles(['demos/nexusroute', 'demos/omnigrid']))
+      useBlock.mockReturnValue(tiles(['work/yerkir', 'work/hood']))
       renderList()
       expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-        ['NexusRoute', '/demos/nexusroute'],
-        ['OmniGrid', '/demos/omnigrid'],
+        ['Yerkir', '/work/yerkir'],
+        ['Hood', '/work/hood'],
       ])
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Four demos you can run in the browser.')
-      expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['NexusRoute', 'OmniGrid'])
-      expect(screen.queryByText('Live demos')).toBeNull()
-      expect(screen.queryByText('Demo')).toBeNull()
-      expect(screen.getByText('NexusRoute demo.')).toBeInTheDocument()
-      expect(screen.getAllByText('Open the demo')[0]!.closest('[aria-hidden]')).not.toBeNull()
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Products I built end to end.')
+      expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Yerkir', 'Hood'])
+      expect(screen.queryByText('Case studies')).toBeNull()
+      expect(screen.queryByText('Case study')).toBeNull()
+      expect(screen.getByText('Yerkir summary.')).toBeInTheDocument()
+      expect(screen.getAllByText('Read the case study')[0]!.closest('[aria-hidden]')).not.toBeNull()
     })
 
     it('titles the page when it opens one', () => {
-      useBlock.mockReturnValue(tiles(['demos/nexusroute']))
+      useBlock.mockReturnValue(tiles(['work/yerkir']))
       renderList(true)
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Four demos')
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('NexusRoute')
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Products I built')
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Yerkir')
     })
 
     it("draws a case study's schematic in its tile, and no band for a page with nothing to show", () => {
@@ -395,24 +381,24 @@ describe('WorkIndex', () => {
 
   describe('the line under the list (S29)', () => {
     const withLine = (layout: string, line: Record<string, unknown>) => {
-      const base = list(['demos/nexusroute'])
+      const base = list(['work/yerkir'])
       useBlock.mockReturnValue({ ...base, settings: { layout }, content: { ...base.content, ...line } })
     }
 
     it.each(['rows', 'cards', 'tiles'])('links elsewhere after the last page, drawn as %s', (layout) => {
-      withLine(layout, { linkLabel: 'Four demos you can run in the browser', linkHref: '/work' })
+      withLine(layout, { linkLabel: 'Products I built end to end', linkHref: '/work' })
       renderList()
       const links = screen.getAllByRole('link')
       const line = links[links.length - 1]!
-      expect(line).toHaveAccessibleName('Four demos you can run in the browser')
+      expect(line).toHaveAccessibleName('Products I built end to end')
       expect(line).toHaveAttribute('href', '/work')
       expect(screen.getByRole('list').contains(line)).toBe(false)
     })
 
     it.each([
       ['no words', { linkHref: '/work' }],
-      ['no link', { linkLabel: 'Four demos you can run in the browser' }],
-      ['a cleared link', { linkLabel: 'Four demos you can run in the browser', linkHref: '' }],
+      ['no link', { linkLabel: 'Products I built end to end' }],
+      ['a cleared link', { linkLabel: 'Products I built end to end', linkHref: '' }],
     ])('draws no line for %s, as every list before 0053', (_name, line) => {
       withLine('cards', line)
       renderList()

@@ -24,23 +24,33 @@
     },
     {
       "source": "/work/logistics",
-      "destination": "/demos/nexusroute",
-      "permanent": true
+      "destination": "/lab/",
+      "permanent": false
     },
     {
       "source": "/work/ecommerce",
-      "destination": "/demos/filtergraph",
-      "permanent": true
+      "destination": "/lab/",
+      "permanent": false
     },
     {
       "source": "/work/merch",
-      "destination": "/demos/merchforge",
-      "permanent": true
+      "destination": "/lab/",
+      "permanent": false
     },
     {
       "source": "/work/omnigrid",
-      "destination": "/demos/omnigrid",
-      "permanent": true
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/demos/(.*)",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/ru/demos/(.*)",
+      "destination": "/lab/",
+      "permanent": false
     },
     {
       "source": "/site",

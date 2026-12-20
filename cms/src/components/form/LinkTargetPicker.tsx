@@ -8,7 +8,7 @@ import { pagePath, useAdmin } from '../shell/admin-context'
 /**
  * Where a link goes: a page of this site and, if it should land on one, a
  * section of it, picked from the ones that exist, or an address typed by hand.
- * A picked page is written as its path (`/work`, `/work#demos`), the form the
+ * A picked page is written as its path (`/work`, `/work#case-studies`), the form the
  * link rule (`linkTarget`) takes, so the stored value reads the same either way.
  */
 

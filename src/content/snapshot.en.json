@@ -231,277 +231,6 @@
     {
       "seo": {
         "en": {
-          "title": "FilterGraph — faceted search demo",
-          "description": "A demo: faceted search that keeps its filters in the address, so any view is a link you can send."
-        },
-        "ru": {
-          "title": "FilterGraph — демо фасетного поиска",
-          "description": "Демо: фасетный поиск, который хранит фильтры в адресе, так что любой вид — это ссылка, которую можно отправить."
-        }
-      },
-      "slug": "demos/filtergraph",
-      "blocks": [
-        {
-          "id": "9d32f989-6728-4650-8f23-9c1f893d7247",
-          "type": "ecommerce",
-          "content": {
-            "title": "FilterGraph",
-            "techStack": [
-              {
-                "name": "URL State"
-              },
-              {
-                "name": "Faceted Search"
-              },
-              {
-                "name": "Dependency Graph"
-              },
-              {
-                "name": "React.useMemo"
-              },
-              {
-                "name": "Modal"
-              },
-              {
-                "name": "Multi-step Form"
-              },
-              {
-                "name": "Confetti"
-              }
-            ],
-            "description": "Faceted search over a sample catalogue. Filters depend on each other, and the address bar holds them, so any view is a link you can send.",
-            "screenshots": [],
-            "sectionLabel": "Live demo"
-          },
-          "anchorId": "ecommerce",
-          "settings": {}
-        },
-        {
-          "id": "c4202939-19a1-4bf6-94f7-ad576ae7b391",
-          "type": "ecommerce_detail",
-          "content": {
-            "intro": "",
-            "title": "How it works",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Every filter is written to the query string and read back from it on load, so refresh and a shared link both land on the same view.",
-                "title": "The address is the state."
-              },
-              {
-                "body": "Choosing a category narrows what the other filters offer.",
-                "title": "Facets know their dependencies."
-              },
-              {
-                "body": "The product modal walks through a three-step order with test fields. Nothing is charged or sent.",
-                "title": "Checkout is a mock."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "MerchForge — merch configurator demo",
-          "description": "A demo: a merch configurator where the preview, the price and the JSON are all read from one configuration."
-        },
-        "ru": {
-          "title": "MerchForge — демо конфигуратора мерча",
-          "description": "Демо: конфигуратор мерча, где превью, цена и JSON читаются из одной конфигурации."
-        }
-      },
-      "slug": "demos/merchforge",
-      "blocks": [
-        {
-          "id": "9cc60d2c-f540-46d6-94b0-31388192f281",
-          "type": "merch",
-          "content": {
-            "title": "MerchForge",
-            "techStack": [
-              {
-                "name": "React State"
-              },
-              {
-                "name": "JSON Sync"
-              },
-              {
-                "name": "Derived Data"
-              },
-              {
-                "name": "Typing Animation"
-              }
-            ],
-            "description": "A merch configurator. Every control writes to one configuration, and the preview, the price and the JSON output are all read from it.",
-            "screenshots": [],
-            "sectionLabel": "Live demo"
-          },
-          "anchorId": "merch",
-          "settings": {}
-        },
-        {
-          "id": "33426484-4d2d-4b6e-8e13-db875e24756c",
-          "type": "merch_detail",
-          "content": {
-            "intro": "",
-            "title": "How it works",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Product, colour, size, text and quantity live in one object. Nothing else stores a copy.",
-                "title": "One source of truth."
-              },
-              {
-                "body": "The price and the output are computed from that object on every change, so they can't disagree with the preview.",
-                "title": "Derived, not stored."
-              },
-              {
-                "body": "The JSON panel animates the new text in, so you can see what each change did.",
-                "title": "The output types itself out."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "NexusRoute — logistics map demo",
-          "description": "A demo: a Leaflet map with simulated shipments between 12 hub cities, and a stress test you can run in the browser."
-        },
-        "ru": {
-          "title": "NexusRoute — демо логистической карты",
-          "description": "Демо: карта на Leaflet со смоделированными отправлениями между 12 городами-хабами и стресс-тестом, который можно запустить в браузере."
-        }
-      },
-      "slug": "demos/nexusroute",
-      "blocks": [
-        {
-          "id": "6b172e1f-594a-4ec1-8574-a1f23b5af6c0",
-          "type": "logistics",
-          "content": {
-            "title": "NexusRoute",
-            "techStack": [
-              {
-                "name": "Leaflet"
-              },
-              {
-                "name": "React"
-              },
-              {
-                "name": "GeoJSON"
-              }
-            ],
-            "description": "A logistics map on Leaflet: simulated shipments and routes between 12 hub cities, drawn from GeoJSON. The stress test adds 40 markers, ten per animation frame.",
-            "screenshots": [],
-            "sectionLabel": "Live demo"
-          },
-          "anchorId": "logistics",
-          "settings": {}
-        },
-        {
-          "id": "fe3760b7-2c0d-42c3-89c0-366d4c060d6c",
-          "type": "logistics_detail",
-          "content": {
-            "intro": "",
-            "title": "How it works",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "The stress test adds ten markers per animation frame, so the map paints between batches instead of freezing until the last one.",
-                "title": "Markers arrive in batches."
-              },
-              {
-                "body": "Leaflet is its own chunk, fetched when this page opens, so no other page pays for it.",
-                "title": "The map loads when it's needed."
-              },
-              {
-                "body": "Hubs, markers and routes are plain feature collections, the format a real tracking feed would send.",
-                "title": "The data is GeoJSON."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "OmniGrid — data grid demo",
-          "description": "A demo: 100 sample shipments in a headless TanStack Table, cached by TanStack Query and checked by Zod."
-        },
-        "ru": {
-          "title": "OmniGrid — демо таблицы данных",
-          "description": "Демо: 100 тестовых отправлений в headless-таблице TanStack Table, с кэшем TanStack Query и проверкой Zod."
-        }
-      },
-      "slug": "demos/omnigrid",
-      "blocks": [
-        {
-          "id": "50a345ad-b407-46be-9c8a-54fe88138bb6",
-          "type": "omnigrid",
-          "content": {
-            "title": "OmniGrid",
-            "techStack": [
-              {
-                "name": "TanStack Query"
-              },
-              {
-                "name": "TanStack Table"
-              },
-              {
-                "name": "Zod"
-              }
-            ],
-            "description": "A data grid over 100 sample shipments. TanStack Table renders it without owning its markup, TanStack Query caches it, and Zod checks every response.",
-            "screenshots": [],
-            "sectionLabel": "Live demo"
-          },
-          "anchorId": "omnigrid",
-          "settings": {}
-        },
-        {
-          "id": "5682d977-71d4-49e1-819a-596e7c994074",
-          "type": "omnigrid_detail",
-          "content": {
-            "intro": "",
-            "title": "How it works",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "TanStack Table owns sorting and filtering; the markup is mine, so the grid looks like the rest of the page.",
-                "title": "Headless table."
-              },
-              {
-                "body": "TanStack Query serves the rows it has at once and refetches in the background after 30 seconds. The panel beside the grid shows the cache's state.",
-                "title": "Cached, then fresh."
-              },
-              {
-                "body": "Every response is parsed with Zod before the grid sees it, so a wrong shape fails in one place.",
-                "title": "Checked at the boundary."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Norayr Avetisyan — Fullstack Engineer",
           "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
         },
@@ -634,14 +363,25 @@
             ],
             "title": "Products, from the screen to the server.",
             "ctaLabel": "Read the case study",
-            "linkHref": "/work#demos",
             "cardLabel": "Case study",
-            "linkLabel": "Four demos you can run in the browser",
             "sectionLabel": "Case studies"
           },
           "anchorId": "case-studies",
           "settings": {
             "layout": "cards"
+          }
+        },
+        {
+          "id": "3fb905cf-6c76-47f0-85d3-b48df3967e36",
+          "type": "lab_carousel",
+          "content": {
+            "title": "Experiments I build to learn.",
+            "linkLabel": "Open the Lab",
+            "description": "Simulations, 3D and games that run in the browser. They live in a separate app, so none of their code loads until you open one."
+          },
+          "anchorId": "experiments",
+          "settings": {
+            "linkHref": "/lab/"
           }
         },
         {
@@ -1199,11 +939,11 @@
       "seo": {
         "en": {
           "title": "Work — Norayr Avetisyan",
-          "description": "Case studies of products I built end to end, and four live demos you can run in the browser."
+          "description": "Case studies of products I built end to end."
         },
         "ru": {
           "title": "Работы — Норайр Аветисян",
-          "description": "Кейсы продуктов, которые я сделал от начала до конца, и четыре живых демо, которые работают в браузере."
+          "description": "Кейсы продуктов, которые я сделал от начала до конца."
         }
       },
       "slug": "work",
@@ -1212,14 +952,14 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "The client work comes first: Yerkir and Nova Prism. After it, two projects of my own: this site, and a browser game I make with friends. The demos run in your browser, on sample data.",
-            "title": "Four projects, four demos.",
-            "linkLabel": "Four demos you can run in the browser"
+            "body": "The client work comes first: Yerkir and Nova Prism. After it, two projects of my own: this site, and a browser game I make with friends.",
+            "title": "Four projects.",
+            "linkLabel": ""
           },
           "anchorId": "work-intro",
           "settings": {
             "image": "/assets/case-studies/nova-prism/trading-v1.webp",
-            "linkHref": "/work#demos"
+            "linkHref": "/work"
           }
         },
         {
@@ -1296,35 +1036,6 @@
           },
           "anchorId": "in-numbers",
           "settings": {}
-        },
-        {
-          "id": "cc67df01-d817-4a77-acc6-a40cf18bab09",
-          "type": "work_index",
-          "content": {
-            "intro": "These are demos, not client work. They run on sample data, and any number they show is measured as you use them.",
-            "items": [
-              {
-                "page": "demos/nexusroute"
-              },
-              {
-                "page": "demos/omnigrid"
-              },
-              {
-                "page": "demos/filtergraph"
-              },
-              {
-                "page": "demos/merchforge"
-              }
-            ],
-            "title": "Four demos you can run in the browser.",
-            "ctaLabel": "Open the demo",
-            "cardLabel": "Demo",
-            "sectionLabel": "Live demos"
-          },
-          "anchorId": "demos",
-          "settings": {
-            "layout": "tiles"
-          }
         },
         {
           "id": "d55d424b-b1e9-4934-8816-a73c56f9ffb9",
@@ -2195,8 +1906,8 @@
     }
   ],
   "locale": "en",
-  "version": 74,
-  "checksum": "bf00b548631d9d44bae0ab46b95e479e9ab3f4bec00d7c3884b9190ccce97b4a",
+  "version": 75,
+  "checksum": "5273b6348b78f176047004dc36e68b921991cbae29f844938058b84152049260",
   "settings": {
     "site": {},
     "theme": {
@@ -3102,5 +2813,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T15:11:05.362Z"
+  "publishedAt": "2026-12-20T16:25:56.943Z"
 }

@@ -50,7 +50,7 @@ const named = <T extends string>(loader: SectionLoader<T>, name: T, strings: rea
     return { default: module[name] }
   })
 
-/** The demos and the case studies read their labels from the `projects` strings. */
+/** Proof's demo and the case studies read their labels from the `projects` strings. */
 const PROJECTS = ['projects'] as const
 
 export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
@@ -62,18 +62,7 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   work_index: named(() => import('@/components/sections/WorkIndex'), 'WorkIndex'),
   stack: named(() => import('@/components/sections/Stack'), 'Stack'),
  experience: named(() => import('@/components/sections/ExperienceTimeline'), 'ExperienceTimeline'),
- logistics: named(() => import('@/components/sections/blueprints/logistics'), 'LogisticsDemo', PROJECTS),
- merch: named(() => import('@/components/sections/blueprints/merch'), 'MerchDemo', PROJECTS),
- ecommerce: named(() => import('@/components/sections/blueprints/ecommerce'), 'EcommerceDemo', PROJECTS),
- omnigrid: named(() => import('@/components/sections/blueprints/omnigrid'), 'OmniGridDemo', PROJECTS),
  proof: named(() => import('@/components/sections/blueprints/proof'), 'ProofDemo', PROJECTS),
-
- // The reasoning under each demo. One component, five types — a type names
- // exactly one block, so each study needs its own.
-  logistics_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'LogisticsDetail'),
-  merch_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'MerchDetail'),
-  ecommerce_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'EcommerceDetail'),
-  omnigrid_detail: named(() => import('@/components/sections/CaseStudyDetail'), 'OmniGridDetail'),
 
  // A full case study, with or without a demo above it. Repeatable: the one type
  // is placed once per study, so it reads its own row.

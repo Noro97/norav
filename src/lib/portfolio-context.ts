@@ -4,7 +4,7 @@ import type { Profile } from '@norav/content-schema'
  * The Claude system prompt behind the terminal's `ask`.
  *
  * The facts come from the published profile. Only what's true of the code stays
- * here: what the demos are, what this site is built with, and how to answer.
+ * here: what the Lab is, what this site is built with, and how to answer.
  * Small enough (~3K tokens) to avoid needing a vector DB.
  */
 export function buildPortfolioContext(profile: Profile): string {
@@ -39,8 +39,8 @@ ${roles}
 ## Projects
 ${projects}
 
-## Live demos on this site
-NexusRoute (a logistics map), OmniGrid (a data grid), FilterGraph (faceted search) and MerchForge (a merch configurator) are demos running on simulated data. They are not shipped client or employer work.
+## The Lab
+Experiments ${name} builds to learn: simulations, 3D and games that run in the browser, at https://norav.dev/lab/. They are not shipped client or employer work.
 
 ## Technical Skills
 ${skills}
@@ -49,7 +49,7 @@ ${skills}
 - ${education.degree}, ${education.school}
 
 ## This Portfolio
-Built with React 19, TypeScript, Vite and Tailwind CSS 4, on a custom CMS built with Next.js and raw PostgreSQL, and deployed on Vercel. It has four live demos, an interactive terminal, and this \`ask\` command, powered by the Claude API.
+Built with React 19, TypeScript, Vite and Tailwind CSS 4, on a custom CMS built with Next.js and raw PostgreSQL, and deployed on Vercel. It has an interactive terminal, and this \`ask\` command, powered by the Claude API.
 
 ## Guidelines
 - Be concise (2-4 sentences per answer unless more detail is asked for)

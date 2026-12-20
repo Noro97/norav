@@ -27,7 +27,7 @@ owner saves, and the values the tokens fall back to.
 | Role | Token | Default | What it is for |
 | --- | --- | --- | --- |
 | **Primary** | `primary-{50…900}`, `primary-fg` | coral `#FF6A4D` at 500 (the CMS accent), 6.55:1 on the ground | Actions: the primary button, a link that does something, the focus ring, the active nav item. D5 keeps it off decoration, so no glow, no tinted card, no coloured word in a heading, and no chosen option: a chosen chip, size, page or sort is drawn in the ink (`CHOSEN` in `src/components/ui/selection.ts`). Since S31 the demos use it only for their own action, a link and the focus ring. |
-| **Secondary** | `secondary-{50…900}` | green `#6FD08C` at 500 (the CMS second accent), 9.78:1 | The open-to-work dot, and a live state in a widget: the step a demo is running, Yerevan on NexusRoute's map, a filter that is set, the `LIVE` mark, the address the filters write. Also the *categorical* colour: a tag, a chart series, a node type, a syntax token, where the old code reached for a random Tailwind hue. A number is not a state: counts, prices and totals are in the ink. |
+| **Secondary** | `secondary-{50…900}` | green `#6FD08C` at 500 (the CMS second accent), 9.78:1 | The open-to-work dot, and a live state in a widget: the step a demo is running, a run that passed. Also the *categorical* colour: a tag, a chart series, a node type, a syntax token, where the old code reached for a random Tailwind hue. A number is not a state: counts, prices and totals are in the ink. |
 | **Tertiary** | `tertiary-bg` · `tertiary-card` · `tertiary-raised` · `tertiary-fg` · `tertiary-muted` · `tertiary-line` · `tertiary-line-soft` · `tertiary-ink` · `tertiary-shade` | derived from the CMS background, `#0F131E` | The neutral role: every surface, every hairline, every tone of text that is not an accent, every disabled state. Named by what it is for, not by a step, because the same name is light on a dark theme and dark on a light one. |
 
 Each accent role is a ten-step scale, 500 being the colour the owner typed in
@@ -196,7 +196,6 @@ property of the string, and no one size fixes it:
 | `/writing/baked-content` | 320, 375 | 0.023, 0.015 | the heading at 320 (it needs the display face at 79.6 % or less, and `/` needs 80.0 % or more), the excerpt at both |
 | `/ru/writing/baked-content` | 320, 375 | 0.021, 0.015 | the excerpt |
 | `/ru/work/proof` | 375 | 0.016 | one paragraph |
-| `/ru/demos/filtergraph` | 412 | 0.019 | the description |
 
 Plain, at 1024 px, `/` moved 0.005 and `/about` 0.010, again one paragraph
 each. S30's pages are the same. `/ru/about`'s intro takes a third line in the
@@ -584,8 +583,9 @@ length, and the loop would jump.
 
 ### Demos
 
-A demo's page shows the demo before its code arrives, and nothing moves when it
-does.
+Proof is the one demo left, and no page places it now: the four others went on
+2026-12-20, when the Lab took their place. A demo's page shows the demo before its
+code arrives, and nothing moves when it does.
 
 - Each demo block is a lazy section (`src/content/blocks.tsx`) whose chunk holds
   `DemoFrame` (label, heading, description and pills) and the demo's blueprint,
@@ -597,7 +597,7 @@ does.
   screen of the viewport (`whenInView`, margin `100%`). Its root is `Arrive`,
   which fades it in over the blueprint in `motion.duration.base`, then takes the
   blueprint away. The gentle form swaps them without the fade. A demo with a
-  piece of its own still to load, as NexusRoute's map, passes `ready={false}`
+  piece of its own still to load passes `ready={false}`
   and waits unseen over the blueprint until it has it. If the widget's code
   fails, or the widget throws, the blueprint comes back and the page stays.
 - The blueprint is the widget at rest, drawn in HTML on the same class
@@ -737,8 +737,6 @@ box. The rows gain no words.
   reaches it, the packet runs the longest run that ends well once, at about
   two seconds in all, lighting each step it lands on. A tap, reduced motion or
   Save-Data leaves the drawing still.
-- A live demo's row shows a still of the demo in use, a lazy WebP named in
-  `src/components/sections/demoStills.ts`.
 
 The site shows no video (owner, 2026-12-18): no clip plays on a card or in a
 case study, and the CMS has no field for one.
@@ -783,7 +781,7 @@ button, then the picture, five parts to seven from 1024 px. The CMS's
   listens on the list, ahead of the site's own link handler (`useRouterLinks`).
 - Under reduced motion the cards stand one under another.
 - The band is the item's own picture, chosen in the CMS, else the first figure
-  of the page's case study, else its diagram, else the demo's still.
+  of the page's case study, else its diagram.
 - The picture's box is the stylesheet's, so nothing moves when the file comes; a
   wide one fills it from its top or its focal point, an upright or unmeasured one
   sits whole. Its size comes from publish, else `src/content/image-sizes.json`,
@@ -796,16 +794,15 @@ button, then the picture, five parts to seven from 1024 px. The CMS's
 - The card makes its own stacking context and the band sits under it at
   `z-index: -1`, so the title link's box covers the band as well as the words.
 
-A list whose `layout` is `tiles` (`/work`'s demos, from S30) draws smaller
+A list whose `layout` is `tiles` (S30) draws smaller
 cards, two across from 768 px (`WorkTiles.tsx`): a 16:10 band, then the title
 in `text-heading-small`, the description, the stack in mono and the list's
-"read" line. A demo's band is its still; a case study's is its picture, else its
+"read" line. The band is the page's picture, else its
 schematic, else no band. As on a card, the whole tile is the link and the
 heading the only words above the list. From 1024 px its picture stands turned 9°
 into the page, the two columns mirrored, and faces the reader under a fine pointer
 or keyboard focus. `/work` draws its case studies as cards
-and its demos as tiles (0054); `rows`, the default, is left with no list
-drawing it.
+(0054). No list draws `tiles` since the demos went, nor `rows`, the default.
 
 ### Proof and time
 
@@ -868,13 +865,13 @@ drawing it.
 - **Fragments.** Another page starts at its top, unless the link's fragment
   names one of its sections (a block's anchor, which `BlockRenderer` writes as
   `data-section`): then the fragment goes along and the page lands on that
-  section, 6rem down so the fixed menu clears it (`scroll-margin-top`). The
-  home page's line to the demos is `/work#demos` (S30). Without a transition,
+  section, 6rem down so the fixed menu clears it (`scroll-margin-top`). `/work#case-studies`
+  is one (S30). Without a transition,
   the click waits for the page's sections, so the reader lands on the section
   and not on its loader. An address typed or shared lands the same way on
   arrival. Any other fragment is dropped. In preview the `preview=` key rides
   along to the next page, after the section if there is one
-  (`#demos&preview=…`), so a reload still shows the draft.
+  (`#case-studies&preview=…`), so a reload still shows the draft.
 - **Scroll and focus.** `useScrollToTopOnNavigate` runs in a layout effect, so
   the new page is captured at its top and never shows a frame at the old
   page's scroll. Focus is where it was before the transitions.

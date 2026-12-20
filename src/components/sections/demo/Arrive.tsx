@@ -7,7 +7,7 @@ const CELL = { gridArea: '1 / 1' }
 const WAITING = { ...CELL, visibility: 'hidden' } as const
 
 interface ArriveProps extends DemoProps {
-  /** False while the demo still has a piece of its own to load, such as NexusRoute's map: it waits unseen, over the blueprint. */
+  /** False while the demo still has a piece of its own to load: it waits unseen, over the blueprint. */
   ready?: boolean
   className?: string
   children: ReactNode
@@ -17,7 +17,7 @@ interface ArriveProps extends DemoProps {
  * A demo's root. It takes the blueprint's cell in the frame's stage and fades in as the
  * blueprint fades out, then tells the frame, which takes the blueprint away. The gentle
  * form, a browser without Web Animations, and a demo with no blueprint left appear at
- * once. It comes with the demos' chunks, not the page's.
+ * once. It comes with the demo's chunk, not the page's.
  */
 export function Arrive({ onArrive, ready = true, className, children }: ArriveProps) {
   const ref = useRef<HTMLDivElement>(null)

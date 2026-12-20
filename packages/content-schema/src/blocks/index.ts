@@ -11,18 +11,8 @@ import { siteFooterBlock } from './site-footer'
 import { workIndexBlock } from './work-index'
 import { stackBlock } from './stack'
 import {
-  ecommerceBlock,
-  logisticsBlock,
-  merchBlock,
-  omniGridBlock,
   proofBlock,
 } from './case-study'
-import {
-  ecommerceDetailBlock,
-  logisticsDetailBlock,
-  merchDetailBlock,
-  omnigridDetailBlock,
-} from './case-study-detail'
 import { caseStudyBlock } from './case-study-story'
 import { testimonialsBlock } from './testimonials'
 import { labTeaserBlock } from './lab-teaser'
@@ -55,14 +45,6 @@ export const BLOCK_REGISTRY = {
   experience: experienceBlock,
   stack: stackBlock,
   work_index: workIndexBlock,
-  logistics: logisticsBlock,
-  logistics_detail: logisticsDetailBlock,
-  merch: merchBlock,
-  merch_detail: merchDetailBlock,
-  ecommerce: ecommerceBlock,
-  ecommerce_detail: ecommerceDetailBlock,
-  omnigrid: omniGridBlock,
-  omnigrid_detail: omnigridDetailBlock,
   proof: proofBlock,
   case_study: caseStudyBlock,
   contact_cta: contactCtaBlock,
@@ -148,14 +130,6 @@ export function validateBlockSettings(type: string, value: unknown): ValidationR
 }
 
 export {
-  ecommerceBlock,
-  ecommerceDetailBlock,
-  logisticsDetailBlock,
-  merchDetailBlock,
-  omnigridDetailBlock,
-  logisticsBlock,
-  merchBlock,
-  omniGridBlock,
   proofBlock,
   terminalFooterBlock,
   heroBlock,
@@ -182,7 +156,6 @@ export type { SiteFooterContent, SiteFooterSettings } from './site-footer'
 export type { WorkIndexContent, WorkIndexSettings } from './work-index'
 export type { StackContent, StackSettings } from './stack'
 export type { CaseStudyContent, CaseStudySettings } from './case-study'
-export type { CaseStudyDetailContent } from './case-study-detail'
 export type { CaseStudyStoryContent } from './case-study-story'
 export type { TerminalFooterContent, TerminalFooterSettings } from './terminal-footer'
 export type { TestimonialsContent, TestimonialsSettings } from './testimonials'

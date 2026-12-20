@@ -14,7 +14,7 @@ import { useLocation, useNavigationType } from 'react-router'
  * A change of the query alone, which is how a tool is chosen on About, keeps
  * the reader where they are.
  *
- * A fragment that names a section of the page (`/work#demos`, S30) lands there
+ * A fragment that names a section of the page (`/work#case-studies`, S30) lands there
  * instead: on a link, and on arrival from an address typed or shared, which
  * the browser can't do itself because the section's wrapper has no id and no
  * box. The section's `scroll-margin-top` (index.css) keeps it clear of the
