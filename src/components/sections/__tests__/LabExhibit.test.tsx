@@ -73,7 +73,7 @@ describe('LabExhibit', () => {
     expect(frame?.parentElement).toHaveClass('top-12', 'md:top-[4.5rem]')
     expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#globe')
     expect(frame).toHaveAttribute('title', 'Bottleneck Globe')
-    // Any exhibit may go full screen on its own; only avatar listens and only Hands-free watches.
+    // Any exhibit may go full screen on its own; only avatar and Voice Booth listen, and only Hands-free watches.
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toEqual(expect.arrayContaining(['fullscreen', "microphone 'none'", "camera 'none'"]))
     expect(allow).not.toContain('microphone')
@@ -94,12 +94,12 @@ describe('LabExhibit', () => {
     expect(allow).toContain("microphone 'none'")
   })
 
-  it('lets only the exhibit that listens use the microphone', () => {
-    useBlock.mockReturnValue(page('avatar'))
-    useCollection.mockReturnValue([
-      globe,
-      { id: 'avatar', slug: 'avatar', data: { ...globe.data, title: 'Voice State Cloud', href: '/lab/avatar' } },
-    ])
+  it.each([
+    ['avatar', 'Voice State Cloud'],
+    ['voice-booth', 'Voice Booth'],
+  ])('lets only the exhibits that listen use the microphone: %s', (id, title) => {
+    useBlock.mockReturnValue(page(id))
+    useCollection.mockReturnValue([globe, { id, slug: id, data: { ...globe.data, title, href: `/lab/${id}` } }])
     const { frame } = show()
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toContain('microphone')
