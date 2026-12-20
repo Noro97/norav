@@ -6285,6 +6285,89 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0090: the four demos leave the Trash
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0090_the_four_demos_leave_the_trash.sql'), 'utf8')
+  // Rolled back at the end, so the pages the other tests left are there again.
+  await db.exec('begin')
+  await db.query(`delete from pages where slug in ('home', 'work') or slug like 'demos/%'`)
+  // `nexusroute` is trashed, `omnigrid` was restored, and `another` is in the Trash for reasons of its own.
+  const { rows: pages } = await db.query(
+    `insert into pages (slug, status, deleted_at)
+     values ('demos/nexusroute', 'published', now()), ('demos/omnigrid', 'published', null),
+            ('demos/another', 'published', now()), ('work', 'published', null), ('home', 'published', null)
+     returning id, slug`,
+  )
+  const pageId = (slug) => pages.find((page) => page.slug === slug).id
+  const names = new Map()
+  const add = async (name, slug, type, trashed, items) => {
+    const { rows } = await db.query(
+      `insert into blocks (page_id, type, position, deleted_at)
+       values ($1, $2, $3, case when $4::boolean then now() end) returning id`,
+      [pageId(slug), type, 1000 * (names.size + 1), trashed],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content) values ($1, 'en', $2::jsonb), ($1, 'ru', '{}'::jsonb)`,
+      [rows[0].id, JSON.stringify(items ? { items: items.map((page) => ({ page })) } : {})],
+    )
+    names.set(rows[0].id, name)
+  }
+  await add('demo', 'demos/nexusroute', 'logistics', false)
+  await add('restored', 'demos/omnigrid', 'omnigrid', false)
+  await add('other', 'demos/another', 'proof', false)
+  await add('list', 'work', 'work_index', true, ['demos/nexusroute', 'demos/omnigrid'])
+  await add('live list', 'work', 'work_index', false, ['demos/nexusroute'])
+  await add('mixed list', 'work', 'work_index', true, ['demos/nexusroute', 'work/yerkir'])
+  await add('empty list', 'work', 'work_index', true, [])
+  await add('home list', 'home', 'work_index', true, ['demos/nexusroute'])
+  const blockIds = [...names.keys()]
+  await db.query(
+    `insert into translation_reviews (unit_type, unit_id, locale, status)
+     select 'seo', id, 'ru', 'ready' from unnest($1::text[]) as id
+     union all select 'block', id, 'ru', null from unnest($2::text[]) as id`,
+    [pages.map((page) => page.id), blockIds],
+  )
+  const state = async () => {
+    const rows = async (sql, params) => (await db.query(sql, params)).rows
+    const blocks = await rows(`select id from blocks where id = any($1::uuid[])`, [blockIds])
+    const reviews = await rows(`select unit_id as id from translation_reviews where unit_id = any($1::text[])`, [
+      [...pages.map((page) => page.id), ...blockIds],
+    ])
+    const name = ({ id }) => names.get(id) ?? pages.find((page) => page.id === id).slug
+    return {
+      pages: (await rows(`select id from pages where id = any($1::uuid[])`, [pages.map((page) => page.id)])).map(name).sort().join(),
+      blocks: blocks.map(name).sort().join(),
+      copy: (await rows(`select block_id from block_translations where block_id = any($1::uuid[])`, [blockIds])).length,
+      reviews: reviews.map(name).sort().join(),
+    }
+  }
+
+  await db.exec(file)
+  const after = await state()
+  check(
+    'a trashed page of the four demos is deleted, and a restored one and the rest of the Trash stay',
+    after.pages === 'demos/another,demos/omnigrid,home,work',
+    JSON.stringify(after),
+  )
+  check(
+    "its section goes with it, and so does the trashed list on /work: no live, mixed or empty list, and not the home page's",
+    after.blocks === 'empty list,home list,live list,mixed list,other,restored' && after.copy === 12,
+    JSON.stringify(after),
+  )
+  check(
+    'the reviews of what 0090 deletes go, and the others stay',
+    after.reviews === 'demos/another,demos/omnigrid,empty list,home,home list,live list,mixed list,other,restored,work',
+    JSON.stringify(after),
+  )
+
+  await db.exec(file)
+  check('a second run of 0090 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

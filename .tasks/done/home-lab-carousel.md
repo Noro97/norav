@@ -17,5 +17,7 @@
 **Checked.** Both migrations by a test, and 0088 twice over a copy of production. The section on the built page in a real Chrome: pulled, thrown, pressed, tabbed to and touched, at 1440, 768 and 375 px, in both languages, with and without reduced motion. `/work` at 1440 and 375 px in both languages. The usual checks.
 
 **Left for the owner.**
-- The four pages are in the CMS Trash, with their sections. Deleting them for good can't be undone, so it waits for a yes.
-- Ten of the exhibits' card lines have no Russian, so a Russian reader sees those in English on hover.
+- Ten of the exhibits' card lines have no Russian, so a Russian reader sees those in English on hover. Thirteen new lines are drafted and wait for a yes.
+- Four unused pictures of the demos are still in the CMS library (`bento nexusroute`, `bento merchforge`, `bento filtergraph`, `bento omnigrid`), and an older list of the demos from the home page is still in the Trash.
+
+**Out of the Trash.** The owner said to delete the four pages for good. Migration 0090 does it, with their eight sections, the list of them from `/work`, and their translations and reviews. On a copy of production it removed those rows and no others, and the dry run found no change on the site. Published versions are never rewritten, so version 74 and older still hold the demos' words in the CMS History.
