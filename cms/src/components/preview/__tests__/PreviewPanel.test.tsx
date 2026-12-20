@@ -54,10 +54,12 @@ function renderPanel(props: Partial<PreviewPanelProps> = {}, focus: string | nul
   return { ...view, rerender, user: userEvent.setup() }
 }
 
+/** The frame, once the panel listens to it: React runs the effect that does some time after it draws the frame, and on a busy machine a test got in between. */
 async function framed() {
   const frame = (await waitFor(() => {
     const element = document.querySelector('iframe')
     if (!element) throw new Error('no frame yet')
+    if (!vi.mocked(window.addEventListener).mock.calls.some(([type]) => type === 'message')) throw new Error('not listening yet')
     return element
   })) as HTMLIFrameElement
   const posted = vi.spyOn(frame.contentWindow!, 'postMessage')
@@ -76,8 +78,12 @@ beforeEach(() => {
   vi.unstubAllGlobals()
   vi.stubGlobal('localStorage', memoryStorage())
   vi.stubGlobal('ResizeObserver', StageObserver)
+  vi.spyOn(window, 'addEventListener')
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 describe('PreviewPanel', () => {
   it('offers to try again when the site never answers, and then opens the frame afresh', async () => {
