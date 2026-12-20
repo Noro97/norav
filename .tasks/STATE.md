@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The language switch keeps the reader's place, 2026-12-20** (`.tasks/done/language-switch-place.md`): it still loads the other language's page whole, and now lands on the same part of the same section, with the page fetched ahead in Chrome. Code only, nothing to publish.
+**The language switch keeps the reader's place, 2026-12-20** (`.tasks/done/language-switch-place.md`): it still loads the other language's page whole, and now lands on the same part of the same section, with the page fetched ahead in Chrome. On 2026-12-21 the same PR made a page's head carry only the styles its markup uses, with the whole file loaded before the app starts: the pages had grown to their 900 ms on CI's slow machines, and now go over it in 0–2% of runs there. Code only, nothing to publish.
 
 **Buttons are liquid metal and cards a little glass, 2026-12-20** (`.tasks/done/liquid-metal.md`): the owner's ask, after johuniq's button on 21st.dev. All of it is CSS in `src/index.css`, with the buttons in `src/components/ui/button.ts` and the rules in "Metal and glass" in `docs/DESIGN_SYSTEM.md`. The content is still version 76.
 

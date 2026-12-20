@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadPageStyles } from '@/lib/page-styles'
 
 const SHEET = '/assets/index-b2.css'
@@ -25,6 +25,15 @@ describe('loadPageStyles', () => {
     link.dispatchEvent(new Event(event))
     await done
     expect(ready).toBe(true)
+  })
+
+  it('starts the app anyway when the file is stuck on the way', async () => {
+    vi.useFakeTimers()
+    headWith(`<link rel="stylesheet" href="${SHEET}" disabled>`)
+    const done = loadPageStyles()
+    await vi.advanceTimersByTimeAsync(3000)
+    await expect(done).resolves.toBeUndefined()
+    vi.useRealTimers()
   })
 
   it('waits for nothing on a page that links its stylesheet, or in the dev server, which has none', async () => {

@@ -12,6 +12,10 @@
 
 **Good to know.** In the app's built-in browser, Back from an ordinary link opens the page at its top too. Chrome doesn't.
 
-**Left.** `/ru/` without this change already goes over its 900 ms in about one run in six on GitHub's machines, and `main` failed the same check earlier on 2026-12-20 (`/work/norav`, 908 ms). The limits were set on 2026-12-05 and 2026-12-08, from medians near 800.
+**Why the pages came up to 900 ms, 2026-12-21.** The owner asked to find out. GitHub didn't start handing out slower machines: 45% of the runs were on slow ones on 5–13 December, 40% on 14–20 December. The pages grew. `/ru/`'s document went from 27.6 to about 36 KB gzip and its LCP on slow machines from 792 ms (7–10 December) to 860–879 (19–20 December). Almost all the time before the first paint was one layout of the whole page, with the whole 94 KB stylesheet in its head.
+
+**Changed for it.** A page's head now carries only the rules its markup uses, 49 to 61% of the file (`trimStylesheet` in `scripts/inline-stylesheet.mjs`). The whole file follows at low priority, and the app waits for it before it starts (`src/lib/page-styles.ts`), so an open menu or the next page has all its styles. It waits at most 3 s, so a stuck file can't keep the app from starting. `/ru/` went from 35.5 to 30.0 KB gzip. On six of GitHub's machines per page, 48 runs each, 0–2% of the runs went over 900 ms on `/`, `/ru/` and `/work/norav`, against 12–18% for the same pages carrying the whole file. Slow machines still get close: `/ru/`'s median there was 888 ms. The limit is unchanged.
+
+**Checked for it.** Every element's computed style, pseudo-elements included, is the same on all 34 routes at 1440 and 375 px with scripts off, and on six of them after the app starts. Text doesn't reflow and nothing shifts when the file turns on. In WebKit, macOS's own Safari engine, the app starts and the file turns on, on seven pages and 404. The menu, the terminal, the post, 404 and a switch both ways look and behave as before. `size:check` measures the whole file again, and `prerender:check` fails a page whose head carries more than 75% of it.
 
 **Not done.** A tool chosen on About (`?tool=`) isn't carried to the other language, as before.

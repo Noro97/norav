@@ -137,11 +137,15 @@ describe('rulesFor', () => {
     const css = String.raw`.mt-\[clamp\(1\.25rem\,4svh\,3rem\)\]{margin-top:1px}.sm\:p-0\.5{padding:0}`
     expect(rules(css, 'mt-[clamp(1.25rem,4svh,3rem)]', 'sm:p-0.5')).toBe(css)
     expect(rules(css)).toBe('')
+    const digit = String.raw`.\32xl\:p-4{padding:1px}.\31 0{top:0}`
+    expect(rules(digit, '2xl:p-4', '10')).toBe(digit)
+    expect(rules(digit, '32xl:p-4')).toBe('')
   })
 
   it('drops a media query left empty, and leaves keyframes, faces and layers’ order alone', () => {
     const css = '@layer base,utilities;@font-face{font-family:A}@keyframes run{0%{top:0}to{top:1px}}'
     expect(rules(`${css}@media (width>=40rem){.b{top:0}}`, 'a')).toBe(css)
+    expect(rules('@media (pointer:fine){@supports (x:y){.b{top:0}}}', 'a')).toBe('')
   })
 })
 

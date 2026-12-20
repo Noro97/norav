@@ -26,6 +26,22 @@ function pngSize(file) {
 /** What each page ends with: the script that keeps the reader's place in the other language and fetches that page ahead (src/lib/keep-place.ts). */
 const carriesSwitchScript = (html) => /<script>[^<]*norav:place/.test(html)
 
+/**
+ * A text page's head carries the rules its markup uses: 49 to 61% of the stylesheet on
+ * 2026-12-21. Past this share the trimming in scripts/inline-stylesheet.mjs has stopped
+ * working, and every page would carry the whole file again with nothing else failing.
+ */
+const MOST_OF_THE_SHEET = 0.75
+const sheetSizes = new Map()
+function shareOfSheet(html) {
+  const head = html.slice(0, html.indexOf('</head>'))
+  const style = /<style>([\s\S]*?)<\/style>/.exec(head)?.[1]
+  const href = /<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)" disabled>/.exec(head)?.[1]
+  if (!style || !href) return 0
+  if (!sheetSizes.has(href)) sheetSizes.set(href, readFileSync(join(dist, href)).length)
+  return style.length / sheetSizes.get(href)
+}
+
 const problems = []
 const titles = new Map()
 for (const route of routes()) {
@@ -60,6 +76,10 @@ for (const route of routes()) {
   if (!/<main\b/.test(html)) problems.push(`${route.path}: no content`)
   if (!suitsFirstPaint(html)) {
     problems.push(`${route.path}: its stylesheet should be in its head, or linked if its first screen is a picture (scripts/inline-stylesheet.mjs)`)
+  }
+  const share = shareOfSheet(html)
+  if (share > MOST_OF_THE_SHEET) {
+    problems.push(`${route.path}: its head carries ${Math.round(share * 100)}% of the stylesheet, rules its markup doesn't use included`)
   }
   if (route.card) {
     // The committed snapshot's pages all draw: a missing card here is a renderer that broke.

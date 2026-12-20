@@ -12,9 +12,9 @@
 // production against 915–920 ms when neither did. In the head, `/` reads 781 ms
 // against 903 on the same machine (.tasks/done/home-lcp.md).
 //
-// The page carries only the rules its own markup can use (trimStylesheet): by December a
-// third of the stylesheet belonged to other pages, and on CI's slower machines it put
-// `/ru/` over its 900 ms. The whole file comes beside the entry at low priority, and
+// The page carries only the rules its own markup can use (trimStylesheet): by December
+// about half of the stylesheet belonged to other pages, and on CI's slower machines it put
+// `/ru/` at its 900 ms. The whole file comes beside the entry at low priority, and
 // src/lib/page-styles.ts turns it on before the app starts.
 //
 // A page whose largest first paint is a picture, `/about`'s photo, waits for the
@@ -82,8 +82,11 @@ export function linkStylesheet(html) {
   return head.slice(0, style.index) + rest + html.slice(head.length)
 }
 
-/** A class in a selector, escapes and all. */
-const CLASS = /\.((?:\\.|[\w-])+)/g
+/** A class in a selector, escapes and all: Tailwind writes `2xl:p-4` as `.\32xl\:p-4`. */
+const CLASS = /\.((?:\\[\da-f]{1,6}\s?|\\.|[\w-])+)/gi
+
+const unescape = (name) =>
+  name.replace(/\\([\da-f]{1,6})\s?|\\(.)/gi, (_, hex, char) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : char))
 
 /** The innermost brackets of a selector. An escaped one is part of a class's name, as in `mt-[clamp(…)]`. */
 const BRACKETS = /(?<!\\)\((?:\\.|[^()\\])*\)/g
@@ -106,16 +109,19 @@ const inKeyframes = (rule) => rule.parent?.type === 'atrule' && /keyframes$/i.te
 export function rulesFor(css, classes) {
   const root = postcss.parse(css)
   const matches = (selector) =>
-    [...outsideBrackets(selector).matchAll(CLASS)].every(([, name]) => classes.has(name.replace(/\\(.)/g, '$1')))
+    [...outsideBrackets(selector).matchAll(CLASS)].every(([, name]) => classes.has(unescape(name)))
   root.walkRules((rule) => {
     if (inKeyframes(rule)) return
     const kept = rule.selectors.filter(matches)
     if (kept.length === 0) rule.remove()
     else if (kept.length < rule.selectors.length) rule.selectors = kept
   })
+  // Innermost first, so a block holding only an emptied one goes too.
+  const blocks = []
   root.walkAtRules((rule) => {
-    if (rule.nodes?.length === 0) rule.remove()
+    if (rule.nodes) blocks.unshift(rule)
   })
+  for (const block of blocks) if (block.nodes.length === 0) block.remove()
   return root.toString()
 }
 
