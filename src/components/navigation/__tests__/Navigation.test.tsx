@@ -61,7 +61,7 @@ describe('Navigation', () => {
 })
 
 describe('the Lab item', () => {
-  it.each(['/lab', '/lab/globe'])('is the current page on %s, though the router has no page for it', (path) => {
+  it.each(['/lab', '/lab/thermal'])('is the current page on %s, though the router has no page for it', (path) => {
     render(
       <MemoryRouter initialEntries={[path]}>
         <Navigation />
@@ -82,7 +82,7 @@ describe('LanguageSwitch', () => {
   })
 
   it('leads from the Lab’s pages, which are English only, to the Russian home', () => {
-    for (const slug of ['lab', 'lab/globe']) {
+    for (const slug of ['lab', 'lab/thermal']) {
       const { unmount } = render(<LanguageSwitch slug={slug} locale="en" className="" />)
       expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('href', '/ru')
       unmount()

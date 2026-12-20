@@ -8,13 +8,13 @@ const useBlock = vi.hoisted(() => vi.fn())
 const useCollection = vi.hoisted(() => vi.fn())
 vi.mock('@/content/ContentProvider', () => ({ useBlock, useCollection }))
 
-const globe = {
-  id: 'globe',
-  slug: 'globe',
-  data: { title: 'Bottleneck Globe', line: 'Trade routes on a globe.', href: '/lab/globe', poster: '/assets/lab/globe-v1.webp' },
+const thermal = {
+  id: 'thermal',
+  slug: 'thermal',
+  data: { title: 'Heat Island Sandbox', line: 'Which measure cools which street.', href: '/lab/thermal', poster: '/assets/lab/thermal-v1.webp' },
 }
 
-const page = (exhibit = 'globe') => ({
+const page = (exhibit = 'thermal') => ({
   anchorId: null,
   content: { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' },
   settings: { exhibit },
@@ -26,7 +26,7 @@ function Where() {
 
 function show() {
   const view = render(
-    <MemoryRouter initialEntries={['/lab/globe']}>
+    <MemoryRouter initialEntries={['/lab/thermal']}>
       <main className="relative z-10">
         <LabExhibit blockId="exhibit" first />
       </main>
@@ -54,7 +54,7 @@ function post(frame: HTMLIFrameElement | null, data: unknown, from: { source?: W
 describe('LabExhibit', () => {
   beforeEach(() => {
     useBlock.mockReturnValue(page())
-    useCollection.mockReturnValue([globe])
+    useCollection.mockReturnValue([thermal])
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -63,17 +63,17 @@ describe('LabExhibit', () => {
 
   it('is the exhibit alone, in a frame from this site under the header, named for a screen reader (owner, 2026-12-17)', () => {
     const { frame, container } = show()
-    expect(screen.getByRole('heading', { level: 1, name: 'Bottleneck Globe' })).toHaveClass('sr-only')
+    expect(screen.getByRole('heading', { level: 1, name: 'Heat Island Sandbox' })).toHaveClass('sr-only')
     // No line, no link back and no full-screen button between the reader and the exhibit.
-    expect(screen.queryByText('Trade routes on a globe.')).toBeNull()
+    expect(screen.queryByText('Which measure cools which street.')).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
     expect(container.querySelector('section')).toHaveStyle({ height: '100svh' })
     // Before the header's bar is measured, and in the prerendered page, the stage clears the bar at either width.
     expect(frame?.parentElement).toHaveClass('top-12', 'md:top-[4.5rem]')
-    expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#globe')
-    expect(frame).toHaveAttribute('title', 'Bottleneck Globe')
-    // Any exhibit may go full screen on its own; only avatar and Voice Booth listen, and only Hands-free watches.
+    expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#thermal')
+    expect(frame).toHaveAttribute('title', 'Heat Island Sandbox')
+    // Any exhibit may go full screen on its own; only Voice Booth listens, and only Hands-free watches.
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toEqual(expect.arrayContaining(['fullscreen', "microphone 'none'", "camera 'none'"]))
     expect(allow).not.toContain('microphone')
@@ -84,8 +84,8 @@ describe('LabExhibit', () => {
   it('lets only the exhibit that watches use the camera', () => {
     useBlock.mockReturnValue(page('hands-free'))
     useCollection.mockReturnValue([
-      globe,
-      { id: 'hands-free', slug: 'hands-free', data: { ...globe.data, title: 'Hands-free', href: '/lab/hands-free' } },
+      thermal,
+      { id: 'hands-free', slug: 'hands-free', data: { ...thermal.data, title: 'Hands-free', href: '/lab/hands-free' } },
     ])
     const { frame } = show()
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
@@ -94,12 +94,12 @@ describe('LabExhibit', () => {
     expect(allow).toContain("microphone 'none'")
   })
 
-  it.each([
-    ['avatar', 'Voice State Cloud'],
-    ['voice-booth', 'Voice Booth'],
-  ])('lets only the exhibits that listen use the microphone: %s', (id, title) => {
-    useBlock.mockReturnValue(page(id))
-    useCollection.mockReturnValue([globe, { id, slug: id, data: { ...globe.data, title, href: `/lab/${id}` } }])
+  it('lets only the exhibit that listens use the microphone', () => {
+    useBlock.mockReturnValue(page('voice-booth'))
+    useCollection.mockReturnValue([
+      thermal,
+      { id: 'voice-booth', slug: 'voice-booth', data: { ...thermal.data, title: 'Voice Booth', href: '/lab/voice-booth' } },
+    ])
     const { frame } = show()
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toContain('microphone')
@@ -108,13 +108,13 @@ describe('LabExhibit', () => {
   })
 
   it('gives the next exhibit a new frame with its own policy, so the camera stays with the one that watches', () => {
-    const handsFree = { id: 'hands-free', slug: 'hands-free', data: { ...globe.data, title: 'Hands-free', href: '/lab/hands-free' } }
+    const handsFree = { id: 'hands-free', slug: 'hands-free', data: { ...thermal.data, title: 'Hands-free', href: '/lab/hands-free' } }
     useBlock.mockReturnValue(page('hands-free'))
-    useCollection.mockReturnValue([globe, handsFree])
+    useCollection.mockReturnValue([thermal, handsFree])
     const view = show()
-    useBlock.mockReturnValue(page('globe'))
+    useBlock.mockReturnValue(page('thermal'))
     view.rerender(
-      <MemoryRouter initialEntries={['/lab/globe']}>
+      <MemoryRouter initialEntries={['/lab/thermal']}>
         <main className="relative z-10">
           <LabExhibit blockId="exhibit" first />
         </main>
@@ -122,27 +122,27 @@ describe('LabExhibit', () => {
     )
     const next = view.container.querySelector('iframe')
     expect(next).not.toBe(view.frame)
-    expect(next).toHaveAttribute('src', '/lab/embed?embed=1#globe')
+    expect(next).toHaveAttribute('src', '/lab/embed?embed=1#thermal')
     expect(next?.getAttribute('allow')).toContain("camera 'none'")
   })
 
   it('keeps the poster over the frame until that exhibit says it has drawn', () => {
     const { frame, poster } = show()
-    expect(poster()).toHaveAttribute('src', '/assets/lab/globe-v1.webp')
-    post(frame, { channel: LAB_CHANNEL, type: 'ready', id: 'avatar', title: 'Voice State Cloud' })
+    expect(poster()).toHaveAttribute('src', '/assets/lab/thermal-v1.webp')
+    post(frame, { channel: LAB_CHANNEL, type: 'ready', id: 'voice-booth', title: 'Voice Booth' })
     expect(poster()).not.toBeNull()
-    post(frame, { channel: LAB_CHANNEL, type: 'ready', id: 'globe', title: 'Bottleneck Globe' })
+    post(frame, { channel: LAB_CHANNEL, type: 'ready', id: 'thermal', title: 'Heat Island Sandbox' })
     expect(poster()).toBeNull()
   })
 
   it('listens only to its own frame, from this site’s origin', () => {
     const { frame, poster } = show()
-    const ready = { channel: LAB_CHANNEL, type: 'ready', id: 'globe', title: 'Bottleneck Globe' }
+    const ready = { channel: LAB_CHANNEL, type: 'ready', id: 'thermal', title: 'Heat Island Sandbox' }
     post(frame, ready, { origin: 'https://creative-lab-rho.vercel.app' })
     post(frame, ready, { source: window })
     expect(poster()).not.toBeNull()
     post(frame, { channel: LAB_CHANNEL, type: 'back' }, { origin: 'https://example.com' })
-    expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent('/lab/globe')
+    expect(screen.getByRole('status', { name: 'where' })).toHaveTextContent('/lab/thermal')
   })
 
   it('takes the poster off a while after the frame loads, for a Lab that never says it drew', () => {

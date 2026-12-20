@@ -11,9 +11,9 @@ describe('preview addresses', () => {
 
   it('keeps a Lab page at its English address, which is all a Russian reader is shown', () => {
     expect(localizedPath('/lab', 'ru', 'en')).toBe('/lab')
-    expect(localizedPath('/lab/globe', 'ru', 'en')).toBe('/lab/globe')
+    expect(localizedPath('/lab/thermal', 'ru', 'en')).toBe('/lab/thermal')
     expect(localizedPath('/laboratory', 'ru', 'en')).toBe('/ru/laboratory')
-    expect(localizedPreviewUrl('https://norav.dev/lab/globe/#preview=k', 'ru', 'en')).toBe('https://norav.dev/lab/globe/#preview=k')
+    expect(localizedPreviewUrl('https://norav.dev/lab/thermal/#preview=k', 'ru', 'en')).toBe('https://norav.dev/lab/thermal/#preview=k')
   })
 
   it('frames the page with the key in the fragment, where no server sees it', () => {

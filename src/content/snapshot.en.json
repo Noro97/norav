@@ -844,78 +844,6 @@
     {
       "seo": {
         "en": {
-          "title": "Voice State Cloud — Lab",
-          "description": "Is the assistant hearing you, thinking or talking? A particle cloud shows which by its shape, driven by your microphone. Your voice never leaves the browser."
-        }
-      },
-      "slug": "lab/avatar",
-      "blocks": [
-        {
-          "id": "811ea70c-fc77-4a56-8c2c-4578430784f9",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "avatar"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "AXIOM//GRID — Lab",
-          "description": "A dashboard of 3,000 nodes fed about 250 changes every 16 ms, drawn on the GPU. Render them as DOM for five seconds and compare the frame time your browser measures."
-        }
-      },
-      "slug": "lab/axiom",
-      "blocks": [
-        {
-          "id": "018024b9-5d04-41f9-a452-b6af1b0e11fc",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "axiom"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Black Hole — Lab",
-          "description": "Why does the far side of a black hole's disk show above it? Drag around it: every pixel traces a ray of light through curved space on your GPU."
-        }
-      },
-      "slug": "lab/black-hole",
-      "blocks": [
-        {
-          "id": "59f803f5-0a78-40fd-a26c-3f79cd53af2a",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "black-hole"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Optic Lab — Lab",
           "description": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder."
         }
@@ -957,54 +885,6 @@
           "anchorId": null,
           "settings": {
             "exhibit": "cellforge"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Cyber City — Lab",
-          "description": "In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute."
-        }
-      },
-      "slug": "lab/cyber-city",
-      "blocks": [
-        {
-          "id": "d7be7593-6141-491d-b7ec-630824abce03",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "cyber-city"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Bottleneck Globe — Lab",
-          "description": "Which lane limits the whole network? Pick two hubs, close one on the way, and watch the bottleneck move. The maximum flow is computed in your browser."
-        }
-      },
-      "slug": "lab/globe",
-      "blocks": [
-        {
-          "id": "b3a6779c-5db7-4215-92d2-cb9ce4bc74b5",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "globe"
           }
         }
       ]
@@ -1101,30 +981,6 @@
           "anchorId": null,
           "settings": {
             "exhibit": "modulor"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Organic Pattern — Lab",
-          "description": "Fitting an organic pattern to a logo takes hours by hand. Choose a picture and a pattern grows in its shape on your GPU, ready to save as a PNG for print. Your picture never leaves the page."
-        }
-      },
-      "slug": "lab/organic-pattern",
-      "blocks": [
-        {
-          "id": "5bfdb1da-bbcf-4584-bd47-c249087710c8",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "organic-pattern"
           }
         }
       ]
@@ -2339,8 +2195,8 @@
     }
   ],
   "locale": "en",
-  "version": 73,
-  "checksum": "839cd6c03f0280c63cd7be455d4e3ea11ca1102c53ca121eea66720c2ccbe673",
+  "version": 74,
+  "checksum": "bf00b548631d9d44bae0ab46b95e479e9ab3f4bec00d7c3884b9190ccce97b4a",
   "settings": {
     "site": {},
     "theme": {
@@ -2691,30 +2547,6 @@
         "slug": "thermal"
       },
       {
-        "id": "96f472cc-cbe3-4dd5-b812-d2bba635f667",
-        "data": {
-          "clip": "",
-          "href": "/lab/globe",
-          "line": "Which lane limits the whole network? Pick two hubs, close one on the way, and watch the bottleneck move. The maximum flow is computed in your browser.",
-          "group": "projects",
-          "title": "Bottleneck Globe",
-          "poster": "/assets/lab/globe-v2.webp"
-        },
-        "slug": "globe"
-      },
-      {
-        "id": "a104740f-856b-4d61-bdfd-3493e79f92b5",
-        "data": {
-          "clip": "",
-          "href": "/lab/axiom",
-          "line": "A dashboard of 3,000 nodes fed about 250 changes every 16 ms, drawn on the GPU. Render them as DOM for five seconds and compare the frame time your browser measures.",
-          "group": "projects",
-          "title": "AXIOM//GRID",
-          "poster": "/assets/lab/axiom-v2.webp"
-        },
-        "slug": "axiom"
-      },
-      {
         "id": "5500c851-8ea3-4324-9cde-60c9f2932113",
         "data": {
           "clip": "",
@@ -2725,18 +2557,6 @@
           "poster": "/assets/lab/camera-v2.webp"
         },
         "slug": "camera"
-      },
-      {
-        "id": "e47050f1-08b2-4b22-8aac-a7176f55cc84",
-        "data": {
-          "clip": "",
-          "href": "/lab/avatar",
-          "line": "Is the assistant hearing you, thinking or talking? A particle cloud shows which by its shape, driven by your microphone. Your voice never leaves the browser.",
-          "group": "projects",
-          "title": "Voice State Cloud",
-          "poster": "/assets/lab/avatar-v2.webp"
-        },
-        "slug": "avatar"
       },
       {
         "id": "84b26305-b725-4fe3-9e5e-3fcb9638e7ab",
@@ -2775,18 +2595,6 @@
         "slug": "modulor"
       },
       {
-        "id": "90521894-66c3-43f0-9a3e-b3d4e3860f49",
-        "data": {
-          "clip": "",
-          "href": "/lab/organic-pattern",
-          "line": "Fitting an organic pattern to a logo takes hours by hand. Choose a picture and a pattern grows in its shape on your GPU, ready to save as a PNG for print. Your picture never leaves the page.",
-          "group": "projects",
-          "title": "Organic Pattern",
-          "poster": "/assets/lab/organic-pattern-v1.webp"
-        },
-        "slug": "organic-pattern"
-      },
-      {
         "id": "fc09179a-e9a7-4370-bfb6-57f991e5b0de",
         "data": {
           "clip": "",
@@ -2797,18 +2605,6 @@
           "poster": "/assets/lab/aero-v1.webp"
         },
         "slug": "aero"
-      },
-      {
-        "id": "fe22b4a0-6ac6-4c9a-8904-a57f58da009d",
-        "data": {
-          "clip": "",
-          "href": "/lab/black-hole",
-          "line": "Why does the far side of a black hole's disk show above it? Drag around it: every pixel traces a ray of light through curved space on your GPU.",
-          "group": "projects",
-          "title": "Black Hole",
-          "poster": "/assets/lab/black-hole-v1.webp"
-        },
-        "slug": "black-hole"
       },
       {
         "id": "6b65f130-377e-4487-9d4d-c05859308653",
@@ -2869,18 +2665,6 @@
           "poster": "/assets/lab/arcade-v1.webp"
         },
         "slug": "arcade"
-      },
-      {
-        "id": "1c728d69-0993-4347-8907-392035df76e6",
-        "data": {
-          "clip": "",
-          "href": "/lab/cyber-city",
-          "line": "In most city games, traffic is a number. Here every car finds its own way to work and waits at your lights, so where you lay roads decides the commute.",
-          "group": "games",
-          "title": "Cyber City",
-          "poster": "/assets/lab/cyber-city-v1.webp"
-        },
-        "slug": "cyber-city"
       }
     ],
     "posts": [
@@ -3318,5 +3102,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T14:30:14.741Z"
+  "publishedAt": "2026-12-20T15:11:05.362Z"
 }

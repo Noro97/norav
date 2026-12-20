@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Six exhibits are gone from the Lab for good, 2026-12-20** (`.tasks/done/lab-six-leave.md`): Bottleneck Globe, AXIOM//GRID, Voice State Cloud, Organic Pattern, Black Hole and Cyber City, off the site and out of the Lab repo. 13 exhibits stay. Released as version 74, with migration 0086. Production is at 86 migrations.
+
 **The Lab has two more Projects, about the back end, 2026-12-20** (`.tasks/done/lab-backend-pair.md`): Slow Query and Lost Edits, 19 exhibits in all. Released as version 73, with migration 0085. Production is at 85 migrations.
 
 **About says its facts once, 2026-12-20** (`.tasks/done/about-facts-once.md`): no "At a glance" tiles, and the four facts under the bio say what only the tiles did. Released as version 72, with migration 0084. Production is at 84 migrations. No page places a `bento_grid` now.

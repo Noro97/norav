@@ -19,7 +19,7 @@ function hashId(hash: string): string {
 }
 
 /**
- * The Lab's old addresses were hash routes, `/lab/#globe`, and a hash never reaches the
+ * The Lab's old addresses were hash routes, `/lab/#thermal`, and a hash never reaches the
  * server: it lands here, on the index, and goes on to the exhibit's page.
  */
 function useOldAddress(rows: { slug: string; data: LabRow }[]) {

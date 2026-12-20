@@ -285,7 +285,7 @@ describe('copying back the Lab’s pages, which the Russian snapshot doesn’t c
 
   beforeAll(async () => {
     await addPage('lab', 'lab_index', labIndexBlock.defaults.settings)
-    exhibit = await addPage('lab/globe', 'lab_exhibit', { exhibit: 'globe' })
+    exhibit = await addPage('lab/thermal', 'lab_exhibit', { exhibit: 'thermal' })
   })
 
   it('keeps a Russian line written for one of their sections when the whole site is copied back', async () => {

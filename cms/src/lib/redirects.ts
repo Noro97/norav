@@ -122,7 +122,7 @@ export function answeredRedirects(
     ...pages.filter((page) => page.slug !== SITE_SLUG && page.blocks.length > 0).map((page) => inLocale(pagePath(page.slug), locale)),
     ...posts.map((post) => inLocale(`/writing/${post.slug}`, locale)),
   ])
-  // vercel.json answers a target it redirects itself, such as /ru/lab/globe, whose page this language doesn't carry.
+  // vercel.json answers a target it redirects itself, such as /ru/lab/thermal, whose page this language doesn't carry.
   return (drafts.redirects ?? []).filter(
     (redirect) =>
       isHttpsAddress(redirect.to) ||

@@ -18,7 +18,7 @@ describe('lab collection', () => {
 
   it('leads only into the Lab or to a full address', () => {
     expect(validateEntryData('lab', row)).toMatchObject({ ok: true })
-    expect(validateEntryData('lab', { ...row, href: 'https://norav.dev/lab/#globe' })).toMatchObject({ ok: true })
+    expect(validateEntryData('lab', { ...row, href: 'https://norav.dev/lab/#thermal' })).toMatchObject({ ok: true })
     // A page of this site belongs in the menu, not here.
     const local = validateEntryData('lab', { ...row, href: '/work' })
     expect(local.ok).toBe(false)
