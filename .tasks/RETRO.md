@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-20: A script in the page that reads sessionStorage holds up the first paint, and only CI shows it
+
+The first read of storage makes the page wait for the browser's other process. On GitHub's runner that cost about 10 ms before the first paint, which Lighthouse's estimate turns into 40, and three pages went over their 900 ms. On the Mac, Lighthouse read the same with the script and without it. Before calling a CI number noise, compare it with the earlier runs' `lighthouse-1` artifacts. Then push a throwaway `claude/…` branch whose own workflow swaps the page's variants on one server, in turns, and prints every run.
+
 ### 2026-12-20: Pulling the main checkout doesn't install what the merge added
 
 The owner's dev server runs from the main checkout. Sessions fast-forward it after a merge, but nobody installed `three` there after About's badge needed it, so `/about` showed Vite's error screen while norav.dev was fine. After the fast-forward, if `package-lock.json` changed, stop the `site` server, run `npm install --no-save` in the main checkout and start it again. When the owner reports an error on a page, look at their local server as well as at the live site.
