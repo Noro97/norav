@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Six exhibits are gone from the Lab for good, 2026-12-20** (`.tasks/done/lab-six-leave.md`): Bottleneck Globe, AXIOM//GRID, Voice State Cloud, Organic Pattern, Black Hole and Cyber City, off the site and out of the Lab repo. 13 exhibits stay. Released as version 74, with migration 0086. Production is at 86 migrations.
+**Six exhibits are gone from the Lab for good, 2026-12-20** (`.tasks/done/lab-six-leave.md`): Bottleneck Globe, AXIOM//GRID, Voice State Cloud, Organic Pattern, Black Hole and Cyber City, off the site and out of the Lab repo. 13 exhibits stay. Released as version 74, with migration 0086. Migration 0087 then deleted their pages and rows from the CMS Trash. Production is at 87 migrations.
 
 **The Lab has two more Projects, about the back end, 2026-12-20** (`.tasks/done/lab-backend-pair.md`): Slow Query and Lost Edits, 19 exhibits in all. Released as version 73, with migration 0085. Production is at 85 migrations.
 
