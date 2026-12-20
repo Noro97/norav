@@ -172,6 +172,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/legal"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/lost-edits</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/lost-edits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/lost-edits"/>
+  </url>
+  <url>
     <loc>https://norav.dev/lab/modulor</loc>
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/modulor"/>
@@ -194,6 +200,12 @@
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/showroom"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/showroom"/>
+  </url>
+  <url>
+    <loc>https://norav.dev/lab/slow-query</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/slow-query"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/slow-query"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/thermal</loc>

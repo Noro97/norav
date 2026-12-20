@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The Lab has two more Projects, about the back end, 2026-12-20** (`.tasks/done/lab-backend-pair.md`): Slow Query and Lost Edits, 19 exhibits in all. Migration 0085; nothing is live until it is released, after 0084.
+**The Lab has two more Projects, about the back end, 2026-12-20** (`.tasks/done/lab-backend-pair.md`): Slow Query and Lost Edits, 19 exhibits in all. Released as version 73, with migration 0085. Production is at 85 migrations.
 
 **About says its facts once, 2026-12-20** (`.tasks/done/about-facts-once.md`): no "At a glance" tiles, and the four facts under the bio say what only the tiles did. Released as version 72, with migration 0084. Production is at 84 migrations. No page places a `bento_grid` now.
 
