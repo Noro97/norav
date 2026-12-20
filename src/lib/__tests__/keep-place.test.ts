@@ -28,8 +28,9 @@ function draw({ path, scrollY = 0, heights, footer = 400, to }: { path: string; 
   document.querySelector('#foot')!.getBoundingClientRect = () => ({ top: footerTop + footer / 2, height: 28 }) as DOMRect
 }
 
-/** Loads the script as a page does, at the end of its body. */
-async function load() {
+/** Loads the script as a page does, at the end of its body, after a link on the page at `from`. */
+async function load(from = '') {
+  Object.defineProperty(document, 'referrer', { value: from && new URL(from, window.location.origin).href, configurable: true })
   vi.resetModules()
   await import('../keep-place')
 }
@@ -67,7 +68,7 @@ describe('keep-place', () => {
     await load()
     click('#menu b')
     draw({ path: '/ru/about', heights: [1100, 1400, 1000], to: '/about' })
-    await load()
+    await load('/about')
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1100 + 700 - 300, behavior: 'instant' })
   })
 
@@ -76,7 +77,7 @@ describe('keep-place', () => {
     await load()
     click('#foot')
     draw({ path: '/about', heights: [900, 900, 900], to: '/ru/about' })
-    await load()
+    await load('/ru/about')
     // Half way down the footer, 700 px down the window.
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 2700 + 200 - 700, behavior: 'instant' })
   })
@@ -87,7 +88,7 @@ describe('keep-place', () => {
     await load()
     click('#menu')
     draw({ path: '/ru/about', heights: [1000, 0, 1000], to: '/about' })
-    await load()
+    await load('/about')
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1500 - 300, behavior: 'instant' })
   })
 
@@ -96,19 +97,21 @@ describe('keep-place', () => {
     await load()
     click('#menu')
     draw({ path: '/ru/about', heights: [1000, 1000], to: '/about' })
-    await load()
-    await load()
+    await load('/about')
+    await load('/about')
     expect(scrollTo).toHaveBeenCalledTimes(1)
   })
 
-  it('drops a place left for another address', async () => {
-    draw({ path: '/about', scrollY: 1200, heights: [1000, 1000], to: '/ru/about' })
-    await load()
-    click('#menu')
-    draw({ path: '/work', heights: [1000, 1000], to: '/ru/work' })
-    await load()
+  it.each([
+    ['typed or opened from a bookmark', ''],
+    ['reached from another page of the site', '/work'],
+    ['reached from another site, which gives its origin alone', 'https://example.com/'],
+  ])('doesn’t read storage for a page %s, since the first read holds up the first paint', async (_, from) => {
+    const read = vi.spyOn(Storage.prototype, 'getItem')
+    draw({ path: '/', heights: [1000, 1000], to: '/ru' })
+    await load(from)
+    expect(read).not.toHaveBeenCalled()
     expect(scrollTo).not.toHaveBeenCalled()
-    expect(sessionStorage).toHaveLength(0)
   })
 
   it('forgets a place whose page never came', async () => {
@@ -137,7 +140,7 @@ describe('keep-place', () => {
     await load()
     click('#menu')
     draw({ path: '/ru', heights: [1000, 1000], to: '/' })
-    await load()
+    await load('/')
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1200, behavior: 'instant' })
   })
 
@@ -146,7 +149,7 @@ describe('keep-place', () => {
       throw new DOMException('refused', 'SecurityError')
     })
     draw({ path: '/about', heights: [1000], to: '/ru/about' })
-    await expect(load()).resolves.toBeUndefined()
+    await expect(load('/ru/about')).resolves.toBeUndefined()
     expect(scrollTo).not.toHaveBeenCalled()
   })
 })

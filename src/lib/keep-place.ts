@@ -16,7 +16,7 @@
 const KEY = 'norav:place'
 
 interface Place {
-  /** The address it is for. A load of any other drops it. */
+  /** The address it is for. */
   path: string
   /** Which of the page's boxes the reader was on, by its place in `boxes`. */
   box: number
@@ -58,7 +58,16 @@ function leave(event: MouseEvent) {
   sessionStorage.setItem(KEY, JSON.stringify(place))
 }
 
+/** Whether the reader came here from this page in the other language. */
+function switched() {
+  if (!document.referrer) return false
+  const from = new URL(document.referrer)
+  return from.origin === window.location.origin && pageOf(from.pathname) === pageOf(window.location.pathname)
+}
+
 function arrive() {
+  // The first read of storage holds up the first paint (about 10 ms on CI's runner), so only a switch pays for it.
+  if (!switched()) return
   const saved = sessionStorage.getItem(KEY)
   if (!saved) return
   sessionStorage.removeItem(KEY)
