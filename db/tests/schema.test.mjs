@@ -5953,6 +5953,81 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0086: six exhibits leave the Lab
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0086_six_exhibits_leave_the_lab.sql'), 'utf8')
+  const GONE = ['avatar', 'axiom', 'black-hole', 'cyber-city', 'globe', 'organic-pattern']
+  const STAY = ['arcade', 'voice-booth']
+  const ALL = [...GONE, ...STAY]
+  // The Lab as version 73 has it around these rows, in place of whatever the replays above left.
+  const { rows: kept } = await db.query(
+    `update entries set deleted_at = now() where collection = 'lab' and deleted_at is null returning id`,
+  )
+  const clearLabPages = () => db.query(`delete from pages where slug = 'lab' or slug like 'lab/%'`)
+  await clearLabPages()
+  const { rows: made } = await db.query(
+    `insert into entries (collection, slug, position, data)
+     select 'lab', slug, 1000, jsonb_build_object('href', '/lab/' || slug) from unnest($1::text[]) as slug
+     returning id`,
+    [ALL],
+  )
+  const ids = made.map((entry) => entry.id)
+  await db.query(
+    `with page as (
+       insert into pages (slug, status) select 'lab/' || slug, 'published' from unnest($1::text[]) as slug returning id, slug
+     )
+     insert into blocks (page_id, type, position, settings)
+     select id, 'lab_exhibit', 1000, jsonb_build_object('exhibit', substr(slug, 5)) from page`,
+    [ALL],
+  )
+  const state = async () => {
+    const { rows: entries } = await db.query(
+      `select slug, deleted_at is not null as trashed, version from entries where id = any($1::uuid[]) order by slug`,
+      [ids],
+    )
+    const { rows: pages } = await db.query(
+      `select p.slug, p.deleted_at is not null as trashed, b.deleted_at is not null as section_trashed
+         from pages p
+         join blocks b on b.page_id = p.id
+        where p.slug like 'lab/%'
+        order by p.slug`,
+    )
+    return { entries, pages }
+  }
+  const slugs = (rows, trashed) =>
+    rows
+      .filter((row) => row.trashed === trashed)
+      .map((row) => row.slug)
+      .sort()
+      .join()
+
+  await db.exec(file)
+  const after = await state()
+  check(
+    'the six pages go to the Trash with their sections on them, and the others stay',
+    slugs(after.pages, true) === GONE.map((slug) => `lab/${slug}`).join() &&
+      slugs(after.pages, false) === STAY.map((slug) => `lab/${slug}`).join() &&
+      after.pages.every((page) => !page.section_trashed),
+    JSON.stringify(after.pages),
+  )
+  check(
+    'the six rows go to the Trash one version on, and the others stay as they were',
+    slugs(after.entries, true) === GONE.join() &&
+      slugs(after.entries, false) === STAY.join() &&
+      after.entries.every((entry) => entry.version === (entry.trashed ? 2 : 1)),
+    JSON.stringify(after.entries),
+  )
+
+  await db.exec(file)
+  check('a second run of 0086 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await clearLabPages()
+  await db.query(`delete from entries where id = any($1::uuid[])`, [ids])
+  if (kept.length > 0) await db.query(`update entries set deleted_at = null where id = any($1::uuid[])`, [kept.map((entry) => entry.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
