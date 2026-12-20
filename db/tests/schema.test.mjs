@@ -6368,6 +6368,91 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0091: the Lab's cards have Russian lines
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0091_the_lab_cards_have_russian_lines.sql'), 'utf8')
+  // Rolled back at the end, so the Lab the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`delete from entries where collection = 'lab' or slug = 'slow-query'`)
+  const add = async (collection, slug, ru, { trashed = false, status = 'stale' } = {}) => {
+    const { rows } = await db.query(
+      `insert into entries (collection, slug, position, deleted_at)
+       values ($1, $2, 1000, case when $3::boolean then now() end) returning id`,
+      [collection, slug, trashed],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2::jsonb, 'ready')`, [
+      rows[0].id,
+      JSON.stringify({ title: slug, line: `English ${slug}` }),
+    ])
+    if (ru) {
+      await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'ru', $2::jsonb, $3)`, [
+        rows[0].id,
+        JSON.stringify(ru),
+        status,
+      ])
+      await db.query(`insert into translation_reviews (unit_type, unit_id, locale, source) values ('entry', $1, 'ru', '{"line": "before"}')`, [
+        rows[0].id,
+      ])
+    }
+    return rows[0].id
+  }
+  const OLD = 'Тепло и воздушные потоки города, смоделированные в браузере, а сам город генерируется в Web Worker.'
+  const ids = {
+    missing: await add('lab', 'slow-query', null),
+    outdated: await add('lab', 'thermal', { title: 'Имя', line: OLD }),
+    mine: await add('lab', 'camera', { line: 'Моя строка.' }, { status: 'ready' }),
+    trashed: await add('lab', 'legal', null, { trashed: true }),
+    unnamed: await add('lab', 'another', null),
+    elsewhere: await add('projects', 'slow-query', null),
+  }
+  const state = async () => {
+    const { rows } = await db.query(
+      `select e.id, e.version, t.status, t.data, r.source, r.reviewed_at
+         from entries e
+         left join entry_translations t on t.entry_id = e.id and t.locale = 'ru'
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = 'ru'
+        where e.id = any($1::uuid[])
+        order by e.id`,
+      [Object.values(ids)],
+    )
+    return rows
+  }
+  const before = await state()
+  const find = (rows, id) => rows.find((row) => row.id === id)
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+  await db.exec(file)
+  const after = await state()
+  const missing = find(after, ids.missing)
+  check(
+    'a card with no Russian gets its line, and its name stays in English',
+    missing.status === 'ready' && missing.data.line.startsWith('Почему список открывался') && !('title' in missing.data) && missing.version === 2,
+    JSON.stringify(missing),
+  )
+  const outdated = find(after, ids.outdated)
+  check(
+    'a line from before is replaced, and the rest of its Russian stays',
+    outdated.status === 'ready' && outdated.data.line.startsWith('Светлые крыши') && outdated.data.title === 'Имя',
+    JSON.stringify(outdated),
+  )
+  check(
+    'both are recorded as reviewed against the English beside them',
+    missing.source?.line === 'English slow-query' && outdated.source?.line === 'English thermal' && Boolean(missing.reviewed_at && outdated.reviewed_at),
+  )
+  check(
+    'a line someone wrote, a trashed row, another exhibit and another collection stay as they were',
+    [ids.mine, ids.trashed, ids.unnamed, ids.elsewhere].every((id) => same(find(after, id), find(before, id))),
+    JSON.stringify(after),
+  )
+
+  await db.exec(file)
+  check('a second run of 0091 changes nothing', same(await state(), after))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

@@ -153,7 +153,7 @@ The exhibit is built in the creative-lab repo, and its page is a page of this si
    - Look at the exhibit in this site's dev server at 1440 and 375 px, with an empty console: `LAB_ORIGIN=http://localhost:4180 npm run dev` sends the frame to the Lab's local preview.
 6. **Open a PR in creative-lab.** That repo has no `merge-when-green`: merging deploys `creative-lab-rho`, so merge when the change is ready to be live. A session's branch (`claude/…`) gets no Vercel preview: the look is the local one above.
 7. **Give it a card and a page in the CMS**, in a migration or by hand:
-   - a row in the `lab` collection: its title, its line, its poster, its group, and the link `/lab/<id>`;
+   - a row in the `lab` collection: its title, its line, its poster, its group, and the link `/lab/<id>`. The home page shows the line on the exhibit's card, so write it in Russian too, up to 200 characters, on the owner's yes;
    - a page `lab/<id>` with one Lab exhibit section whose exhibit is `<id>`, and a listing with its name and line.
    Publish once the Lab's deploy is live.
 8. **Check it live.** Look at `norav.dev/lab` and `norav.dev/lab/<id>` on desktop and phone. `site-built` has none of the rewrites, so this is the only place the frame's path is tested.
