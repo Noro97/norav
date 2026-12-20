@@ -5637,6 +5637,70 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0083: no tiles on Contact
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0083_contact_loses_its_three_tiles.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const add = async (slug, type, anchor) => {
+    const { rows } = await db.query(
+      `insert into blocks (page_id, type, position, anchor_id) values ($1, $2, 905, $3) returning id`,
+      [await pageId(slug), type, anchor],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status)
+       values ($1, 'en', '{"title":"Tiles"}'::jsonb, 'ready'), ($1, 'ru', '{"title":"Плитки"}'::jsonb, 'ready')`,
+      [rows[0].id],
+    )
+    return rows[0].id
+  }
+
+  // Any the earlier migrations placed step aside, so the anchors below are free.
+  const { rows: aside } = await db.query(
+    `update blocks set deleted_at = now() where type = 'bento_grid' and deleted_at is null returning id`,
+  )
+  const ids = {
+    tiles: await add('contact', 'bento_grid', 'reach'),
+    otherGrid: await add('contact', 'bento_grid', 'added-later'),
+    contact: await add('contact', 'contact_cta', null),
+    // The same anchor on another page, so only the page tells them apart.
+    about: await add('about', 'bento_grid', 'reach'),
+  }
+  const read = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, b.deleted_at, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, deleted: rows[0].deleted_at !== null, content: rows.map((row) => row.content) }
+  }
+  const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await read(id)])))
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const before = await readAll()
+
+  await db.exec(file)
+  const after = await readAll()
+  check(
+    "Contact's tiles leave for the Trash with their words in both languages",
+    after.tiles.deleted && after.tiles.version === before.tiles.version + 1 && same(after.tiles.content, before.tiles.content),
+    JSON.stringify(after.tiles),
+  )
+  check(
+    "the contact block, another grid on Contact and About's grid stay as they are",
+    same([after.contact, after.otherGrid, after.about], [before.contact, before.otherGrid, before.about]),
+  )
+
+  // The anchor is free again, and a section of another type takes it.
+  const heir = await add('contact', 'cta_banner', 'reach')
+  await db.exec(file)
+  check('a second run changes nothing, and leaves a section of another type that took the anchor', same(await readAll(), after) && !(await read(heir)).deleted)
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[...Object.values(ids), heir]])
+  if (aside.length > 0) await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [aside.map((block) => block.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
