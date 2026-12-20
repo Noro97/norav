@@ -5701,6 +5701,98 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0084: About says its facts once
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0084_about_says_its_facts_once.sql'), 'utf8')
+  const pageId = async (slug) =>
+    (await db.query(`select id from pages where slug = $1 and deleted_at is null`, [slug])).rows[0]?.id ??
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const add = async (slug, type, anchor, en, ru) => {
+    const { rows } = await db.query(
+      `insert into blocks (page_id, type, position, anchor_id) values ($1, $2, 906, $3) returning id`,
+      [await pageId(slug), type, anchor],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [rows[0].id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return rows[0].id
+  }
+  const facts = (...values) => ({ name: 'Kept', facts: values.map((value, index) => ({ label: `Label ${index}`, value })) })
+  const EN = ['Yerevan, Armenia (UTC+4)', '8+ years', 'Armenian, Russian, English', 'BSc Computer Science']
+  const RU = ['Ереван, Армения (UTC+4)', '8+ лет', 'армянский, русский, английский', 'Бакалавр, Computer Science']
+
+  // Any the earlier migrations placed step aside, so the anchors below are free.
+  const { rows: aside } = await db.query(
+    `update blocks set deleted_at = now() where type in ('about', 'bento_grid') and deleted_at is null returning id`,
+  )
+  const tiles = [{ title: 'Tiles' }, { title: 'Плитки' }]
+  const ids = {
+    about: await add('about', 'about', 'about', facts(...EN), facts(...RU)),
+    tiles: await add('about', 'bento_grid', 'at-a-glance', ...tiles),
+    // The same words or the same anchor, where something else tells them apart.
+    otherPage: await add('contact', 'about', 'about-there', facts(...EN), facts(...RU)),
+    otherType: await add('about', 'metrics', 'by-role-there', facts(...EN), facts(...RU)),
+    otherGrid: await add('about', 'bento_grid', 'added-later', ...tiles),
+    gridElsewhere: await add('contact', 'bento_grid', 'at-a-glance', ...tiles),
+  }
+  const read = async (id) => {
+    const { rows } = await db.query(
+      `select b.version, b.deleted_at, t.content from blocks b join block_translations t on t.block_id = b.id where b.id = $1 order by t.locale`,
+      [id],
+    )
+    return { version: rows[0].version, deleted: rows[0].deleted_at !== null, content: rows.map((row) => row.content) }
+  }
+  const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(ids).map(async ([key, id]) => [key, await read(id)])))
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const before = await readAll()
+
+  await db.exec(file)
+  const after = await readAll()
+  check(
+    "About's four facts say in both languages what only the tiles said",
+    same(after.about.content, [
+      facts(
+        'Yerevan, Armenia (UTC+4). Remote, with EU and US hours overlapping',
+        '8+ years, since August 2018',
+        'Armenian (native), Russian (fluent), English (professional)',
+        'BSc Computer Science, Armenian State University of Economics',
+      ),
+      facts(
+        'Ереван, Армения (UTC+4). Удалённо, мои часы пересекаются с EU и US',
+        '8+ лет, с августа 2018',
+        'армянский (родной), русский (свободно), английский (профессионально)',
+        'Бакалавр, Computer Science. Армянский государственный экономический университет',
+      ),
+    ]) && after.about.version === before.about.version + 1,
+    JSON.stringify(after.about),
+  )
+  check(
+    "About's tiles leave for the Trash with their words",
+    after.tiles.deleted && after.tiles.version === before.tiles.version + 1 && same(after.tiles.content, before.tiles.content),
+  )
+  const others = ({ otherPage, otherType, otherGrid, gridElsewhere }) => [otherPage, otherType, otherGrid, gridElsewhere]
+  check('the same facts and grids anywhere else stay as they are', same(others(after), others(before)))
+
+  // A section of another type takes the free anchor.
+  const heir = await add('about', 'cta_banner', 'at-a-glance', ...tiles)
+  await db.exec(file)
+  check('a second run changes nothing, and leaves a section of another type that took the anchor', same(await readAll(), after) && !(await read(heir)).deleted)
+
+  // One the owner rewrote, beside one still as it was.
+  await db.query(`update block_translations set content = $2::jsonb where block_id = $1 and locale = 'en'`, [
+    ids.about,
+    JSON.stringify(facts('Lisbon', '8+ years')),
+  ])
+  await db.exec(file)
+  check('a fact the owner has rewritten stays', same((await read(ids.about)).content[0], facts('Lisbon', '8+ years, since August 2018')))
+
+  await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[...Object.values(ids), heir]])
+  if (aside.length > 0) await db.query(`update blocks set deleted_at = null where id = any($1::uuid[])`, [aside.map((block) => block.id)])
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

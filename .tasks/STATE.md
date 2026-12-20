@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**About says its facts once, 2026-12-20** (`.tasks/done/about-facts-once.md`): no "At a glance" tiles, and the four facts under the bio say what only the tiles did. Migration 0084; it isn't applied or released yet. No page places a `bento_grid` now.
+
 **The "What I do" cards are shorter, 2026-12-20** (`.tasks/done/capability-cards.md`): no numbers and no outlined icons, and four pictures the owner generated. Code only, nothing to publish.
 
 **Contact is simpler, 2026-12-20** (`.tasks/done/contact-simpler.md`): no clock and no "Email me" button, and the profiles are icons with no frame there and in the footer (PR #318, merged). The three tiles are gone from `/contact`: released as version 71, with migration 0083. Production is at 83 migrations.
