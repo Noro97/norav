@@ -49,7 +49,8 @@ Diagrams, the hero drawing, post covers, the 404 map, demo blueprints and the La
 | Hero backdrop, route graph (brief 04) | Cut | The H1 is the LCP element, and a generated backdrop competes with the thesis. Since Milestone 3 the hero has a small drawing in code beside it (S14) |
 | Case-study covers (brief 16–20), generated or drawn | Cut | The studies have real footage and screenshots. Since Milestone 3 each has a diagram drawn in code (S15, S16), and the index rows carry schematics and demo clips (S18) |
 | 404 illustration (brief 07) | Drawn in code (S20) | A map of the published pages, built from the snapshot, not generated |
-| Capability and process icons, timeline markers, quote mark (brief 08–15, 21–22) | Cut | The sections they decorated are gone or unpublished |
+| Capability icons (among brief 08–15) | **Generated**, 2026-12-20 (section 6) | The owner asked for pictures in place of the numbers on "What I do" |
+| Process icons, timeline markers, quote mark (brief 08–15, 21–22) | Cut | The sections they decorated are gone or unpublished |
 | Mark, wordmark, favicon (brief 01–03) | Done | `public/norav-logo.svg`, since S5 |
 | Post cover pattern (brief 24) | Drawn in code (S21) | Computed from the post's own sections, seeded by its slug |
 | Plates P2 and P3 (brief, AI-track covers) | Cut | The AI track and its Lab entries don't exist (D6) |
@@ -190,4 +191,24 @@ On the page, the plate is two optional fields of the Lab teaser block in the CMS
 
 | File | Subject | Tool | Date | Prompt |
 | --- | --- | --- | --- | --- |
-| *none: S11 shipped without a plate* | | | | |
+| `public/assets/capabilities/layers-v1.webp` | Design systems | The owner's, not named | 2026-12-20 | 6.1, `layers` |
+| `public/assets/capabilities/database-v1.webp` | Backends and data | The same | 2026-12-20 | 6.1, `database` |
+| `public/assets/capabilities/gauge-v1.webp` | Performance | The same | 2026-12-20 | 6.1, `gauge` |
+| `public/assets/capabilities/users-v1.webp` | Teams and delivery | The same | 2026-12-20 | 6.1, `users` |
+
+### 6.1 The capability icons
+
+They are icons, so they go without section 1.4's caption and take `alt=""`. They keep their own colours, not section 1.2's duotone. Each came as 1024 px with a clear background, and was trimmed to its edges and fitted into 256 px.
+
+The prompt is `A single 3D icon: [SUBJECT] [STYLE]`, with `public/assets/img/hero-robot-v1.webp` attached.
+
+**STYLE**
+```
+Matte off-white ceramic (#F1EEE8) with thin seam lines, dark smoky glass details (#171C2A), coral accents (#FF6A4D), soft studio light from the upper left, warm coral rim light from the lower right. Same material and lighting as the attached robot. Bold simple silhouette, readable at 64 px, centered, fills 85% of the frame. Transparent background, no ground shadow, no text, no numbers, no logo. Square, 1024x1024, PNG.
+```
+
+**SUBJECT**
+- `layers`: three thick rounded-square tiles floating in a neat isometric stack with small gaps between them. The top tile carries one raised toggle switch in glowing coral.
+- `database`: a database cylinder made of three thick stacked discs with small gaps between them, a thin glowing coral ring in each gap, and one small dark glass keyhole on the front of the middle disc.
+- `gauge`: a chunky round speedometer turned slightly to the side, a thick ceramic rim around a dark glass dial, one bold glowing coral needle pointing to the upper right, and a short coral arc at the fast end of the scale.
+- `users`: three simplified rounded figures, each a smooth round head on a short rounded torso, standing close together as a team. The front one is larger and has a glowing coral circle on its chest, the two behind are smaller and plain. No faces.

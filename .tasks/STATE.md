@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Contact is simpler, 2026-12-20** (`.tasks/done/contact-simpler.md`): no tiles, no clock and no "Email me" button, and the profiles are icons with no frame there and in the footer. Migration 0083 puts the tiles in the Trash; it isn't applied or released yet.
+**The "What I do" cards are shorter, 2026-12-20** (`.tasks/done/capability-cards.md`): no numbers and no outlined icons, and four pictures the owner generated. Code only, nothing to publish.
+
+**Contact is simpler, 2026-12-20** (`.tasks/done/contact-simpler.md`): no clock and no "Email me" button, and the profiles are icons with no frame there and in the footer (PR #318, merged). Migration 0083 puts the three tiles in the Trash; it isn't applied or released yet, so they are still on `/contact`.
 
 **The Lab has three more Projects, 2026-12-20** (`.tasks/done/lab-three-exhibits.md`): Vehicle Showroom, CELLFORGE and Voice Booth, 17 exhibits in all. Released as version 70, with migration 0082. Production is at 82 migrations.
 
