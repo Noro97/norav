@@ -47,9 +47,8 @@ const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', ru: 'Русск�
  * it was the other language's name in words). Alike in the menu and the footer. The other
  * language is a plain link rather than a route: its copy is a snapshot this page hasn't loaded,
  * so the switch loads that page whole, prerendered, with its own. Every page carries what makes
- * that quick and keeps the reader's place: a rule that fetches it ahead (index.html) and
- * src/lib/keep-place.ts, which both find the link by its `hreflang`. The Lab's pages are English
- * only, so from them it leads to the other language's home. A screen reader hears each code
+ * that quick and keeps the reader's place, src/lib/keep-place.ts, which finds the link by its
+ * `hreflang`. The Lab's pages are English only, so from them it leads to the other language's home. A screen reader hears each code
  * and then the language's own name, so "RU", which a voice command names, is in the name too.
  */
 export function LanguageSwitch({ slug, locale, className = '' }: { slug: string; locale: Locale; className?: string }) {

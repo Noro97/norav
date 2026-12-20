@@ -1,5 +1,5 @@
 /**
- * Keeps the reader's place when they switch language.
+ * Keeps the reader's place when they switch language, and fetches the other page ahead.
  *
  * The other language is another page, loaded whole (LanguageSwitch), so it opened at its
  * top: a reader who switched in the footer lost where they were. The two pages hold the
@@ -77,6 +77,20 @@ function arrive() {
   if (rect) window.scrollTo({ top: window.scrollY + rect.top + at * rect.height - y, behavior: 'instant' })
 }
 
+/**
+ * Asks for the other language's page while its switch is pointed at or pressed. The rule is added
+ * once the page has loaded and is idle: written in the page's markup, it held up the first paint on
+ * CI's runner. Chrome and Edge read it, and elsewhere the switch works without it.
+ */
+function fetchAhead() {
+  window.requestIdleCallback?.(() => {
+    const rules = document.createElement('script')
+    rules.type = 'speculationrules'
+    rules.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: 'a[hreflang]' }, eagerness: 'moderate' }] })
+    document.head.append(rules)
+  })
+}
+
 /** A browser that refuses storage opens the other language at its top, as before. */
 function quietly<T extends unknown[]>(run: (...args: T) => void) {
   return (...args: T) => {
@@ -90,5 +104,6 @@ function quietly<T extends unknown[]>(run: (...args: T) => void) {
 
 quietly(arrive)()
 document.addEventListener('click', quietly(leave))
+window.addEventListener('load', fetchAhead, { once: true })
 
 export {}

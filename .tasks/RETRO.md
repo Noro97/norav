@@ -4,9 +4,9 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
-### 2026-12-20: A script in the page that reads sessionStorage holds up the first paint, and only CI shows it
+### 2026-12-20: What a page does before its first paint shows on CI's slower machines only
 
-The first read of storage makes the page wait for the browser's other process. On GitHub's runner that cost about 10 ms before the first paint, which Lighthouse's estimate turns into 40, and three pages went over their 900 ms. On the Mac, Lighthouse read the same with the script and without it. Before calling a CI number noise, compare it with the earlier runs' `lighthouse-1` artifacts. Then push a throwaway `claude/…` branch whose own workflow swaps the page's variants on one server, in turns, and prints every run.
+Two small things held up the first paint: a read of sessionStorage on every load, and a speculation rule in the markup. Lighthouse on the Mac read the same with them and without. GitHub hands out machines of very different speed, so one comparison on a few fast ones "proved" the first fix was enough, and CI failed again on a slow one. Compare on many machines at once: a throwaway `claude/…` branch whose workflow runs a matrix of 16, swaps the page's variants in turns, includes the unchanged page twice to show the noise, and counts the runs over the limit. Work that can wait goes after `load`, in `requestIdleCallback`.
 
 ### 2026-12-20: Pulling the main checkout doesn't install what the merge added
 

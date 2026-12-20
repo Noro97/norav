@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const WINDOW_HEIGHT = 900
@@ -152,9 +150,18 @@ describe('keep-place', () => {
     await expect(load('/ru/about')).resolves.toBeUndefined()
     expect(scrollTo).not.toHaveBeenCalled()
   })
-})
 
-it('asks for the other language’s page ahead, by the switch’s hreflang', () => {
-  const rules = /<script type="speculationrules">(.*?)<\/script>/.exec(readFileSync(join(process.cwd(), 'index.html'), 'utf8'))?.[1]
-  expect(JSON.parse(rules ?? '')).toEqual({ prefetch: [{ where: { selector_matches: 'a[hreflang]' }, eagerness: 'moderate' }] })
+  it('asks for the other language’s page ahead, but only once the page has loaded and is idle', async () => {
+    const idle = vi.fn<(run: () => void) => number>()
+    vi.stubGlobal('requestIdleCallback', idle)
+    const rules = () => document.head.querySelector('script[type=speculationrules]')
+    draw({ path: '/about', heights: [1000], to: '/ru/about' })
+    await load()
+    expect(idle).not.toHaveBeenCalled()
+    window.dispatchEvent(new Event('load'))
+    expect(rules()).toBeNull()
+    idle.mock.calls[0]![0]()
+    expect(JSON.parse(rules()!.textContent)).toEqual({ prefetch: [{ where: { selector_matches: 'a[hreflang]' }, eagerness: 'moderate' }] })
+    rules()!.remove()
+  })
 })
