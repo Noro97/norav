@@ -118,24 +118,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/arcade"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/avatar</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/avatar"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/avatar"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/axiom</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/axiom"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/axiom"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/black-hole</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/black-hole"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/black-hole"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/camera</loc>
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/camera"/>
@@ -146,18 +128,6 @@
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/cellforge"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/cellforge"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/cyber-city</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/cyber-city"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/cyber-city"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/globe</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/globe"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/globe"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/hands-free</loc>
@@ -182,12 +152,6 @@
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/modulor"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/modulor"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/organic-pattern</loc>
-    <lastmod>2026-12-20</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/organic-pattern"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/organic-pattern"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/qr-tree</loc>
