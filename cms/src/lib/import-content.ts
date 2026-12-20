@@ -78,15 +78,8 @@ const STAT_SHAPES = [
   { value: 50, prefix: '', suffix: 'K+' },
 ]
 
-/** Chip rows that lived inline in each case-study component. */
+/** The chip row that lived inline in the demo's component. */
 const CASE_STUDY_TECH: Record<string, string[]> = {
-  logistics: ['Google Maps API', 'WebSocket', 'GeoJSON', 'Advanced Markers', 'Zustand'],
-  merch: ['React State', 'JSON Sync', 'Derived Data', 'Typing Animation'],
-  ecommerce: [
-    'URL State', 'Faceted Search', 'Dependency Graph', 'React.useMemo',
-    'Modal', 'Multi-step Form', 'Confetti',
-  ],
-  omnigrid: ['TanStack Query', 'TanStack Table', 'Zod', 'Virtual Scroll'],
   proof: [
     'Supabase Edge Functions', 'Google Gemini API', 'pgmq', 'FFmpeg.wasm',
     'Telegram Mini App SDK',
@@ -120,7 +113,7 @@ export function buildBlocks(read: NamespaceReader, locale: Locale): Record<strin
   const projects = read(locale, 'projects')
   const terminal = read(locale, 'terminal')
 
-  /** Each case study contributes its header; the demo's own labels stay in i18n. */
+  /** A demo contributes its header; its own labels stay in i18n. */
   const caseStudies = Object.fromEntries(
     Object.entries(CASE_STUDY_TECH).map(([key, tech]) => [
       key,
@@ -286,10 +279,6 @@ export const BLOCK_ORDER: readonly BlockPlacement[] = [
   { type: 'about', anchor: 'about' },
   { type: 'impact_strip', anchor: null },
   { type: 'experience', anchor: 'experience' },
-  { type: 'logistics', anchor: 'logistics' },
-  { type: 'merch', anchor: 'merch' },
-  { type: 'ecommerce', anchor: 'ecommerce' },
-  { type: 'omnigrid', anchor: 'omnigrid' },
   { type: 'proof', anchor: 'proof' },
   { type: 'contact_cta', anchor: null },
   { type: 'terminal_footer', anchor: 'terminal' },

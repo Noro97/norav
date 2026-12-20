@@ -428,7 +428,7 @@ describe('vercel.json', () => {
   it('leaves files without a hash alone', () => {
     expect(hashed.test('/assets/img/logo-new.svg')).toBe(false)
     expect(hashed.test('/assets/img/portrait-abcdefgh.js')).toBe(false)
-    expect(hashed.test('/assets/illustrations/nexusroute.svg')).toBe(false)
+    expect(hashed.test('/assets/illustrations/a-picture.svg')).toBe(false)
   })
 
   it('sends the baseline security headers on every address', () => {

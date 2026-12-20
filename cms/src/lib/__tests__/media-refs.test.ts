@@ -10,7 +10,7 @@ describe('media references', () => {
     expect(mediaRefId(toMediaRef(ID))).toBe(ID)
     expect(mediaRefId(`media:${ID}?v=2`)).toBeNull()
     expect(mediaRefId('https://blob.example/media/crown.svg')).toBeNull()
-    expect(mediaRefId('/assets/illustrations/omnigrid.svg')).toBeNull()
+    expect(mediaRefId('/assets/illustrations/a-picture.svg')).toBeNull()
     expect(mediaRefId(42)).toBeNull()
   })
 
@@ -54,7 +54,7 @@ describe('media references', () => {
     const site = 'https://norav.dev'
     expect(mediaThumbnailSrc(toMediaRef(ID), site)).toBe(`/api/admin/media/${ID}/file`)
     expect(mediaThumbnailSrc('https://blob.example/media/crown.svg', site)).toBe('https://blob.example/media/crown.svg')
-    expect(mediaThumbnailSrc('/work/figures/merchforge.webp', site)).toBe('https://norav.dev/work/figures/merchforge.webp')
+    expect(mediaThumbnailSrc('/work/figures/a-screen.webp', site)).toBe('https://norav.dev/work/figures/a-screen.webp')
     expect(mediaThumbnailSrc('/cv.pdf', site)).toBeNull()
     expect(mediaThumbnailSrc('https://blob.example/cv.PDF', site)).toBeNull()
     expect(mediaThumbnailSrc('//cdn.example/a.png', site)).toBeNull()

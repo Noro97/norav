@@ -4,7 +4,7 @@ The working model of this project. Read first every session, update every sessio
 
 ## Stack
 
-- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. framer-motion in two widgets and Leaflet in NexusRoute, none of them on the first page: `npm run chunks:check` keeps them off it, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP went with the old `bento_grid`; the one S33 rebuilt has none.
+- **Site:** Vite 6, React 19, Tailwind 4, on Vercel. Every route is prerendered at build time. There is no animation library. `npm run chunks:check` keeps three.js off the first page, with the `projects` and `terminal` strings and the lazy halves of `src/motion/`, `src/diagrams/` and `src/gl/` (S13). GSAP went with the old `bento_grid`; the one S33 rebuilt has none.
 - **Motion** since S14: tokens in `packages/design-tokens` (durations, easings, the reveal), `Enhance` and its schedule in `src/motion/`, and each module that moves something in `src/motion/lazy/`, a chunk of its own. "Motion" in `docs/DESIGN_SYSTEM.md` has the rules; `npm run motion:check` proves a visual costs nothing.
 - **Node 26** since S13: `engines` in the site's, `cms/`'s and `db/`'s `package.json`, `.nvmrc`, and both CI jobs. Vercel follows `engines` over both projects' own setting, which says 24.x (the build logs warn so).
 - **CMS:** Next.js 15 App Router, `pg`, TinyMCE, on Vercel at `cms.norav.dev`. Neon Postgres, Vercel Blob.
@@ -20,6 +20,8 @@ See `CLAUDE.md`.
 See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README.md`.
 
 ## Current focus
+
+**The Lab took the place of the four demos, 2026-12-20** (`.tasks/done/home-lab-carousel.md`): the home page shows the Lab's 13 exhibits on a moving belt of tilted cards (`lab_carousel`), and NexusRoute, OmniGrid, FilterGraph and MerchForge are gone with their code, strings, pictures and libraries. Their addresses lead to `/lab/`. Released as version 75, with migration 0088; 0089 only tidies a fresh database. Their four pages are in the CMS Trash until the owner says to delete them for good. The old baselines below still name them.
 
 **Six exhibits are gone from the Lab for good, 2026-12-20** (`.tasks/done/lab-six-leave.md`): Bottleneck Globe, AXIOM//GRID, Voice State Cloud, Organic Pattern, Black Hole and Cyber City, off the site and out of the Lab repo. 13 exhibits stay. Released as version 74, with migration 0086. Migration 0087 then deleted their pages and rows from the CMS Trash. Production is at 87 migrations.
 

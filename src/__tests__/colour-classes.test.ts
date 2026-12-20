@@ -18,7 +18,6 @@ const COLOUR_UTILITY =
 
 /** Words the scanner reads as candidates that are not classes. Say where each one is. */
 const NOT_CLASSES = new Set([
-  'stroke-dashoffset', // an SVG `attributeName` in OmniGrid's cache diagram
   'fill-opacity', // an SVG attribute in the cover a post's build draws (src/content/post-cover.ts)
   'outline-offset', // a CSS property in the rule that marks a preview's hidden sections (src/content/PreviewNotices.tsx)
 ])

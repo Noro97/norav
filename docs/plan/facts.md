@@ -80,6 +80,6 @@ These appear in older content and don't have evidence behind them. They must not
 | 6+ years, 7+ years, six companies | Use 8+ years. Don't count companies |
 | 42 KB bundle, sub-millisecond | Dropped in the September review |
 
-## Live demos
+## The Lab
 
-NexusRoute, OmniGrid, FilterGraph and MerchForge are demos. They are labelled as demos, and any number shown with them is one measured in the demo itself. Don't present them as shipped client or employer work.
+The Lab's exhibits are experiments. Don't present them as shipped client or employer work. The four live demos the site had, NexusRoute, OmniGrid, FilterGraph and MerchForge, are gone (owner, 2026-12-20): don't name them in copy.

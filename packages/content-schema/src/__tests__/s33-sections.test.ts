@@ -63,7 +63,7 @@ describe('the sections S33 brought back', () => {
   it('accepts a library reference and a site file as a picture', () => {
     const tiles = [
       { ...BLOCK_REGISTRY.bento_grid.defaults.content.tiles[0], image: 'media:0b8f6a1e-2c3d-4e5f-8a9b-0c1d2e3f4a5b' },
-      { ...BLOCK_REGISTRY.bento_grid.defaults.content.tiles[0], image: '/assets/work/omnigrid-v2.webp' },
+      { ...BLOCK_REGISTRY.bento_grid.defaults.content.tiles[0], image: '/assets/work/a-picture.webp' },
     ]
     expect(validateBlockContent('bento_grid', { ...BLOCK_REGISTRY.bento_grid.defaults.content, tiles })).toMatchObject({ ok: true })
   })

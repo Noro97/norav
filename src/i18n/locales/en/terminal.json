@@ -14,10 +14,6 @@
   "help.clear": "  clear             Clear terminal",
   "help.hint": "Try: ls, cat stack.txt, neofetch",
   "ls.total": "total 4",
-  "ls.nexusroute": "drwxr-xr-x  nexusroute/     Logistics map demo                [Leaflet, GeoJSON, simulated data]",
-  "ls.merchforge": "drwxr-xr-x  merchforge/     Merch configurator demo           [React, JSON Sync, Derived Data]",
-  "ls.filtergraph": "drwxr-xr-x  filtergraph/    Faceted search demo + URL state   [Filters, SVG, useMemo]",
-  "ls.omnigrid": "drwxr-xr-x  omnigrid/       Data grid demo (100 rows)         [TanStack Table, Zod, TanStack Query]",
   "ls.stacktxt": "-rw-r--r--  stack.txt       Tech stack overview",
   "ls.abouttxt": "-rw-r--r--  about.txt       Bio & background",
   "ls.experiencetxt": "-rw-r--r--  experience.txt  Work history",
@@ -30,10 +26,9 @@
   "neofetch.kernel": "  Kernel: TypeScript 5.9 (strict)",
   "neofetch.shell": "  Shell: zsh 5.9",
   "neofetch.de": "  DE: Tailwind CSS 4.1",
-  "neofetch.wm": "  WM: framer-motion (modals)",
   "neofetch.gpu": "  GPU: CSS + SVG + canvas",
   "neofetch.memory": "  Memory: Zustand (lightweight)",
   "neofetch.uptime": "  Uptime: since 2018",
-  "neofetch.packages": "  Packages: 23 (npm)",
+  "neofetch.packages": "  Packages: 17 (npm)",
   "window.close": "Close the terminal"
 }

@@ -34,7 +34,7 @@ const GRAPH: GraphChunk[] = [
   chunk('assets/shared-b.js', { modules: ['src/lib/format.ts'] }),
   chunk('assets/Demo-c.js', {
     facade: 'src/components/sections/Demo.tsx',
-    modules: ['src/components/sections/Demo.tsx', 'node_modules/canvas-confetti/dist/confetti.module.mjs'],
+    modules: ['src/components/sections/Demo.tsx', 'src/diagrams/Flow.tsx'],
   }),
 ]
 
@@ -44,8 +44,8 @@ describe('moduleName', () => {
   })
 
   it('drops the marker and the query a plugin adds', () => {
-    expect(moduleName('\0/repo/node_modules/leaflet/dist/leaflet-src.js?commonjs-module', ROOT)).toBe(
-      'node_modules/leaflet/dist/leaflet-src.js',
+    expect(moduleName('\0/repo/node_modules/three/build/three.module.js?commonjs-module', ROOT)).toBe(
+      'node_modules/three/build/three.module.js',
     )
     expect(moduleName('\0vite/preload-helper.js', ROOT)).toBe('vite/preload-helper.js')
   })
@@ -97,11 +97,11 @@ describe('lazyModulesInEntry', () => {
   it('names a lazy module the entry reaches through a static import', () => {
     const graph = GRAPH.map((each) =>
       each.file === 'assets/shared-b.js'
-        ? { ...each, modules: [...each.modules, 'node_modules/leaflet/dist/leaflet-src.js'] }
+        ? { ...each, modules: [...each.modules, 'node_modules/three/build/three.module.js'] }
         : each,
     )
     expect(lazyModulesInEntry(graph, 'assets/index-a.js')).toEqual([
-      { chunk: 'assets/shared-b.js', module: 'node_modules/leaflet/dist/leaflet-src.js', what: 'Leaflet' },
+      { chunk: 'assets/shared-b.js', module: 'node_modules/three/build/three.module.js', what: 'three.js' },
     ])
   })
 
@@ -113,9 +113,7 @@ describe('lazyModulesInEntry', () => {
     ['src/components/sections/demo/DemoFrame.tsx', "a demo's frame or blueprint"],
     ['src/i18n/locales/en/projects.json', 'the projects or terminal strings'],
     ['src/i18n/locales/ru/terminal.json', 'the projects or terminal strings'],
-    ['node_modules/framer-motion/dist/es/index.mjs', 'framer-motion'],
-    ['node_modules/motion-dom/dist/es/index.mjs', 'framer-motion'],
-    ['node_modules/canvas-confetti/dist/confetti.module.mjs', 'canvas-confetti'],
+    ['node_modules/three/build/three.module.js', 'three.js'],
   ])('keeps %s out of the entry', (module, what) => {
     const graph = [chunk('assets/index-a.js', { isEntry: true, modules: ['src/main.tsx', module] })]
     expect(lazyModulesInEntry(graph, 'assets/index-a.js')).toEqual([{ chunk: 'assets/index-a.js', module, what }])
@@ -148,10 +146,10 @@ describe('budgetFor', () => {
   })
 
   it('knows a chunk by what it holds, not by its file name', () => {
-    expect(budgetFor(chunk('assets/motion-1.js', { facade: 'src/lib/motion.ts' }))).toMatchObject({ name: 'any other' })
+    expect(budgetFor(chunk('assets/motion-1.js', { facade: 'src/lib/format.ts' }))).toMatchObject({ name: 'any other' })
     expect(
-      budgetFor(chunk('assets/use-motion-value-1.js', { modules: ['node_modules/framer-motion/dist/es/value/index.mjs'] })),
-    ).toMatchObject({ name: 'framer-motion' })
+      budgetFor(chunk('assets/Scene-1.js', { modules: ['node_modules/three/build/three.module.js'] })),
+    ).toMatchObject({ name: 'three.js' })
   })
 })
 

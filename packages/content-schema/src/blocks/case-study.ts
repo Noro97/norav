@@ -3,8 +3,9 @@ import { defineBlock, type BlockDefinition } from '../define-block'
 import { GALLERY_STYLE_OPTIONS, galleryStyle } from './shared'
 
 /**
- * The five case studies share a shape: an editorial header and a row of
- * technology chips, wrapped around an interactive demo that stays in code.
+ * A demo's section: an editorial header and a row of technology chips, wrapped
+ * around an interactive demo that stays in code. Proof is the one left: the four
+ * others went on 2026-12-20, when the Lab took their place.
  *
  * The demo's own micro-copy — button labels, table headers, placeholder text —
  * deliberately stays in the code's i18n namespace. It is closer to the
@@ -87,45 +88,6 @@ export function defineCaseStudy(
     ],
   }) as BlockDefinition
 }
-
-export const logisticsBlock = defineCaseStudy(
-  'logistics',
-  'NexusRoute',
-  'Logistics map demo.',
-  {
-    sectionLabel: 'Live Demo',
-    title: 'NexusRoute',
-    techStack: ['Leaflet', 'React', 'GeoJSON'],
-  },
-)
-
-export const merchBlock = defineCaseStudy('merch', 'MerchForge', 'Merch configurator demo.', {
-  sectionLabel: 'Live Demo',
-  title: 'MerchForge',
-  techStack: ['React State', 'JSON Sync', 'Derived Data', 'Typing Animation'],
-})
-
-export const ecommerceBlock = defineCaseStudy(
-  'ecommerce',
-  'FilterGraph',
-  'Faceted commerce search demo.',
-  {
-    sectionLabel: 'Live Demo',
-    title: 'FilterGraph',
-    techStack: ['URL State', 'Faceted Search', 'Dependency Graph', 'React.useMemo', 'Modal', 'Multi-step Form', 'Confetti'],
-  },
-)
-
-export const omniGridBlock = defineCaseStudy(
-  'omnigrid',
-  'OmniGrid',
-  'Data grid demo.',
-  {
-    sectionLabel: 'Live Demo',
-    title: 'OmniGrid',
-    techStack: ['TanStack Query', 'TanStack Table', 'Zod'],
-  },
-)
 
 export const proofBlock = defineCaseStudy(
   'proof',

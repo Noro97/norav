@@ -21,11 +21,11 @@ describe('resolveSeo', () => {
     // A case study's title is written once, as its own copy. Repeating it in
     // the page's seo would be a second place to keep right.
     const resolved = resolveSeo(
-      page({}, [{ content: { title: 'MerchForge', description: 'AI merch designer.' } }]),
+      page({}, [{ content: { title: 'Yerkir', description: 'A property site.' } }]),
       'en',
     )
-    expect(resolved.title).toBe('MerchForge')
-    expect(resolved.description).toBe('AI merch designer.')
+    expect(resolved.title).toBe('Yerkir')
+    expect(resolved.description).toBe('A property site.')
   })
 
   it('leaves a page that says nothing undefined, but for its drawn card', () => {
@@ -40,10 +40,10 @@ describe('resolveSeo', () => {
   })
 
   it('points a page without an image of its own at the card the build draws', () => {
-    const resolved = resolveSeo(page({ en: { title: 'MerchForge' } }), 'en')
+    const resolved = resolveSeo(page({ en: { title: 'Yerkir' } }), 'en')
     expect(resolved.card).toBe('/og/work/merch.png')
     expect(resolved.image).toBe(`${SITE}/og/work/merch.png`)
-    expect(resolved.imageAlt).toBe('MerchForge')
+    expect(resolved.imageAlt).toBe('Yerkir')
   })
 
   it('draws no card for a page with its own image, or for the home page', () => {
@@ -115,27 +115,27 @@ describe('applySeo', () => {
   })
 
   it('writes the page’s own copy', () => {
-    applySeo({ title: 'MerchForge', description: 'AI merch designer.' })
+    applySeo({ title: 'Yerkir', description: 'A property site.' })
 
-    expect(document.title).toBe('MerchForge')
-    expect(content('property', 'og:title')).toBe('MerchForge')
-    expect(content('name', 'twitter:title')).toBe('MerchForge')
-    expect(content('name', 'description')).toBe('AI merch designer.')
+    expect(document.title).toBe('Yerkir')
+    expect(content('property', 'og:title')).toBe('Yerkir')
+    expect(content('name', 'twitter:title')).toBe('Yerkir')
+    expect(content('name', 'description')).toBe('A property site.')
   })
 
   it('rewrites the tag the shell carries instead of adding a second', () => {
     // The bug this replaced: React hoists a second tag into the head, and a
     // browser — like a crawler — reads the first one it finds, so every page
     // answered to the shell's title.
-    applySeo({ title: 'MerchForge' })
+    applySeo({ title: 'Yerkir' })
 
     expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1)
     expect(document.head.querySelectorAll('meta[name="twitter:title"]')).toHaveLength(1)
   })
 
   it('adds a tag the shell does not carry', () => {
-    applySeo({ title: 'MerchForge', description: 'AI merch designer.' })
-    expect(content('property', 'og:description')).toBe('AI merch designer.')
+    applySeo({ title: 'Yerkir', description: 'A property site.' })
+    expect(content('property', 'og:description')).toBe('A property site.')
   })
 
   it('falls back to the shell for a page that says nothing', () => {
@@ -159,7 +159,7 @@ describe('applySeo', () => {
   it('does not leave the previous page’s title behind', () => {
     // Reading a case study and then following a link to a page with no title of
     // its own must not leave the case study's name in the tab.
-    applySeo({ title: 'MerchForge', description: 'AI merch designer.' })
+    applySeo({ title: 'Yerkir', description: 'A property site.' })
     applySeo({})
 
     expect(document.title).toBe(SHELL_TITLE)

@@ -6229,6 +6229,62 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0089: no section of the four demos is in use
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0089_no_section_of_the_four_demos_is_in_use.sql'), 'utf8')
+  const TYPES = `('logistics', 'logistics_detail', 'merch', 'merch_detail', 'ecommerce', 'ecommerce_detail', 'omnigrid', 'omnigrid_detail')`
+  const left = async () =>
+    (
+      await db.query(
+        `select count(*)::int as n from blocks b join pages p on p.id = b.page_id
+          where b.type in ${TYPES} and b.deleted_at is null and p.deleted_at is null`,
+      )
+    ).rows[0].n
+
+  await db.exec('begin')
+  const page = async (slug) =>
+    (
+      await db.query(
+        `insert into pages (slug, status) values ($1, 'published')
+         on conflict (slug) do update set deleted_at = null returning id`,
+        [slug],
+      )
+    ).rows[0].id
+  const place = async (pageId, type, position) =>
+    (await db.query(`insert into blocks (page_id, type, position) values ($1, $2, $3) returning id`, [pageId, type, position])).rows[0].id
+  await db.query(`delete from blocks where page_id in (select id from pages where slug in ('work/merch', 'work/omnigrid'))`)
+  const old = await page('work/merch')
+  const oldText = await place(old, 'merch_detail', 90100)
+  const reused = await page('work/omnigrid')
+  const reusedDemo = await place(reused, 'omnigrid', 90100)
+  const reusedStudy = await place(reused, 'case_study', 90200)
+  const state = async () =>
+    (
+      await db.query(
+        `select id, deleted_at is not null as trashed from pages where id = any($1)
+          union all select id, deleted_at is not null from blocks where id = any($2)`,
+        [[old, reused], [oldText, reusedDemo, reusedStudy]],
+      )
+    ).rows
+  const trashed = (rows, id) => rows.find((row) => row.id === id).trashed
+
+  await db.exec(file)
+  const after = await state()
+  check("a demo's old page goes to the Trash with its section still on it", trashed(after, old) && !trashed(after, oldText))
+  check(
+    'a page with another section on it stays, and loses only the demo',
+    !trashed(after, reused) && trashed(after, reusedDemo) && !trashed(after, reusedStudy),
+    JSON.stringify(after),
+  )
+  check('nothing of the four demos is in use after it, on any page', (await left()) === 0)
+
+  await db.exec(file)
+  check('a second run of 0089 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

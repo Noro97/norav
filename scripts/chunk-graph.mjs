@@ -84,10 +84,7 @@ export const LAZY_ONLY = [
   // Each demo's frame and blueprint come in the demo's own chunk, which the prerendered page already shows.
   { what: "a demo's frame or blueprint", module: /^src\/components\/sections\/(blueprints|demo)\// },
   { what: 'the projects or terminal strings', module: /^src\/i18n\/locales\/[^/]+\/(projects|terminal)\.json$/ },
-  { what: 'framer-motion', module: /^node_modules\/(framer-motion|motion-dom|motion-utils)\// },
-  { what: 'Leaflet', module: /^node_modules\/leaflet\// },
   { what: 'three.js', module: /^node_modules\/three\// },
-  { what: 'canvas-confetti', module: /^node_modules\/canvas-confetti\// },
   // Only an address nobody published draws it, and main.tsx fetches it before drawing 404.html.
   { what: 'the not-found page and its map', module: /^src\/(components\/NotFound\.tsx|content\/site-map\.ts)$/ },
   // Only a page framed beside the CMS's editor, opened with a preview key, loads it.
@@ -108,8 +105,7 @@ export function lazyModulesInEntry(chunks, script, rules = LAZY_ONLY) {
 /**
  * Gzip limits for lazy chunks, in bytes: a chunk falls under the first rule it matches.
  * A chunk is known by the module it was split for (its facade) or by a library it
- * holds, never by its file name: Rollup names a chunk after its first module, so
- * src/lib/motion.ts would make a `motion-*.js` too.
+ * holds, never by its file name: Rollup names a chunk after its first module.
  */
 export const LAZY_BUDGETS = [
   { name: 'motion', facade: /^src\/motion\//, gzip: 3_000 },
@@ -117,13 +113,8 @@ export const LAZY_BUDGETS = [
   { name: 'gl', facade: /^src\/gl\//, gzip: 8_000 },
   // Preloaded beside the entry on every Russian page, so it holds the common strings only.
   { name: 'Russian strings', facade: /^src\/i18n\/russian\.ts$/, gzip: 1_500 },
-  // Older than these budgets and past 40 KB, each fetched by one demo alone: held where
-  // they were on 2026-12-05, with about 1 KB to spare.
-  { name: 'OmniGrid', facade: /^src\/components\/sections\/OmniGrid\/OmniGridWidget\.tsx$/, gzip: 57_000 },
   // About's badge alone, fetched after that page has drawn (owner, 2026-12-19).
   { name: 'three.js', module: /^node_modules\/three\//, gzip: 160_000 },
-  { name: 'Leaflet', module: /^node_modules\/leaflet\//, gzip: 46_000 },
-  { name: 'framer-motion', module: /^node_modules\/framer-motion\//, gzip: 45_000 },
   { name: 'any other', gzip: 40_000 },
 ]
 

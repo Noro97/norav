@@ -14,7 +14,6 @@ import { diagramFor } from '@/diagrams/registry'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
 import { tendStack } from '@/motion/work-stack/tend'
-import { demoStill } from './demoStills'
 import styles from './work-stack.css?inline'
 import type { Locale, WorkIndexContent, WorkIndexSettings } from '@norav/content-schema'
 
@@ -48,11 +47,6 @@ interface WorkCardsProps {
   pictureSide?: PictureSide
 }
 
-/** What a card shows large: its picture; else, for a demo, its still. */
-function pictureFor(card: WorkCard): WorkPicture | undefined {
-  return card.picture ?? demoStill(card.page)
-}
-
 /** The depth of the stack, a chunk of its own that comes once the list is near. */
 const loadStackMotion = () => import('@/motion/work-stack/motion')
 
@@ -69,7 +63,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
   const stack = useRef<HTMLUListElement>(null)
   const Heading = first ? 'h1' : 'h2'
   const CardHeading = first ? 'h2' : 'h3'
-  const drawsDiagrams = cards.some((card) => !pictureFor(card) && diagramFor(card.diagram))
+  const drawsDiagrams = cards.some((card) => !card.picture && diagramFor(card.diagram))
 
   // Other pages are another stack: its script measures the cards it started with.
   const pages = cards.map((card) => card.page).join()
@@ -96,7 +90,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
               </CardHeading>
             </div>
             <div className="work-body">
-              <CardBand card={card} picture={pictureFor(card)} locale={locale} lead={first === true && index === 0} />
+              <CardBand card={card} picture={card.picture} locale={locale} lead={first === true && index === 0} />
               <div className="work-words">
                 {card.format && <p className={FORMAT_LINE}>{card.format}</p>}
                 {card.description && <p className="max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted break-words lg:text-body-large">{card.description}</p>}
@@ -138,7 +132,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
   )
 }
 
-/** The line after the last card, to the rest of the work elsewhere: the demos, on the home page (S29). */
+/** The line after the last card, to more elsewhere. */
 export function ListLine({ content }: { content: WorkIndexContent }) {
   if (!content.linkLabel || !content.linkHref) return null
   return (

@@ -53,7 +53,7 @@ export function BlockRenderer({ slug }: { slug: string }) {
         }
 
  // `data-section` names the section. An address can name it after the
- // page's route (`/work#demos`), and useScrollToTopOnNavigate lands the
+ // page's route (`/work#case-studies`), and useScrollToTopOnNavigate lands the
  // reader on it. It is not an id: the wrapper is `display: contents`, so it
  // adds no box and changes no layout, and has nothing a browser could
  // scroll to.

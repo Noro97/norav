@@ -108,7 +108,7 @@
    useScrollToTopOnNavigate) because there is nothing to have travelled from. */
 html { scroll-behavior: smooth; }
 
-/* A section an address names (`/work#demos`, S30) lands this far down, clear of the fixed menu
+/* A section an address names (`/work#case-studies`, S30) lands this far down, clear of the fixed menu
    with room above its heading. BlockRenderer's wrapper has no box, so its first child is the
    section that scrolls. */
 [data-section] > * { scroll-margin-top: 6rem; }
@@ -284,7 +284,7 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 20px 40px color-mix(in srgb, var(--color-tertiary-shade) 30%, transparent), 0 0 40px color-mix(in srgb, var(--color-primary-500) 5%, transparent);
 }
 
-/* Scrolls without showing it — the data tables. */
+/* Scrolls without showing it: a row the hand or the arrows move. */
 .scrollbar-hidden {
   scrollbar-width: none;
 }
@@ -292,7 +292,7 @@ html { scroll-behavior: smooth; }
   display: none;
 }
 
-/* ===== CASE STUDY CARD — the surface every live demo is drawn on =====
+/* ===== CASE STUDY CARD — the surface a live demo is drawn on =====
    Comp B's panel: flat, a step up from the ground, a hairline edge and the
    panel's radius. Nothing glows, and nothing blurs what is behind it. */
 .case-study-card {
@@ -311,75 +311,6 @@ html { scroll-behavior: smooth; }
   background: color-mix(in srgb, var(--color-tertiary-ink) 4%, transparent);
   padding: 0.25rem 0.75rem;
 }
-
-/* ===== CASE STUDY MAP — Leaflet, drawn in the theme's own colours =====
-   Yerevan is the one live mark, in the secondary green (D5); the hubs and
-   their routes are drawn in the ink. Coral stays for the stress test, the
-   one action.
-   Scoped under the card: leaflet.css arrives later in its own chunk, and at
-   equal specificity its white attribution and grey background would win. */
-.logistics-map .leaflet-container {
-  background: var(--color-background);
-  font: inherit;
-}
-
-.logistics-map .map-node {
-  fill: var(--color-tertiary-ink);
-  fill-opacity: 0.6;
-  stroke: var(--color-tertiary-ink);
-  stroke-width: 1;
-  stroke-opacity: 0.4;
-}
-
-.logistics-map .map-route {
-  fill: none;
-  stroke: var(--color-tertiary-ink);
-  stroke-width: 1;
-  stroke-opacity: 0.25;
-}
-
-.logistics-map .map-home {
-  fill: var(--color-secondary-500);
-  fill-opacity: 1;
-  stroke: var(--color-secondary-500);
-  stroke-width: 2;
-  stroke-opacity: 0.6;
-  animation: mapHomePulse 2.4s ease-out infinite;
-}
-@keyframes mapHomePulse {
-  0% { stroke-width: 2; stroke-opacity: 0.6; }
-  100% { stroke-width: 18; stroke-opacity: 0; }
-}
-
-.logistics-map .map-base img {
-  filter: var(--map-base-filter);
-}
-.logistics-map .map-labels img {
-  filter: var(--map-labels-filter);
-}
-
-.logistics-map .leaflet-container .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--color-background) 70%, transparent);
-  color: var(--color-muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-}
-.logistics-map .leaflet-container .leaflet-control-attribution a {
-  color: var(--color-primary-400);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logistics-map .map-home {
-    animation: none;
-  }
-}
-
-/* ===== SCROLL CONTAINER =====
-   Framer Motion's useScroll({ target }) measures the target against
-   document.scrollingElement (<html>), and warns when that element is
-   position: static because relative offsets can't be measured reliably.
-   Used by the BentoGrid parallax tiles. */
-html { position: relative; }
 
 @layer base {
   /* Feedback lives on the press, not the release. Every button on the site

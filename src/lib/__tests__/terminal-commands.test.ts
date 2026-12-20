@@ -48,13 +48,12 @@ describe('executeCommand', () => {
     const result = executeCommand('ls')
     expect(result[0]).toEqual({ type: 'input', content: 'ls' })
     const contents = result.map((l) => l.content)
-    expect(contents.some((c) => c.includes('nexusroute'))).toBe(true)
     expect(contents.some((c) => c.includes('stack.txt'))).toBe(true)
   })
 
-  it('lists no Proof App, whose page is gone', () => {
+  it('lists no project whose page is gone', () => {
     for (const command of ['ls', 'ls -la']) {
-      expect(executeCommand(command).map((l) => l.content).join('\n')).not.toMatch(/proof/i)
+      expect(executeCommand(command).map((l) => l.content).join('\n')).not.toMatch(/proof|nexusroute|merchforge|filtergraph|omnigrid/i)
     }
   })
 
@@ -210,6 +209,13 @@ describe('executeCommand', () => {
     const contents = result.map((l) => l.content).join('\n')
     expect(contents).toContain('React')
     expect(contents).toContain('TypeScript')
+  })
+
+  it('prints words, never the name of a string that is gone', () => {
+    // i18next answers a missing key with the key itself.
+    for (const command of ['help', 'ls', 'ls -la', 'cat', 'cat stack.txt', 'cat about.txt', 'cat experience.txt', 'cat nothing', 'whoami', 'neofetch', 'sudo hire', 'nonsense']) {
+      for (const { content } of executeCommand(command).slice(1)) expect(content, command).not.toMatch(/(^|\s)(help|ls|cat|neofetch|whoami|sudo)\.[a-z]/)
+    }
   })
 
   it('returns CLEAR signal for clear', () => {

@@ -6,6 +6,16 @@
 - A new block, `lab_carousel`: the Creative Lab logo, a title, a line and a button over a belt of tilted cards that moves by itself, one for each exhibit (`LabCarousel.tsx`, `src/motion/lazy/lab-belt.ts`).
 - Migration 0088: the section stands on the home page after the case studies, in the words the footer's Lab card already had. The line to the demos, the list of them on `/work` and every mention of them go, and the four `demos/<name>` pages go to the CMS Trash.
 
-**Checked.** The migration twice over a copy of production, and by a test. The section on the built page in a real Chrome: pulled, thrown, pressed, tabbed to and touched, at 1440, 768 and 375 px, in both languages, with and without reduced motion. The usual checks.
+**Changed, second pull request.**
+- The demos' code is gone: the widgets, blueprints, stills and map picture, eight block types, their strings in both languages, the terminal's four folders, and Leaflet, framer-motion, TanStack Query, TanStack Table and canvas-confetti. The stylesheet is 1.6 KB of gzip lighter.
+- `/demos/*`, `/ru/demos/*` and the older `/work/logistics`, `/work/ecommerce`, `/work/merch`, `/work/omnigrid` lead to `/lab/`.
+- Proof's demo block stays. No page places it.
+- Migration 0089 moves what a database built from the migrations alone still has of the demos to its Trash. Publish refuses a section whose type is gone. In production it changes nothing.
 
-**Left.** The release (version 75), then the second pull request: the demos' code, strings, pictures, libraries and redirects. Ten of the exhibits' card lines have no Russian yet, so a Russian reader sees those in English on hover; a draft waits for the owner.
+**Released.** Version 75, with migration 0088, after a rehearsal on a copy whose dry run matched production's.
+
+**Checked.** Both migrations by a test, and 0088 twice over a copy of production. The section on the built page in a real Chrome: pulled, thrown, pressed, tabbed to and touched, at 1440, 768 and 375 px, in both languages, with and without reduced motion. `/work` at 1440 and 375 px in both languages. The usual checks.
+
+**Left for the owner.**
+- The four pages are in the CMS Trash, with their sections. Deleting them for good can't be undone, so it waits for a yes.
+- Ten of the exhibits' card lines have no Russian, so a Russian reader sees those in English on hover.

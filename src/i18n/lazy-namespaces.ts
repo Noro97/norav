@@ -2,7 +2,7 @@ import i18n from 'i18next'
 // Its own file: a value from the package index would pull zod into the entry.
 import { isLocale, SOURCE_LOCALE, type Locale } from '@norav/content-schema/locales'
 
-/** Strings only some sections read: the demos and case studies, and the terminal. */
+/** Strings only some sections read: Proof's demo and the case studies, and the terminal. */
 export const LAZY_NAMESPACES = ['projects', 'terminal'] as const
 export type LazyNamespace = (typeof LAZY_NAMESPACES)[number]
 

@@ -40,7 +40,7 @@ describe('isServedIn', () => {
   })
 
   it('keeps every page in English, the source, whose snapshot is the version’s list of pages', () => {
-    for (const slug of ['work/omnigrid', 'automation', 'cv']) expect(isServedIn(slug, 'en'), slug).toBe(true)
+    for (const slug of ['automation', 'cv']) expect(isServedIn(slug, 'en'), slug).toBe(true)
   })
 })
 
@@ -113,6 +113,8 @@ describe('a publication, on every migration’s content and a Lab', () => {
       fullscreenLabel: 'Full screen',
       exitLabel: 'Exit full screen',
     })
+    // At an address vercel.json sends on, as a page kept from before its redirect is.
+    await sql(`insert into pages (slug, status) values ('automation', 'published') on conflict (slug) do update set status = 'published', deleted_at = null`)
     const [row] = await sql<{ id: string }>(
       `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'thermal', 1, true, $1) returning id`,
       [JSON.stringify({ href: '/lab/thermal', poster: '/assets/lab/thermal-v2.webp', clip: '', group: 'projects' })],
@@ -139,8 +141,7 @@ describe('a publication, on every migration’s content and a Lab', () => {
   })
 
   it('keeps in English a page vercel.json redirects there, since English lists the version’s pages', () => {
-    // An old page still in the migrations' content, whose English address vercel.json sends on.
-    expect(slugsIn('en')).toContain('work/omnigrid')
+    expect(slugsIn('en')).toContain('automation')
   })
 
   it('keeps the `lab` rows in Russian, which the footer’s Lab teaser reads', () => {

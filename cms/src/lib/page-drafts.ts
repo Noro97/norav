@@ -28,7 +28,7 @@ export interface EditorBlock {
 export interface Draft {
   version: number
   isVisible: boolean
-  /** Where links land on this section (`/work#demos`); empty for none. */
+  /** Where links land on this section (`/work#case-studies`); empty for none. */
   anchorId?: string
   settings: Record<string, unknown>
   content: Record<Locale, Record<string, unknown>>

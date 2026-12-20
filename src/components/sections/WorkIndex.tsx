@@ -7,7 +7,6 @@ import { Schematic } from '@/diagrams/schematic/Schematic'
 import { specFor } from '@/diagrams/specs'
 import { Enhance } from '@/motion/Enhance'
 import { mayMoveOnHover } from '@/motion/hoverMotion'
-import { demoStill } from './demoStills'
 import { ListLine, WorkCards } from './WorkCards'
 import { WorkTiles } from './WorkTiles'
 import type { BlockComponentProps } from '@/content/blocks'
@@ -22,7 +21,7 @@ const PICTURE_BOX =
   'relative mt-5 aspect-[16/10] w-full max-w-xs overflow-hidden rounded-2xl border border-tertiary-ink/[0.08] bg-tertiary-card'
 
 /**
- * Case studies or live demos, as an index: one row per page, the title on the
+ * Pages as an index: one row per page, the title on the
  * left and what it is on the right, ruled like a table of contents rather than
  * dealt out as cards. The whole row is the link.
  */
@@ -96,12 +95,10 @@ interface WorkRowProps {
 
 /**
  * One row: the title and its picture on the left, what it is on the right. The
- * whole row is the link. A case study's picture is its diagram; a demo's is a still
- * of the demo in use.
+ * whole row is the link. A case study's picture is its diagram.
  */
 function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
   const drawsSchematic = Boolean(specFor(card.diagram))
-  const still = drawsSchematic ? undefined : demoStill(card.page)
 
   return (
     <li className="group relative grid gap-3 border-b border-tertiary-ink/15 py-7 md:grid-cols-12 md:gap-8 md:py-9">
@@ -119,20 +116,6 @@ function WorkRow({ card, href, label, cta, CardHeading }: WorkRowProps) {
             <div className="absolute inset-0 p-4">
               <Schematic id={card.diagram} />
             </div>
-          </div>
-        )}
-        {still && (
-          <div data-work-picture="" className={PICTURE_BOX}>
-            {/* The title names the link, so the picture adds nothing for a screen reader. */}
-            <img
-              src={still.src}
-              alt=""
-              width={still.width}
-              height={still.height}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
           </div>
         )}
       </div>

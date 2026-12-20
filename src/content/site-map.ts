@@ -19,8 +19,8 @@ interface Listed {
  * Every page a reader can reach in one language, as a tree from home.
  *
  * A page hangs under its nearest published ancestor: `/work/proof` under
- * `/work`. One with none hangs under the page whose work list names it, as the
- * demos do under Work, and otherwise under home. A post hangs under Writing.
+ * `/work`. One with none hangs under the page whose work list names it, and
+ * otherwise under home. A post hangs under Writing.
  * Children follow the menu (`order`), then the work lists, then the snapshot.
  * A page is named by the first part of its title, "Proof App" of "Proof App —
  * a Telegram fitness app I built alone": words the page already publishes.

@@ -24,10 +24,14 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
   { from: '/automation', to: '/', permanent: true },
   { from: '/experience', to: '/about', permanent: true },
   { from: '/skills', to: '/about', permanent: true },
-  { from: '/work/logistics', to: '/demos/nexusroute', permanent: true },
-  { from: '/work/ecommerce', to: '/demos/filtergraph', permanent: true },
-  { from: '/work/merch', to: '/demos/merchforge', permanent: true },
-  { from: '/work/omnigrid', to: '/demos/omnigrid', permanent: true },
+  // The four demos, at their old addresses and their last: the owner removed them for good, and
+  // the Lab took their place (migration 0088, version 75).
+  { from: '/work/logistics', to: '/lab/', permanent: false },
+  { from: '/work/ecommerce', to: '/lab/', permanent: false },
+  { from: '/work/merch', to: '/lab/', permanent: false },
+  { from: '/work/omnigrid', to: '/lab/', permanent: false },
+  { from: '/demos/(.*)', to: '/lab/', permanent: false },
+  { from: '/ru/demos/(.*)', to: '/lab/', permanent: false },
   { from: '/site', to: '/', permanent: false },
   { from: '/ru/lab', to: '/lab/', permanent: false },
   { from: '/ru/lab/(.*)', to: '/lab/', permanent: false },

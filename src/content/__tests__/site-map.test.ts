@@ -20,18 +20,18 @@ const flat = (node: MapNode): MapNode[] => [node, ...node.children.flatMap(flat)
 
 describe('siteMap', () => {
   const pages = [
-    page('home', 'Norayr Avetisyan — Senior Fullstack Engineer', [block('hero'), listing('work/proof', 'demos/omnigrid')]),
+    page('home', 'Norayr Avetisyan — Senior Fullstack Engineer', [block('hero'), listing('work/proof', 'notes/omnibus')]),
     page('about', 'About — Norayr Avetisyan'),
-    page('demos/omnigrid', 'OmniGrid — data grid demo'),
+    page('notes/omnibus', 'Omnibus — a note'),
     page('site', undefined, [block('site_footer')]),
-    page('work', 'Work — Norayr Avetisyan', [listing('work/proof', 'demos/omnigrid')]),
+    page('work', 'Work — Norayr Avetisyan', [listing('work/proof', 'notes/omnibus')]),
     page('work/proof', 'Proof App — a Telegram fitness app I built alone'),
     page('drafts', 'Drafts — empty', []),
   ]
 
   it("hangs each page under its nearest published ancestor, else the page whose work list names it, else home", () => {
     const root = siteMap(snapshot(pages), 'en', ['work', 'about'])!
-    expect(shape(root)).toEqual(['home', [['work', [['work/proof', []], ['demos/omnigrid', []]]], ['about', []]]])
+    expect(shape(root)).toEqual(['home', [['work', [['work/proof', []], ['notes/omnibus', []]]], ['about', []]]])
   })
 
   it("names each page by its title's first part, and links it in the page's language", () => {
@@ -71,7 +71,7 @@ describe('siteMap', () => {
   it('maps every published page of both baked snapshots', () => {
     for (const [locale, copy] of [['en', en], ['ru', ru]] as const) {
       const slugs = flat(siteMap(copy as unknown as Snapshot, locale, ['work', 'about', 'contact'])!).map((node) => node.slug)
-      expect(slugs).toEqual(expect.arrayContaining(['home', 'work', 'work/yerkir', 'demos/nexusroute', 'about', 'contact', 'writing/baked-content']))
+      expect(slugs).toEqual(expect.arrayContaining(['home', 'work', 'work/yerkir', 'about', 'contact', 'writing/baked-content']))
       expect(slugs).not.toContain('site')
     }
   })
@@ -80,11 +80,11 @@ describe('siteMap', () => {
 describe('nearestPage', () => {
   const root = siteMap(
     snapshot([
-      page('home', 'Home', [listing('work/proof', 'demos/omnigrid')]),
-      page('work', 'Work', [listing('work/proof', 'demos/omnigrid')]),
+      page('home', 'Home', [listing('work/proof', 'notes/omnibus')]),
+      page('work', 'Work', [listing('work/proof', 'notes/omnibus')]),
       page('work/proof', 'Proof App'),
       page('work/nova-prism', 'Nova Prism'),
-      page('demos/omnigrid', 'OmniGrid'),
+      page('notes/omnibus', 'Omnibus'),
       page('about', 'About'),
     ]),
     'en',
@@ -93,7 +93,7 @@ describe('nearestPage', () => {
 
   it('finds the page a typo meant', () => {
     expect(nearestPage(root, '/work/prooof').slug).toBe('work/proof')
-    expect(nearestPage(root, '/demos/omni-grid').slug).toBe('demos/omnigrid')
+    expect(nearestPage(root, '/notes/omni-bus').slug).toBe('notes/omnibus')
     expect(nearestPage(root, '/abuot').slug).toBe('about')
     expect(nearestPage(root, '/ru/work/nova_prism').slug).toBe('work/nova-prism')
   })

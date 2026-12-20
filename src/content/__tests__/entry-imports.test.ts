@@ -44,8 +44,8 @@ describe('the first page', () => {
     expect([...entryImports().keys()]).toContain('react-router')
   })
 
-  it.each(['framer-motion', 'gsap', 'gsap/ScrollTrigger', '@gsap/react', 'leaflet'])('loads no %s', (name) => {
-    // D11: these stay inside the widgets that need them, reached through `lazy()`.
+  it.each(['three', 'gsap', 'gsap/ScrollTrigger', '@gsap/react'])('loads no %s', (name) => {
+    // D11: a library a page doesn't open with stays behind `lazy()`.
     expect(entryImports().get(name)).toBeUndefined()
   })
 

@@ -20,14 +20,14 @@ describe('replaceDeep', () => {
         { slot: 0, image: OLD, title: 'One' },
         { slot: 1, image: 'https://store/other.png', title: 'Two' },
       ],
-      illustrations: { omnigrid: OLD, gamification: '' },
+      illustrations: { badge: OLD, gamification: '' },
     }
     expect(replaceDeep(before, OLD, NEW)).toEqual({
       tiles: [
         { slot: 0, image: NEW, title: 'One' },
         { slot: 1, image: 'https://store/other.png', title: 'Two' },
       ],
-      illustrations: { omnigrid: NEW, gamification: '' },
+      illustrations: { badge: NEW, gamification: '' },
     })
   })
 

@@ -231,277 +231,6 @@
     {
       "seo": {
         "en": {
-          "title": "FilterGraph — faceted search demo",
-          "description": "A demo: faceted search that keeps its filters in the address, so any view is a link you can send."
-        },
-        "ru": {
-          "title": "FilterGraph — демо фасетного поиска",
-          "description": "Демо: фасетный поиск, который хранит фильтры в адресе, так что любой вид — это ссылка, которую можно отправить."
-        }
-      },
-      "slug": "demos/filtergraph",
-      "blocks": [
-        {
-          "id": "9d32f989-6728-4650-8f23-9c1f893d7247",
-          "type": "ecommerce",
-          "content": {
-            "title": "FilterGraph",
-            "techStack": [
-              {
-                "name": "URL State"
-              },
-              {
-                "name": "Faceted Search"
-              },
-              {
-                "name": "Dependency Graph"
-              },
-              {
-                "name": "React.useMemo"
-              },
-              {
-                "name": "Modal"
-              },
-              {
-                "name": "Multi-step Form"
-              },
-              {
-                "name": "Confetti"
-              }
-            ],
-            "description": "Фасетный поиск по тестовому каталогу. Фильтры зависят друг от друга, а адресная строка хранит их, так что любой вид — это ссылка, которую можно отправить.",
-            "screenshots": [],
-            "sectionLabel": "Живое демо"
-          },
-          "anchorId": "ecommerce",
-          "settings": {}
-        },
-        {
-          "id": "c4202939-19a1-4bf6-94f7-ad576ae7b391",
-          "type": "ecommerce_detail",
-          "content": {
-            "intro": "",
-            "title": "Как это устроено",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Каждый фильтр пишется в query string и читается из неё при загрузке, поэтому и обновление страницы, и присланная ссылка открывают тот же вид.",
-                "title": "Адрес — это состояние."
-              },
-              {
-                "body": "Выбор категории сужает то, что предлагают остальные фильтры.",
-                "title": "Фасеты знают свои зависимости."
-              },
-              {
-                "body": "Окно товара проводит через заказ в три шага с тестовыми полями. Ничего не списывается и не отправляется.",
-                "title": "Оформление заказа — макет."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "MerchForge — merch configurator demo",
-          "description": "A demo: a merch configurator where the preview, the price and the JSON are all read from one configuration."
-        },
-        "ru": {
-          "title": "MerchForge — демо конфигуратора мерча",
-          "description": "Демо: конфигуратор мерча, где превью, цена и JSON читаются из одной конфигурации."
-        }
-      },
-      "slug": "demos/merchforge",
-      "blocks": [
-        {
-          "id": "9cc60d2c-f540-46d6-94b0-31388192f281",
-          "type": "merch",
-          "content": {
-            "title": "MerchForge",
-            "techStack": [
-              {
-                "name": "React State"
-              },
-              {
-                "name": "JSON Sync"
-              },
-              {
-                "name": "Derived Data"
-              },
-              {
-                "name": "Typing Animation"
-              }
-            ],
-            "description": "Конфигуратор мерча. Каждый элемент управления пишет в одну конфигурацию, а превью, цена и JSON на выходе читаются из неё.",
-            "screenshots": [],
-            "sectionLabel": "Живое демо"
-          },
-          "anchorId": "merch",
-          "settings": {}
-        },
-        {
-          "id": "33426484-4d2d-4b6e-8e13-db875e24756c",
-          "type": "merch_detail",
-          "content": {
-            "intro": "",
-            "title": "Как это устроено",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Товар, цвет, размер, текст и количество живут в одном объекте. Больше никто не хранит копию.",
-                "title": "Один источник правды."
-              },
-              {
-                "body": "Цена и вывод вычисляются из этого объекта при каждом изменении, поэтому не могут разойтись с превью.",
-                "title": "Вычисляется, а не хранится."
-              },
-              {
-                "body": "Панель JSON анимирует новый текст, чтобы было видно, что сделало каждое изменение.",
-                "title": "Вывод печатает себя сам."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "NexusRoute — logistics map demo",
-          "description": "A demo: a Leaflet map with simulated shipments between 12 hub cities, and a stress test you can run in the browser."
-        },
-        "ru": {
-          "title": "NexusRoute — демо логистической карты",
-          "description": "Демо: карта на Leaflet со смоделированными отправлениями между 12 городами-хабами и стресс-тестом, который можно запустить в браузере."
-        }
-      },
-      "slug": "demos/nexusroute",
-      "blocks": [
-        {
-          "id": "6b172e1f-594a-4ec1-8574-a1f23b5af6c0",
-          "type": "logistics",
-          "content": {
-            "title": "NexusRoute",
-            "techStack": [
-              {
-                "name": "Leaflet"
-              },
-              {
-                "name": "React"
-              },
-              {
-                "name": "GeoJSON"
-              }
-            ],
-            "description": "Логистическая карта на Leaflet: смоделированные отправления и маршруты между 12 городами-хабами, нарисованные из GeoJSON. Стресс-тест добавляет 40 маркеров, по десять за кадр анимации.",
-            "screenshots": [],
-            "sectionLabel": "Живое демо"
-          },
-          "anchorId": "logistics",
-          "settings": {}
-        },
-        {
-          "id": "fe3760b7-2c0d-42c3-89c0-366d4c060d6c",
-          "type": "logistics_detail",
-          "content": {
-            "intro": "",
-            "title": "Как это устроено",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Стресс-тест добавляет по десять маркеров за кадр анимации, поэтому карта отрисовывается между пачками, а не замирает до последней.",
-                "title": "Маркеры приходят пачками."
-              },
-              {
-                "body": "Leaflet — отдельный чанк, который загружается при открытии этой страницы, так что другие страницы за него не платят.",
-                "title": "Карта грузится, когда нужна."
-              },
-              {
-                "body": "Хабы, маркеры и маршруты — обычные feature collection, в том формате, в каком их прислал бы настоящий трекинг.",
-                "title": "Данные — это GeoJSON."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "OmniGrid — data grid demo",
-          "description": "A demo: 100 sample shipments in a headless TanStack Table, cached by TanStack Query and checked by Zod."
-        },
-        "ru": {
-          "title": "OmniGrid — демо таблицы данных",
-          "description": "Демо: 100 тестовых отправлений в headless-таблице TanStack Table, с кэшем TanStack Query и проверкой Zod."
-        }
-      },
-      "slug": "demos/omnigrid",
-      "blocks": [
-        {
-          "id": "50a345ad-b407-46be-9c8a-54fe88138bb6",
-          "type": "omnigrid",
-          "content": {
-            "title": "OmniGrid",
-            "techStack": [
-              {
-                "name": "TanStack Query"
-              },
-              {
-                "name": "TanStack Table"
-              },
-              {
-                "name": "Zod"
-              }
-            ],
-            "description": "Таблица данных на 100 тестовых отправлений. TanStack Table рендерит её, не владея разметкой, TanStack Query кэширует, а Zod проверяет каждый ответ.",
-            "screenshots": [],
-            "sectionLabel": "Живое демо"
-          },
-          "anchorId": "omnigrid",
-          "settings": {}
-        },
-        {
-          "id": "5682d977-71d4-49e1-819a-596e7c994074",
-          "type": "omnigrid_detail",
-          "content": {
-            "intro": "",
-            "title": "Как это устроено",
-            "metrics": [],
-            "decisions": [
-              {
-                "body": "Сортировка и фильтрация — на TanStack Table, а разметка моя, поэтому таблица выглядит как остальная страница.",
-                "title": "Headless-таблица."
-              },
-              {
-                "body": "TanStack Query сразу отдаёт строки, которые у него есть, и через 30 секунд перезапрашивает их в фоне. Панель рядом с таблицей показывает состояние кэша.",
-                "title": "Сначала из кэша, потом свежее."
-              },
-              {
-                "body": "Каждый ответ разбирается Zod до того, как его увидит таблица, поэтому неверная форма данных ломается в одном месте.",
-                "title": "Проверка на границе."
-              }
-            ],
-            "sectionLabel": ""
-          },
-          "anchorId": null,
-          "settings": {}
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Norayr Avetisyan — Fullstack Engineer",
           "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. 8+ years building interfaces at scale, and the systems under them. Based in Yerevan, working remotely."
         },
@@ -634,14 +363,25 @@
             ],
             "title": "Продукты: от экрана до сервера.",
             "ctaLabel": "Читать кейс",
-            "linkHref": "/work#demos",
             "cardLabel": "Кейс",
-            "linkLabel": "Четыре демо, которые работают прямо в браузере",
             "sectionLabel": "Кейсы"
           },
           "anchorId": "case-studies",
           "settings": {
             "layout": "cards"
+          }
+        },
+        {
+          "id": "3fb905cf-6c76-47f0-85d3-b48df3967e36",
+          "type": "lab_carousel",
+          "content": {
+            "title": "Эксперименты, на которых я учусь.",
+            "linkLabel": "Открыть Lab",
+            "description": "Симуляции, 3D и игры, которые работают в браузере. Они живут в отдельном приложении, поэтому их код не загружается, пока вы не откроете одно из них. Lab — на английском."
+          },
+          "anchorId": "experiments",
+          "settings": {
+            "linkHref": "/lab/"
           }
         },
         {
@@ -861,11 +601,11 @@
       "seo": {
         "en": {
           "title": "Work — Norayr Avetisyan",
-          "description": "Case studies of products I built end to end, and four live demos you can run in the browser."
+          "description": "Case studies of products I built end to end."
         },
         "ru": {
           "title": "Работы — Норайр Аветисян",
-          "description": "Кейсы продуктов, которые я сделал от начала до конца, и четыре живых демо, которые работают в браузере."
+          "description": "Кейсы продуктов, которые я сделал от начала до конца."
         }
       },
       "slug": "work",
@@ -874,14 +614,14 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "Сначала коммерческие проекты: Yerkir и Nova Prism. За ними два моих: этот сайт и браузерная игра, которую я делаю с друзьями. Демо работают в браузере, на тестовых данных.",
-            "title": "Четыре проекта, четыре демо.",
-            "linkLabel": "Четыре демо, которые работают прямо в браузере"
+            "body": "Сначала коммерческие проекты: Yerkir и Nova Prism. За ними два моих: этот сайт и браузерная игра, которую я делаю с друзьями.",
+            "title": "Четыре проекта.",
+            "linkLabel": ""
           },
           "anchorId": "work-intro",
           "settings": {
             "image": "/assets/case-studies/nova-prism/trading-v1.webp",
-            "linkHref": "/work#demos"
+            "linkHref": "/work"
           }
         },
         {
@@ -958,35 +698,6 @@
           },
           "anchorId": "in-numbers",
           "settings": {}
-        },
-        {
-          "id": "cc67df01-d817-4a77-acc6-a40cf18bab09",
-          "type": "work_index",
-          "content": {
-            "intro": "Это демо, а не клиентские проекты. Они работают на тестовых данных, и каждая цифра в них измеряется, пока вы ими пользуетесь.",
-            "items": [
-              {
-                "page": "demos/nexusroute"
-              },
-              {
-                "page": "demos/omnigrid"
-              },
-              {
-                "page": "demos/filtergraph"
-              },
-              {
-                "page": "demos/merchforge"
-              }
-            ],
-            "title": "Четыре демо, которые работают прямо в браузере.",
-            "ctaLabel": "Открыть демо",
-            "cardLabel": "Демо",
-            "sectionLabel": "Живые демо"
-          },
-          "anchorId": "demos",
-          "settings": {
-            "layout": "tiles"
-          }
         },
         {
           "id": "d55d424b-b1e9-4934-8816-a73c56f9ffb9",
@@ -1857,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 74,
-  "checksum": "bf00b548631d9d44bae0ab46b95e479e9ab3f4bec00d7c3884b9190ccce97b4a",
+  "version": 75,
+  "checksum": "5273b6348b78f176047004dc36e68b921991cbae29f844938058b84152049260",
   "settings": {
     "site": {},
     "theme": {
@@ -2764,5 +2475,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T15:11:05.362Z"
+  "publishedAt": "2026-12-20T16:25:56.943Z"
 }

@@ -45,7 +45,7 @@ describe('the roles pass', () => {
   })
 
   it('and so do strings that are not classes', async () => {
-    expect(await offSystem(`export const KEYS = ['merch.colors.crimsonRed', 'to-do', 'text-heading-small']`)).toBe(0)
+    expect(await offSystem(`export const KEYS = ['proof.labels.crimsonRed', 'to-do', 'text-heading-small']`)).toBe(0)
   })
 })
 

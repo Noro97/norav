@@ -18,8 +18,8 @@ export function Arrow() {
 export const ARROW_LINK = 'group py-1 type-button text-primary-500'
 
 /**
- * A line that leads to the rest of something elsewhere, as comp B draws "Full experience" and the
- * home page's line to the demos: coral words and the arrow. Inline rather than a flex row, so a
+ * A line that leads to the rest of something elsewhere, as comp B draws "Full experience":
+ * coral words and the arrow. Inline rather than a flex row, so a
  * line that wraps on a phone keeps the arrow after its last word instead of at the far edge.
  */
 export function ArrowLink({ href, children }: { href: string; children: ReactNode }) {

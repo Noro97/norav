@@ -141,9 +141,6 @@ The `VITE_` prefix is the whole rule: prefixed variables are inlined into the
 shipped JavaScript, unprefixed ones exist only at build time and inside the API
 handler. `ANTHROPIC_API_KEY` must never gain the prefix.
 
-The NexusRoute map draws with Leaflet on Esri's Dark Gray canvas tiles, which
-need no key.
-
 ## Layout
 
 ```
@@ -229,7 +226,7 @@ title, description, canonical and Open Graph tags, and the published palette on
 prerendered page keeps them in `data-shell`. As the reader moves between pages,
 `PageHead` **rewrites those tags in place**, rather than rendering copies beside
 them. A live demo needs the DOM, a clock and random numbers, so it only exists in
-a browser: its route carries the demo's own words, from `WidgetPlaceholder`, until
+a browser: its route carries the demo's own words and its blueprint until
 it mounts. `public/sitemap.xml` is generated, never edited: it lists every published
 page in each language baked into `src/content`, and skips the `site` page and any
 page with no sections, which the site renders as a 404.
@@ -247,10 +244,8 @@ for a year as `immutable`. The ones in `/assets/img/` have no hash and aren't.
 **Motion.** The hiring path has one entrance: a 300ms fade and rise from
 `useReveal` (`src/hooks/useReveal.ts`), in CSS, applied once to whatever starts off
 screen. Numbers are final from the first frame, and hovers are colour changes.
-`prefers-reduced-motion: reduce` turns the entrance off without touching the
-widgets' own motion. Framer Motion stays inside `ecommerce` and `omnigrid`, which
-get it and its reduced-motion switch through `animated` in
-`src/content/blocks.tsx`, and Leaflet inside NexusRoute. A test keeps both out of
+`prefers-reduced-motion: reduce` turns the entrance off. Whatever else moves is a chunk of its own, loaded through
+`Enhance` when it comes near (`src/motion/`), with no animation library. A test keeps it out of
 what the first page loads.
 
 **Fonts.** Sofia Sans Extra Condensed, Sofia Sans and JetBrains Mono, self-hosted from
@@ -275,8 +270,7 @@ more.
 **Case studies.** `case_study` is one block type placed once per study, reading its
 own row by id. It holds context, the problem, screens, decisions, the outcome and what
 you'd do differently, and every empty part hides. A study with a demo places the
-widget's block above it and leaves its heading empty. The live demos keep their
-`*_detail` blocks, which only need a short explanation.
+widget's block above it and leaves its heading empty.
 
 ## Checks
 
