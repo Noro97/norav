@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
@@ -130,6 +132,34 @@ describe('Capabilities', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByRole('heading', { level: 3, name: 'Design systems' })).toBeInTheDocument()
     expect(screen.getByText('200+ components')).toBeInTheDocument()
+  })
+
+  it('shows the drawing a card names, as decoration and with no number, and none for a name without one', () => {
+    const { container } = show(<Capabilities blockId="b" />, {
+      title: 'What I do.',
+      intro: '',
+      cards: [
+        { icon: 'layers', title: 'Design systems', body: 'Libraries many teams build on.', proof: '' },
+        { icon: 'server', title: 'Backends', body: 'Schemas and queues.', proof: '' },
+      ],
+    })
+    const [drawn, plain] = screen.getAllByRole('listitem')
+    expect(drawn?.querySelector('img')).toHaveAttribute('src', '/assets/capabilities/layers-v1.webp')
+    expect(drawn?.querySelector('img')).toHaveAttribute('alt', '')
+    expect(plain).toBeDefined()
+    expect(plain?.querySelector('img')).toBeNull()
+    expect(container).not.toHaveTextContent(/0[12]/)
+  })
+
+  it('has a file for every drawing it can show', () => {
+    const { container } = show(<Capabilities blockId="b" />, {
+      title: '',
+      intro: '',
+      cards: ['layers', 'database', 'gauge', 'users'].map((icon) => ({ icon, title: icon, body: 'A line.', proof: '' })),
+    })
+    const sources = [...container.querySelectorAll('img')].map((image) => image.getAttribute('src') ?? '')
+    expect(sources).toHaveLength(4)
+    expect(sources.filter((source) => !existsSync(join(process.cwd(), 'public', source)))).toEqual([])
   })
 })
 

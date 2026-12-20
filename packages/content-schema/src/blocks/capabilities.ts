@@ -2,11 +2,11 @@ import { z } from 'zod'
 import { defineBlock } from '../define-block'
 import { BLOCK_HEAD_FIELDS, blockHead } from './shared'
 
-/** The icons a card can carry, drawn from the site's icon set. A name the site doesn't know draws none. */
+/** The icons a card can name. The site has drawings for layers, database, gauge and users; any other name draws none. */
 export const CAPABILITY_ICONS = ['layers', 'server', 'database', 'gauge', 'users', 'workflow', 'shield', 'bot'] as const
 
 /**
- * What I do, as large numbered cards (deleted in 2bbd12c, back in S33). Each card names one
+ * What I do, as cards (deleted in 2bbd12c, back in S33). Each card names one
  * kind of work, says it in a line, and lists where it was done, so a claim carries its proof.
  */
 const content = blockHead.extend({
@@ -31,7 +31,7 @@ export const capabilitiesBlock = defineBlock({
   label: 'Capabilities',
   tier: 1,
   singleton: false,
-  description: 'Large numbered cards: a kind of work, a line about it, and where it was done.',
+  description: 'Cards with a drawn icon: a kind of work, a line about it, and where it was done.',
   content,
   settings,
   defaults: {
