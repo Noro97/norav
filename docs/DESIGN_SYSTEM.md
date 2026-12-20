@@ -469,6 +469,19 @@ rule between rows. Section headings and the line under them are
 `SECTION_HEADING` and `SECTION_INTRO` in `src/components/layout/section.ts`;
 buttons are `BUTTON_PRIMARY` and `BUTTON_OUTLINE` in `src/components/ui/button.ts`.
 
+**The Lab on the home page** (`lab_carousel`, owner, 2026-12-20) is the page's one
+centred section: the Creative Lab logo, the title at `heading-xlarge`, a line and a
+coral button over a belt of cards the width of the screen, after ravikatiyar162's
+Hero 3 on 21st.dev. Every exhibit has one card, 3:4, leaning by turns (-2.5deg and
+3deg), with its name on the card's own colour melting into the poster. Pointed at or
+focused, a card stands up straight and shows its line. In the HTML the belt is a row
+that scrolls sideways, which a reader who asked for less motion keeps;
+`src/motion/lazy/lab-belt.ts` moves it, 38 px a second, along a shallow arc. It stops
+under a pointer, can be pulled, thrown or scrolled sideways, stays where a finger
+leaves it, and brings a card focused from the keyboard to the middle. The posters are 16:10, so `LabCarousel`
+names which side of each a tall card shows. Its styles come with it
+(`lab-carousel.css`), not in the page's stylesheet.
+
 **`/writing`** (S30) is the newest three posts as cards two across from 768 px,
 like the tiles below: the cover in a 4:1 band, the date and reading time in
 mono, the title as the card's link, the excerpt, the "read" line. An English

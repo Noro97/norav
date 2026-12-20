@@ -6103,6 +6103,132 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0088: the Lab takes the place of the four demos
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0088_the_lab_takes_the_place_of_the_four_demos.sql'), 'utf8')
+  // Rolled back at the end, so the pages the other tests left are there again.
+  await db.exec('begin')
+  await db.query(`delete from pages where slug in ('home', 'work') or slug like 'demos/%'`)
+  const page = async (slug, seo = {}) =>
+    (await db.query(`insert into pages (slug, status, seo) values ($1, 'published', $2::jsonb) returning id`, [slug, JSON.stringify(seo)])).rows[0].id
+  const add = async (pageId, type, position, anchor, en, ru, settings = {}) => {
+    const { rows } = await db.query(
+      `insert into blocks (page_id, type, position, anchor_id, settings) values ($1, $2, $3, $4, $5::jsonb) returning id`,
+      [pageId, type, position, anchor, JSON.stringify(settings)],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [rows[0].id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return rows[0].id
+  }
+  const DEMOS = ['demos/nexusroute', 'demos/omnigrid', 'demos/filtergraph', 'demos/merchforge']
+  const list = (...pages) => ({ title: 'List', items: pages.map((slug) => ({ page: slug })) })
+
+  const home = await page('home')
+  const work = await page('work', {
+    en: { title: 'Work', description: 'Case studies of products I built end to end, and four live demos you can run in the browser.' },
+    ru: { title: 'Работы', description: 'Кейсы продуктов, которые я сделал от начала до конца, и четыре живых демо, которые работают в браузере.' },
+  })
+  for (const slug of [...DEMOS, 'demos/another']) await add(await page(slug), 'proof', 1000, null, {}, {})
+  const ids = {
+    homeList: await add(
+      home, 'work_index', 3000, 'case-studies',
+      { ...list('work/yerkir'), linkLabel: 'Four demos you can run in the browser', linkHref: '/work#demos' },
+      { title: 'Список', linkLabel: 'Четыре демо, которые работают прямо в браузере' },
+    ),
+    next: await add(home, 'capabilities', 4000, 'what-i-do', { title: 'What I do.' }, { title: 'Что я делаю.' }),
+    intro: await add(
+      work, 'projects_intro', 1000, 'work-intro',
+      { title: 'Four projects, four demos.', body: 'Client work first. The demos run in your browser, on sample data.', linkLabel: 'Four demos' },
+      { title: 'Четыре проекта, четыре демо.', body: 'Сначала коммерческие. Демо работают в браузере, на тестовых данных.', linkLabel: 'Четыре демо' },
+      { image: '/kept.webp', linkHref: '/work#demos' },
+    ),
+    // Russian without a title or a line of its own: English shows there, and must go on showing.
+    bare: await add(work, 'projects_intro', 1500, 'bare', { title: 'Mine', body: 'Kept.', linkLabel: 'Demos' }, { linkLabel: 'Демо' }, { linkHref: '/work#demos' }),
+    cases: await add(work, 'work_index', 2000, 'case-studies', list('work/yerkir'), {}),
+    // A list that also holds something else is not the list of the four.
+    mixed: await add(work, 'work_index', 4000, 'mixed', list('demos/omnigrid', 'work/yerkir'), {}),
+    demos: await add(work, 'work_index', 5000, 'demos', list(...DEMOS), {}),
+  }
+  const state = async () => {
+    const { rows: blocks } = await db.query(
+      `select b.id, b.page_id, b.type, b.position::float as position, b.version, b.settings, b.deleted_at is not null as trashed,
+              (select jsonb_object_agg(t.locale, t.content) from block_translations t where t.block_id = b.id) as copy
+         from blocks b where b.page_id in ($1, $2) order by b.page_id, b.position`,
+      [home, work],
+    )
+    const { rows: pages } = await db.query(
+      `select slug, seo, deleted_at is not null as trashed from pages where slug in ('home', 'work') or slug like 'demos/%' order by slug`,
+    )
+    return { blocks, pages }
+  }
+  const before = await state()
+  const find = ({ blocks }, id) => blocks.find((block) => block.id === id)
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+  await db.exec(file)
+  const after = await state()
+  const carousel = after.blocks.filter((block) => block.type === 'lab_carousel')
+  check(
+    'the home page shows the Lab between the case studies and the next section, in both languages',
+    carousel.length === 1 &&
+      carousel[0].page_id === home &&
+      carousel[0].position === 3500 &&
+      carousel[0].settings.linkHref === '/lab/' &&
+      carousel[0].copy.en.linkLabel === 'Open the Lab' &&
+      carousel[0].copy.ru.linkLabel === 'Открыть Lab',
+    JSON.stringify(carousel),
+  )
+  check(
+    "the home page's case studies lose the line to the demos in both languages, and keep the rest",
+    !/demos|демо/i.test(JSON.stringify(find(after, ids.homeList).copy)) &&
+      find(after, ids.homeList).copy.en.items[0].page === 'work/yerkir' &&
+      find(after, ids.homeList).copy.ru.title === 'Список',
+    JSON.stringify(find(after, ids.homeList)),
+  )
+  const intro = find(after, ids.intro)
+  check(
+    "the intro of /work says nothing about demos, has no button, and keeps its picture",
+    intro.copy.en.title === 'Four projects.' &&
+      intro.copy.en.body === 'Client work first.' &&
+      intro.copy.en.linkLabel === '' &&
+      intro.copy.ru.title === 'Четыре проекта.' &&
+      intro.copy.ru.body === 'Сначала коммерческие.' &&
+      intro.copy.ru.linkLabel === '' &&
+      intro.settings.linkHref === '/work' &&
+      intro.settings.image === '/kept.webp',
+    JSON.stringify(intro),
+  )
+  check(
+    'words the owner wrote stay, and Russian without a word of its own gets none',
+    same(find(after, ids.bare).copy, { en: { body: 'Kept.', title: 'Mine', linkLabel: '' }, ru: { linkLabel: '' } }),
+    JSON.stringify(find(after, ids.bare).copy),
+  )
+  check(
+    'the list of the four goes to the Trash, and a list that holds anything else stays',
+    find(after, ids.demos).trashed && same(find(after, ids.cases), find(before, ids.cases)) && same(find(after, ids.mixed), find(before, ids.mixed)),
+  )
+  check(
+    'the search description of /work ends where the demos began',
+    after.pages.find((row) => row.slug === 'work').seo.en.description === 'Case studies of products I built end to end.' &&
+      after.pages.find((row) => row.slug === 'work').seo.ru.description === 'Кейсы продуктов, которые я сделал от начала до конца.',
+  )
+  check(
+    'the four pages go to the Trash, and no other page does',
+    after.pages.filter((row) => row.trashed).map((row) => row.slug).join() === [...DEMOS].sort().join(),
+    JSON.stringify(after.pages.map(({ slug, trashed }) => ({ slug, trashed }))),
+  )
+  check('the sections around them stay as they were', same(find(after, ids.next), find(before, ids.next)))
+
+  await db.exec(file)
+  check('a second run of 0088 changes nothing', same(await state(), after))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

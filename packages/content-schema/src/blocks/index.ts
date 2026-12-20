@@ -26,6 +26,7 @@ import {
 import { caseStudyBlock } from './case-study-story'
 import { testimonialsBlock } from './testimonials'
 import { labTeaserBlock } from './lab-teaser'
+import { labCarouselBlock } from './lab-carousel'
 import { labIndexBlock } from './lab-index'
 import { labExhibitBlock } from './lab-exhibit'
 import { ctaBannerBlock } from './cta-banner'
@@ -68,6 +69,7 @@ export const BLOCK_REGISTRY = {
   terminal_footer: terminalFooterBlock,
   site_footer: siteFooterBlock,
   lab_teaser: labTeaserBlock,
+  lab_carousel: labCarouselBlock,
   // The Lab's own pages: its index and one exhibit's page, which runs the exhibit in a frame.
   lab_index: labIndexBlock,
   lab_exhibit: labExhibitBlock,
@@ -164,6 +166,7 @@ export {
   workIndexBlock,
   stackBlock,
   labTeaserBlock,
+  labCarouselBlock,
   labIndexBlock,
   labExhibitBlock,
 }
@@ -184,6 +187,7 @@ export type { CaseStudyStoryContent } from './case-study-story'
 export type { TerminalFooterContent, TerminalFooterSettings } from './terminal-footer'
 export type { TestimonialsContent, TestimonialsSettings } from './testimonials'
 export type { LabTeaserContent, LabTeaserSettings } from './lab-teaser'
+export type { LabCarouselContent, LabCarouselSettings } from './lab-carousel'
 export type { LabIndexContent } from './lab-index'
 export type { LabExhibitContent, LabExhibitSettings } from './lab-exhibit'
 export { KIT_GROUP } from './kit/shared'

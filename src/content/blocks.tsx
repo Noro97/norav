@@ -84,6 +84,7 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   site_footer: named(() => import('@/components/sections/SiteFooter'), 'SiteFooter'),
   // Posters and links only: the Lab's code loads in the Lab (docs/plan D7, D11).
   lab_teaser: named(() => import('@/components/sections/LabTeaser'), 'LabTeaser'),
+  lab_carousel: named(() => import('@/components/sections/lab/LabCarousel'), 'LabCarousel'),
   // The Lab's own pages. An exhibit runs in a frame from the Lab's deployment, never in this bundle.
   lab_index: named(() => import('@/components/sections/lab/LabIndex'), 'LabIndex'),
   lab_exhibit: named(() => import('@/components/sections/lab/LabExhibit'), 'LabExhibit'),

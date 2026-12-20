@@ -116,3 +116,13 @@ describe('the Lab pages in migration 0067', () => {
     }
   })
 })
+
+describe('the Lab on the home page in migration 0088', () => {
+  const sql = readFileSync(join(ROOT, 'db/migrations/0088_the_lab_takes_the_place_of_the_four_demos.sql'), 'utf8')
+  const [en, ru] = [...sql.matchAll(/\$json\$([\s\S]*?)\$json\$::jsonb/g)].map(([, json]) => JSON.parse(json!) as Record<string, string>)
+
+  it.each([['English', en], ['Russian', ru]])('has %s copy and settings the CMS can publish', (_, content) => {
+    expect(validateBlockContent('lab_carousel', content)).toMatchObject({ ok: true })
+    expect(validateBlockSettings('lab_carousel', { linkHref: '/lab/' })).toMatchObject({ ok: true })
+  })
+})
