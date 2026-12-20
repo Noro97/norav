@@ -1906,8 +1906,8 @@
     }
   ],
   "locale": "en",
-  "version": 75,
-  "checksum": "5273b6348b78f176047004dc36e68b921991cbae29f844938058b84152049260",
+  "version": 76,
+  "checksum": "7915de85dc22c2e078f5d3251ae5618e76fdf2d0f6717be186965fe14d426834",
   "settings": {
     "site": {},
     "theme": {
@@ -2813,5 +2813,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T16:25:56.943Z"
+  "publishedAt": "2026-12-20T17:23:34.208Z"
 }

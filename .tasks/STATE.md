@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The Lab took the place of the four demos, 2026-12-20** (`.tasks/done/home-lab-carousel.md`): the home page shows the Lab's 13 exhibits on a moving belt of tilted cards (`lab_carousel`), and NexusRoute, OmniGrid, FilterGraph and MerchForge are gone with their code, strings, pictures and libraries. Their addresses lead to `/lab/`. Released as version 75, with migration 0088; 0089 only tidies a fresh database. On the owner's word, 0090 deletes their four pages and the list on `/work` from the CMS Trash for good. The old baselines below still name them.
+**The Lab took the place of the four demos, 2026-12-20** (`.tasks/done/home-lab-carousel.md`): the home page shows the Lab's 13 exhibits on a moving belt of tilted cards (`lab_carousel`), and NexusRoute, OmniGrid, FilterGraph and MerchForge are gone with their code, strings, pictures and libraries. Their addresses lead to `/lab/`. Released as version 75, with migration 0088; 0089 only tidies a fresh database. On the owner's word, 0090 deleted their four pages and the list on `/work` from the CMS Trash for good. Version 76, with 0091, gave all 13 cards their Russian lines. The old baselines below still name them.
 
 **Six exhibits are gone from the Lab for good, 2026-12-20** (`.tasks/done/lab-six-leave.md`): Bottleneck Globe, AXIOM//GRID, Voice State Cloud, Organic Pattern, Black Hole and Cyber City, off the site and out of the Lab repo. 13 exhibits stay. Released as version 74, with migration 0086. Migration 0087 then deleted their pages and rows from the CMS Trash. Production is at 87 migrations.
 
