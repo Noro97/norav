@@ -38,13 +38,15 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
         <ul ref={listRef} className="grid gap-4 md:grid-cols-2">
           {content.cards.map((card, index) => {
             const drawing = DRAWINGS[card.icon]
+            // With no drawing to hold the second column, the words would flow into it.
+            const beside = drawing ? 'lg:col-span-1' : ''
             return (
               <li
                 key={index}
                 data-card
                 className={`grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr] gap-4 p-card-padding transition-[opacity,transform,translate] duration-base ease-arrive motion-safe:pointer-fine:hover:-translate-y-1 ${RAISED}`}
               >
-                <CardHeading className="self-center font-display hyphens-auto text-heading-medium text-pretty text-tertiary-ink">{card.title}</CardHeading>
+                <CardHeading className={`${drawing ? '' : 'col-span-2'} self-center font-display hyphens-auto text-heading-medium text-pretty text-tertiary-ink`}>{card.title}</CardHeading>
                 {drawing && (
                   <img
                     src={drawing}
@@ -56,9 +58,9 @@ export function Capabilities({ blockId, first }: BlockComponentProps) {
                     className="col-start-2 row-start-1 h-16 w-16 lg:row-span-3 lg:h-32 lg:w-32"
                   />
                 )}
-                <p className="col-span-2 text-body-regular text-pretty text-tertiary-muted lg:col-span-1">{card.body}</p>
+                <p className={`col-span-2 text-body-regular text-pretty text-tertiary-muted ${beside}`}>{card.body}</p>
                 {card.proof && (
-                  <p className="col-span-2 self-end font-mono text-caption text-tertiary-muted lg:col-span-1">{card.proof}</p>
+                  <p className={`col-span-2 self-end font-mono text-caption text-tertiary-muted ${beside}`}>{card.proof}</p>
                 )}
               </li>
             )

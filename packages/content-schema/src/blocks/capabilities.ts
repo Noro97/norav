@@ -57,6 +57,7 @@ export const capabilitiesBlock = defineBlock({
           control: 'select',
           label: 'Icon',
           localized: false,
+          help: 'layers, database, gauge and users have a picture. Any other shows the card without one.',
           options: CAPABILITY_ICONS.map((value) => ({ value, label: value })),
         },
         { field: 'title', control: 'text', label: 'Title' },

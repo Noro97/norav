@@ -151,6 +151,19 @@ describe('Capabilities', () => {
     expect(container).not.toHaveTextContent(/0[12]/)
   })
 
+  it('gives the words the whole card when there is no drawing beside them', () => {
+    show(<Capabilities blockId="b" />, {
+      title: 'What I do.',
+      intro: '',
+      cards: ['layers', 'server'].map((icon) => ({ icon, title: icon, body: `${icon} line`, proof: `${icon} proof` })),
+    })
+    const [drawn, plain] = screen.getAllByRole('listitem').map((card) => [...card.querySelectorAll('h3, p')])
+    expect(drawn).toHaveLength(3)
+    expect(drawn?.slice(1).every((words) => words.classList.contains('lg:col-span-1'))).toBe(true)
+    expect(plain).toHaveLength(3)
+    expect(plain?.every((words) => words.classList.contains('col-span-2') && !words.classList.contains('lg:col-span-1'))).toBe(true)
+  })
+
   it('has a file for every drawing it can show', () => {
     const { container } = show(<Capabilities blockId="b" />, {
       title: '',
