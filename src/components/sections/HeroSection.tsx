@@ -1,7 +1,7 @@
 import { Fragment, lazy, Suspense, type ComponentType } from 'react'
 import { PageGrid } from '@/components/layout/PageGrid'
 import { SiteLink } from '@/components/navigation/SiteLink'
-import { BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
+import { BUTTON_DARK, BUTTON_PRIMARY } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { toneOf } from '@/content/accent'
 import { focusBeside, focusStyle } from '@/content/focus'
@@ -86,7 +86,7 @@ export function HeroSection() {
               </SiteLink>
             )}
             {content.secondaryLabel && content.secondaryHref && (
-              <SiteLink href={content.secondaryHref} className={BUTTON_OUTLINE}>
+              <SiteLink href={content.secondaryHref} className={BUTTON_DARK}>
                 {content.secondaryLabel}
               </SiteLink>
             )}

@@ -1,5 +1,3 @@
-import { BUTTON } from '@/components/ui/button'
-
 /*
  * What decides each demo's size: the classes that place its panels, and the lists that
  * fill them. The demo and its blueprint both read these, so the blueprint stays the
@@ -12,7 +10,7 @@ export const DEMO_CARD = 'case-study-card grid grid-cols-1 lg:grid-cols-2 gap-0 
 /** The controls' panel, on the left from 1024 px. */
 export const PANEL = 'bg-tertiary-ink/[0.02] p-6 md:p-8 space-y-5'
 /** An option among a few: words in the text face, the button's radius. */
-export const CHIP = 'px-2.5 py-1.5 text-caption text-center rounded-md border'
+export const CHIP = 'px-2.5 py-1.5 text-caption text-center rounded-full border'
 /**
  * A row of chips, in cells no narrower than the widest chip in either face. Wrapped as a flex row,
  * the chips broke where their widths summed past the row's, and the fallback face's widths are a few
@@ -20,8 +18,8 @@ export const CHIP = 'px-2.5 py-1.5 text-caption text-center rounded-md border'
  * when the font landed. A cell's width depends only on the row's.
  */
 export const CHIPS = 'grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2'
-/** A demo's own action is comp B's button; its blueprint draws the same box (button.ts). */
-export const DEMO_ACTION = BUTTON
+/** Where a demo's own action stands before it comes: the button's box (button.ts), 1 px of it the blueprint's dashed edge. */
+export const DEMO_ACTION = 'inline-flex items-center rounded-full px-6 py-4 type-button'
 
 // ── Proof ────────────────────────────────────────────────────────────────────
 

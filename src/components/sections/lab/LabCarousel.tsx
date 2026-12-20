@@ -74,7 +74,7 @@ export function LabCarousel({ blockId, first }: BlockComponentProps) {
         <ul role="list" data-belt="" className="lab-belt">
           {exhibits.map(({ id, slug, data }) => (
             <li key={id}>
-              <article className="lab-slide">
+              <article className="lab-slide glass">
                 <img
                   src={data.poster}
                   alt=""

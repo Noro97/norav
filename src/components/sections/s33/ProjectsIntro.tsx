@@ -1,7 +1,7 @@
 import { PageGrid } from '@/components/layout/PageGrid'
 import { sectionSpace } from '@/components/layout/section'
 import { SiteLink } from '@/components/navigation/SiteLink'
-import { BUTTON_OUTLINE } from '@/components/ui/button'
+import { BUTTON_DARK } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import type { BlockComponentProps } from '@/content/blocks'
 import { useSettingLink } from '@/content/useSettingLink'
@@ -27,7 +27,7 @@ export function ProjectsIntro({ blockId, first }: BlockComponentProps) {
           <Heading className="font-display text-heading-display text-pretty text-tertiary-ink">{content.title}</Heading>
           {content.body && <p className="mt-8 max-w-[39.44em] text-body-large text-pretty text-tertiary-muted">{content.body}</p>}
           {href && (
-            <SiteLink href={href} className={`${BUTTON_OUTLINE} mt-10`}>
+            <SiteLink href={href} className={`${BUTTON_DARK} mt-10`}>
               {content.linkLabel}
             </SiteLink>
           )}

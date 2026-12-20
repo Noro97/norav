@@ -1,5 +1,5 @@
 import { RAISED } from '@/components/layout/section'
-import { BUTTON, BUTTON_OUTLINE, BUTTON_PRIMARY } from '@/components/ui/button'
+import { BUTTON_DARK, BUTTON_PRIMARY } from '@/components/ui/button'
 
 /** How a Composer section's parts are painted on the ground they sit on. */
 export interface Tone {
@@ -15,8 +15,8 @@ export interface Tone {
 
 /**
  * Three grounds (D5): the page's, comp B's raised colour, and coral, the field for one ask, as
- * the contact is. On coral the words and the buttons take the ground's colour, so coral stays
- * the colour of the action and nothing on it glows.
+ * the contact is. On coral the words take the ground's colour and the two buttons change places:
+ * the dark one leads there, since a coral one is the field's own colour.
  */
 export const TONES: Record<'ground' | 'raised' | 'coral', Tone> = {
   ground: {
@@ -24,7 +24,7 @@ export const TONES: Record<'ground' | 'raised' | 'coral', Tone> = {
     ink: 'text-tertiary-ink',
     muted: 'text-tertiary-muted',
     primary: BUTTON_PRIMARY,
-    outline: BUTTON_OUTLINE,
+    outline: BUTTON_DARK,
     surface: RAISED,
   },
   raised: {
@@ -32,16 +32,16 @@ export const TONES: Record<'ground' | 'raised' | 'coral', Tone> = {
     ink: 'text-tertiary-ink',
     muted: 'text-tertiary-muted',
     primary: BUTTON_PRIMARY,
-    outline: BUTTON_OUTLINE,
-    surface: 'rounded-lg border border-tertiary-ink/10',
+    outline: BUTTON_DARK,
+    surface: 'glass rounded-lg',
   },
   coral: {
     panel:
-      'contact-field rounded-xl bg-primary-500 px-card-padding py-12 text-primary-fg shadow-[0_28px_70px_-28px_rgb(0_0_0/0.75)] md:py-16',
+      'glass contact-field rounded-xl px-card-padding py-12 text-primary-fg md:py-16',
     ink: 'text-primary-fg',
     muted: 'text-primary-fg/80',
-    primary: `${BUTTON} border-transparent bg-primary-fg text-primary-500 hover:bg-tertiary-raised`,
-    outline: `${BUTTON} border-primary-fg hover:bg-primary-fg/10`,
+    primary: BUTTON_DARK,
+    outline: BUTTON_PRIMARY,
     surface: 'rounded-lg border border-primary-fg/25',
   },
 }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { rendersHere } from '@/content/address'
 import { useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
@@ -51,7 +52,7 @@ export function NotFound() {
         <p className="mt-4 max-w-md text-body-regular text-tertiary-ink/55">{t('notFound.body')}</p>
         <Link
           to={hrefFor(HOME_SLUG, locale)}
-          className="mt-6 inline-block rounded border border-secondary-500 bg-secondary-500/10 px-4 py-2 font-mono text-caption text-secondary-400 transition-colors hover:bg-secondary-500/20"
+          className={`mt-6 ${BUTTON_PRIMARY}`}
         >
           {t('notFound.home')}
         </Link>

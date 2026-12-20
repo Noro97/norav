@@ -21,7 +21,7 @@ const EMPTY: Record<Locale, string> = {
 
 /** A cover's band: the work cards' hairline and corners, at the drawn cover's 4:1, so nothing moves when it arrives. */
 // The space under the band is the band's, so a band that hides takes it along.
-const COVER_BAND = `${BAND} relative mb-3 aspect-[4/1] bg-tertiary-card`
+const COVER_BAND = `${BAND} relative mb-3 aspect-[4/1]`
 
 /**
  * The newest posts, each a card linking to its page (S30): its cover, its date and reading time

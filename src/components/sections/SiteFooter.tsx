@@ -4,6 +4,7 @@ import { useNavigation } from '@/content/navigation'
 import { Logo } from '@/components/brand/Logo'
 import { HOME_SLUG, hrefFor, PUBLISHED_LOCALES, readPath } from '@/content/routing'
 import { LanguageSwitch } from '@/components/navigation/Navigation'
+import { BUTTON_SMALL } from '@/components/ui/button'
 import { ContactIcons } from '@/components/ui/ContactIcons'
 import { contactLinks } from '@/content/contacts'
 import { useProfile } from '@/content/useProfile'
@@ -96,12 +97,12 @@ export function SiteFooter({ blockId }: BlockComponentProps) {
           </p>
         )}
         {content.terminalOpenLabel && (
-          <p className="mt-3">
+          <p className="mt-5">
             <button
               type="button"
               aria-haspopup="dialog"
               onClick={() => setTerminalOpen(true)}
-              className="font-mono text-body-small text-tertiary-muted transition-colors duration-quick hover:text-primary-500"
+              className={`${BUTTON_SMALL} font-mono`}
             >
               {content.terminalOpenLabel}
             </button>

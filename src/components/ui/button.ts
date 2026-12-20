@@ -1,15 +1,23 @@
-/** Comp B's 50 px button (D5): a 1 px border, 16 px of padding and a 16 px line in the `type-button` role. */
-export const BUTTON = 'press inline-flex items-center rounded-md border px-6 py-4 type-button transition-colors duration-quick'
+/**
+ * Every button is liquid metal (owner, 2026-12-20), after johuniq's Liquid Metal Button on
+ * 21st.dev: a pill with a rim of chrome round a dark face or a coral one. `.metal` in
+ * src/index.css draws it and says when the metal runs. 50 px tall: 17 px of padding round a
+ * 16 px line in the `type-button` role.
+ */
+const BUTTON = 'metal press inline-flex items-center px-[25px] py-[17px] type-button'
 
-/** The action on the page's ground: coral, with the ground's colour for words, lighter under the pointer. */
-export const BUTTON_PRIMARY = `${BUTTON} border-transparent bg-primary-500 text-primary-fg hover:bg-primary-400`
+/** The action on the page's ground: coral, with the ground's colour for words. */
+export const BUTTON_PRIMARY = `${BUTTON} metal-accent text-primary-fg`
 
-/** The second way forward beside it: an outline in the ink. */
-export const BUTTON_OUTLINE = `${BUTTON} border-tertiary-ink/40 text-tertiary-ink hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06]`
+/** The second way forward beside it, and on a coral field the first: a dark face, with words in the ink. */
+export const BUTTON_DARK = `${BUTTON} text-tertiary-ink`
+
+/** A small one beside words: the terminal's, the address's copy. */
+export const BUTTON_SMALL = 'metal press [--rim:1.5px] inline-flex items-center px-4 py-2 text-body-small text-tertiary-ink'
 
 /**
- * A 48 px square for an icon in the outline's ink: the lightbox's controls and the carousel's arrows.
+ * A 48 px circle for an icon: the lightbox's controls, the carousel's arrows, a profile.
  * An arrow at the end is `aria-disabled` rather than disabled, so it keeps the focus a press gave it.
  */
 export const ICON_BUTTON =
-  'press inline-flex h-12 w-12 items-center justify-center rounded-md border border-tertiary-ink/40 text-tertiary-ink transition-colors duration-quick hover:border-tertiary-ink hover:bg-tertiary-ink/[0.06] aria-disabled:opacity-40'
+  'metal press inline-flex h-12 w-12 items-center justify-center text-tertiary-ink aria-disabled:opacity-40'

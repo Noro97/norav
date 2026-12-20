@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { BUTTON_PRIMARY } from '@/components/ui/button'
+import { BUTTON_PRIMARY, BUTTON_SMALL } from '@/components/ui/button'
 import { useBlock } from '@/content/ContentProvider'
 import { focusBeside, focusStyle } from '@/content/focus'
 import { aboutPortrait } from '@/content/portrait'
@@ -40,7 +40,7 @@ function CopyAddress({ address }: { address: string }) {
           .then(() => setCopied(true))
           .catch(() => {})
       }}
-      className="text-body-small text-tertiary-ink/70 underline decoration-tertiary-ink/30 underline-offset-4 hover:text-tertiary-ink hover:decoration-tertiary-ink"
+      className={BUTTON_SMALL}
     >
       <span aria-live="polite">{copied ? t('contact.copied') : t('contact.copy')}</span>
     </button>

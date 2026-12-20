@@ -166,8 +166,8 @@ describe('HeroSection', () => {
     expect(main).toHaveAttribute('href', '/work')
     expect(second).toHaveAttribute('href', 'mailto:someone@example.com')
     for (const button of [main, second]) expect(button.className).toMatch(/\btype-button\b/)
-    expect(main.className).toMatch(/\bbg-primary-500\b/)
-    expect(main.className).toMatch(/\btext-primary-fg\b/)
+    expect(main).toHaveClass('metal-accent', 'text-primary-fg')
+    expect(second).not.toHaveClass('metal-accent')
   })
 
   it('keeps a button to a page the app draws in the app', () => {

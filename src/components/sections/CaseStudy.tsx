@@ -7,7 +7,7 @@ import { DeviceCarousel } from './DeviceCarousel'
 import { deviceSlides } from './deviceSlides'
 import { figureSpans, type FigureSpan } from './figureSpans'
 import { PageGrid } from '@/components/layout/PageGrid'
-import { FORMAT_LINE, PROSE, STACK_LINE } from '@/components/layout/section'
+import { FORMAT_LINE, PROSE, RAISED, STACK_LINE } from '@/components/layout/section'
 import { Arrow, ARROW_LINK, ArrowLink } from '@/components/ui/ArrowLink'
 import { LazyLightbox, useLightbox } from './composer/LazyLightbox'
 import { SystemDiagram } from '@/diagrams/SystemDiagram'
@@ -18,8 +18,8 @@ import type { CaseStudyStoryContent } from '@norav/content-schema'
 /** The story's lines that are read first: what it is, and how it ended when that stands alone. */
 const LEDE = 'max-w-[39.44em] text-body-large text-pretty text-tertiary-ink'
 const PART_NAME = 'font-display text-heading-medium text-pretty text-tertiary-ink'
-/** A panel on the raised colour: the system, and how it ended. */
-const PANEL = 'story-part min-w-0 rounded-xl bg-tertiary-raised p-card-padding'
+/** A panel: the system, and how it ended. */
+const PANEL = `story-part min-w-0 p-card-padding ${RAISED}`
 
 interface TextPartProps {
   label: string

@@ -20,10 +20,9 @@
   aspect-ratio: 3 / 4;
   align-content: space-between;
   overflow: clip;
-  border: 1px solid color-mix(in srgb, var(--color-tertiary-ink) 16%, transparent);
+  --pane: var(--color-tertiary-card);
+  --lift: 0 28px 50px -30px var(--color-tertiary-shade);
   border-radius: var(--radius-xl);
-  background: var(--color-tertiary-card);
-  box-shadow: 0 28px 50px -30px var(--color-tertiary-shade);
   rotate: -2.5deg;
   transition: rotate var(--motion-duration-base) var(--motion-easing-arrive), translate var(--motion-duration-base) var(--motion-easing-arrive);
 }
@@ -31,7 +30,7 @@
 .lab-slide img { position: absolute; inset: 1rem 0 0; width: 100%; height: calc(100% - 1rem); object-fit: cover; }
 /* The card's own colour melts into the poster under the name, and rises from below once the line shows,
    so both read on any poster. */
-.lab-slide::before, .lab-slide::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 8rem; background: linear-gradient(var(--color-tertiary-card) 46%, transparent); }
+.lab-slide::before, .lab-slide::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 8rem; background: var(--sheen), linear-gradient(var(--color-tertiary-card) 46%, transparent); }
 .lab-slide::after { inset: auto 0 0; height: 80%; opacity: 0; background: linear-gradient(transparent, var(--color-tertiary-card) 58%); transition: opacity var(--motion-duration-base) var(--motion-easing-arrive); }
 /* Grid items, so `z-index` lifts them with no position, and the link's box is the card's. */
 .lab-slide > h2, .lab-slide > h3, .lab-slide > p { z-index: 2; margin: 1rem 1.125rem; }

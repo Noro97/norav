@@ -20,8 +20,8 @@ import type { Locale, WorkIndexContent, WorkIndexSettings } from '@norav/content
 /** The packet that runs through a card's diagram, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
-/** A tile's picture or drawing: a hairline round it and comp B's 10 px corners. */
-export const BAND = 'work-card-band overflow-hidden rounded-lg ring-1 ring-tertiary-ink/[0.08]'
+/** A tile's picture or drawing: a frame of glass round it and comp B's 10 px corners. */
+export const BAND = 'work-card-band glass glass-frame overflow-hidden rounded-lg'
 
 /** What a card's picture is drawn at, for `srcset`: seven of the card's twelve parts from 1024 px, which stop growing at 1440 px. */
 const CARD_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 52vw, 90vw'
@@ -74,7 +74,7 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
     <ul ref={stack} data-layout="cards" className="work-stack mt-stack" style={{ '--last': cards.length - 1 } as CSSProperties}>
       {cards.map((card, index) => (
         <li key={card.page} data-picture-side={sideOf(pictureSide, index)} className="work-slot" style={{ '--i': index } as CSSProperties}>
-          <div className="work-sheet group">
+          <div className="work-sheet glass group">
             <div className="work-row">
               <span aria-hidden="true" className="font-mono text-body-small text-tertiary-muted tabular-nums">
                 {String(index + 1).padStart(2, '0')}
@@ -95,7 +95,8 @@ export function WorkCards({ content, cards, first, pictureSide }: WorkCardsProps
                 {card.format && <p className={FORMAT_LINE}>{card.format}</p>}
                 {card.description && <p className="max-w-[39.44em] text-body-regular text-pretty text-tertiary-muted break-words lg:text-body-large">{card.description}</p>}
                 {card.stack.length > 0 && <p className="work-tech font-mono text-body-small text-tertiary-muted">{card.stack.join(' · ')}</p>}
-                <p aria-hidden="true" className={`${BUTTON_PRIMARY} gap-2 group-hover:bg-primary-400`}>
+                {/* It stands over the link's box, so a press on it goes through to the link. */}
+                <p aria-hidden="true" className={`${BUTTON_PRIMARY} pointer-events-none gap-2`}>
                   {content.ctaLabel}
                   <Arrow />
                 </p>

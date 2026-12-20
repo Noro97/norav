@@ -16,8 +16,8 @@ import type { WorkIndexContent } from '@norav/content-schema'
 /** The schematics' packet, a chunk of its own that comes once the list is near. */
 const loadSchematicMotion = () => import('@/diagrams/schematic/motion')
 
-/** A tile's band: the cards' hairline and corners, at 16:10 whatever it holds, so nothing moves when a file arrives. */
-const TILE_BAND = `${BAND} relative aspect-[16/10] bg-tertiary-card`
+/** A tile's band: the cards' frame and corners, at 16:10 whatever it holds, so nothing moves when a file arrives. */
+const TILE_BAND = `${BAND} relative aspect-[16/10]`
 
 interface WorkTilesProps {
   content: WorkIndexContent
