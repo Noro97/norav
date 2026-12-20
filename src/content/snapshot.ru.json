@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 75,
-  "checksum": "5273b6348b78f176047004dc36e68b921991cbae29f844938058b84152049260",
+  "version": 76,
+  "checksum": "7915de85dc22c2e078f5d3251ae5618e76fdf2d0f6717be186965fe14d426834",
   "settings": {
     "site": {},
     "theme": {
@@ -1888,7 +1888,7 @@
         "data": {
           "clip": "",
           "href": "/lab/slow-query",
-          "line": "Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs.",
+          "line": "Почему список открывался мгновенно, а с ростом числа заказов начал тормозить? Выберите индекс и повторите запрос: настоящий Postgres в браузере посчитает прочитанные строки и цену индекса.",
           "group": "projects",
           "title": "Slow Query",
           "poster": "/assets/lab/slow-query-v1.webp"
@@ -1900,7 +1900,7 @@
         "data": {
           "clip": "",
           "href": "/lab/lost-edits",
-          "line": "Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits.",
+          "line": "Двое правят один список, у одного нет связи. Отправьте список целиком, и правки одного из них пропадут. Объедините изменения, и всё останется. Сравните оба способа на одних и тех же правках.",
           "group": "projects",
           "title": "Lost Edits",
           "poster": "/assets/lab/lost-edits-v1.webp"
@@ -1912,7 +1912,7 @@
         "data": {
           "clip": "",
           "href": "/lab/thermal",
-          "line": "Тепло и воздушные потоки города, смоделированные в браузере, а сам город генерируется в Web Worker.",
+          "line": "Светлые крыши, деревья или ветровой коридор: что охладит какую улицу? Раскрасьте сгенерированный район, и модель за секунды покажет температуру поверхностей.",
           "group": "projects",
           "title": "Heat Island Sandbox",
           "poster": "/assets/lab/thermal-v2.webp"
@@ -1924,7 +1924,7 @@
         "data": {
           "clip": "",
           "href": "/lab/camera",
-          "line": "Камера на верстаке: фокусное расстояние, диафрагма и фокус управляют моделью тонкой линзы и живой глубиной резкости.",
+          "line": "Какая часть кадра будет резкой? Меняйте диафрагму, фокусное расстояние и фокус: модель тонкой линзы покажет глубину резкости в числах и в видоискателе.",
           "group": "projects",
           "title": "Optic Lab",
           "poster": "/assets/lab/camera-v2.webp"
@@ -1936,7 +1936,7 @@
         "data": {
           "clip": "",
           "href": "/lab/legal",
-          "line": "Интерфейсный этюд рабочего пространства для проверки договоров, с живым потоком hex-данных и раскладкой, которая упаковывает себя сама.",
+          "line": "Ответы ИИ приходят потоком, а страница не прыгает: каждая ячейка держит место под ответ ещё до первого слова, и браузер тут же измеряет сдвиг вёрстки.",
           "group": "projects",
           "title": "Adaptive AI Legal OS",
           "poster": "/assets/lab/legal-v2.webp"
@@ -1948,7 +1948,7 @@
         "data": {
           "clip": "",
           "href": "/lab/qr-tree",
-          "line": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.",
+          "line": "Дерево с кроной из рабочего QR-кода: введите ссылку, посмотрите сверху и скачайте SVG или PNG. Тест считывает ссылку с каждого рендера.",
           "group": "projects",
           "title": "QR Tree",
           "poster": "/assets/lab/qr-tree-v1.webp"
@@ -1960,7 +1960,7 @@
         "data": {
           "clip": "",
           "href": "/lab/modulor",
-          "line": "Will the poster print as it looks? Type a word and export an A4 page in millimetres: every letter an outline, no font to go missing at the printer.",
+          "line": "Напечатается ли постер таким, как на экране? Введите слово и выгрузите лист A4 в миллиметрах: все буквы в кривых, и типографии не понадобится шрифт.",
           "group": "projects",
           "title": "Modular Type Poster",
           "poster": "/assets/lab/modulor-v1.webp"
@@ -1972,7 +1972,7 @@
         "data": {
           "clip": "",
           "href": "/lab/aero",
-          "line": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer.",
+          "line": "Почему крыло создаёт подъёмную силу и что будет, если наклонить его слишком сильно? Наклоните его, замените цилиндром или нарисуйте свою форму: ответит двумерная модель потока.",
           "group": "projects",
           "title": "Lift & Drag Tunnel",
           "poster": "/assets/lab/aero-v1.webp"
@@ -1984,7 +1984,7 @@
         "data": {
           "clip": "",
           "href": "/lab/hands-free",
-          "line": "Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser.",
+          "line": "Управляйте экраном, не касаясь его: укажите, чтобы навести, сведите пальцы, чтобы нажать, ведите, чтобы перетащить. Нужна одна веб-камера, модель руки работает в браузере.",
           "group": "projects",
           "title": "Hands-free",
           "poster": "/assets/lab/hands-free-v1.webp"
@@ -1996,7 +1996,7 @@
         "data": {
           "clip": "",
           "href": "/lab/showroom",
-          "line": "Where does a part sit in a machine, and what has to come off to reach it? Press Battery: the truck opens, shows it, and lists what to take off first.",
+          "line": "Где в машине стоит деталь и что снять, чтобы до неё добраться? Нажмите Battery: машина раскроется, покажет батарею и перечислит, что снять сначала.",
           "group": "projects",
           "title": "Vehicle Showroom",
           "poster": "/assets/lab/showroom-v1.webp"
@@ -2008,7 +2008,7 @@
         "data": {
           "clip": "",
           "href": "/lab/cellforge",
-          "line": "How do molecules gather into droplets with no wall around them? Move one slider: a million simulated molecules form droplets, and dissolve when the pull is zero. It runs on your GPU.",
+          "line": "Как молекулы собираются в капли, у которых нет стенок? Двигайте один ползунок: миллион смоделированных молекул соберётся в капли, а без притяжения растворится. Считает ваша видеокарта.",
           "group": "projects",
           "title": "CELLFORGE",
           "poster": "/assets/lab/cellforge-v1.webp"
@@ -2020,7 +2020,7 @@
         "data": {
           "clip": "",
           "href": "/lab/voice-booth",
-          "line": "A voice note recorded in a noisy room is hard to listen to. Record one or choose a file and hear it cleaned, before and after at the same loudness. Nothing is uploaded.",
+          "line": "Голосовое из шумной комнаты тяжело слушать. Запишите своё или выберите файл и сравните до и после очистки на одной громкости. Ничего никуда не загружается.",
           "group": "projects",
           "title": "Voice Booth",
           "poster": "/assets/lab/voice-booth-v1.webp"
@@ -2032,7 +2032,7 @@
         "data": {
           "clip": "",
           "href": "/lab/arcade",
-          "line": "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours.",
+          "line": "Для ежедневного испытания обычно нужен сервер. Здесь уровни строятся из сегодняшней даты: три игры одинаковы на всех устройствах, а ваш рекорд остаётся у вас.",
           "group": "games",
           "title": "Arcade",
           "poster": "/assets/lab/arcade-v1.webp"
@@ -2475,5 +2475,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T16:25:56.943Z"
+  "publishedAt": "2026-12-20T17:23:34.208Z"
 }
