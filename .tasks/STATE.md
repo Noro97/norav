@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The Lab has three more Projects, 2026-12-20** (`.tasks/done/lab-three-exhibits.md`): Vehicle Showroom, CELLFORGE and Voice Booth, 17 exhibits in all. They go live with migration 0082 and version 70.
+**The Lab has three more Projects, 2026-12-20** (`.tasks/done/lab-three-exhibits.md`): Vehicle Showroom, CELLFORGE and Voice Booth, 17 exhibits in all. Released as version 70, with migration 0082. Production is at 82 migrations.
 
 **Deleting an SVG no longer breaks a running dev server, 2026-12-20** (`.tasks/done/svg-not-a-source.md`): Tailwind doesn't read SVGs any more.
 

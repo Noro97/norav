@@ -1962,8 +1962,8 @@
     }
   ],
   "locale": "ru",
-  "version": 69,
-  "checksum": "afca2bc8b30f49d70044635d565a7674d6853b3c03266f8cd653d278150e75d6",
+  "version": 70,
+  "checksum": "b4d715105aaede4949fc7080b13c7b7dde86ddd8660fd31c4b7a008351e7a942",
   "settings": {
     "site": {},
     "theme": {
@@ -2420,6 +2420,42 @@
           "poster": "/assets/lab/hands-free-v1.webp"
         },
         "slug": "hands-free"
+      },
+      {
+        "id": "77324e12-aca5-458c-a5e1-9ee1094d6b24",
+        "data": {
+          "clip": "",
+          "href": "/lab/showroom",
+          "line": "Where does a part sit in a machine, and what has to come off to reach it? Press Battery: the truck opens, shows it, and lists what to take off first.",
+          "group": "projects",
+          "title": "Vehicle Showroom",
+          "poster": "/assets/lab/showroom-v1.webp"
+        },
+        "slug": "showroom"
+      },
+      {
+        "id": "f4642871-c795-4a40-a672-8e539a99ce66",
+        "data": {
+          "clip": "",
+          "href": "/lab/cellforge",
+          "line": "How do molecules gather into droplets with no wall around them? Move one slider: a million simulated molecules form droplets, and dissolve when the pull is zero. It runs on your GPU.",
+          "group": "projects",
+          "title": "CELLFORGE",
+          "poster": "/assets/lab/cellforge-v1.webp"
+        },
+        "slug": "cellforge"
+      },
+      {
+        "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
+        "data": {
+          "clip": "",
+          "href": "/lab/voice-booth",
+          "line": "A voice note recorded in a noisy room is hard to listen to. Record one or choose a file and hear it cleaned, before and after at the same loudness. Nothing is uploaded.",
+          "group": "projects",
+          "title": "Voice Booth",
+          "poster": "/assets/lab/voice-booth-v1.webp"
+        },
+        "slug": "voice-booth"
       },
       {
         "id": "b5524e13-7496-43de-a26f-32ca5da05904",
@@ -2881,5 +2917,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-19T17:48:01.642Z"
+  "publishedAt": "2026-12-20T11:55:49.567Z"
 }
