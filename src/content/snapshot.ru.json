@@ -291,45 +291,6 @@
             "cvHref": "/cv",
             "showAvailability": true
           }
-        },
-        {
-          "id": "195bf975-4241-4e84-acc4-3e397d5e7ab6",
-          "type": "bento_grid",
-          "content": {
-            "intro": "",
-            "tiles": [
-              {
-                "body": "В удалённых продуктовых компаниях из EU и US.",
-                "href": "",
-                "live": true,
-                "size": "wide",
-                "image": "",
-                "title": "Открыт к fullstack-ролям",
-                "value": ""
-              },
-              {
-                "body": "Удалённо, мои часы пересекаются с EU и US.",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "Ереван, Армения",
-                "value": "UTC+4"
-              },
-              {
-                "body": "Армянский (родной), русский (свободно), английский (профессионально).",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "языка",
-                "value": "3"
-              }
-            ],
-            "title": ""
-          },
-          "anchorId": "reach",
-          "settings": {}
         }
       ]
     },
@@ -1962,8 +1923,8 @@
     }
   ],
   "locale": "ru",
-  "version": 70,
-  "checksum": "b4d715105aaede4949fc7080b13c7b7dde86ddd8660fd31c4b7a008351e7a942",
+  "version": 71,
+  "checksum": "3291a674a55d6904b4c278c99b59777401bd25ff97bb2f98742566c32a4d45d3",
   "settings": {
     "site": {},
     "theme": {
@@ -2917,5 +2878,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T11:55:49.567Z"
+  "publishedAt": "2026-12-20T14:00:00.457Z"
 }
