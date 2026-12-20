@@ -32,6 +32,7 @@ const IMPORTED_STYLESHEETS = [
   'node_modules/leaflet/dist/leaflet.css',
   'src/components/sections/s33/radar-scope.css',
   'src/components/sections/work-stack.css',
+  'src/components/sections/lab/lab-carousel.css',
 ]
 
 const isSource = (file: string) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts') && !file.includes('__tests__') && !/\.test\.tsx?$/.test(file)

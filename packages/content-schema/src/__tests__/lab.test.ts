@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { labTeaserBlock, validateBlockContent, validateBlockSettings } from '../blocks'
+import { labCarouselBlock, labTeaserBlock, validateBlockContent, validateBlockSettings } from '../blocks'
 import { labCollection, listCollectionDefinitions, validateEntryContent, validateEntryData } from '../collections'
 
 const row = { href: '/lab/thermal', poster: '/assets/lab/thermal-v1.webp' }
@@ -81,5 +81,24 @@ describe('lab_teaser block', () => {
   it('appears once per page and points the editor at the collection', () => {
     expect(labTeaserBlock.singleton).toBe(true)
     expect(labTeaserBlock.form.find((field) => field.control === 'collection')?.collection).toBe('lab')
+  })
+})
+
+describe('lab_carousel block', () => {
+  it('accepts its own defaults', () => {
+    expect(validateBlockContent('lab_carousel', labCarouselBlock.defaults.content)).toMatchObject({ ok: true })
+    expect(validateBlockSettings('lab_carousel', labCarouselBlock.defaults.settings)).toMatchObject({ ok: true })
+  })
+
+  it('needs its title and its button, and can go without the line', () => {
+    const content = { title: 'Experiments', description: '', linkLabel: 'Open the Lab' }
+    expect(validateBlockContent('lab_carousel', content)).toMatchObject({ ok: true })
+    expect(validateBlockContent('lab_carousel', { ...content, title: '' })).toMatchObject({ ok: false })
+    expect(validateBlockContent('lab_carousel', { ...content, linkLabel: '' })).toMatchObject({ ok: false })
+  })
+
+  it('appears once per page and points the editor at the collection', () => {
+    expect(labCarouselBlock.singleton).toBe(true)
+    expect(labCarouselBlock.form.find((field) => field.control === 'collection')?.collection).toBe('lab')
   })
 })
