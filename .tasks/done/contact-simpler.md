@@ -1,6 +1,6 @@
 # Contact is simpler: no tiles, no clock, icons for the profiles
 
-**Status:** 2026-12-20, the owner's three asks on screenshots. The code goes live with the merge. The tiles go when migration 0083 is applied and released.
+**Status:** 2026-12-20, the owner's three asks on screenshots. Live: the code with PR #318, the tiles with migration 0083 and version 71.
 
 **Changed.**
 - Migration 0083 puts Contact's `bento_grid` with the anchor `reach` in the Trash: open roles, UTC+4, three languages. The block type stays, since About uses it.
@@ -9,4 +9,4 @@
 
 **Checked.** The site's, the CMS's and the schema's tests, type checks, lint, build, and the size, chunk and prerender checks. `/contact` at 1440 and 375 px in both languages, with the tiles and without them, and the contact block and footer on the home page at 1440. The console shows only the CMS refusing localhost, which a build with `VITE_CMS_URL` gets on any local server.
 
-**Left.** The runbook for 0083: backup, rehearsal, migration, release, and the pull request with the new snapshots.
+**Released.** The dry run on production matched the rehearsal on a copy, checksum and all: two changes, the `reach` block in each language. `/contact` was read live at 1440 px in English and 375 px in Russian, with an empty console. The main checkout had the owner's own change to `.claude/launch.json`; the owner said to go on with it there.
