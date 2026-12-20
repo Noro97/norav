@@ -23,6 +23,9 @@ function pngSize(file) {
   return `${bytes.readUInt32BE(16)}×${bytes.readUInt32BE(20)}`
 }
 
+/** What each page ends with: the rule that fetches the other language ahead, and the script that keeps the reader's place in it (src/lib/keep-place.ts). */
+const carriesSwitchScripts = (html) => /<script type="speculationrules">/.test(html) && /<script>[^<]*norav:place/.test(html)
+
 const problems = []
 const titles = new Map()
 for (const route of routes()) {
@@ -53,6 +56,7 @@ for (const route of routes()) {
   }
   if (!html.includes(`<link rel="canonical" href="${route.canonical}"`)) problems.push(`${route.path}: no canonical`)
   if (!html.includes(`<meta property="og:url" content="${route.canonical}"`)) problems.push(`${route.path}: no og:url`)
+  if (!carriesSwitchScripts(html)) problems.push(`${route.path}: the language switch's scripts aren't at its end`)
   if (!/<main\b/.test(html)) problems.push(`${route.path}: no content`)
   if (!suitsFirstPaint(html)) {
     problems.push(`${route.path}: its stylesheet should be in its head, or linked if its first screen is a picture (scripts/inline-stylesheet.mjs)`)

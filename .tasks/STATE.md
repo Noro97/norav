@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The language switch keeps the reader's place, 2026-12-20** (`.tasks/done/language-switch-place.md`): it still loads the other language's page whole, and now lands on the same part of the same section, with the page fetched ahead in Chrome. Code only, nothing to publish.
+
 **Buttons are liquid metal and cards a little glass, 2026-12-20** (`.tasks/done/liquid-metal.md`): the owner's ask, after johuniq's button on 21st.dev. All of it is CSS in `src/index.css`, with the buttons in `src/components/ui/button.ts` and the rules in "Metal and glass" in `docs/DESIGN_SYSTEM.md`. The content is still version 76.
 
 **The Lab took the place of the four demos, 2026-12-20** (`.tasks/done/home-lab-carousel.md`): the home page shows the Lab's 13 exhibits on a moving belt of tilted cards (`lab_carousel`), and NexusRoute, OmniGrid, FilterGraph and MerchForge are gone with their code, strings, pictures and libraries. Their addresses lead to `/lab/`. Released as version 75, with migration 0088; 0089 only tidies a fresh database. On the owner's word, 0090 deleted their four pages and the list on `/work` from the CMS Trash for good. Version 76, with 0091, gave all 13 cards their Russian lines. The old baselines below still name them.

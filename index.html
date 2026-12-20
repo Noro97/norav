@@ -38,6 +38,8 @@
   </head>
   <body class="min-h-screen overflow-x-clip">
     <div id="root"></div>
+    <!-- Asks for the other language's page while its switch is pointed at or pressed. -->
+    <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[hreflang]"},"eagerness":"moderate"}]}</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
