@@ -41,19 +41,19 @@
             "facts": [
               {
                 "label": "Где",
-                "value": "Ереван, Армения (UTC+4)"
+                "value": "Ереван, Армения (UTC+4). Удалённо, мои часы пересекаются с EU и US"
               },
               {
                 "label": "Опыт",
-                "value": "8+ лет"
+                "value": "8+ лет, с августа 2018"
               },
               {
                 "label": "Языки",
-                "value": "армянский, русский, английский"
+                "value": "армянский (родной), русский (свободно), английский (профессионально)"
               },
               {
                 "label": "Образование",
-                "value": "Бакалавр, Computer Science"
+                "value": "Бакалавр, Computer Science. Армянский государственный экономический университет"
               }
             ],
             "cvLabel": "Скачать CV (на английском)",
@@ -88,72 +88,6 @@
             "cvHref": "/cv",
             "showStatusBadge": true
           }
-        },
-        {
-          "id": "68e7e21a-867c-4016-a827-b2d8cdc71622",
-          "type": "bento_grid",
-          "content": {
-            "intro": "",
-            "tiles": [
-              {
-                "body": "С августа 2018: от фронтенд-разработчика до лида и основателя.",
-                "href": "",
-                "live": false,
-                "size": "large",
-                "image": "",
-                "title": "лет на JavaScript и TypeScript",
-                "value": "8+"
-              },
-              {
-                "body": "В удалённых продуктовых компаниях из EU и US.",
-                "href": "/contact",
-                "live": true,
-                "size": "wide",
-                "image": "",
-                "title": "Открыт к fullstack-ролям",
-                "value": ""
-              },
-              {
-                "body": "Удалённо, мои часы пересекаются с EU и US.",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "Ереван, Армения",
-                "value": "UTC+4"
-              },
-              {
-                "body": "Армянский (родной), русский (свободно), английский (профессионально).",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "языка",
-                "value": "3"
-              },
-              {
-                "body": "Nova Prism: лендинг, клиентский портал, панель хоста и API под ними.",
-                "href": "",
-                "live": false,
-                "size": "wide",
-                "image": "",
-                "title": "приложения в одной торговой платформе",
-                "value": "4"
-              },
-              {
-                "body": "Армянский государственный экономический университет.",
-                "href": "",
-                "live": false,
-                "size": "wide",
-                "image": "",
-                "title": "Компьютерные науки",
-                "value": "Бакалавр"
-              }
-            ],
-            "title": "Коротко."
-          },
-          "anchorId": "at-a-glance",
-          "settings": {}
         },
         {
           "id": "02563e08-73d5-4739-a0b4-8def6eee6afd",
@@ -1923,8 +1857,8 @@
     }
   ],
   "locale": "ru",
-  "version": 71,
-  "checksum": "3291a674a55d6904b4c278c99b59777401bd25ff97bb2f98742566c32a4d45d3",
+  "version": 72,
+  "checksum": "ad8decd8d0ca42ff55c937a42f49ae3588da76d029de1fa04335d4c32432feed",
   "settings": {
     "site": {},
     "theme": {
@@ -2878,5 +2812,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T14:00:00.457Z"
+  "publishedAt": "2026-12-20T14:20:07.928Z"
 }

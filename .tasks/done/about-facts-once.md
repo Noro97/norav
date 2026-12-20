@@ -1,6 +1,6 @@
 # About says its facts once
 
-**Status:** 2026-12-20. The owner didn't like "At a glance": too little said, too much room. Shown beside the page as it was and a version with the colleagues' quotes in its place, the owner chose to drop it. Live when migration 0084 is applied and released.
+**Status:** 2026-12-20. The owner didn't like "At a glance": too little said, too much room. Shown beside the page as it was and a version with the colleagues' quotes in its place, the owner chose to drop it. Live since version 72, with migration 0084; the dry run on production matched the rehearsal on a copy, checksum and all.
 
 **Why.** Five of the six tiles repeated the facts and the badge right above them, and the sixth the Nova Prism job below. The section took 910 px at 1440.
 
