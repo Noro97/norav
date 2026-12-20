@@ -10,7 +10,7 @@ import type { LabRow } from './LabCard'
 const ALLOW = 'fullscreen; autoplay; clipboard-write'
 
 /** The exhibits that listen through the microphone. */
-const LISTENS = new Set(['avatar'])
+const LISTENS = new Set(['avatar', 'voice-booth'])
 
 /** The exhibits that watch through the camera. */
 const WATCHES = new Set(['hands-free'])

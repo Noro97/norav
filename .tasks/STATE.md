@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The Lab has three more Projects, 2026-12-20** (`.tasks/done/lab-three-exhibits.md`): Vehicle Showroom, CELLFORGE and Voice Booth, 17 exhibits in all. They go live with migration 0082 and version 70.
+
 **Deleting an SVG no longer breaks a running dev server, 2026-12-20** (`.tasks/done/svg-not-a-source.md`): Tailwind doesn't read SVGs any more.
 
 **The Lab has its logo, and liquid glass lands on it, 2026-12-20** (`.tasks/done/creative-lab-logo.md`): beside the title of `/lab`, in place of the drawing of the scientist.
