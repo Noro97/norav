@@ -41,19 +41,19 @@
             "facts": [
               {
                 "label": "Location",
-                "value": "Yerevan, Armenia (UTC+4)"
+                "value": "Yerevan, Armenia (UTC+4). Remote, with EU and US hours overlapping"
               },
               {
                 "label": "Experience",
-                "value": "8+ years"
+                "value": "8+ years, since August 2018"
               },
               {
                 "label": "Languages",
-                "value": "Armenian, Russian, English"
+                "value": "Armenian (native), Russian (fluent), English (professional)"
               },
               {
                 "label": "Education",
-                "value": "BSc Computer Science"
+                "value": "BSc Computer Science, Armenian State University of Economics"
               }
             ],
             "cvLabel": "Download CV",
@@ -88,72 +88,6 @@
             "cvHref": "/cv",
             "showStatusBadge": true
           }
-        },
-        {
-          "id": "68e7e21a-867c-4016-a827-b2d8cdc71622",
-          "type": "bento_grid",
-          "content": {
-            "intro": "",
-            "tiles": [
-              {
-                "body": "Since August 2018, from frontend developer to lead and founder.",
-                "href": "",
-                "live": false,
-                "size": "large",
-                "image": "",
-                "title": "years of JavaScript and TypeScript",
-                "value": "8+"
-              },
-              {
-                "body": "At remote product companies in the EU and the US.",
-                "href": "/contact",
-                "live": true,
-                "size": "wide",
-                "image": "",
-                "title": "Open to fullstack roles",
-                "value": ""
-              },
-              {
-                "body": "Remote, with EU and US hours overlapping.",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "Yerevan, Armenia",
-                "value": "UTC+4"
-              },
-              {
-                "body": "Armenian (native), Russian (fluent), English (professional).",
-                "href": "",
-                "live": false,
-                "size": "small",
-                "image": "",
-                "title": "languages",
-                "value": "3"
-              },
-              {
-                "body": "Nova Prism: a landing page, a client portal, a host panel and the API under them.",
-                "href": "",
-                "live": false,
-                "size": "wide",
-                "image": "",
-                "title": "apps in one trading platform",
-                "value": "4"
-              },
-              {
-                "body": "Armenian State University of Economics.",
-                "href": "",
-                "live": false,
-                "size": "wide",
-                "image": "",
-                "title": "Computer Science",
-                "value": "BSc"
-              }
-            ],
-            "title": "At a glance."
-          },
-          "anchorId": "at-a-glance",
-          "settings": {}
         },
         {
           "id": "02563e08-73d5-4739-a0b4-8def6eee6afd",
@@ -2357,8 +2291,8 @@
     }
   ],
   "locale": "en",
-  "version": 71,
-  "checksum": "3291a674a55d6904b4c278c99b59777401bd25ff97bb2f98742566c32a4d45d3",
+  "version": 72,
+  "checksum": "ad8decd8d0ca42ff55c937a42f49ae3588da76d029de1fa04335d4c32432feed",
   "settings": {
     "site": {},
     "theme": {
@@ -3312,5 +3246,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T14:00:00.457Z"
+  "publishedAt": "2026-12-20T14:20:07.928Z"
 }

@@ -21,7 +21,7 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**About says its facts once, 2026-12-20** (`.tasks/done/about-facts-once.md`): no "At a glance" tiles, and the four facts under the bio say what only the tiles did. Migration 0084; it isn't applied or released yet. No page places a `bento_grid` now.
+**About says its facts once, 2026-12-20** (`.tasks/done/about-facts-once.md`): no "At a glance" tiles, and the four facts under the bio say what only the tiles did. Released as version 72, with migration 0084. Production is at 84 migrations. No page places a `bento_grid` now.
 
 **The "What I do" cards are shorter, 2026-12-20** (`.tasks/done/capability-cards.md`): no numbers and no outlined icons, and four pictures the owner generated. Code only, nothing to publish.
 
