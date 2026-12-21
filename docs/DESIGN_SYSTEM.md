@@ -796,8 +796,9 @@ The site shows no video (owner, 2026-12-18): no clip plays on a card or in a
 case study, and the CMS has no field for one.
 
 **A case study's page** (`CaseStudy.tsx`, owner, 2026-12-18) opens with the
-title in `text-heading-display` on seven columns and the description with the
-stack on five, then the screens on their devices, then the numbers in a row.
+title in `text-heading-display`, the format, the description and the stack in one
+column of five, and the screens on their devices beside them on seven, centred on
+each other (owner, 2026-12-21). Then the numbers in a row.
 Context and problem stand in two columns; with a diagram they stack, from
 1280 px, beside its raised panel. Decisions are columns, three when their count divides
 by three, else two, each under a hairline. Outcome, retro and the links share
