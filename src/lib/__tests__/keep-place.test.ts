@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const WINDOW_HEIGHT = 900
 const scrollTo = vi.fn()
-const listeners: EventListener[] = []
+/** Takes away what a page listened to, once its test is over. */
+const forget: (() => void)[] = []
+/** The page's own watch on its height: `grow` is the browser telling it of a change. */
+const watch = { grow: () => {}, observe: vi.fn(), disconnect: vi.fn() }
 
 /** A page as the browser has it: sections one under another, then a footer with a switch of its own. A section of no height draws nothing. */
 function draw({ path, scrollY = 0, heights, footer = 400, to }: { path: string; scrollY?: number; heights: number[]; footer?: number; to: string }) {
@@ -44,16 +47,32 @@ describe('keep-place', () => {
   beforeEach(() => {
     vi.stubGlobal('scrollTo', scrollTo)
     vi.stubGlobal('innerHeight', WINDOW_HEIGHT)
-    // Each load is a page of its own, and takes its listener with it.
-    const add = document.addEventListener.bind(document)
-    vi.spyOn(document, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject) => {
-      listeners.push(listener as EventListener)
-      add(type, listener)
-    })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = watch.observe
+        disconnect = watch.disconnect
+        constructor(grow: () => void) {
+          watch.grow = grow
+        }
+      },
+    )
+    // Each load is a page of its own, and takes its listeners with it.
+    for (const target of [document, window] as EventTarget[]) {
+      const add = target.addEventListener.bind(target)
+      vi.spyOn(target, 'addEventListener').mockImplementation((type, listener, options) => {
+        forget.push(() => target.removeEventListener(type, listener))
+        add(type, listener, options)
+      })
+    }
   })
   afterEach(() => {
-    for (const listener of listeners.splice(0)) document.removeEventListener('click', listener)
+    for (const undo of forget.splice(0)) undo()
+    document.documentElement.removeAttribute('style')
+    vi.useRealTimers()
     scrollTo.mockClear()
+    watch.observe.mockClear()
+    watch.disconnect.mockClear()
     sessionStorage.clear()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
@@ -100,6 +119,57 @@ describe('keep-place', () => {
     expect(scrollTo).toHaveBeenCalledTimes(1)
   })
 
+  describe('while the page is still building itself', () => {
+    /** A switch from half way down the third section, to a page whose sections are all 1000 px. */
+    async function switchLanguage() {
+      draw({ path: '/', scrollY: 2200, heights: [1000, 1000, 1000], to: '/ru' })
+      await load()
+      click('#menu')
+      draw({ path: '/ru', heights: [1000, 1000, 1000], to: '/' })
+      await load('/')
+    }
+
+    it('holds the place when a section above it grows, as the work cards do once the app starts', async () => {
+      await switchLanguage()
+      expect(watch.observe).toHaveBeenCalledExactlyOnceWith(document.querySelector('main'))
+      draw({ path: '/ru', scrollY: 2200, heights: [1000, 1100, 1000], to: '/' })
+      watch.grow()
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 2300, behavior: 'instant' })
+    })
+
+    it.each(['wheel', 'pointerdown', 'keydown'])('lets go at the reader’s own %s', async (type) => {
+      await switchLanguage()
+      expect(watch.disconnect).not.toHaveBeenCalled()
+      window.dispatchEvent(new Event(type))
+      expect(watch.disconnect).toHaveBeenCalled()
+    })
+
+    it('holds alone: the browser’s own scroll anchoring would move the page a second time', async () => {
+      const { style } = document.documentElement
+      await switchLanguage()
+      expect(style.getPropertyValue('overflow-anchor')).toBe('none')
+      window.dispatchEvent(new Event('wheel'))
+      expect(style.getPropertyValue('overflow-anchor')).toBe('')
+    })
+
+    it('leaves alone a page the app went on to, as with the browser’s Back', async () => {
+      await switchLanguage()
+      draw({ path: '/ru/work', heights: [1000, 1000, 1000], to: '/work' })
+      watch.grow()
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+    })
+
+    it('lets go by itself after five seconds', async () => {
+      vi.useFakeTimers()
+      await switchLanguage()
+      vi.advanceTimersByTime(4999)
+      expect(watch.disconnect).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(1)
+      expect(watch.disconnect).toHaveBeenCalled()
+      expect(document.documentElement.style.getPropertyValue('overflow-anchor')).toBe('')
+    })
+  })
+
   it.each([
     ['typed or opened from a bookmark', ''],
     ['reached from another page of the site', '/work'],
@@ -110,6 +180,7 @@ describe('keep-place', () => {
     await load(from)
     expect(read).not.toHaveBeenCalled()
     expect(scrollTo).not.toHaveBeenCalled()
+    expect(watch.observe).not.toHaveBeenCalled()
   })
 
   it('forgets a place whose page never came', async () => {

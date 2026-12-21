@@ -15,6 +15,9 @@
 /** Where the reader was, left by one page for the next. Its own name in sessionStorage, read once. */
 const KEY = 'norav:place'
 
+/** How long a page may go on building itself after it opens. */
+const SETTLES_WITHIN_MS = 5000
+
 interface Place {
   /** The address it is for. */
   path: string
@@ -72,9 +75,35 @@ function arrive() {
   if (!saved) return
   sessionStorage.removeItem(KEY)
   const { path, box, at, y } = JSON.parse(saved) as Place
-  const rect = path === window.location.pathname ? boxes()[box] : undefined
-  // Instant: the page scrolls smoothly (index.css), and the reader has not travelled.
-  if (rect) window.scrollTo({ top: window.scrollY + rect.top + at * rect.height - y, behavior: 'instant' })
+  const settle = () => {
+    const rect = path === window.location.pathname ? boxes()[box] : undefined
+    // Instant: the page scrolls smoothly (index.css), and the reader has not travelled.
+    if (rect) window.scrollTo({ top: window.scrollY + rect.top + at * rect.height - y, behavior: 'instant' })
+  }
+  settle()
+  hold(settle)
+}
+
+/**
+ * Keeps the reader at their place while the page finishes building itself: the work cards grow to
+ * one height once the app starts, about 100 px in all on a phone, and the text under them moved
+ * down by as much. The browser reports the change before it paints it, so nothing is seen to jump.
+ * The reader's first move of their own ends it.
+ */
+function hold(settle: () => void) {
+  const main = document.querySelector('main')
+  if (!main) return
+  const { style } = document.documentElement
+  const watch = new ResizeObserver(settle)
+  const release = () => {
+    watch.disconnect()
+    style.removeProperty('overflow-anchor')
+  }
+  // The browser's own scroll anchoring makes up for some of these changes, and would do it on top of this.
+  style.setProperty('overflow-anchor', 'none')
+  watch.observe(main)
+  for (const move of ['wheel', 'pointerdown', 'keydown']) window.addEventListener(move, release, { once: true, passive: true })
+  setTimeout(release, SETTLES_WITHIN_MS)
 }
 
 /**

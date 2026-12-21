@@ -4,6 +4,10 @@ Lessons for this repository. Read after `STATE.md` every session. Newest first. 
 
 ## Lessons
 
+### 2026-12-21: A script that corrects the scroll must turn the browser's scroll anchoring off
+
+Chrome moves the scroll by itself when content above the reader changes height, but not every time: a change of `min-height` around the text it holds on to stops it, for one. A script that restores the place from a ResizeObserver ran first and Chrome corrected the same change after it, so one spot in sixteen landed 50 px off the other way. While a script holds the place, `overflow-anchor: none` on `<html>`. And measure a place in pixels, at several depths: "4% of a section" hid 100 px, since the card stack is 3,000 px tall.
+
 ### 2026-12-21: A page's head carried the stylesheet of every page
 
 Since 2026-12-08 each text page held the whole 94 KB stylesheet in its head, so every section the CMS got back made every page's first layout longer, and by 19 December `/ru/` sat at its 900 ms on CI's slow machines. Its head now carries only the rules its markup uses, about half. A class that appears only after the app starts has no rule until the whole file is on, which is why the app waits for that file. Before blaming the runners, look up the history: Lighthouse's own numbers by date said the pages grew, not that the machines got slower.
