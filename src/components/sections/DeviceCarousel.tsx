@@ -48,7 +48,7 @@ const PHONE: Device = {
 
 /** The phone's status bar, which a capture of a page doesn't have. The capture starts under it. */
 const STATUS_BAR = '8.2cqw'
-/** A laptop with no phone beside it: the whole row, but no taller than leaves the page's first screen its words and numbers. */
+/** A laptop with no phone fills the width it's given, up to a height that leaves the first screen room for the rest. */
 const LAPTOP_ALONE = 'min(100%, max(70svh, 30rem))'
 /** How close the devices come before the slides on either side are fetched too. */
 const PRELOAD_MARGIN = '600px'

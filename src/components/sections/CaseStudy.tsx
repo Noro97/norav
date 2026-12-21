@@ -159,7 +159,7 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
             {hasHeader && (
               <header className={`min-w-0${isBeside ? ' lg:col-span-5' : ''}`}>
                 {title && (
-                  <Heading className="mb-6 break-words font-display text-heading-display text-pretty text-tertiary-ink">{title}</Heading>
+                  <Heading className="mb-6 last:mb-0 break-words font-display text-heading-display text-pretty text-tertiary-ink">{title}</Heading>
                 )}
                 {format && <p className={`mb-3 ${FORMAT_LINE}`}>{format}</p>}
                 {description && <p className={LEDE}>{description}</p>}

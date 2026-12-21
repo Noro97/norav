@@ -134,7 +134,17 @@ describe('CaseStudy', () => {
     const row = header.parentElement!
     expect(row).toHaveClass('lg:grid-cols-12')
     expect(row.children).toHaveLength(2)
+    expect(header).toHaveClass('lg:col-span-5')
+    expect(row.lastElementChild).toHaveClass('lg:col-span-7')
     expect(row.lastElementChild).toContainElement(screen.getByRole('img', { name: 'Home' }))
+  })
+
+  it('gives the words the whole width when there are no screenshots', () => {
+    withContent({ title: 'Nova Prism', description: 'A trading platform.' })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    const header = container.querySelector('header')!
+    expect(header).not.toHaveClass('lg:col-span-5')
+    expect(header.parentElement).not.toHaveClass('lg:grid-cols-12')
   })
 
   it('gives the devices the whole width when a demo above holds the title', () => {
