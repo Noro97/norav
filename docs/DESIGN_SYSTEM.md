@@ -796,8 +796,10 @@ The site shows no video (owner, 2026-12-18): no clip plays on a card or in a
 case study, and the CMS has no field for one.
 
 **A case study's page** (`CaseStudy.tsx`, owner, 2026-12-18) opens with the
-title in `text-heading-display` on seven columns and the description with the
-stack on five, then the screens on their devices, then the numbers in a row.
+title in `text-heading-display`, the format, the description and the stack in one
+column of five, and the screens on their devices with their caption beside them on
+seven, both centred in the row (owner, 2026-12-21). One without the other takes the
+full width. Then the numbers in a row.
 Context and problem stand in two columns; with a diagram they stack, from
 1280 px, beside its raised panel. Decisions are columns, three when their count divides
 by three, else two, each under a hairline. Outcome, retro and the links share
@@ -806,7 +808,8 @@ own beside them. Up to 1024 px all of it is one column, the numbers two.
 
 A case study's captures sit on a laptop and a phone side by side
 (`DeviceCarousel.tsx`, owner, 2026-12-18). A wide still goes on the laptop and
-the upright still after it on the phone; one press moves both. The
+the upright still after it on the phone; one press moves both. A laptop with no
+phone fills its column, up to 70% of the screen's height. The
 screens' transforms are measured from the two photos in `public/assets/devices/`,
 so a new photo needs new ones. When the study opens the page, the photos and the
 first slide load at once, and the next slide after the page has loaded.

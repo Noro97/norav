@@ -48,6 +48,8 @@ const PHONE: Device = {
 
 /** The phone's status bar, which a capture of a page doesn't have. The capture starts under it. */
 const STATUS_BAR = '8.2cqw'
+/** A laptop with no phone fills the width it's given, up to a height that leaves the first screen room for the rest. */
+const LAPTOP_ALONE = 'min(100%, max(70svh, 30rem))'
 /** How close the devices come before the slides on either side are fetched too. */
 const PRELOAD_MARGIN = '600px'
 /** How far a finger travels before it's a swipe. */
@@ -220,7 +222,7 @@ export function DeviceCarousel({ figures, slides, isOpening = false, onOpen }: D
           isNear={isNear}
           isOpening={isOpening}
           onOpen={(slide, from) => onOpen(slides[slide]!.desktop, from)}
-          width={hasPhone ? '68%' : 'min(100%, max(66%, 30rem))'}
+          width={hasPhone ? '68%' : LAPTOP_ALONE}
         />
         {hasPhone && (
           <DeviceScreen

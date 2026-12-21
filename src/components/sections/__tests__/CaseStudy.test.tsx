@@ -120,6 +120,39 @@ describe('CaseStudy', () => {
     expect(isBefore(screens, container.querySelector('dl')!)).toBe(true)
   })
 
+  it('keeps the title and its words in one column, with the devices in the other (owner, 2026-12-21)', () => {
+    withContent({
+      title: 'Nova Prism',
+      format: 'Freelance',
+      description: 'A trading platform.',
+      techStack: [{ name: 'React' }],
+      figures: [{ image: '/home-desktop.webp', alt: 'Home', caption: '', portrait: false }],
+    })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    const header = container.querySelector('header')!
+    expect([...header.children].map((line) => line.textContent)).toEqual(['Nova Prism', 'Freelance', 'A trading platform.', 'React'])
+    const row = header.parentElement!
+    expect(row).toHaveClass('lg:grid-cols-12')
+    expect(row.children).toHaveLength(2)
+    expect(header).toHaveClass('lg:col-span-5')
+    expect(row.lastElementChild).toHaveClass('lg:col-span-7')
+    expect(row.lastElementChild).toContainElement(screen.getByRole('img', { name: 'Home' }))
+  })
+
+  it('gives the words the whole width when there are no screenshots', () => {
+    withContent({ title: 'Nova Prism', description: 'A trading platform.' })
+    const { container } = render(<CaseStudy blockId="a" first />)
+    const header = container.querySelector('header')!
+    expect(header).not.toHaveClass('lg:col-span-5')
+    expect(header.parentElement).not.toHaveClass('lg:grid-cols-12')
+  })
+
+  it('gives the devices the whole width when a demo above holds the title', () => {
+    withContent({ figures: [{ image: '/home-desktop.webp', alt: 'Home', caption: '', portrait: false }] })
+    render(<CaseStudy blockId="a" />)
+    expect(screen.getByRole('figure').closest('.grid')).not.toHaveClass('lg:grid-cols-12')
+  })
+
   it('loads the first screen at once only when it opens the page', () => {
     const figures = [
       { image: '/home-desktop.webp', alt: 'Home', caption: '', portrait: false },

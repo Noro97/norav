@@ -100,9 +100,10 @@ function StoryLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * One case study (owner, 2026-12-18): the title and what it is, the screens on their devices,
- * the numbers, the context and the problem beside the system they live in, the decisions in
- * columns, and how it ended. A part's name is over its words, so no column stands empty.
+ * One case study (owner, 2026-12-18): the title and what it is with the screens on their devices
+ * beside them (owner, 2026-12-21), the numbers, the context and the problem beside the system they
+ * live in, the decisions in columns, and how it ended. A part's name is over its words, so no
+ * column stands empty.
  *
  * Every part hides when it has nothing in it, and a study with nothing written
  * renders nothing at all. Repeatable, so it reads its own row by id. Its eyebrow
@@ -138,10 +139,11 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
   const listed = [techStack, figures, decisions, metrics, links].some((rows) => rows.length > 0)
   if (!written && !listed) return null
 
-  const hasHeader = title || description || format || techStack.length > 0
+  const hasHeader = Boolean(title || description || format) || techStack.length > 0
   const hasDiagram = diagramFor(diagram) !== undefined
   // The captures go on the devices; an upright one on its own stays in the grid under them.
   const { slides, rest } = deviceSlides(figures)
+  const isBeside = hasHeader && slides.length > 0
   const spans = figureSpans(rest.map((index) => figures[index]!))
   const pictures = figures.map(({ image, alt, caption }) => ({ image, alt, caption: caption ?? '' }))
   // The page's H1 when the study opens the page; under a demo, the demo holds it.
@@ -153,24 +155,24 @@ export function CaseStudy({ blockId, first }: BlockComponentProps) {
     <article ref={sectionRef} className={first ? 'pt-36 pb-section-y md:pt-44' : 'pb-section-y'}>
       <PageGrid className="grid gap-16 lg:gap-24">
         {(hasHeader || slides.length > 0) && (
-          <div className="grid gap-12">
+          <div className={`grid items-center gap-12${isBeside ? ' lg:grid-cols-12 lg:gap-8' : ''}`}>
             {hasHeader && (
-              <header className="grid items-end gap-6 lg:grid-cols-12 lg:gap-8">
+              <header className={`min-w-0${isBeside ? ' lg:col-span-5' : ''}`}>
                 {title && (
-                  <Heading className="min-w-0 break-words font-display text-heading-display text-pretty text-tertiary-ink lg:col-span-7">{title}</Heading>
+                  <Heading className="mb-6 last:mb-0 break-words font-display text-heading-display text-pretty text-tertiary-ink">{title}</Heading>
                 )}
-                {(description || format || techStack.length > 0) && (
-                  <div className="min-w-0 lg:col-span-5">
-                    {format && <p className={`mb-3 ${FORMAT_LINE}`}>{format}</p>}
-                    {description && <p className={LEDE}>{description}</p>}
-                    {techStack.length > 0 && (
-                      <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>
-                    )}
-                  </div>
+                {format && <p className={`mb-3 ${FORMAT_LINE}`}>{format}</p>}
+                {description && <p className={LEDE}>{description}</p>}
+                {techStack.length > 0 && (
+                  <p className={`mt-5 break-words ${STACK_LINE}`}>{techStack.map((tech) => tech.name).join(' · ')}</p>
                 )}
               </header>
             )}
-            {slides.length > 0 && <DeviceCarousel figures={figures} slides={slides} isOpening={first} onOpen={lightbox.show} />}
+            {slides.length > 0 && (
+              <div className={`min-w-0${isBeside ? ' lg:col-span-7' : ''}`}>
+                <DeviceCarousel figures={figures} slides={slides} isOpening={first} onOpen={lightbox.show} />
+              </div>
+            )}
           </div>
         )}
         {rest.length > 0 && (
