@@ -96,7 +96,8 @@ export function PageSettingsDialog({
   const listing: Listing = seo[locale] ?? {}
   const menuLabel = `${page.menuItems} menu ${page.menuItems === 1 ? 'item' : 'items'}`
   const searchChanged = !sameValue(search, savedSearch)
-  const dirty = slug !== page.slug || status !== page.status || !sameValue(seo, page.seo ?? {}) || searchChanged
+  const seoChanged = !sameValue(seo, page.seo ?? {})
+  const dirty = slug !== page.slug || status !== page.status || seoChanged || searchChanged
   const moving = !isFixed && slugValid && slug !== page.slug
   // As the site reads it: this language's listing, else the English one, field by field the first section's, then the site's.
   const written: Listing = seo[locale] ?? seo[SOURCE_LOCALE] ?? {}
@@ -127,7 +128,7 @@ export function PageSettingsDialog({
         jsonInit('PATCH', {
           ...(slug !== page.slug ? { slug, redirectOld: page.status === 'published' && redirectOld } : {}),
           ...(status !== page.status ? { status } : {}),
-          seo,
+          ...(seoChanged || seoCopied.length > 0 ? { seo } : {}),
           ...(search.canonical !== savedSearch.canonical ? { canonical: search.canonical } : {}),
           ...(search.noindex !== savedSearch.noindex ? { noindex: search.noindex } : {}),
           ...(search.inSitemap !== savedSearch.inSitemap ? { inSitemap: search.inSitemap } : {}),

@@ -10,7 +10,7 @@ import { LAB_RESERVED_IDS } from '../lab-pages'
  * inside the exhibit (docs/plan/lab.md, "The embed contract").
  *
  * Since 2026-12-17 the page draws no link back and no full-screen button (owner): the three
- * labels below are kept, as blocks are, and nothing shows them.
+ * labels below are kept, as blocks are, but nothing shows them and the form leaves them out.
  */
 const content = z.object({
   /** The link to the Lab's index, above the stage. */
@@ -29,6 +29,8 @@ const settings = z.object({
     .refine((id) => !LAB_RESERVED_IDS.includes(id), { message: 'embed, assets and posters are the Lab’s own paths' }),
 })
 
+const LABEL_UNEDITED = 'The page has had no link back and no full-screen button since 2026-12-17. Kept so saved content stays valid.'
+
 export const labExhibitBlock = defineBlock({
   type: 'lab_exhibit',
   label: 'Lab exhibit',
@@ -41,6 +43,11 @@ export const labExhibitBlock = defineBlock({
     content: { backLabel: 'Lab', fullscreenLabel: 'Full screen', exitLabel: 'Exit full screen' },
     settings: { exhibit: 'legal' },
   },
+  unedited: {
+    backLabel: LABEL_UNEDITED,
+    fullscreenLabel: LABEL_UNEDITED,
+    exitLabel: LABEL_UNEDITED,
+  },
   form: [
     {
       field: 'exhibit',
@@ -49,9 +56,6 @@ export const labExhibitBlock = defineBlock({
       source: 'settings',
       help: 'Its id in the Lab, the same as its row’s slug in the Lab collection: legal, thermal, qr-tree…',
     },
-    { field: 'backLabel', control: 'text', label: 'Link to the index' },
-    { field: 'fullscreenLabel', control: 'text', label: 'Full-screen button' },
-    { field: 'exitLabel', control: 'text', label: 'Leave full screen' },
   ],
 })
 

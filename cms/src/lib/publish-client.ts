@@ -1,3 +1,4 @@
+import { apiFetch, jsonInit } from './api-client'
 import type { PublishPlan } from './publish-plan'
 import type { Rebuild } from './publish-run'
 
@@ -17,22 +18,20 @@ export const REBUILD_NOTE: Record<Rebuild, string> = {
   failed: "The site's rebuild didn't start. It picks the content up on its next page load.",
 }
 
-export async function fetchPublishPlan(): Promise<PublishPlan | null> {
-  const response = await fetch('/api/admin/publish').catch(() => null)
+/** `quiet` for a read nobody asked for, as when the window gets the focus: an expired session doesn't open the sign-in dialog. */
+export async function fetchPublishPlan({ quiet = false }: { quiet?: boolean } = {}): Promise<PublishPlan | null> {
+  const response = await (quiet ? fetch : apiFetch)('/api/admin/publish').catch(() => null)
   if (!response?.ok) return null
   const body = await response.json().catch(() => null)
   return (body?.data as PublishPlan | undefined) ?? null
 }
 
 export async function publishNow(options: { note?: string; replaceRestore?: boolean }): Promise<PublishResult> {
-  const response = await fetch('/api/admin/publish', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...(options.note?.trim() ? { note: options.note.trim() } : {}),
-      ...(options.replaceRestore ? { replaceRestore: true } : {}),
-    }),
-  }).catch(() => null)
+  const init = jsonInit('POST', {
+    ...(options.note?.trim() ? { note: options.note.trim() } : {}),
+    ...(options.replaceRestore ? { replaceRestore: true } : {}),
+  })
+  const response = await apiFetch('/api/admin/publish', init).catch(() => null)
   if (!response) return { ok: false, code: 'failed', message: 'Could not reach the server. Nothing was published.' }
 
   const body = await response.json().catch(() => null)

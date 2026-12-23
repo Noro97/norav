@@ -70,7 +70,8 @@ export interface Admin extends Omit<Boot, 'user'> {
   plan: PublishPlan | null
   /** The last read of the plan failed: what `plan` says may be out of date. */
   planError: boolean
-  refreshPlan: () => Promise<void>
+  /** `ask` when the person asked for it: then an expired session offers to sign in. */
+  refreshPlan: (options?: { ask?: boolean }) => Promise<void>
   openPublish: (options?: PublishOptions) => void
   /** `leave` is what leaving asks, for a screen whose loss isn't an edit this device keeps. */
   setUnsaved: (unsaved: boolean, leave?: ConfirmOptions) => void

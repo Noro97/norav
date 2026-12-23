@@ -249,6 +249,14 @@ describe('settings', () => {
     expect(revisions[0]!.n).toBe(1)
   })
 
+  it('keeps no revision of a save that changes nothing', async () => {
+    const { body } = await get('theme')
+    await sql(`delete from revisions where entity_key = 'theme'`)
+    const again = await put('theme', { version: body.data.version, value: body.data.value })
+    expect(again.status).toBe(200)
+    expect(await sql(`select 1 from revisions where entity_key = 'theme'`)).toEqual([])
+  })
+
   it('refuses a value the schema does not accept, a version that is not one, and an unknown key', async () => {
     const { body } = await get('theme')
     expect((await put('theme', { version: body.data.version, value: { accent: 'red' } })).status).toBe(422)

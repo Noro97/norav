@@ -236,3 +236,16 @@ export function assertIntendedDatabase(script: string): boolean {
   }
   return toProduction
 }
+
+/**
+ * For a script that writes the content the CMS was born with over whatever is
+ * there: right for an empty database on a laptop, and the loss of every draft
+ * on the live one. So it has no way to be pointed at Postgres at all.
+ */
+export function assertEmbeddedDatabase(script: string): void {
+  if (!process.env.DATABASE_URL && !process.argv.includes('--production')) return
+  throw new Error(
+    `\`${script}\` writes the first content over the drafts, so it runs on the embedded database only.\n` +
+      `Run it as \`npm run ${script}\`, which leaves DATABASE_URL empty.`,
+  )
+}

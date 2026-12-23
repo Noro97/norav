@@ -16,7 +16,7 @@ import {
 import { ROOT_SLUG } from './pages'
 import { compareWithLive, type DraftsAgainstLive } from './publish-plan'
 import { assemblePublication } from './publish'
-import type { ChangeArea } from './publish-restore'
+import { REDIRECTS_LABEL, type ChangeArea } from './publish-restore'
 import { readSystemHealth, type SystemHealth } from './system-health'
 
 /** One part of the dashboard, or null when it could not be read: the rest still shows. */
@@ -74,6 +74,7 @@ async function part<T>(name: string, read: () => Promise<T>): Promise<Part<T>> {
 /** The screen that shows what a changed area names. Null for the whole site. */
 export function viewOfChange(label: string): WorkspaceView | null {
   if (label.startsWith('/')) return { kind: 'page', slug: label.slice(1) || ROOT_SLUG }
+  if (label === REDIRECTS_LABEL) return { kind: 'redirects' }
   const [scope, name = ''] = label.split(': ')
   if (scope === 'Collection') return name === 'posts' ? { kind: 'posts' } : { kind: 'collection', key: name }
   return scope === 'Settings' && (name === 'profile' || name === 'theme') ? { kind: name } : null

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { isPicture, linkTarget } from './shared'
+import { EYEBROW_UNEDITED, isPicture, linkTarget } from './shared'
 
 /**
  * A list of pages, such as the case studies.
@@ -92,11 +92,11 @@ export const workIndexBlock = defineBlock({
     settings: { layout: 'rows' },
   },
   unedited: {
+    ...EYEBROW_UNEDITED,
     'items.*.width': 'Publish copies the size from the library, so the frame holds before the file arrives.',
     'items.*.height': 'Publish copies the size from the library, so the frame holds before the file arrives.',
   },
   form: [
-    { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
     { field: 'title', control: 'text', label: 'Title', help: 'The page\'s H1 when this list opens the page.' },
     { field: 'intro', control: 'textarea', label: 'Intro' },
     { field: 'cardLabel', control: 'text', label: 'Label on each card' },

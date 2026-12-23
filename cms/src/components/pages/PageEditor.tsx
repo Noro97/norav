@@ -614,7 +614,11 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
               section={selected && definition ? { id: selected.id, label: definition.label } : null}
               disabled={busy !== null}
               unsaved={hasUnsaved || autosave.status.saving}
-              onChanged={() => void autosave.hold(() => load())}
+              onChanged={() => {
+                void autosave.hold(() => load())
+                // A copy brings the page's listing back too, which its settings read from the list.
+                void reloadPages()
+              }}
             />
             {blocks && blocks.length > 0 && (
               <>

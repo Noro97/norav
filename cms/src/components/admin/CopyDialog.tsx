@@ -29,6 +29,7 @@ export function copyFeedback(report: CopyReport, discard: boolean): Feedback {
     report.rows && count(report.rows, 'row'),
     report.posts && count(report.posts, 'post'),
     report.settings && count(report.settings, 'setting'),
+    report.redirects && count(report.redirects, 'redirect'),
   ].filter(Boolean)
   const what = parts.length > 0 ? parts.join(', ') : 'nothing'
   const message = discard

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
+import { EYEBROW_FIELD, SECTION_HEADER_FIELDS, sectionHeader } from './shared'
 
 /**
  * The Lab's index, `/lab`: its heading, and every exhibit in the `lab` collection as a card,
@@ -38,6 +38,7 @@ export const labIndexBlock = defineBlock({
     settings: {},
   },
   form: [
+    EYEBROW_FIELD,
     ...SECTION_HEADER_FIELDS,
     {
       field: 'groups',

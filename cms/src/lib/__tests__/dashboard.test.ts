@@ -19,6 +19,7 @@ vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 
 const { GET } = await import('@/app/api/admin/dashboard/route')
 const { POST: publish } = await import('@/app/api/admin/publish/route')
+const { viewOfChange } = await import('../dashboard')
 
 const sql = async <T = Record<string, unknown>>(text: string, values?: unknown[]) =>
   (await pg.db!.query<T>(text, values)).rows
@@ -126,6 +127,10 @@ describe('the dashboard', () => {
       unchanged: false,
       changes: [{ label: '/', kind: 'changed', view: { kind: 'page', slug: 'home' } }],
     })
+  })
+
+  it('leads from a change to the redirects to their screen', () => {
+    expect(viewOfChange('Redirects')).toEqual({ kind: 'redirects' })
   })
 
   it('names why the drafts would not publish', async () => {

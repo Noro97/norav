@@ -193,7 +193,6 @@ export function addressBookOf(pages: readonly PageAddress[], posts: readonly str
   }
 }
 
-/** Every redirect, by address. */
 /**
  * Redirects that led to an address a new redirect now starts at go where it
  * goes: a chain is never published, so leaving them would drop them from the
@@ -207,6 +206,7 @@ export async function followOn(tx: Queries, redirect: Pick<Redirect, 'id' | 'fro
   return moved.length
 }
 
+/** Every redirect, by address. */
 export async function listRedirects(db: Queries): Promise<Redirect[]> {
   return db.query<Redirect>(
     `select id, from_path as "from", to_path as "to", permanent, note, updated_at::text as "updatedAt"

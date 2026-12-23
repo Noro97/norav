@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
 import { DIAGRAM_IDS } from '../diagrams'
+import { EYEBROW_UNEDITED } from './shared'
 
 /**
  * The whole story of one piece of work: context, the problem, the decisions, the
@@ -104,16 +105,11 @@ export const caseStudyBlock = defineBlock({
     settings: {},
   },
   unedited: {
+    ...EYEBROW_UNEDITED,
     'figures.*.width': 'Publish copies the size from the library, so the frame holds before the file arrives.',
     'figures.*.height': 'Publish copies the size from the library, so the frame holds before the file arrives.',
   },
   form: [
-    {
-      field: 'sectionLabel',
-      control: 'text',
-      label: 'Eyebrow',
-      help: 'A word or two above the heading. Leave empty and it is not drawn.',
-    },
     {
       field: 'title',
       control: 'text',

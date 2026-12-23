@@ -1,3 +1,4 @@
+import { apiFetch, jsonInit, withSignIn } from './api-client'
 import { goesDirect, MIME_EXTENSIONS, uploadProblem } from './media-types'
 
 /** Past this a dropped connection retries one part instead of the whole file. */
@@ -21,7 +22,7 @@ export async function uploadMedia(file: File, options: UploadOptions): Promise<U
   try {
     const response = goesDirect(file.type, file.size, options.storage)
       ? await sendDirect(file, options)
-      : await sendThroughServer(file, options)
+      : await withSignIn(() => sendThroughServer(file, options))
     const body = await response.json().catch(() => null)
     if (!response.ok) return { ok: false, message: body?.error?.message ?? `Could not upload ${file.name}.` }
     return { ok: true, id: body?.data?.id, repointed: body?.data?.repointed }
@@ -57,6 +58,9 @@ function sendThroughServer(file: File, { replaces, onProgress }: UploadOptions):
 }
 
 async function sendDirect(file: File, { replaces, onProgress }: UploadOptions): Promise<Response> {
+  // The blob client asks for its token with its own `fetch`, which can't offer to sign in. This asks first.
+  const session = await apiFetch('/api/auth/me')
+  if (!session.ok) return session
   const { upload } = await import('@vercel/blob/client')
   const blob = await upload(`media/${crypto.randomUUID()}${MIME_EXTENSIONS[file.type]}`, file, {
     access: 'public',
@@ -65,9 +69,5 @@ async function sendDirect(file: File, { replaces, onProgress }: UploadOptions): 
     multipart: file.size > MULTIPART_ABOVE,
     onUploadProgress: ({ percentage }) => onProgress?.(Math.round(percentage)),
   })
-  return fetch('/api/admin/media/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: blob.url, name: file.name, replaces }),
-  })
+  return apiFetch('/api/admin/media/register', jsonInit('POST', { url: blob.url, name: file.name, replaces }))
 }

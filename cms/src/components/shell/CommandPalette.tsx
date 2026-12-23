@@ -281,7 +281,7 @@ function openHit({ go, reveal }: Admin, hit: SearchHit) {
       reveal({ kind: 'row', collection: hit.parent, id: hit.id, locale: hit.locale, field: hit.field })
       return
     case 'post':
-      go({ kind: 'posts', id: hit.id })
+      reveal({ kind: 'post', id: hit.id, locale: hit.locale })
       return
     case 'media':
       go({ kind: 'media', id: hit.id })

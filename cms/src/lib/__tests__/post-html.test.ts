@@ -77,6 +77,8 @@ describe('slugify and reading time', () => {
       'content-pipelines-without-a-cms-framework',
     )
     expect(slugify('Café résumé')).toBe('cafe-resume')
+    // Cut at 80 characters, never on a dash: the post's own save refuses one there.
+    expect(slugify(`${'a'.repeat(79)} and more`)).toBe('a'.repeat(79))
   })
 
   it('counts minutes, never zero', () => {

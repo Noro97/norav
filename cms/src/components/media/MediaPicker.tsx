@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MediaAccept } from '@norav/content-schema'
 import type { MediaKindFilter } from '@/lib/media-query'
 import { Dialog } from '../ui/Dialog'
-import { Notice } from '../ui/feedback'
+import { LoadFailed } from '../ui/feedback'
 import { SearchIcon, UploadIcon } from '../ui/icons'
 import { MediaGrid } from './MediaGrid'
 import { UploadQueue } from './UploadQueue'
@@ -82,7 +82,7 @@ export function MediaPicker({
         }
       >
         <div className="grid gap-4">
-          {list.error && <Notice kind="err">{list.error}</Notice>}
+          {list.error && <LoadFailed message={list.error} onRetry={() => void list.reload()} />}
           <div className="flex flex-wrap items-center gap-3">
             {!accept && (
               <div className="segmented" role="group" aria-label="Show">
@@ -108,11 +108,13 @@ export function MediaPicker({
           </div>
           <UploadQueue jobs={queue.jobs} onRetry={queue.retry} onDismiss={queue.dismiss} onClear={queue.clearFinished} />
           {!items ? (
-            <div className="media-grid" aria-busy="true">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
-              ))}
-            </div>
+            !list.error && (
+              <div className="media-grid" aria-busy="true">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
+                ))}
+              </div>
+            )
           ) : items.length === 0 ? (
             <div className="empty">
               <h2>{q ? 'Nothing matches' : kind === 'video' ? 'No videos yet' : kind === 'image' ? 'No images yet' : 'No documents yet'}</h2>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
+import { EYEBROW_UNEDITED, SECTION_HEADER_FIELDS, sectionHeader } from './shared'
 
 const LINKEDIN_PROFILE = /^https:\/\/([a-z]+\.)?linkedin\.com\/in\/[^\\\s]+$/i
 
@@ -52,6 +52,7 @@ export const testimonialsBlock = defineBlock({
     },
     settings: {},
   },
+  unedited: EYEBROW_UNEDITED,
   form: [
     ...SECTION_HEADER_FIELDS,
     {

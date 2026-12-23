@@ -230,4 +230,31 @@ describe('POST /api/cron/publish', () => {
 
     expect((await call(`Bearer ${SECRET}`)).body.data.posts).toBeNull()
   })
+
+  it('says why a post with no text did not go out, and publishes the others that are due', async () => {
+    vi.stubEnv('CRON_SECRET', SECRET)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(Date.now() + 6 * 60 * 60 * 1000))
+    const full = await publishDrafts({ actorId: owner })
+    if (!full.ok) throw new Error(JSON.stringify(full))
+    for (const [slug, body] of [['no-text', ''], ['with-text', '<p>Written.</p>']]) {
+      const [post] = await sql<{ id: string }>(
+        `insert into posts (slug, status, published_at) values ($1, 'published', now() + interval '10 minutes') returning id`,
+        [slug],
+      )
+      await sql(`insert into post_translations (post_id, locale, title, excerpt, body_html) values ($1, 'en', 'A title', 'A line.', $2)`, [
+        post!.id,
+        body,
+      ])
+    }
+
+    vi.setSystemTime(new Date(Date.now() + 11 * 60 * 1000))
+    const { body } = await call(`Bearer ${SECRET}`)
+
+    expect(body.data.posts).toMatchObject({ status: 'failed', slugs: 2 })
+    expect(body.data.posts.message).toContain('(posts)/no-text/en/body: A published post needs a title and a body.')
+    const published = await latest()
+    expect(published.scope).toEqual({ pages: [], posts: ['with-text'] })
+    expect(String(body.data.posts.version)).toBe(published.version)
+  })
 })

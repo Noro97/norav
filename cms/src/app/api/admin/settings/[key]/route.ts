@@ -137,7 +137,7 @@ export async function PUT(request: Request, context: { params: Promise<{ key: st
     if (!previous) return undefined
 
     // Autosave sends every pause in typing; one edit's saves keep one revision.
-    await keepRevision(tx, { type: 'settings', key }, { before: previous.value, after: value, authorId: auth.user.id })
+    await keepRevision(tx, { type: 'settings', key }, { before: previous.value, after: parsed.data, authorId: auth.user.id })
     // New words in the source put its translations behind it.
     if (Object.hasOwn(TRANSLATED_SETTINGS, key) && copyChanged('setting', key, previous.value, parsed.data)) {
       await sourceChanged(tx, { type: 'setting', id: key })

@@ -87,6 +87,28 @@ export function withMediaDetails(
   return walk(value, '')
 }
 
+/**
+ * What publishing added beside the files of a published value, put back into
+ * the same value after a schema has read it: a schema knows neither key, so
+ * reading drops them. Any other key it dropped stays out.
+ */
+export function keepMediaDetails(value: unknown, published: unknown): unknown {
+  if (Array.isArray(value)) {
+    return Array.isArray(published) ? value.map((item, index) => keepMediaDetails(item, published[index])) : value
+  }
+  if (!isRecord(value) || !isRecord(published)) return value
+  const added = Object.keys(value)
+    .flatMap((key) => [`${key}Focus`, `${key}Alt`])
+    .filter((key) => !(key in value) && typeof published[key] === 'string')
+  return {
+    ...Object.fromEntries(Object.entries(value).map(([key, item]) => [key, keepMediaDetails(item, published[key])])),
+    ...Object.fromEntries(added.map((key) => [key, published[key]])),
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 /** The library's words for a picture in one locale; none where the place has no single locale. */
 function libraryAlt(file: FileDetails, locale: string | null): string {
   return locale ? (file.alt[locale]?.trim() ?? '') : ''

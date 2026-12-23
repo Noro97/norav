@@ -1,6 +1,7 @@
 import { FIXED_REDIRECTS } from '@norav/content-schema'
 import { query, queryOne, withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
+import { lockRedirects } from '@/lib/address-moves'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, ok } from '@/lib/http'
 import { followOn, listRedirects, readAddressBook, redirectProblem, type Redirect } from '@/lib/redirects'
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
 
   const outcome = await withTransaction<{ refused: Response } | { created: Redirect; followed: number }>(async (tx) => {
     // One at a time, so two redirects can't each pass the chain check against the other.
-    await tx.query(`select pg_advisory_xact_lock(hashtext('redirects'))`)
+    await lockRedirects(tx)
     const checked = checkedRedirect(parsed.data, await readAddressBook(tx))
     if ('refused' in checked) return checked
     const { from, to, permanent, note } = checked.row

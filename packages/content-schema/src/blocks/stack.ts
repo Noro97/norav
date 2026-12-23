@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS } from './shared'
+import { EYEBROW_UNEDITED, SECTION_HEADER_FIELDS } from './shared'
 
 /**
  * The tools I work with, grouped.
@@ -29,6 +29,7 @@ export const stackBlock = defineBlock({
     content: { sectionLabel: 'Stack', title: 'What I work with.', description: '' },
     settings: {},
   },
+  unedited: EYEBROW_UNEDITED,
   form: SECTION_HEADER_FIELDS,
 })
 

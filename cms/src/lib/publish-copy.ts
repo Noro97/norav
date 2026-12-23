@@ -9,6 +9,7 @@ import {
   type SnapshotBlock,
   type SnapshotPage,
 } from '@norav/content-schema'
+import { lockRedirects } from './address-moves'
 import { audit } from './audit'
 import { queryOne, withTransaction, type Queries } from './db'
 import { assemblePublication, type PublicationPayload } from './publish'
@@ -28,8 +29,10 @@ import { isFixedPage } from './pages'
 import { pageLabel } from './publish-pages'
 import { lockPublications } from './publish-run'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
+import { listRedirects, readAddressBook, redirectProblem, type Redirect } from './redirects'
 import { keepRevision } from './revisions'
-import { TRANSLATED_SETTINGS } from './translation-state'
+import { restoredStatus } from './translation-review'
+import { TRANSLATED_SETTINGS, type StoredStatus } from './translation-state'
 
 /**
  * Copies an old version's content back into the drafts: the whole site, one
@@ -45,8 +48,9 @@ import { TRANSLATED_SETTINGS } from './translation-state'
  * Copying a page makes it the version's page: its sections in that order,
  * shown, and any section the version didn't have hidden, not deleted. Copying
  * the whole site does the same for every page, setting, collection and post,
- * and makes a draft of each page the version didn't publish. A post the
- * version didn't have is left alone: its date may be how it's scheduled.
+ * makes a draft of each page the version didn't publish, and puts back the
+ * version's redirects. A post the version didn't have is left alone: its date
+ * may be how it's scheduled.
  */
 
 export type CopyScope = { kind: 'site' } | { kind: 'page'; slug: string } | { kind: 'section'; blockId: string }
@@ -58,6 +62,8 @@ export interface CopyReport {
   rows: number
   posts: number
   settings: number
+  /** Redirects added, changed or removed. */
+  redirects: number
   /** Sections and rows hidden, and pages made drafts, because the version didn't have them. */
   hidden: number
   /** What couldn't come back, and why. */
@@ -139,6 +145,8 @@ export async function planCopy(version: number | 'live', scope: CopyScope): Prom
   return { version: target.version, live: target.live, areas: label ? areas.filter((area) => area.label === label) : areas }
 }
 
+const TRANSLATIONS = LOCALES.filter((locale) => locale !== SOURCE_LOCALE)
+
 interface Context {
   tx: Queries
   docs: Record<Locale, Snapshot>
@@ -185,6 +193,7 @@ export async function copyIntoDrafts(options: {
       rows: 0,
       posts: 0,
       settings: 0,
+      redirects: 0,
       hidden: 0,
       skipped: [],
       notes: [],
@@ -193,11 +202,13 @@ export async function copyIntoDrafts(options: {
     if (options.scope.kind === 'section') await copySection(ctx, options.scope.blockId)
     else if (options.scope.kind === 'page') await copyPage(ctx, options.scope.slug)
     else {
+      const working = await workingRedirects(tx)
       for (const page of target.docs.en.pages) await copyPage(ctx, page.slug)
       await draftPagesNotIn(ctx)
       await copySettings(ctx)
       await copyCollections(ctx)
       await copyPosts(ctx)
+      await copyRedirects(ctx, working)
     }
     return { ok: true, report, live: target.live }
   })
@@ -287,6 +298,7 @@ async function copyPage(ctx: Context, slug: string): Promise<void> {
     pageId = created!.id
   }
   ctx.report.pages += 1
+  for (const locale of TRANSLATIONS) await restoredStatus(ctx.tx, { type: 'seo', id: pageId }, 'seo', locale, seo[SOURCE_LOCALE] ?? {})
 
   const existing = await blockRows(ctx.tx, page.blocks.map((block) => block.id))
   const blocks = page.blocks.filter((block) => writable(ctx, block, existing.get(block.id), where))
@@ -328,6 +340,13 @@ async function copySection(ctx: Context, blockId: string): Promise<void> {
     }
     pageId = page.id
   }
+  if (!existing || existing.deleted_at) {
+    const twin = await twinOf(ctx.tx, found.block, pageId)
+    if (twin) {
+      ctx.report.skipped.push(`The ${twin} section: its page already has one, and it can only appear once. Remove that one first.`)
+      return
+    }
+  }
   const position = existing
     ? Number(existing.position)
     : Number(
@@ -339,6 +358,17 @@ async function copySection(ctx: Context, blockId: string): Promise<void> {
         )?.next ?? 1000,
       )
   await writeBlock(ctx, found.block, { pageId, position, existing, where })
+}
+
+/** The name of a section's kind when it can appear once and the page has another one, or null. */
+async function twinOf(tx: Queries, block: SnapshotBlock, pageId: string): Promise<string | null> {
+  const definition = getBlockDefinition(block.type)
+  if (!definition?.singleton) return null
+  const other = await tx.queryOne(
+    `select 1 from blocks where page_id = $1 and type = $2 and deleted_at is null and id <> $3`,
+    [pageId, block.type, block.id],
+  )
+  return other ? definition.label : null
 }
 
 /** A row deleted for good since the version comes back under its old id: the confirmation listed it. */
@@ -394,16 +424,20 @@ async function writeBlock(
   // the section, so its translation stays as the drafts have it.
   const page = locate(ctx.docs.en, block.id)?.page
   for (const locale of LOCALES.filter((candidate) => !page || isServedIn(page.slug, candidate))) {
-    const previous = await ctx.tx.queryOne<{ content: unknown }>(
-      `select content from block_translations where block_id = $1 and locale = $2`,
+    const previous = await ctx.tx.queryOne<{ content: unknown; status: StoredStatus | null }>(
+      `select content, status from block_translations where block_id = $1 and locale = $2`,
       [block.id, locale],
     )
     await keep(ctx, { type: 'block', id: block.id, locale }, previous?.content, content[locale])
+    const status =
+      locale === SOURCE_LOCALE
+        ? 'ready'
+        : await restoredStatus(ctx.tx, { type: 'block', id: block.id }, block.type, locale, content[SOURCE_LOCALE], previous?.status)
     await ctx.tx.query(
       `insert into block_translations (block_id, locale, content, status)
-       values ($1, $2, $3, 'ready')
-       on conflict (block_id, locale) do update set content = excluded.content, status = 'ready'`,
-      [block.id, locale, JSON.stringify(content[locale])],
+       values ($1, $2, $3, $4)
+       on conflict (block_id, locale) do update set content = excluded.content, status = excluded.status`,
+      [block.id, locale, JSON.stringify(content[locale]), status],
     )
   }
   ctx.report.sections += 1
@@ -434,6 +468,9 @@ async function copySettings(ctx: Context): Promise<void> {
       `insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value`,
       [key, JSON.stringify(value)],
     )
+    if (Object.hasOwn(TRANSLATED_SETTINGS, key)) {
+      for (const locale of TRANSLATIONS) await restoredStatus(ctx.tx, { type: 'setting', id: key }, key, locale, value)
+    }
     ctx.report.settings += 1
   }
   await copySettingTranslations(ctx)
@@ -550,16 +587,20 @@ async function copyCollections(ctx: Context): Promise<void> {
         [row.id, collection, slug, (at + 1) * 1000, JSON.stringify(draft.data)],
       )
       for (const locale of LOCALES) {
-        const previous = await ctx.tx.queryOne<{ data: unknown }>(
-          `select data from entry_translations where entry_id = $1 and locale = $2`,
+        const previous = await ctx.tx.queryOne<{ data: unknown; status: StoredStatus | null }>(
+          `select data, status from entry_translations where entry_id = $1 and locale = $2`,
           [row.id, locale],
         )
         await keep(ctx, { type: 'entry', id: row.id, locale }, previous?.data, draft.translations[locale])
+        const status =
+          locale === SOURCE_LOCALE
+            ? 'ready'
+            : await restoredStatus(ctx.tx, { type: 'entry', id: row.id }, collection, locale, draft.translations[SOURCE_LOCALE], previous?.status)
         await ctx.tx.query(
           `insert into entry_translations (entry_id, locale, data, status)
-           values ($1, $2, $3, 'ready')
-           on conflict (entry_id, locale) do update set data = excluded.data, status = 'ready'`,
-          [row.id, locale, JSON.stringify(draft.translations[locale])],
+           values ($1, $2, $3, $4)
+           on conflict (entry_id, locale) do update set data = excluded.data, status = excluded.status`,
+          [row.id, locale, JSON.stringify(draft.translations[locale]), status],
         )
       }
       ctx.report.rows += 1
@@ -654,6 +695,9 @@ async function copyPosts(ctx: Context): Promise<void> {
             set title = excluded.title, excerpt = excluded.excerpt, body_html = excluded.body_html, seo = excluded.seo`,
         [post.id, locale, copy.title, copy.excerpt, copy.bodyHtml, JSON.stringify(copy.seo)],
       )
+      if (locale !== SOURCE_LOCALE) {
+        await restoredStatus(ctx.tx, { type: 'post', id: post.id }, 'post', locale, draft.translations[SOURCE_LOCALE])
+      }
     }
     ctx.report.posts += 1
   }
@@ -667,5 +711,39 @@ async function copyPosts(ctx: Context): Promise<void> {
     ctx.report.notes.push(
       `${left.n} published ${left.n === 1 ? 'post isn’t' : 'posts aren’t'} in version ${ctx.report.version} and ${left.n === 1 ? 'was' : 'were'} left as ${left.n === 1 ? 'it is' : 'they are'}.`,
     )
+  }
+}
+
+/** The redirects a publish would carry today. One that leads nowhere isn't on the site, and no version speaks of it. */
+async function workingRedirects(tx: Queries): Promise<Redirect[]> {
+  const [redirects, book] = [await listRedirects(tx), await readAddressBook(tx)]
+  return redirects.filter((redirect) => !redirectProblem(redirect, book))
+}
+
+/**
+ * The version's redirects, in place of the ones the drafts would publish. A
+ * redirect has no history and can't be hidden, so each one removed is named in
+ * the report, which the audit log keeps. `working` is read before the pages
+ * are copied, which is what makes a redirect from a renamed page stop working.
+ */
+async function copyRedirects(ctx: Context, working: readonly Redirect[]): Promise<void> {
+  await lockRedirects(ctx.tx)
+  // English carries each address as the CMS stores it: unprefixed.
+  const wanted = ctx.docs.en.redirects ?? []
+  for (const redirect of wanted) {
+    const written = await ctx.tx.query(
+      `insert into redirects (from_path, to_path, permanent) values ($1, $2, $3)
+       on conflict (from_path) do update set to_path = excluded.to_path, permanent = excluded.permanent
+             where (redirects.to_path, redirects.permanent) is distinct from (excluded.to_path, excluded.permanent)
+       returning id`,
+      [redirect.from, redirect.to, redirect.permanent],
+    )
+    ctx.report.redirects += written.length
+  }
+  const kept = new Set(wanted.map((redirect) => redirect.from))
+  for (const redirect of working.filter(({ from }) => !kept.has(from))) {
+    await ctx.tx.query(`delete from redirects where id = $1`, [redirect.id])
+    ctx.report.redirects += 1
+    ctx.report.notes.push(`The redirect from ${redirect.from} to ${redirect.to} isn’t in version ${ctx.report.version}, so it was removed.`)
   }
 }

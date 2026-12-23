@@ -3,12 +3,11 @@
  * does to put the live site's content on a laptop.
  *
  * Content only. The tables below are everything an editor can see in the
- * admin; what is left out is everything about *who*: `admin_users` and their
- * `sessions`, `login_attempts`, `preview_tokens`, `recovery_codes` and
- * `login_challenges`. The laptop keeps its own
- * login, and production's password hashes never leave production. The rows
- * that point at a user — a revision's author, a publication's — keep the row
- * and lose the pointer, the same thing the schema does when a user is deleted.
+ * admin; what is left out is everything about *who* (`LEFT_OUT`). The laptop
+ * keeps its own login, and production's password hashes never leave
+ * production. The rows that point at a user — a revision's author, a
+ * publication's — keep the row and lose the pointer, the same thing the
+ * schema does when a user is deleted.
  *
  * The audit log comes along for content actions and stays behind for
  * `auth.*`: a failed sign-in and the address it came from is telemetry about
@@ -19,7 +18,7 @@ export interface Queryable {
 }
 
 /** Parents before children, so every foreign key finds its target on insert. */
-const CONTENT_TABLES = [
+export const CONTENT_TABLES = [
   'pages',
   'blocks',
   'block_translations',
@@ -29,9 +28,24 @@ const CONTENT_TABLES = [
   'posts',
   'post_translations',
   'settings',
+  'setting_translations',
+  'translation_reviews',
+  'redirects',
   'revisions',
   'publications',
   'audit_log',
+] as const
+
+/** Tables that stay where they are. A schedule is a plan to publish the live site, and would fire on the laptop too. */
+export const LEFT_OUT = [
+  'schema_migrations',
+  'admin_users',
+  'sessions',
+  'login_attempts',
+  'preview_tokens',
+  'recovery_codes',
+  'login_challenges',
+  'publish_schedules',
 ] as const
 
 type ContentTable = (typeof CONTENT_TABLES)[number]
@@ -41,6 +55,16 @@ const AUTHOR_COLUMNS: Partial<Record<ContentTable, string>> = {
   revisions: 'author_id',
   publications: 'author_id',
   audit_log: 'actor_id',
+  translation_reviews: 'reviewed_by',
+}
+
+/**
+ * Columns that name another row of their own table, which may come later in
+ * the copy: a file's poster, and the file that replaced it. They are written
+ * once every row is there.
+ */
+const SELF_COLUMNS: Partial<Record<ContentTable, readonly string[]>> = {
+  media: ['poster_id', 'replaced_by'],
 }
 
 /** `bigserial` keys: the sequence has to catch up with the ids just written. */
@@ -97,14 +121,21 @@ export async function pullContent(source: Queryable, target: Queryable): Promise
         jsonbColumns(source, table),
       ])
       const author = AUTHOR_COLUMNS[table]
-      for (const row of rows) {
-        if (author) row[author] = null
+      const later = SELF_COLUMNS[table] ?? []
+      const blank = Object.fromEntries([...(author ? [author] : []), ...later].map((column) => [column, null]))
+      for (const stored of rows) {
+        const row: Record<string, unknown> = { ...stored, ...blank }
         const columns = Object.keys(row)
         const placeholders = columns.map((_, i) => `$${i + 1}`)
         await target.query(
           `insert into ${table} (${columns.join(', ')}) values (${placeholders.join(', ')})`,
           columns.map((c) => (jsonColumns.has(c) && row[c] !== null ? JSON.stringify(row[c]) : row[c])),
         )
+      }
+      for (const column of later) {
+        for (const row of rows.filter((candidate) => candidate[column] !== null)) {
+          await target.query(`update ${table} set ${column} = $2 where id = $1`, [row.id, row[column]])
+        }
       }
       report[table] = rows.length
 

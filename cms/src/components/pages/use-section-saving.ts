@@ -44,7 +44,7 @@ function partOf(draft: Draft, part: Part): unknown {
   return draft.content[part]
 }
 
-function withPart(draft: Draft, part: Part, value: unknown, version: StoredDraft['version']): Draft {
+function withPart(draft: Draft, part: Part, { value, version, copied = [] }: StoredDraft): Draft {
   const base = typeof version === 'number' ? { ...draft, version } : draft
   if (part === 'own') {
     const own = (value ?? {}) as Partial<Pick<Draft, 'isVisible' | 'settings' | 'anchorId'>>
@@ -55,7 +55,11 @@ function withPart(draft: Draft, part: Part, value: unknown, version: StoredDraft
       anchorId: own.anchorId ?? draft.anchorId,
     }
   }
-  return { ...base, content: { ...draft.content, [part]: (value ?? {}) as Record<string, unknown> } }
+  return {
+    ...base,
+    content: { ...draft.content, [part]: (value ?? {}) as Record<string, unknown> },
+    copied: { ...draft.copied, [part]: copied },
+  }
 }
 
 /** Why a section can't be saved as it stands, before asking the server. */
@@ -205,7 +209,7 @@ export function useSectionSaving({
   const restoreKept = useCallback(() => {
     for (const stored of offered) {
       const [, , id = '', part = ''] = stored.scope
-      updateWork((all) => editDraft(all, id, part as Part, (draft) => withPart(draft, part as Part, stored.value, stored.version)))
+      updateWork((all) => editDraft(all, id, part as Part, (draft) => withPart(draft, part as Part, stored)))
     }
     adopt(offered)
     setOffered([])

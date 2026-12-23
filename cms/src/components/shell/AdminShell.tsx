@@ -204,8 +204,8 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [])
 
-  const refreshPlan = useCallback(async () => {
-    const next = await fetchPublishPlan()
+  const refreshPlan = useCallback(async ({ ask = false }: { ask?: boolean } = {}) => {
+    const next = await fetchPublishPlan({ quiet: !ask })
     setPlanError(!next)
     if (next) setPlan(next)
   }, [])
@@ -481,7 +481,7 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
             the live site.
           </p>
         )}
-        <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan()} onPublish={() => openPublish()} />
+        <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan({ ask: true })} onPublish={() => openPublish()} />
         <div className="mt-3 flex items-center gap-2 pl-2.5">
           <button
             type="button"

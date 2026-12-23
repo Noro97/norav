@@ -254,7 +254,7 @@ export function settleSaved<D>(work: Work<D>, id: string, update: (draft: D) => 
  * back or let go. While any is held, every part is kept on the version it was
  * typed over, so restoring them can't slip past the conflict check.
  */
-export function keptParts<D extends { version: number }>({
+export function keptParts<D extends { version: number; copied?: Partial<Record<Locale, string[]>> }>({
   scope,
   draft,
   mark,
@@ -275,7 +275,10 @@ export function keptParts<D extends { version: number }>({
     : []
   const { text, version } = typed && waiting.length > 0 ? typed : { text: draft, version: draft.version }
   const unsaved = new Set<Locale | 'own'>([...(mark?.own ? (['own'] as const) : []), ...(mark?.locales ?? []), ...waiting])
-  return [...unsaved].map((part) => ({ scope: [...scope, part], value: partOf(text, part), version }))
+  return [...unsaved].map((part) => {
+    const copied = part === 'own' ? undefined : text.copied?.[part]
+    return { scope: [...scope, part], value: partOf(text, part), version, ...(copied?.length ? { copied } : {}) }
+  })
 }
 
 /** A draft taken back to what the server holds, its unsaved edits gone. */

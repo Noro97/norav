@@ -48,6 +48,7 @@ export const experienceCollection = defineCollection({
     data: { stack: [], image: '' },
     content: { role: '', company: '', type: '', period: '', description: '', achievements: [] },
   },
+  unedited: { image: 'No list of roles draws a picture. Kept so saved rows stay valid.' },
   form: [
     { field: 'role', control: 'text', label: 'Role' },
     { field: 'company', control: 'text', label: 'Company' },
@@ -87,7 +88,6 @@ export const experienceCollection = defineCollection({
       placeholder: '2020-05',
       help: 'Year and month. Leave empty for the current role.',
     },
-    { field: 'image', control: 'media', label: 'Image', source: 'data' },
   ],
 })
 

@@ -16,6 +16,8 @@ export type PublishOutcome =
   | { ok: false; problems: PublishProblem[] }
   /** The site shows a restore, and publishing would replace it with the drafts. */
   | { ok: false; restoreLive: { version: number; restoredFrom: number } }
+  /** The drafts aren't the ones the caller looked at (`expect`): this is what they give now. */
+  | { ok: false; moved: { checksum: string } }
   | { ok: true; unchanged: true; version: number; checksum: string }
   | {
       ok: true
@@ -75,6 +77,7 @@ type Locked =
   | { kind: 'problems'; problems: PublishProblem[] }
   | { kind: 'unchanged'; version: number; checksum: string }
   | { kind: 'restore_live'; version: number; restoredFrom: number }
+  | { kind: 'moved'; checksum: string }
   | { kind: 'recorded'; version: number; checksum: string; publishedAt: string | undefined }
 
 /** The CMS's Publish button and `npm run release` both land here, so they can't drift apart. */
@@ -88,6 +91,8 @@ export async function publishDrafts(options: {
    * passes this after asking.
    */
   replaceRestore?: boolean
+  /** The checksum of the drafts somebody read. Any other drafts are refused. */
+  expect?: string
 }): Promise<PublishOutcome> {
   // Built under the lock, from the drafts as they are once it's held: a save
   // that lands while another publish waits is in the version that publish cuts.
@@ -95,6 +100,7 @@ export async function publishDrafts(options: {
     await lockPublications(tx)
     const built = await buildPublication(tx)
     if (!built.ok) return { kind: 'problems', problems: built.problems }
+    if (options.expect !== undefined && options.expect !== built.checksum) return { kind: 'moved', checksum: built.checksum }
 
     const live = await livePublication(tx)
     if (live?.checksum === built.checksum) {
@@ -115,6 +121,7 @@ export async function publishDrafts(options: {
   })
 
   if (locked.kind === 'problems') return { ok: false, problems: locked.problems }
+  if (locked.kind === 'moved') return { ok: false, moved: { checksum: locked.checksum } }
   if (locked.kind === 'unchanged') return { ok: true, unchanged: true, version: locked.version, checksum: locked.checksum }
   if (locked.kind === 'restore_live') {
     return { ok: false, restoreLive: { version: locked.version, restoredFrom: locked.restoredFrom } }

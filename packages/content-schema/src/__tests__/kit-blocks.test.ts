@@ -22,13 +22,7 @@ describe('the promoted kit sections', () => {
     expect(validateBlockSettings(type, block.defaults.settings)).toMatchObject({ ok: true })
   })
 
-  it.each(kitBlocks)('%s offers a form for every field it stores', (_type, block) => {
-    const described = new Set(block.form.map((field) => field.field.split('.')[0]))
-    const stored = Object.keys(block.defaults.content as Record<string, unknown>)
-    expect(stored.filter((key) => !described.has(key))).toEqual([])
-  })
-
-  it.each(kitBlocks)('%s lets the accent follow the site theme', (type) => {
+  it.each(kitBlocks)('%s still takes the accent it has saved, though nothing reads it', (type) => {
     expect(validateBlockSettings(type, { accent: '' })).toMatchObject({ ok: true })
     expect(validateBlockSettings(type, { accent: 'red' })).toMatchObject({ ok: false })
   })

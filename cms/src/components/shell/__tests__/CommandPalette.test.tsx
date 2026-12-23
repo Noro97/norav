@@ -23,7 +23,7 @@ const HITS: SearchHit[] = [
     snippet: 'Избранное: selected work',
     score: 15,
   },
-  { kind: 'post', id: 'p1', title: 'A note on selection', type: 'Post', place: 'Posts', parent: 'posts', snippet: 'A note', score: 5 },
+  { kind: 'post', id: 'p1', title: 'A note on selection', type: 'Post', place: 'Posts', parent: 'posts', locale: 'ru', snippet: 'A note', score: 5 },
 ]
 
 let server: { calls: Call[] }
@@ -97,11 +97,11 @@ describe('the command palette', () => {
     expect(admin.reveal).toHaveBeenCalledWith({ kind: 'section', slug: 'home', id: 'b1', locale: 'ru', field: 'title' })
   })
 
-  it('opens a post from its hit', async () => {
+  it('opens a post in the language the words were found in', async () => {
     const { user, admin } = renderPalette()
     await user.type(box(), 'note on')
     await user.click(await screen.findByRole('option', { name: /A note on selection/ }))
-    expect(admin.go).toHaveBeenCalledWith({ kind: 'posts', id: 'p1' })
+    expect(admin.reveal).toHaveBeenCalledWith({ kind: 'post', id: 'p1', locale: 'ru' })
   })
 
   it('does not search one letter, and says so when the search fails while screens still work', async () => {

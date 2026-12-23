@@ -19,25 +19,27 @@ npm --prefix db run migrate:status  # lists what is applied and what is pending
 npm --prefix db run migrate
 ```
 
-Then populate it. The import is idempotent and reads the frozen namespaces in
-`cms/scripts/legacy-i18n`, so a brand-new database ends up with exactly the
-content this repository shipped:
+For the content, restore a backup into it first, before the migrations. The
+commands are under "Copy production for a rehearsal" in
+[the publish runbook](../docs/plan/runbook-publish.md); point them at the new
+database. No script writes content into Postgres. `seed` and `import` put the
+CMS's first content back over whatever is there, so they run on the embedded
+database only.
+
+Then make the account:
 
 ```bash
 cp cms/.env.example cms/.env        # the same DATABASE_URL
-npm --prefix cms run seed:production
-npm --prefix cms run import:production
 npm --prefix cms run user:add:production -- --email you@example.com
 ```
 
 The password is prompted for twice and isn't shown as it's typed. There is no public sign-up, and no default
 account exists.
 
-These scripts read `cms/.env`, so the connection string goes in that file — not
-only in Vercel. The `:production` suffix is what lets them use it: the plain
-`seed`, `import` and `user:add` always target the embedded database, and each
-refuses to run if `DATABASE_URL` is set and the suffix is missing, or the other
-way round.
+The script reads `cms/.env`, so the connection string goes in that file, not
+only in Vercel. The `:production` suffix is what lets it use it: the plain
+`user:add` always targets the embedded database, and refuses to run if
+`DATABASE_URL` is set and the suffix is missing, or the other way round.
 
 ## 2. The CMS project
 

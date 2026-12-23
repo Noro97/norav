@@ -5,8 +5,8 @@ each section moved into the CMS.
 
 They are not the site's translations — the site retires a namespace as soon as
 its section reads the CMS instead. They live here so that seeding a fresh
-database still works after that: without them the only way to populate a new
-Neon project would be to retype every section by hand.
+embedded database (`npm run db:reset`) still works after that. The live database
+is never seeded from them: it is restored from a backup.
 
 Editing them changes what a *fresh* import produces. It does not change the
 site, and it does not change content already in the database.

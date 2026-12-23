@@ -2,7 +2,8 @@ import { z } from 'zod'
 import {
   defineKitBlock,
   kitHead,
-  KIT_HEAD_FIELDS,
+  KIT_HEAD_UNEDITED,
+  KIT_TITLE_FIELDS,
 } from './shared'
 
 /**
@@ -23,7 +24,7 @@ const faqContent = kitHead.extend({
 export const kitFaqBlock = defineKitBlock({
   type: 'kit_faq',
   label: 'FAQ',
-  description: 'Numbered questions that open one at a time.',
+  description: 'Questions and their answers, all open, two across on a computer.',
   content: faqContent,
   defaults: {
     headNumber: '07',
@@ -58,8 +59,9 @@ export const kitFaqBlock = defineKitBlock({
       },
     ],
   },
+  unedited: { headNumber: KIT_HEAD_UNEDITED, headLabel: KIT_HEAD_UNEDITED },
   form: [
-    ...KIT_HEAD_FIELDS,
+    ...KIT_TITLE_FIELDS,
     {
       field: 'items',
       control: 'repeater',

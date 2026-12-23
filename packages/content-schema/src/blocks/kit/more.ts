@@ -2,7 +2,8 @@ import { z } from 'zod'
 import {
   defineKitBlock,
   kitGlyphHead,
-  KIT_GLYPH_HEAD_FIELDS,
+  KIT_HEAD_UNEDITED,
+  KIT_TITLE_FIELDS,
 } from './shared'
 
 /** What's left of the `more-sections` folder of the imported kit, as editable blocks. */
@@ -26,7 +27,7 @@ const writingContent = kitGlyphHead.extend({
 export const kitWritingBlock = defineKitBlock({
   type: 'kit_writing',
   label: 'Writing',
-  description: 'Article cards with a date, a reading time and an excerpt.',
+  description: 'The newest published posts as cards. The posts themselves are written in Posts.',
   content: writingContent,
   defaults: {
     headGlyph: '✎',
@@ -61,25 +62,12 @@ export const kitWritingBlock = defineKitBlock({
       },
     ],
   },
-  form: [
-    ...KIT_GLYPH_HEAD_FIELDS,
-    { field: 'readLabel', control: 'text', label: 'Link text on each card' },
-    {
-      field: 'posts',
-      control: 'repeater',
-      label: 'Articles',
-      itemLabel: 'title',
-      min: 1,
-      max: 9,
-      fields: [
-        { field: 'title', control: 'text', label: 'Title' },
-        { field: 'date', control: 'text', label: 'Date' },
-        { field: 'reads', control: 'text', label: 'Reading time' },
-        { field: 'excerpt', control: 'textarea', label: 'Excerpt' },
-        { field: 'href', control: 'text', label: 'Link', localized: false, help: 'Empty leaves the card unclickable.' },
-      ],
-    },
-  ],
+  unedited: {
+    headGlyph: KIT_HEAD_UNEDITED,
+    headLabel: KIT_HEAD_UNEDITED,
+    posts: 'The cards are the newest published posts, from Posts. Kept so saved content stays valid.',
+  },
+  form: [...KIT_TITLE_FIELDS, { field: 'readLabel', control: 'text', label: 'Link text on each card' }],
 })
 
 export type KitWritingContent = z.infer<typeof writingContent>

@@ -151,10 +151,11 @@ npm --prefix cms run dev:local     # the CMS on :3300, embedded database
 npm run dev                        # the site on :5173, which finds it by default
 ```
 
-The scripts that write — `seed`, `import`, `import:media`, `link:images`,
-`user:add`, `release` — are forced onto the embedded database the same way, and refuse to
-run if `DATABASE_URL` reaches them regardless. Each has a `:production` twin
-that is the only way to point it at the live database:
+The scripts that write — `seed`, `import`, `import:media`, `user:add`, `release` — are
+forced onto the embedded database the same way, and refuse to run if `DATABASE_URL`
+reaches them regardless. `import:media`, `user:add` and `release` each have a `:production`
+twin that is the only way to point it at the live database. `seed` and `import` have none:
+they put the CMS's first content back over the drafts.
 
 ```bash
 npm --prefix cms run user:add -- --email you@example.com              # the embedded database
@@ -186,7 +187,8 @@ read-only connection and replaces the embedded copy — pages, blocks, entries,
 settings, the media library, the revision and publication history — in one
 transaction, so a failure halfway leaves the laptop as it was. Accounts are the
 one thing it never moves in either direction: your local login stays, and
-production's password hashes stay in production. A revision keeps its content
+production's password hashes stay in production. Publishes set for later stay behind
+too, or they would run on the laptop as well. A revision keeps its content
 and loses its author; sign-in attempts in the audit log stay behind. The CMS has
 to be stopped while it runs (PGlite is single-writer). The site picks the content
 up on its next load.
@@ -222,7 +224,8 @@ Anything else is refused before it is stored. Dimensions are read on upload so t
 site can reserve layout space, except for video, which no field on the site takes since 2026-12-18.
 
 The library knows where each file is used: sections, collection rows and posts that
-name it, by its `media:<id>` reference or by its URL. A file's details list them,
+name it, by its `media:<id>` reference or by its URL. Content in the Trash counts, since
+it can come back. A file's details list them,
 and deleting one that is still used is refused until you say you mean it
 (`?force=1`). Deleting soft-deletes the row; the bytes stay until none of the last
 ten publications names the file, because the site can still be painting from an

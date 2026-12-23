@@ -75,9 +75,9 @@ describe('the case_study block', () => {
     expect(validateBlockContent('case_study', { decisions: [{ title: 'A heading', body: '' }] }).ok).toBe(false)
   })
 
-  it('has a form input for every field', () => {
-    const inForm = definition.form.map((field) => field.field).sort()
-    expect(inForm).toEqual(Object.keys((definition.content as z.ZodObject).shape).sort())
+  it('has a form input for every field the page draws, which leaves out the eyebrow', () => {
+    const inForm = definition.form.map((field) => field.field)
+    expect([...inForm, 'sectionLabel'].sort()).toEqual(Object.keys((definition.content as z.ZodObject).shape).sort())
   })
 
   it('parses a row with no diagram, as every row published before the field is', () => {

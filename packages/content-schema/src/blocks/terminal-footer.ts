@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { TEXT_REVEAL_OPTIONS, textReveal } from './shared'
+import { EYEBROW_UNEDITED, TEXT_REVEAL_OPTIONS, textReveal } from './shared'
 
 /**
  * The terminal's narrative — what it says when it opens, who it says you are,
@@ -62,8 +62,11 @@ export const terminalFooterBlock = defineBlock({
     },
     settings: { outputTextEffect: 'none' },
   },
+  unedited: {
+    ...EYEBROW_UNEDITED,
+    'hire.burst': 'The terminal prints no such line any more. Kept so saved content stays valid.',
+  },
   form: [
-    { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
     {
       field: 'outputTextEffect',
       control: 'select',
@@ -106,7 +109,6 @@ export const terminalFooterBlock = defineBlock({
         { field: 'message', control: 'text', label: 'Message' },
         { field: 'openTo', control: 'text', label: 'Open to' },
         { field: 'location', control: 'text', label: 'Location' },
-        { field: 'burst', control: 'text', label: 'Burst line' },
         { field: 'niceTry', control: 'text', label: 'Nice try' },
       ],
     },
