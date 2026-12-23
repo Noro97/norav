@@ -94,12 +94,12 @@ describe('LabExhibit', () => {
     expect(allow).toContain("microphone 'none'")
   })
 
-  it('lets only the exhibit that listens use the microphone', () => {
-    useBlock.mockReturnValue(page('voice-booth'))
-    useCollection.mockReturnValue([
-      thermal,
-      { id: 'voice-booth', slug: 'voice-booth', data: { ...thermal.data, title: 'Voice Booth', href: '/lab/voice-booth' } },
-    ])
+  it.each([
+    ['voice-booth', 'Voice Booth'],
+    ['voice-to-text', 'Voice to Text'],
+  ])('lets only the exhibits that listen use the microphone: %s', (id, title) => {
+    useBlock.mockReturnValue(page(id))
+    useCollection.mockReturnValue([thermal, { id, slug: id, data: { ...thermal.data, title, href: `/lab/${id}` } }])
     const { frame } = show()
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toContain('microphone')
