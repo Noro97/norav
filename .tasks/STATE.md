@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Neon Masks joins the Lab, 2026-12-24** (`.tasks/done/lab-neon-masks.md`): a shelf of 13 heavy 3D models on a page that stays light, with what each way of loading them costs. 15 exhibits are public. Migration 0094, published as version 79.
+
 **Voice to Text joins the Lab, 2026-12-23** (`.tasks/done/lab-voice-to-text.md`): a voice note becomes text on the visitor's device, and a line plays the recording from its place. 14 exhibits are public. Migration 0093, published as version 78.
 
 **The audit's content findings are fixed in migration 0092, 2026-12-23** (`.tasks/done/content-facts.md`): Yerkir's extended contract, norav.dev's counts on the site and in the CV, `/about`'s search listing, the Russian About's name, role and stack, and the structured data's topics. Published as version 77.

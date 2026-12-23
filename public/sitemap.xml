@@ -98,6 +98,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/modulor"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/neon-masks</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/neon-masks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/neon-masks"/>
+  </url>
+  <url>
     <loc>https://norav.dev/lab/qr-tree</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/qr-tree"/>

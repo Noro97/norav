@@ -728,6 +728,30 @@
     {
       "seo": {
         "en": {
+          "title": "Neon Masks — Lab",
+          "description": "Thirteen heavy 3D models on one page, and it stays light. Choose a mask to load it, or load them all and watch what it costs."
+        }
+      },
+      "slug": "lab/neon-masks",
+      "blocks": [
+        {
+          "id": "222fe98f-5de7-4985-bf42-8ec044203d6d",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "neon-masks"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "QR Tree — Lab",
           "description": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link."
         }
@@ -1930,8 +1954,8 @@
     }
   ],
   "locale": "en",
-  "version": 78,
-  "checksum": "fe27a4b44b60838f4dbdefcf7a3daa5f02766f7c73aa333198d1e9179e970be1",
+  "version": 79,
+  "checksum": "9fc6f9257a53bddb498f8db89440127eaca6b309f29ede314cec240868c74c4a",
   "settings": {
     "site": {},
     "theme": {
@@ -2367,6 +2391,18 @@
           "poster": "/assets/lab/showroom-v1.webp"
         },
         "slug": "showroom"
+      },
+      {
+        "id": "bf04752e-a5a9-4e8b-bdd8-aae837ad4528",
+        "data": {
+          "clip": "",
+          "href": "/lab/neon-masks",
+          "line": "Thirteen heavy 3D models on one page, and it stays light. Choose a mask to load it, or load them all and watch what it costs.",
+          "group": "projects",
+          "title": "Neon Masks",
+          "poster": "/assets/lab/neon-masks-v1.webp"
+        },
+        "slug": "neon-masks"
       },
       {
         "id": "f4642871-c795-4a40-a672-8e539a99ce66",
@@ -2852,5 +2888,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T20:15:52.711Z"
+  "publishedAt": "2026-12-23T22:22:47.624Z"
 }
