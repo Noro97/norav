@@ -14,6 +14,7 @@ vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 const post = await import('@/app/api/admin/posts/[id]/route')
 const page = await import('@/app/api/admin/pages/[...slug]/route')
 const { PAGE_LISTS, withMovedPages } = await import('../address-moves')
+const { publishPages } = await import('../publish-pages')
 const { publishDrafts } = await import('../publish-run')
 
 const sql = async <T = Record<string, unknown>>(text: string, values?: unknown[]) =>
@@ -140,6 +141,28 @@ describe('a post’s new address', () => {
     ])
     expect(await sql(`select canonical from pages where slug = 'about'`)).toEqual([{ canonical: '/writing/second' }])
     await sql(`update pages set canonical = '' where slug = 'about'`)
+  })
+
+  it('keeps a live redirect to it working while only a page is published', async () => {
+    await sql(`insert into redirects (from_path, to_path) values ('/talk', '/writing/first')`)
+    await publish()
+    await move('second')
+    await sql(`update pages set seo = jsonb_build_object('title', 'About, on its own') where slug = 'about'`)
+    const liveRedirects = async () => {
+      const [row] = await sql<{ redirects: unknown }>(
+        `select payload #> '{locales,ru,redirects}' as redirects from publications order by publications.version desc limit 1`,
+      )
+      return row!.redirects
+    }
+    const only = await publishPages({ selection: { pages: ['about'] }, actorId: null })
+    expect(only).toMatchObject({ ok: true, unchanged: false })
+    expect(await liveRedirects()).toEqual([{ from: '/ru/talk', to: '/ru/writing/first', permanent: true }])
+
+    await publishPages({ selection: { pages: [], posts: [id] }, actorId: null })
+    expect(await liveRedirects()).toEqual([
+      { from: '/ru/talk', to: '/ru/writing/second', permanent: true },
+      { from: '/ru/writing/first', to: '/ru/writing/second', permanent: true },
+    ])
   })
 
   it('leaves another redirect alone while the post is a draft', async () => {

@@ -182,6 +182,17 @@ describe('answeredRedirects', () => {
     expect(answeredRedirects(over, pages, [{ slug: 'first-post' }], 'en').map((redirect) => redirect.from)).toEqual(['/old'])
   })
 
+  it('leads where it does live while the drafts’ target isn’t published, and only while that answers', () => {
+    const moved = { redirects: [{ from: '/talk', to: '/writing/second', permanent: true }] }
+    const live = [
+      { from: '/talk', to: '/writing/first', permanent: true },
+      { from: '/deleted-in-the-drafts', to: '/writing/first', permanent: true },
+    ]
+    expect(answeredRedirects(moved, [], [{ slug: 'first' }], 'en', live)).toEqual([live[0]])
+    expect(answeredRedirects(moved, [], [{ slug: 'second' }], 'en', live)).toEqual(moved.redirects)
+    expect(answeredRedirects(moved, [], [], 'en', live)).toEqual([])
+  })
+
   it('has none when the drafts have none', () => {
     expect(answeredRedirects({}, [], [], 'en')).toEqual([])
   })

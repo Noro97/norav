@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HOME_VIEW, PAGES_VIEW, resolveHash, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
 import { apiFetch } from '@/lib/api-client'
+import { onReturn } from '@/lib/on-return'
 import { fetchPublishPlan } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
 import { timeAgo } from '@/lib/format'
@@ -212,9 +213,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
 
   useEffect(() => {
     void refreshPlan()
-    const onFocus = () => void refreshPlan()
-    window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
+    return onReturn(() => void refreshPlan())
   }, [refreshPlan])
 
   // One failure notice at a time: a reload after every save would stack them.

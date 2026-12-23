@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Schedule, SchedulingState } from '@/lib/schedules'
 import { apiFetch } from '@/lib/api-client'
+import { onReturn } from '@/lib/on-return'
 import { PUBLISHED_EVENT } from './LiveStatus'
 
 export type { Schedule } from '@/lib/schedules'
@@ -26,19 +27,22 @@ const store = {
   failed: false,
   pending: null as Promise<void> | null,
   /** Asked for while a read was running: that read may predate the change, so another follows it. */
-  again: false,
+  again: null as { quiet: boolean } | null,
   listeners: new Set<() => void>(),
 }
 
 const changed = () => store.listeners.forEach((listener) => listener())
 
-/** Reads the schedules again. Every place showing them follows. */
-export function readSchedules(): Promise<void> {
+/**
+ * Reads the schedules again. Every place showing them follows. `quiet` for a
+ * read nobody asked for: an expired session doesn't open the sign-in dialog.
+ */
+export function readSchedules({ quiet = false }: { quiet?: boolean } = {}): Promise<void> {
   if (store.pending) {
-    store.again = true
+    store.again = { quiet: quiet && (store.again?.quiet ?? true) }
     return store.pending
   }
-  store.pending = apiFetch('/api/admin/schedules')
+  store.pending = (quiet ? fetch : apiFetch)('/api/admin/schedules')
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null)
     .then((body) => {
@@ -49,10 +53,9 @@ export function readSchedules(): Promise<void> {
     })
     .finally(() => {
       store.pending = null
-      if (store.again) {
-        store.again = false
-        void readSchedules()
-      }
+      const next = store.again
+      store.again = null
+      if (next) void readSchedules(next)
     })
   return store.pending
 }
@@ -63,7 +66,9 @@ let dueCheck: ReturnType<typeof setInterval> | undefined
 
 /** The cron runs a schedule without telling this tab, which would go on showing it as waiting. */
 function readWhenDue(): void {
-  if (store.value?.pending.some((schedule) => Date.parse(schedule.runAt) <= Date.now())) void readSchedules()
+  if (store.value?.pending.some((schedule) => Date.parse(schedule.runAt) <= Date.now())) {
+    void readSchedules({ quiet: true })
+  }
 }
 
 function subscribe(listener: () => void): () => void {
@@ -87,11 +92,11 @@ export function useSchedules(): Schedules | null {
   useEffect(() => {
     void readSchedules()
     const again = () => void readSchedules()
-    window.addEventListener('focus', again)
+    const stop = onReturn(() => void readSchedules({ quiet: true }))
     window.addEventListener(SCHEDULES_EVENT, again)
     window.addEventListener(PUBLISHED_EVENT, again)
     return () => {
-      window.removeEventListener('focus', again)
+      stop()
       window.removeEventListener(SCHEDULES_EVENT, again)
       window.removeEventListener(PUBLISHED_EVENT, again)
     }

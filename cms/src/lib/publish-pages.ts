@@ -155,9 +155,9 @@ export function swapIntoLive(
     if (posts.size > 0) {
       collections.posts = merged<SnapshotEntry>(was.collections.posts ?? [], next.collections.posts ?? [], (post) => post.id, posts)
     }
-    // Redirects are the drafts', as a full publish would have them, less any
-    // that would lead to a page or post this publish leaves off the site.
-    const redirects = answeredRedirects(next, pageList, collections.posts ?? [], locale)
+    // Redirects are the drafts', as a full publish would have them. One that
+    // leads to a page or post this publish leaves off the site stays as it was live.
+    const redirects = answeredRedirects(next, pageList, collections.posts ?? [], locale, was.redirects)
     locales[locale] = { ...was, publishedAt, pages: pageList, collections, redirects: redirects.length > 0 ? redirects : undefined }
   }
 

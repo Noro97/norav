@@ -116,10 +116,8 @@ export function MediaScreen() {
     return () => window.clearTimeout(timer)
   }, [search])
 
-  // A link to a file (the publish dialog's "Describe") opens its drawer.
-  useEffect(() => {
-    if (routed.id) setOpenId(routed.id)
-  }, [routed.id])
+  // A link to a file (the publish dialog's "Describe") opens its drawer, and leaving the address closes the one that was open.
+  useEffect(() => setOpenId(routed.id ?? null), [tab, routed.id])
 
   // A new question clears the ticks: they named files the list no longer shows.
   useEffect(() => {

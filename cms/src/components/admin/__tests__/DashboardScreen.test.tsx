@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setReauthenticate } from '@/lib/api-client'
 import type { Dashboard } from '@/lib/dashboard'
 import type { HealthCheck } from '@/lib/health'
 import { fakeAdmin, fakeServer, memoryStorage, Shell } from '@/test/admin'
@@ -69,10 +70,38 @@ function open(answer: () => Dashboard | null, admin: Partial<Admin> = {}) {
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()))
 afterEach(() => {
   cleanup()
+  setReauthenticate(null)
   vi.unstubAllGlobals()
 })
 
 describe('the dashboard', () => {
+  it('asks to sign in when Try again is pressed, and not on coming back to the tab', async () => {
+    let signedIn = true
+    const server = fakeServer(({ url }) => {
+      if (!signedIn) return { status: 401, body: { error: { code: 'unauthorized', message: 'Sign in.' } } }
+      if (url === '/api/admin/dashboard') return { body: { data: dashboard() } }
+      return url === '/api/admin/schedules' ? { body: { data: { pending: [], recent: [], enabled: true } } } : undefined
+    })
+    vi.stubGlobal('fetch', server.fetch)
+    render(
+      <Shell admin={fakeAdmin({ view: { kind: 'dashboard' } })}>
+        <DashboardScreen />
+      </Shell>,
+    )
+    await screen.findByRole('heading', { level: 1, name: '2 places to publish' })
+    const ask = vi.fn(async () => (signedIn = true))
+    setReauthenticate(ask)
+
+    signedIn = false
+    window.dispatchEvent(new Event('focus'))
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    expect(ask).not.toHaveBeenCalled()
+
+    await userEvent.setup().click(retry)
+    expect(ask).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull())
+  })
+
   it('says what waits for a publish, and opens the page that changed', async () => {
     const go = vi.fn()
     const openPublish = vi.fn()

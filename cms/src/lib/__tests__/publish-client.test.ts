@@ -20,11 +20,15 @@ afterEach(() => {
 
 describe('publishing after the session ran out', () => {
   it('asks to sign in, then publishes with the same note', async () => {
-    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => (signedIn ? answer(200, { data: { version: 7 } }) : answer(401)))
+    const bodies: unknown[] = []
+    const fetch = async (_: string, init?: RequestInit) => {
+      bodies.push(init?.body)
+      return signedIn ? answer(200, { data: { version: 7 } }) : answer(401)
+    }
     vi.stubGlobal('fetch', fetch)
     expect(await publishNow({ note: ' New words ' })).toMatchObject({ ok: true, version: 7 })
     expect(ask).toHaveBeenCalledTimes(1)
-    expect(fetch.mock.calls.map(([, init]) => init?.body)).toEqual(Array(2).fill(JSON.stringify({ note: 'New words' })))
+    expect(bodies).toEqual(Array(2).fill(JSON.stringify({ note: 'New words' })))
   })
 
   it('asks for the dialog’s plan, and not for one read in the background', async () => {
