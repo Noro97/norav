@@ -104,15 +104,17 @@ async function release() {
     console.log(`Compared with version ${latest?.version ?? '(none)'}: ${changes.length} change(s).`)
     for (const change of changes) console.log(`  ${change.path}: ${show(change.before)} -> ${show(change.after)}`)
     console.log(`Checksum: ${built.checksum}`)
-  } else if (expected && expected !== built.checksum) {
-    console.error(`The drafts changed since the dry run: expected ${expected}, found ${built.checksum}. Nothing was published.`)
-    process.exitCode = 1
-  } else {
-    // If the site shows a restore, the dry run said so, and this is the checksum it printed.
-    const published = await publishDrafts({ note: arg('note'), actorId: null, replaceRestore: true })
-    console.log(JSON.stringify(published, null, 2))
-    if (!published.ok) process.exitCode = 1
+    return
   }
+  // If the site shows a restore, the dry run said so, and this is the checksum it printed.
+  // Compared under the publish's lock, so a save landing now can't slip in unread.
+  const published = await publishDrafts({ note: arg('note'), actorId: null, replaceRestore: true, expect: expected })
+  if (!published.ok) process.exitCode = 1
+  if (!published.ok && 'moved' in published) {
+    console.error(`The drafts changed since the dry run: expected ${expected}, found ${published.moved.checksum}. Nothing was published.`)
+    return
+  }
+  console.log(JSON.stringify(published, null, 2))
 }
 
 try {

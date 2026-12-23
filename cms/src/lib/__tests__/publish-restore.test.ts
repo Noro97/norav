@@ -240,6 +240,24 @@ describe('what a restore refuses', () => {
     expect(problems).toContainEqual(expect.objectContaining({ block: url, message: expect.stringContaining('deleted') }))
   })
 
+  it('keeps the focal points and alt text the library gave the pictures', async () => {
+    const story = {
+      id: 'b',
+      type: 'case_study',
+      anchorId: null,
+      settings: {},
+      content: { title: 'Study', figures: [{ image: 'https://store.test/a.jpg', imageFocus: '30% 60%', alt: 'A desk', caption: '' }] },
+    }
+    const pages = [{ slug: 'work/study', seo: {}, blocks: [story] }]
+    const { payload, problems } = await checkRestorable({
+      locales: { en: { ...SNAPSHOT, pages }, ru: { ...SNAPSHOT, locale: 'ru', pages } },
+    })
+    expect(problems).toEqual([])
+    expect(payload?.locales.en.pages[0]!.blocks[0]!.content).toMatchObject({
+      figures: [{ image: 'https://store.test/a.jpg', imageFocus: '30% 60%', alt: 'A desk' }],
+    })
+  })
+
   it("passes the content that's live today, so today can always be restored", async () => {
     const { problems, payload } = await checkRestorable({
       locales: { en: SNAPSHOT, ru: { ...SNAPSHOT, locale: 'ru' } },
@@ -264,5 +282,37 @@ describe('the summary of changes', () => {
       { label: '/contact', kind: 'added', count: 2, sample: [{ path: '(all of it)', before: null, after: expect.any(String) }] },
     ])
     expect(summarizeChanges(after, before)).toEqual([expect.objectContaining({ label: '/contact', kind: 'removed' })])
+  })
+
+  it('says what a page’s search settings and the redirects become', () => {
+    const before = doc([{ slug: 'about', blocks: [] }])
+    const after = doc([{ slug: 'about', blocks: [], canonical: '/work', noindex: true, sitemap: false } as never])
+    Object.assign(after.locales.en, {
+      redirects: [
+        { from: '/old.html', to: '/about', permanent: true },
+        { from: '/soon', to: '/work', permanent: false },
+      ],
+    })
+    expect(summarizeChanges(before, after)).toEqual([
+      {
+        label: 'Redirects',
+        kind: 'changed',
+        count: 2,
+        sample: [
+          { path: '/old.html', before: null, after: '/about' },
+          { path: '/soon', before: null, after: '/work (temporary)' },
+        ],
+      },
+      {
+        label: '/about',
+        kind: 'changed',
+        count: 6,
+        sample: [
+          { path: 'canonical', before: null, after: '/work' },
+          { path: 'noindex', before: null, after: 'true' },
+          { path: 'sitemap', before: null, after: 'false' },
+        ],
+      },
+    ])
   })
 })

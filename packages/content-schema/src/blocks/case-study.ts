@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock, type BlockDefinition } from '../define-block'
-import { GALLERY_STYLE_OPTIONS, galleryStyle } from './shared'
+import { EYEBROW_UNEDITED, GALLERY_STYLE_OPTIONS, galleryStyle } from './shared'
 
 /**
  * A demo's section: an editorial header and a row of technology chips, wrapped
@@ -50,13 +50,8 @@ export function defineCaseStudy(
       },
       settings: { galleryStyle: 'grid' },
     },
+    unedited: EYEBROW_UNEDITED,
     form: [
-      {
-        field: 'sectionLabel',
-        control: 'text',
-        label: 'Eyebrow',
-        help: 'The number is added from this section\'s place on the page — hide one and the rest renumber.',
-      },
       { field: 'title', control: 'text', label: 'Title' },
       { field: 'description', control: 'textarea', label: 'Description' },
       {

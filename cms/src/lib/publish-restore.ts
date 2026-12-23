@@ -9,6 +9,7 @@ import {
 } from '@norav/content-schema'
 import { audit } from './audit'
 import { query, queryOne, withTransaction, type Queries } from './db'
+import { keepMediaDetails } from './media-details'
 import { ROOT_SLUG } from './pages'
 import { checksumOf, profileProblems, type PublicationPayload, type PublishProblem } from './publish'
 import { diffPublications } from './publish-diff'
@@ -43,7 +44,7 @@ export interface ChangeLine {
 }
 
 export interface ChangeArea {
-  /** `/work/proof`, `Settings: theme`, `Collection: lab`. */
+  /** `/work/proof`, `Settings: theme`, `Collection: lab`, `Redirects`. */
   label: string
   kind: 'added' | 'removed' | 'changed'
   /** Every changed field, in every language. */
@@ -85,6 +86,8 @@ export type RestoreOutcome =
 
 const SAMPLE = 8
 const SHOWN = 160
+const REDIRECTS = 'redirects'
+export const REDIRECTS_LABEL = 'Redirects'
 
 /**
  * Checks an old publication against what the site can render today, and
@@ -136,8 +139,9 @@ export async function checkRestorable(
           return []
         }
         // Today's shape, as a publish would write it: a field added since
-        // gets its default rather than arriving undefined.
-        return [{ ...block, content: result.data as Record<string, unknown> }]
+        // gets its default rather than arriving undefined. The focal points and
+        // alt text the publish took from the library are in no schema.
+        return [{ ...block, content: keepMediaDetails(result.data, block.content) as Record<string, unknown> }]
       })
     }
     locales[locale] = doc
@@ -288,8 +292,7 @@ export function summarizeChanges(before: unknown, after: unknown): ChangeArea[] 
   for (const locale of LOCALES) {
     const changes = diffPublications(keyed(docOf(before, locale)), keyed(docOf(after, locale)))
     for (const change of changes) {
-      const [scope = '', name = ''] = change.path.split('.')
-      const areaPath = name ? `${scope}.${name}` : scope
+      const { areaPath, scope, name } = areaOf(change.path)
       const label = labelOf(scope, name)
       const area: ChangeArea = areas.get(label) ?? { label, kind: 'changed', count: 0, sample: [] }
       if (change.path === areaPath) area.kind = change.before === undefined ? 'added' : 'removed'
@@ -312,15 +315,28 @@ function docOf(payload: unknown, locale: Locale): Snapshot | undefined {
   return (payload as { locales?: Record<string, Snapshot> } | null | undefined)?.locales?.[locale]
 }
 
+/** The area a change belongs to. The redirects are one, and their addresses can hold a dot. */
+function areaOf(path: string): { areaPath: string; scope: string; name: string } {
+  if (path === REDIRECTS || path.startsWith(`${REDIRECTS}.`)) return { areaPath: REDIRECTS, scope: REDIRECTS, name: '' }
+  const [scope = '', name = ''] = path.split('.')
+  return { areaPath: name ? `${scope}.${name}` : scope, scope, name }
+}
+
 function keyed(doc: Snapshot | undefined) {
   if (!doc) return undefined
   return {
+    [REDIRECTS]: Object.fromEntries(
+      (doc.redirects ?? []).map(({ from, to, permanent }) => [from, permanent ? to : `${to} (temporary)`]),
+    ),
     settings: doc.settings,
     pages: Object.fromEntries(
       doc.pages.map((page) => [
         page.slug,
         {
           seo: page.seo,
+          canonical: page.canonical,
+          noindex: page.noindex,
+          sitemap: page.sitemap,
           sections: page.blocks.map((block) => block.type).join(', '),
           blocks: Object.fromEntries(
             page.blocks.map((block) => [
@@ -347,6 +363,7 @@ function labelOf(scope: string, name: string): string {
   if (scope === 'pages') return name === ROOT_SLUG ? '/' : `/${name}`
   if (scope === 'settings') return `Settings: ${name}`
   if (scope === 'collections') return `Collection: ${name}`
+  if (scope === REDIRECTS) return REDIRECTS_LABEL
   return 'The whole site'
 }
 

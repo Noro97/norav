@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import type { MediaSection } from '@/lib/admin-route'
+import { apiFetch } from '@/lib/api-client'
 import type { MediaKindFilter, MediaSort } from '@/lib/media-query'
 import { useAdmin, useScreenCommands } from '../shell/admin-context'
 import { ScreenBar, ScreenHead } from '../ui/screen'
 import { useConfirm } from '../ui/confirm'
-import { Notice } from '../ui/feedback'
+import { LoadFailed, Notice } from '../ui/feedback'
 import { CloseIcon, SearchIcon, TrashIcon, UploadIcon } from '../ui/icons'
 import { BulkTagDialog } from './BulkTagDialog'
 import { DownloadIcon, RestoreIcon, SelectIcon, TagIcon } from './media-icons'
@@ -115,10 +116,8 @@ export function MediaScreen() {
     return () => window.clearTimeout(timer)
   }, [search])
 
-  // A link to a file (the publish dialog's "Describe") opens its drawer.
-  useEffect(() => {
-    if (routed.id) setOpenId(routed.id)
-  }, [routed.id])
+  // A link to a file (the publish dialog's "Describe") opens its drawer, and leaving the address closes the one that was open.
+  useEffect(() => setOpenId(routed.id ?? null), [tab, routed.id])
 
   // A new question clears the ticks: they named files the list no longer shows.
   useEffect(() => {
@@ -150,14 +149,14 @@ export function MediaScreen() {
     }
     if (!items) return
     let live = true
-    void fetchMediaItem(openId).then((item) => {
+    void fetchMediaItem(openId).then((read) => {
       if (!live) return
-      if (item) {
-        setOpenItem((current) => (current?.id === item.id ? current : item))
+      if (read.item) {
+        setOpenItem((current) => (current?.id === read.item.id ? current : read.item))
         return
       }
       setOpenId(null)
-      setFeedback({ kind: 'err', message: 'That file is no longer in the library.' })
+      setFeedback({ kind: 'err', message: read.gone ? 'That file is no longer in the library.' : 'That file did not open. Try again.' })
     })
     return () => {
       live = false
@@ -282,7 +281,7 @@ export function MediaScreen() {
     // Every unused file, not only the page shown: the server is asked page by page.
     const ids: string[] = []
     for (let page = 1; ; page++) {
-      const response = await fetch(`/api/admin/media?status=unused&size=100&page=${page}`).catch(() => null)
+      const response = await apiFetch(`/api/admin/media?status=unused&size=100&page=${page}`).catch(() => null)
       if (!response?.ok) break
       const { data } = await response.json()
       ids.push(...data.media.map((item: MediaItem) => item.id))
@@ -448,7 +447,7 @@ export function MediaScreen() {
         )}
 
         <UploadQueue jobs={queue.jobs} onRetry={queue.retry} onDismiss={queue.dismiss} onClear={queue.clearFinished} />
-        {list.error && <Notice kind="err">{list.error}</Notice>}
+        {list.error && <LoadFailed message={list.error} onRetry={() => void list.reload()} />}
         {feedback && (
           <Notice kind={feedback.kind} role="status">
             {feedback.message}
@@ -472,11 +471,13 @@ export function MediaScreen() {
         )}
 
         {!items ? (
-          <div className="media-grid" aria-busy="true" aria-label="Loading">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
-            ))}
-          </div>
+          !list.error && (
+            <div className="media-grid" aria-busy="true" aria-label="Loading">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div key={index} className="skeleton" style={{ aspectRatio: '4 / 3.6' }} />
+              ))}
+            </div>
+          )
         ) : items.length === 0 ? (
           <EmptyState
             tab={tab}
@@ -573,6 +574,7 @@ export function MediaScreen() {
           tags={list.tags.map((option) => option.tag)}
           trashDays={list.trashDays}
           onClose={closeDrawer}
+          onRead={list.replaceItem}
           onSaved={(item) => {
             list.replaceItem(item)
             setFeedback({ kind: 'ok', message: `Saved ${mediaName(item)}.` })

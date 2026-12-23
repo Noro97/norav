@@ -23,6 +23,8 @@ export interface StoredDraft {
   value: unknown
   /** The version the edit was made on, so restoring it still meets the conflict check. */
   version: number | string | null
+  /** In a translation, the fields holding text copied from the source: a save still marks them as behind. */
+  copied?: string[]
   /** When it was last written, ISO. */
   at: string
 }
@@ -47,10 +49,11 @@ export function writeDraft(
   value: unknown,
   version: StoredDraft['version'],
   now: Date = new Date(),
+  copied?: string[],
 ): boolean {
   if (!store) return false
   try {
-    store.setItem(draftKey(scope), JSON.stringify({ value, version, at: now.toISOString() }))
+    store.setItem(draftKey(scope), JSON.stringify({ value, version, copied, at: now.toISOString() }))
     return true
   } catch {
     return false
@@ -89,7 +92,8 @@ function parse(raw: string | null): Omit<StoredDraft, 'scope'> | null {
     const data = JSON.parse(raw) as Partial<StoredDraft>
     if (typeof data.at !== 'string' || !('value' in data)) return null
     const version = typeof data.version === 'number' || typeof data.version === 'string' ? data.version : null
-    return { value: data.value, version, at: data.at }
+    const copied = Array.isArray(data.copied) ? data.copied.filter((path): path is string => typeof path === 'string') : []
+    return { value: data.value, version, at: data.at, ...(copied.length > 0 ? { copied } : {}) }
   } catch {
     return null
   }
@@ -99,6 +103,7 @@ export interface DraftEntry {
   scope: string[]
   value: unknown
   version: StoredDraft['version']
+  copied?: string[]
 }
 
 /**
@@ -115,7 +120,7 @@ export function syncDrafts(
 ): Set<string> {
   const next = new Set<string>()
   for (const entry of entries) {
-    if (writeDraft(store, entry.scope, entry.value, entry.version, now)) next.add(draftKey(entry.scope))
+    if (writeDraft(store, entry.scope, entry.value, entry.version, now, entry.copied)) next.add(draftKey(entry.scope))
   }
   for (const key of written) {
     if (!next.has(key)) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { setReauthenticate } from '@/lib/api-client'
+import { announceSignIn } from '@/lib/on-return'
 import { signInWithCode, signInWithPassword } from '@/lib/sign-in-client'
 import { CodeField } from '../admin/CodeField'
 import { Dialog } from './Dialog'
@@ -152,6 +153,7 @@ export function SessionGate({ email }: { email: string }) {
       onDone={(signedIn) => {
         waiting(signedIn)
         setWaiting(null)
+        if (signedIn) announceSignIn()
       }}
     />
   )

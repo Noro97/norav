@@ -312,14 +312,34 @@ async function claimNext(now: Date): Promise<Row | undefined> {
   )
 }
 
+const publishPosts = async (posts: readonly string[]) =>
+  settle(await publishPages({ selection: { pages: [], posts }, actorId: null }))
+
+/** Together, as one version. If one of them can't go out, one by one, so it doesn't hold the others back. */
 async function publishDuePosts(now: Date): Promise<CronReport['posts']> {
   try {
     const posts = await duePosts(undefined, now)
     if (posts.length === 0) return null
-    const settled = settle(await publishPages({ selection: { pages: [], posts }, actorId: null }))
-    return { status: settled.status, slugs: posts.length, version: settled.version, message: settled.result.message }
+    const together = await publishPosts(posts)
+    if (together.status === 'done' || posts.length === 1) return postsReport(posts.length, [together])
+    const each: Settled[] = []
+    for (const post of posts) each.push(await publishPosts([post]))
+    return postsReport(posts.length, each)
   } catch (error) {
     console.error('[cron] publishing the posts whose date has come failed', error)
     return { status: 'failed', slugs: 0, message: 'Publishing the posts whose date had come stopped with an error on the server.' }
+  }
+}
+
+function postsReport(slugs: number, settled: readonly Settled[]): CronReport['posts'] {
+  const failed = settled.filter(({ status }) => status === 'failed')
+  const lines = (failed.length > 0 ? failed : settled).map(({ result }) =>
+    [result.message, ...(result.problems ?? []).map(({ path, message }) => `${path}: ${message}`)].join(' '),
+  )
+  return {
+    status: failed.length > 0 ? 'failed' : 'done',
+    slugs,
+    version: settled.reduce<number | undefined>((latest, { version }) => version ?? latest, undefined),
+    message: lines.join(' '),
   }
 }

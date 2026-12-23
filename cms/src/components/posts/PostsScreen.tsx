@@ -8,7 +8,7 @@ import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import { sameValue } from '@/lib/draft-diff'
 import type { PostSummary } from '@/app/api/admin/posts/route'
 import { useAdmin } from '../shell/admin-context'
-import { FeedbackNotice, Notice, SaveState, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, LoadFailed, Notice, SaveState, type Feedback } from '../ui/feedback'
 import { LocalePanel, LocaleSwitch, ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { ChevronLeftIcon, CopyIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
@@ -24,6 +24,7 @@ import { MediaField } from '../form/MediaField'
 import { ReviewBar } from '../translations/ReviewBar'
 import { useSideBySide } from '../translations/side-by-side'
 import { useReview } from '../translations/use-review'
+import { AddressField } from './AddressField'
 import { PostBodyEditor } from './PostBodyEditor'
 import { PostTranslationListing, PostTranslationText } from './PostTranslation'
 import { copyIn, dateLabel, TRANSLATED_LOCALES, type CopyKey, type PostDraft } from './post-draft'
@@ -71,6 +72,9 @@ export function PostsScreen() {
   const [posts, setPosts] = useState<PostSummary[] | null>(null)
   const [listFailed, setListFailed] = useState(false)
   const [loading, setLoading] = useState(true)
+  /** Why the post the address names isn't on screen. */
+  const [openFailure, setOpenFailure] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<Busy | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
@@ -115,6 +119,7 @@ export function PostsScreen() {
     let cancelled = false
     void (async () => {
       setLoading(true)
+      setOpenFailure(null)
       const list = await loadList()
       const id = viewId ?? list?.[0]?.id
       if (!id) {
@@ -130,14 +135,16 @@ export function PostsScreen() {
         open(opened.post)
         setFeedback(null)
       } else {
-        setFeedback({ kind: 'err', message: opened.message ?? 'That post did not open.' })
+        // The post that was open goes: left there, it would be edited under this one's address.
+        open(null)
+        setOpenFailure(opened.message ?? 'That post did not open.')
       }
       setLoading(false)
     })()
     return () => {
       cancelled = true
     }
-  }, [viewId, loadList, open])
+  }, [viewId, loadList, open, attempt])
 
   function set<K extends keyof PostDraft>(key: K, value: PostDraft[K]) {
     saving.edit(key, value)
@@ -288,12 +295,7 @@ export function PostsScreen() {
         </div>
         {listFailed && (
           <div className="mx-2.5 mb-2">
-            <Notice kind="err">
-              <p className="m-0">The list of posts did not load.</p>
-              <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => void loadList()}>
-                Try again
-              </button>
-            </Notice>
+            <LoadFailed message="The list of posts did not load." onRetry={() => void loadList()} />
           </div>
         )}
         {!posts ? (
@@ -367,13 +369,14 @@ export function PostsScreen() {
           <div className="screen">
             {loading && !draft ? (
               <Skeleton lines={3} />
-            ) : (!post || !draft) && listFailed ? (
+            ) : (!post || !draft) && (openFailure || listFailed) ? (
               <>
                 <ScreenHead title="Posts" />
                 <FeedbackNotice feedback={feedback} />
-                <Notice kind="err">
-                  <p className="m-0">The posts did not load, so there is nothing to open yet.</p>
-                </Notice>
+                <LoadFailed
+                  message={openFailure ?? 'The posts did not load, so there is nothing to open yet.'}
+                  onRetry={() => setAttempt((count) => count + 1)}
+                />
               </>
             ) : !post || !draft ? (
               <>
@@ -512,6 +515,7 @@ export function PostsScreen() {
                     )}
 
                     <PostAside
+                      key={post.id}
                       draft={draft}
                       disabled={disabled}
                       set={set}
@@ -632,23 +636,7 @@ function PostAside({
       </Panel>
 
       <Panel title="Address and tags">
-        <div className="field">
-          <label className="field-label" htmlFor="post-slug">
-            Address
-          </label>
-          <input
-            id="post-slug"
-            className="input input-mono"
-            value={draft.slug}
-            onChange={(event) => set('slug', event.target.value)}
-            onBlur={() => {
-              const tidy = slugify(draft.slug) || draft.slug
-              if (tidy !== draft.slug) set('slug', tidy)
-            }}
-            spellCheck={false}
-            disabled={disabled}
-          />
-        </div>
+        <AddressField slug={draft.slug} disabled={disabled} onChange={(slug) => set('slug', slug)} />
         <div className="field">
           <label className="field-label" htmlFor="post-tags">
             Tags

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HOME_VIEW, PAGES_VIEW, resolveHash, sameView, viewToHash, type WorkspaceView } from '@/lib/admin-route'
 import { apiFetch } from '@/lib/api-client'
+import { onReturn } from '@/lib/on-return'
 import { fetchPublishPlan } from '@/lib/publish-client'
 import type { PublishPlan } from '@/lib/publish-plan'
 import { timeAgo } from '@/lib/format'
@@ -204,17 +205,15 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [])
 
-  const refreshPlan = useCallback(async () => {
-    const next = await fetchPublishPlan()
+  const refreshPlan = useCallback(async ({ ask = false }: { ask?: boolean } = {}) => {
+    const next = await fetchPublishPlan({ quiet: !ask })
     setPlanError(!next)
     if (next) setPlan(next)
   }, [])
 
   useEffect(() => {
     void refreshPlan()
-    const onFocus = () => void refreshPlan()
-    window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
+    return onReturn(() => void refreshPlan())
   }, [refreshPlan])
 
   // One failure notice at a time: a reload after every save would stack them.
@@ -481,7 +480,7 @@ function Navigation({ open, onClose, onFind, onShortcuts }: NavigationProps) {
             the live site.
           </p>
         )}
-        <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan()} onPublish={() => openPublish()} />
+        <SiteStatus plan={plan} failed={planError} onRetry={() => void refreshPlan({ ask: true })} onPublish={() => openPublish()} />
         <div className="mt-3 flex items-center gap-2 pl-2.5">
           <button
             type="button"

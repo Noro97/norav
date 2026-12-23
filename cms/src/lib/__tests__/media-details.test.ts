@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { altGaps, placeOf, type DescribedFile } from '../media-alt'
-import { focusPosition, withMediaDetails, type FileDetails, type FileUse } from '../media-details'
+import { focusPosition, keepMediaDetails, withMediaDetails, type FileDetails, type FileUse } from '../media-details'
 import { downloadName } from '../media-download'
 import { normalizeTag, TAG } from '../media-tags'
 import type { MediaUse } from '../publish'
@@ -103,6 +103,31 @@ describe('withMediaDetails', () => {
       { id: PLAIN, path: 'figures.1.image', described: true },
       { id: PHOTO, path: 'image', described: true },
     ])
+  })
+})
+
+describe('keepMediaDetails', () => {
+  it('puts back what publishing added beside a file, at any depth, and no other key a schema dropped', () => {
+    const published = {
+      title: 'Work',
+      retired: 'x',
+      items: [
+        { image: '/a.jpg', imageFocus: '25% 80%', imageAlt: 'A desk', gone: true },
+        { image: '/b.jpg' },
+      ],
+    }
+    const read = { title: 'Work', items: [{ image: '/a.jpg' }, { image: '/b.jpg', caption: '' }] }
+    expect(keepMediaDetails(read, published)).toEqual({
+      title: 'Work',
+      items: [{ image: '/a.jpg', imageFocus: '25% 80%', imageAlt: 'A desk' }, { image: '/b.jpg', caption: '' }],
+    })
+  })
+
+  it('leaves the words the schema did keep', () => {
+    expect(keepMediaDetails({ image: '/a.jpg', imageAlt: '' }, { image: '/a.jpg', imageAlt: 'Old' })).toEqual({
+      image: '/a.jpg',
+      imageAlt: '',
+    })
   })
 })
 

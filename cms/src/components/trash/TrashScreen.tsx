@@ -6,7 +6,7 @@ import { dateTime, timeAgo } from '@/lib/format'
 import type { TrashItem } from '@/lib/trash'
 import { useAdmin, type Admin } from '../shell/admin-context'
 import { useConfirm } from '../ui/confirm'
-import { FeedbackNotice, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, LoadFailed, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { UndoIcon, TrashIcon } from '../ui/icons'
 
@@ -22,18 +22,15 @@ export function TrashScreen() {
   const { reloadPages, refreshPlan, go } = admin
   const confirm = useConfirm()
   const [items, setItems] = useState<TrashItem[] | null>(null)
+  const [failed, setFailed] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const response = await apiFetch('/api/admin/trash').catch(() => null)
     const body = response?.ok ? await response.json().catch(() => null) : null
-    if (!body?.data?.items) {
-      setFeedback({ kind: 'err', message: 'The trash did not load. Reload to try again.' })
-      setItems((current) => current ?? [])
-      return
-    }
-    setItems(body.data.items)
+    setFailed(!body?.data?.items)
+    if (body?.data?.items) setItems(body.data.items)
   }, [])
 
   useEffect(() => {
@@ -98,8 +95,9 @@ export function TrashScreen() {
         />
         <FeedbackNotice feedback={feedback} />
 
+        {failed && <LoadFailed message="The trash did not load." onRetry={() => void load()} />}
         {!items ? (
-          <Skeleton lines={3} />
+          !failed && <Skeleton lines={3} />
         ) : items.length === 0 ? (
           <div className="empty">
             <h2>The trash is empty</h2>

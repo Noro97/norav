@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { apiFetch, jsonInit } from '@/lib/api-client'
 import { isVideo } from '@/lib/media-types'
 import { uploadMedia } from '@/lib/upload-media'
 import type { MediaKindFilter, MediaSort, MediaStatus } from '@/lib/media-query'
@@ -138,13 +139,12 @@ export function useMediaList(query: MediaQuery): MediaList {
       for (let page = from; page <= to; page++) {
         const params = new URLSearchParams(key)
         params.set('page', String(page))
-        const response = await fetch(`/api/admin/media?${params}`).catch(() => null)
+        const response = await apiFetch(`/api/admin/media?${params}`).catch(() => null)
         const body = response?.ok ? await response.json().catch(() => null) : null
         if (ticket !== asked.current) return
         if (!body?.data) {
           setLoading(false)
-          setError('The library did not load. Try again in a moment.')
-          setItems((current) => current ?? [])
+          setError('The library did not load.')
           return
         }
         answers.push(body.data)
@@ -193,12 +193,11 @@ export function useMediaList(query: MediaQuery): MediaList {
   }
 }
 
-/** Reads one file, for a drawer opened from a link to a file not on the page shown. */
-export async function fetchMediaItem(id: string): Promise<MediaItem | null> {
-  const response = await fetch(`/api/admin/media/${encodeURIComponent(id)}`).catch(() => null)
-  if (!response?.ok) return null
-  const body = await response.json().catch(() => null)
-  return body?.data ?? null
+/** Reads one file, for a drawer opened from a link to a file not on the page shown. `gone` when the library no longer has it. */
+export async function fetchMediaItem(id: string): Promise<{ item: MediaItem } | { item: null; gone: boolean }> {
+  const response = await apiFetch(`/api/admin/media/${encodeURIComponent(id)}`).catch(() => null)
+  const body = response?.ok ? await response.json().catch(() => null) : null
+  return body?.data ? { item: body.data } : { item: null, gone: response?.status === 404 }
 }
 
 export type UploadStatus = 'queued' | 'uploading' | 'done' | 'failed'
@@ -298,11 +297,7 @@ export function useUploadQueue(storage: string, onDone: (job: UploadJob) => void
 export async function bulkAction(
   body: Record<string, unknown>,
 ): Promise<{ ok: true; data: { changed: string[]; skipped: number; pending?: string[] } } | { ok: false; code?: string; message: string }> {
-  const response = await fetch('/api/admin/media/bulk', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }).catch(() => null)
+  const response = await apiFetch('/api/admin/media/bulk', jsonInit('POST', body)).catch(() => null)
   const payload = await response?.json().catch(() => null)
   if (!response?.ok) {
     return { ok: false, code: payload?.error?.code, message: payload?.error?.message ?? 'That did not go through. Try again.' }

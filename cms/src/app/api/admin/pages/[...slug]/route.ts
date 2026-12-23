@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
 import { query, queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
+import { pageMoved } from '@/lib/address-moves'
 import { audit } from '@/lib/audit'
 import { conflict, fail, invalid, isUniqueViolation, notFound, ok } from '@/lib/http'
 import { isFixedPage, pagePath, ROOT_SLUG, SLUG } from '@/lib/pages'
@@ -108,9 +109,8 @@ const patchSchema = z
 
 /**
  * Renames a page, changes what it publishes as, edits its search listing or
- * how search treats it. A rename moves what points at the old address: menu
- * items, redirects and other pages' canonicals, and with `redirectOld` sends
- * the old address on to the new one.
+ * how search treats it. A rename moves what points at the old address
+ * (`address-moves.ts`), and with `redirectOld` sends it on to the new one.
  */
 export async function PATCH(request: Request, context: { params: Promise<{ slug: string[] }> }) {
   const auth = await requireUser(request)
@@ -199,7 +199,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
       ],
     )
     if (!row) return undefined
-    if (renamed) await repoint(tx, locked, renamed, body.redirectOld === true)
+    if (renamed) await pageMoved(tx, locked, renamed, body.redirectOld === true)
     await keepRevision(tx, { type: 'page', id: locked.id }, { before: revisionOf(locked), after: revisionOf(row), authorId: auth.user.id })
     if (body.seo) await listingSaved(tx, locked.id, locked.seo, row.seo, body.seoCopied ?? [], auth.user.id)
     return row
@@ -238,38 +238,6 @@ interface PageRow {
 function revisionOf(page: PageRow) {
   const { slug, status, seo, canonical, noindex, inSitemap } = page
   return { slug, status, seo, canonical, noindex, inSitemap }
-}
-
-/**
- * Points everything that named the old address at the new one: menu items
- * (by slug), redirects and canonicals (by path). With `redirect`, the old
- * address of a published page sends its readers on, as a permanent redirect,
- * since someone may have it in a bookmark or a search result.
- *
- * Under the redirects' lock, as the Redirects screen's writes are. A redirect
- * from the new address goes: the page answers there now, and pointing it at
- * the old address would leave a loop once the old one leads back here. One an
- * editor already made from the old address is left as it is.
- */
-async function repoint(tx: Queries, before: PageRow, slug: string, redirect: boolean) {
-  const from = pagePath(before.slug)
-  const to = pagePath(slug)
-  await tx.query(`select pg_advisory_xact_lock(hashtext('redirects'))`)
-  await tx.query(
-    `update entries set data = jsonb_set(data, '{page}', to_jsonb($2::text))
-      where collection = 'navigation' and data ->> 'page' = $1 and deleted_at is null`,
-    [before.slug, slug],
-  )
-  await tx.query(`delete from redirects where from_path = $1`, [to])
-  await tx.query(`update redirects set to_path = $2 where to_path = $1`, [from, to])
-  await tx.query(`update pages set canonical = $2 where canonical = $1`, [from, to])
-  if (redirect && before.status === 'published') {
-    await tx.query(
-      `insert into redirects (from_path, to_path, permanent, note) values ($1, $2, true, $3)
-       on conflict (from_path) do nothing`,
-      [from, to, `The page moved to ${to}.`],
-    )
-  }
 }
 
 /**

@@ -22,7 +22,7 @@ const content = z.object({
   // Added in S5, optional with no default: a footer without them publishes as before.
   cvLabel: z.string().max(40).optional(),
   colophon: z.string().max(240).optional(),
-  /** The button that opens the terminal, and its label once open. Empty means no terminal. */
+  /** The button that opens the terminal. Empty means no terminal. */
   terminalOpenLabel: z.string().max(40).optional(),
   terminalCloseLabel: z.string().max(40).optional(),
   socials: z
@@ -65,6 +65,7 @@ export const siteFooterBlock = defineBlock({
   },
   unedited: {
     socials: 'Read from Settings → Profile since 2026-12-16, one place for the contact links on every page. Kept so saved content stays valid.',
+    terminalCloseLabel: 'The terminal opens as a window with its own close button. Kept so saved content stays valid.',
     email: 'Read from Settings → Profile since 2026-12-16. Kept so saved settings stay valid.',
   },
   form: [
@@ -75,7 +76,6 @@ export const siteFooterBlock = defineBlock({
     { field: 'cvLabel', control: 'text', label: 'CV link text' },
     { field: 'colophon', control: 'textarea', label: 'How the site is built' },
     { field: 'terminalOpenLabel', control: 'text', label: 'Terminal button', help: 'Leave empty to leave the terminal out.' },
-    { field: 'terminalCloseLabel', control: 'text', label: 'Terminal button, when open' },
     { field: 'cvHref', control: 'text', label: 'CV link', source: 'settings' },
   ],
 })

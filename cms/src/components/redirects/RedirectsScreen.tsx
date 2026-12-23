@@ -6,7 +6,7 @@ import { apiFetch, send } from '@/lib/api-client'
 import type { ListedRedirect } from '@/lib/redirects'
 import { useAdmin } from '../shell/admin-context'
 import { useConfirm } from '../ui/confirm'
-import { FeedbackNotice, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, LoadFailed, type Feedback } from '../ui/feedback'
 import { PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { RedirectDialog } from './RedirectDialog'
@@ -26,6 +26,7 @@ export function RedirectsScreen() {
   const { refreshPlan } = useAdmin()
   const confirm = useConfirm()
   const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [failed, setFailed] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [editing, setEditing] = useState<ListedRedirect | 'new' | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -33,12 +34,8 @@ export function RedirectsScreen() {
   const load = useCallback(async () => {
     const response = await apiFetch('/api/admin/redirects').catch(() => null)
     const body = response?.ok ? await response.json().catch(() => null) : null
-    if (!body?.data?.redirects) {
-      setFeedback({ kind: 'err', message: 'The redirects did not load. Reload to try again.' })
-      setLoaded((current) => current ?? { redirects: [], fixed: [] })
-      return
-    }
-    setLoaded(body.data)
+    setFailed(!body?.data?.redirects)
+    if (body?.data?.redirects) setLoaded(body.data)
   }, [])
 
   useEffect(() => {
@@ -96,8 +93,9 @@ export function RedirectsScreen() {
         />
         <FeedbackNotice feedback={feedback} />
 
+        {failed && <LoadFailed message="The redirects did not load." onRetry={() => void load()} />}
         {!loaded ? (
-          <Skeleton lines={3} />
+          !failed && <Skeleton lines={3} />
         ) : loaded.redirects.length === 0 ? (
           <div className="empty">
             <h2>No redirects yet</h2>

@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react'
 import type { LiveStatus as Status } from '@/lib/live-status'
+import { onReturn } from '@/lib/on-return'
 
 /** Dispatched on `window` after a publish or restore, so the status reads the site again. */
 export const PUBLISHED_EVENT = 'norav:published'
@@ -66,10 +67,10 @@ export function useLiveStatus(): Status | null {
   useEffect(() => {
     void read()
     const again = () => void read()
-    window.addEventListener('focus', again)
+    const stop = onReturn(again)
     window.addEventListener(PUBLISHED_EVENT, again)
     return () => {
-      window.removeEventListener('focus', again)
+      stop()
       window.removeEventListener(PUBLISHED_EVENT, again)
     }
   }, [])

@@ -20,11 +20,16 @@ export function setReauthenticate(handler: Reauthenticate | null): void {
   if (!handler) pending = null
 }
 
-export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+export function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+  return withSignIn(() => fetch(input, init))
+}
+
+/** `apiFetch` for a request that isn't a `fetch`, such as an upload that reports its progress. */
+export async function withSignIn(request: () => Promise<Response>): Promise<Response> {
   const before = signIns
-  const response = await fetch(input, init)
+  const response = await request()
   if (response.status !== 401 || !reauthenticate) return response
-  if (signIns !== before) return fetch(input, init)
+  if (signIns !== before) return request()
 
   // Several requests can fail at once; they all wait on one dialog.
   pending ??= reauthenticate()
@@ -36,7 +41,7 @@ export async function apiFetch(input: string, init?: RequestInit): Promise<Respo
       pending = null
     })
   const signedIn = await pending
-  return signedIn ? fetch(input, init) : response
+  return signedIn ? request() : response
 }
 
 /** A JSON request body, with the header the routes expect. */

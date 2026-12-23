@@ -266,6 +266,108 @@ describe('the profile in Russian', () => {
   })
 })
 
+describe('the redirects', () => {
+  const stored = () =>
+    sql<{ from: string; to: string }>(`select from_path as "from", to_path as "to" from redirects order by from_path`)
+
+  it('come back as the version had them, and one it didn’t have goes, by name', async () => {
+    await sql(`insert into redirects (from_path, to_path, note) values ('/r-changed', '/about', 'mine'), ('/r-gone', '/about', '')`)
+    const published = await publishDrafts({ actorId: owner, note: 'with redirects' })
+    if (!published.ok) throw new Error(JSON.stringify(published))
+
+    await sql(`update redirects set to_path = '/contact' where from_path = '/r-changed'`)
+    await sql(`update redirects set from_path = '/r-new' where from_path = '/r-gone'`)
+    await sql(`insert into redirects (from_path, to_path) values ('/r-broken', '/nothing-here')`)
+    const plan = await planCopy('live', { kind: 'site' })
+    expect(plan).toMatchObject({ areas: [{ label: 'Redirects', kind: 'changed' }] })
+
+    const copied = await copyIntoDrafts({ version: 'live', scope: { kind: 'site' }, actorId: owner })
+    if (!copied.ok) throw new Error(JSON.stringify(copied))
+    expect(copied.report.redirects).toBe(3)
+    expect(copied.report.notes).toEqual([
+      `The redirect from /r-new to /about isn’t in version ${published.version}, so it was removed.`,
+    ])
+    expect(await stored()).toEqual([
+      { from: '/r-broken', to: '/nothing-here' },
+      { from: '/r-changed', to: '/about' },
+      { from: '/r-gone', to: '/about' },
+    ])
+    expect(await sql(`select note from redirects where from_path = '/r-changed'`)).toEqual([{ note: 'mine' }])
+    expect(await draftsChecksum()).toBe(published.checksum)
+  })
+})
+
+describe('the mark on a translation English moved away from', () => {
+  const listing = async () => (await sql<{ id: string }>(`select id::text from pages where slug = 'about'`))[0]!.id
+  const review = async (type: string, id: string) =>
+    (await sql(`select status, source from translation_reviews where unit_type = $1 and unit_id = $2 and locale = 'ru'`, [type, id]))[0]
+  const mark = (type: string, id: string, status: string | null, source: unknown) =>
+    sql(
+      `insert into translation_reviews (unit_type, unit_id, locale, status, source) values ($1, $2, 'ru', $3, $4)
+       on conflict (unit_type, unit_id, locale) do update set status = excluded.status, source = excluded.source`,
+      [type, id, status, JSON.stringify(source)],
+    )
+
+  it('goes when the English it was reviewed against comes back, and stays when it was behind already', async () => {
+    const id = await listing()
+    const before = { title: 'About, as published', description: 'As published.' }
+    await sql(`update pages set seo = $2 where id::text = $1`, [id, JSON.stringify({ en: before, ru: { title: 'Обо мне' } })])
+    const [profile] = await sql<{ value: Record<string, unknown> }>(`select value from settings where key = 'profile'`)
+    const published = await publishDrafts({ actorId: owner, note: 'for the marks' })
+    if (!published.ok) throw new Error(JSON.stringify(published))
+
+    await sql(`update pages set seo = jsonb_set(seo, '{en,title}', '"Changed since"') where id::text = $1`, [id])
+    await mark('seo', id, 'stale', before)
+    await mark('setting', 'profile', 'stale', { ...profile!.value, headline: 'An older headline' })
+    await copyIntoDrafts({ version: 'live', scope: { kind: 'site' }, actorId: owner })
+
+    expect(await review('seo', id)).toEqual({ status: 'ready', source: before })
+    expect(await review('setting', 'profile')).toMatchObject({ status: 'stale', source: { headline: 'An older headline' } })
+  })
+
+  it('is kept on a section and measured from the English that came back', async () => {
+    const translated = async () =>
+      (await sql<{ status: string }>(`select status from block_translations where block_id = $1 and locale = 'ru'`, [figureBlock]))[0]!.status
+    await sql(`update block_translations set status = 'stale' where block_id = $1 and locale = 'ru'`, [figureBlock])
+    await mark('block', figureBlock, null, { title: 'An older title' })
+    await copyIntoDrafts({ version: 'live', scope: { kind: 'section', blockId: figureBlock }, actorId: owner })
+    expect(await translated()).toBe('stale')
+
+    await sql(`update block_translations set status = 'ready' where block_id = $1 and locale = 'ru'`, [figureBlock])
+    await copyIntoDrafts({ version: 'live', scope: { kind: 'section', blockId: figureBlock }, actorId: owner })
+    expect(await translated()).toBe('ready')
+    expect(await review('block', figureBlock)).toMatchObject({ status: null, source: { title: 'Copy check' } })
+  })
+})
+
+describe('bringing back one deleted section', () => {
+  it('skips one its page may hold once and has again', async () => {
+    const [page] = await sql<{ id: string }>(`insert into pages (slug, status) values ('one-only', 'published') returning id`)
+    const add = async () => {
+      const [block] = await sql<{ id: string }>(
+        `insert into blocks (page_id, type, position) values ($1, 'stack', 1000) returning id`,
+        [page!.id],
+      )
+      await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [
+        block!.id,
+        JSON.stringify(getBlockDefinition('stack')!.defaults.content),
+      ])
+      return block!.id
+    }
+    const first = await add()
+    const published = await publishDrafts({ actorId: owner, note: 'with the stack' })
+    if (!published.ok) throw new Error(JSON.stringify(published))
+    await sql(`update blocks set deleted_at = now() where id = $1`, [first])
+    await add()
+
+    const copied = await copyIntoDrafts({ version: 'live', scope: { kind: 'section', blockId: first }, actorId: owner })
+    if (!copied.ok) throw new Error(JSON.stringify(copied))
+    expect(copied.report).toMatchObject({ sections: 0, skipped: [expect.stringContaining('can only appear once')] })
+    expect(await sql(`select deleted_at is null as back from blocks where id = $1`, [first])).toEqual([{ back: false }])
+    await sql(`update pages set deleted_at = now() where id = $1`, [page!.id])
+  })
+})
+
 describe('copying a whole version from before a page the site can’t do without', () => {
   it('leaves that page published', async () => {
     await sql(`insert into pages (slug, status) values ('site', 'published') on conflict (slug) do update set status = 'published'`)

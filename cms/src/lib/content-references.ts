@@ -11,14 +11,17 @@ import { htmlMediaIds } from './post-html'
  * walk all six, and forgetting one is a silent half-migration, or a delete that
  * says "not used anywhere" about the share image. So this list has one home.
  * Posts are text, not JSON, and `findUsage` reads them on its own.
+ *
+ * Content in the Trash counts too: it can be restored, and would come back
+ * naming a file that has gone.
  */
 export const REFERENCE_SITES = [
-  { table: 'blocks', column: 'settings', key: 'id', translated: false, live: 'deleted_at is null' },
-  { table: 'block_translations', column: 'content', key: 'block_id', translated: true, live: null },
-  { table: 'entries', column: 'data', key: 'id', translated: false, live: 'deleted_at is null' },
-  { table: 'entry_translations', column: 'data', key: 'entry_id', translated: true, live: null },
-  { table: 'pages', column: 'seo', key: 'id', translated: false, live: null },
-  { table: 'settings', column: 'value', key: 'key', translated: false, live: null },
+  { table: 'blocks', column: 'settings', key: 'id', translated: false },
+  { table: 'block_translations', column: 'content', key: 'block_id', translated: true },
+  { table: 'entries', column: 'data', key: 'id', translated: false },
+  { table: 'entry_translations', column: 'data', key: 'entry_id', translated: true },
+  { table: 'pages', column: 'seo', key: 'id', translated: false },
+  { table: 'settings', column: 'value', key: 'key', translated: false },
 ] as const
 
 type Site = (typeof REFERENCE_SITES)[number]
@@ -35,11 +38,6 @@ export function replaceDeep(value: unknown, from: string, to: string): unknown {
   return value
 }
 
-const where = (site: Site, extra?: string) => {
-  const clauses = [extra, site.live].filter(Boolean)
-  return clauses.length ? ` where ${clauses.join(' and ')}` : ''
-}
-
 /**
  * Point every reference to `from` at `to` instead. `db` is the connection to
  * write through: a replacement passes its transaction.
@@ -53,7 +51,7 @@ export async function repointReferences(from: string, to: string, db: Pick<Queri
   for (const site of REFERENCE_SITES) {
     const rows = await db.query<{ key: string; value: unknown; locale?: string }>(
       `select ${site.key} as key, ${site.column} as value${site.translated ? ', locale' : ''}
-         from ${site.table}${where(site, `${site.column}::text like $1`)}`,
+         from ${site.table} where ${site.column}::text like $1`,
       [`%${from}%`],
     )
 
@@ -81,16 +79,23 @@ function namedIn(text: string): { ids: string[]; addresses: string[] } {
   }
 }
 
+const inTrash = (place: string, trashed: boolean) => (trashed ? `${place} (in the Trash)` : place)
+
 /** How each row of a site reads to a person: "home · bento_grid", "lab · gaze", "contact · share image". */
 async function labeller(): Promise<(site: Site, key: string) => string> {
-  const blocks = await query<{ id: string; type: string; slug: string }>(
-    `select b.id, b.type, p.slug from blocks b join pages p on p.id = b.page_id`,
+  const blocks = await query<{ id: string; type: string; slug: string; trashed: boolean }>(
+    `select b.id, b.type, p.slug, (b.deleted_at is not null or p.deleted_at is not null) as trashed
+       from blocks b join pages p on p.id = b.page_id`,
   )
-  const entries = await query<{ id: string; collection: string; slug: string }>(`select id, collection, slug from entries`)
-  const pages = await query<{ id: string; slug: string }>(`select id, slug from pages`)
-  const block = new Map(blocks.map((row) => [row.id, `${row.slug} · ${row.type}`]))
-  const entry = new Map(entries.map((row) => [row.id, `${row.collection} · ${row.slug}`]))
-  const page = new Map(pages.map((row) => [row.id, `${row.slug} · share image`]))
+  const entries = await query<{ id: string; collection: string; slug: string; trashed: boolean }>(
+    `select id, collection, slug, deleted_at is not null as trashed from entries`,
+  )
+  const pages = await query<{ id: string; slug: string; trashed: boolean }>(
+    `select id, slug, deleted_at is not null as trashed from pages`,
+  )
+  const block = new Map(blocks.map((row) => [row.id, inTrash(`${row.slug} · ${row.type}`, row.trashed)]))
+  const entry = new Map(entries.map((row) => [row.id, inTrash(`${row.collection} · ${row.slug}`, row.trashed)]))
+  const page = new Map(pages.map((row) => [row.id, inTrash(`${row.slug} · share image`, row.trashed)]))
 
   return (site, key) => {
     if (site.table.startsWith('block')) return block.get(key) ?? 'a block'
@@ -121,7 +126,7 @@ export async function findUsage(files: { id: string; url: string }[]): Promise<M
 
   for (const site of REFERENCE_SITES) {
     const rows = await query<{ key: string; text: string }>(
-      `select ${site.key} as key, ${site.column}::text as text from ${site.table}${where(site)}`,
+      `select ${site.key} as key, ${site.column}::text as text from ${site.table}`,
     )
     for (const row of rows) {
       // Cheap first: most rows name no file at all.
@@ -137,15 +142,14 @@ export async function findUsage(files: { id: string; url: string }[]): Promise<M
 
   // Posts are text columns, not JSON, and name files only by reference: a
   // cover field, and images inside the body.
-  const posts = await query<{ slug: string; cover: string; bodies: string[] }>(
-    `select p.slug, p.cover, coalesce(array_agg(t.body_html) filter (where t.body_html is not null), '{}') as bodies
+  const posts = await query<{ slug: string; trashed: boolean; cover: string; bodies: string[] }>(
+    `select p.slug, p.deleted_at is not null as trashed, p.cover, coalesce(array_agg(t.body_html) filter (where t.body_html is not null), '{}') as bodies
        from posts p left join post_translations t on t.post_id = p.id
-      where p.deleted_at is null
       group by p.id`,
   )
   for (const post of posts) {
     const named = [mediaRefId(post.cover), ...post.bodies.flatMap(htmlMediaIds)]
-    for (const id of named) if (id && wanted.has(id)) add(id, `post · ${post.slug}`)
+    for (const id of named) if (id && wanted.has(id)) add(id, inTrash(`post · ${post.slug}`, post.trashed))
   }
 
   // A picture chosen as a video's poster is used wherever the video is.

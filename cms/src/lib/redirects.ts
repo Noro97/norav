@@ -111,13 +111,16 @@ export function redirectProblem(redirect: Pick<Redirect, 'id' | 'from' | 'to'>, 
  * The drafts' redirects that lead somewhere a publication answers: another
  * site, a server path, or one of its pages or posts, and that start where it
  * has none, since a redirect would hide what is there. For a publish of some
- * pages only, whose pages and posts are partly the live ones.
+ * pages only, whose pages and posts are partly the live ones. One that follows
+ * a page or a post to an address not published yet leads where the `live` one
+ * from the same address does until then.
  */
 export function answeredRedirects(
   drafts: { redirects?: readonly SnapshotRedirect[] },
   pages: readonly { slug: string; blocks: readonly unknown[] }[],
   posts: readonly { slug: string }[],
   locale: Locale,
+  live: readonly SnapshotRedirect[] = [],
 ): SnapshotRedirect[] {
   const addressed = pages.filter((page) => page.slug !== SITE_SLUG)
   const addressOf = (page: { slug: string }) => inLocale(pagePath(page.slug), locale)
@@ -125,14 +128,18 @@ export function answeredRedirects(
   const answered = new Set([...addressed.filter((page) => page.blocks.length > 0).map(addressOf), ...postAddresses])
   const taken = new Set([...addressed.map(addressOf), ...postAddresses])
   // vercel.json answers a target it redirects itself, such as /ru/lab/thermal, whose page this language doesn't carry.
-  return (drafts.redirects ?? []).filter(
-    (redirect) =>
-      !taken.has(tidyPath(redirect.from)) &&
-      (isHttpsAddress(redirect.to) ||
-        isServerPath(redirect.to) ||
-        isRedirectedByServer(tidyPath(redirect.to)) ||
-        answered.has(tidyPath(redirect.to))),
-  )
+  const works = (redirect: SnapshotRedirect) =>
+    !taken.has(tidyPath(redirect.from)) &&
+    (isHttpsAddress(redirect.to) ||
+      isServerPath(redirect.to) ||
+      isRedirectedByServer(tidyPath(redirect.to)) ||
+      answered.has(tidyPath(redirect.to)))
+  const liveFrom = new Map(live.map((redirect) => [redirect.from, redirect]))
+  return (drafts.redirects ?? []).flatMap((redirect) => {
+    const was = liveFrom.get(redirect.from)
+    if (works(redirect)) return [redirect]
+    return was && works(was) ? [was] : []
+  })
 }
 
 /** A target in a language: a page or a post under its prefix, a server path or another site as written. */
@@ -193,7 +200,6 @@ export function addressBookOf(pages: readonly PageAddress[], posts: readonly str
   }
 }
 
-/** Every redirect, by address. */
 /**
  * Redirects that led to an address a new redirect now starts at go where it
  * goes: a chain is never published, so leaving them would drop them from the
@@ -207,6 +213,7 @@ export async function followOn(tx: Queries, redirect: Pick<Redirect, 'id' | 'fro
   return moved.length
 }
 
+/** Every redirect, by address. */
 export async function listRedirects(db: Queries): Promise<Redirect[]> {
   return db.query<Redirect>(
     `select id, from_path as "from", to_path as "to", permanent, note, updated_at::text as "updatedAt"

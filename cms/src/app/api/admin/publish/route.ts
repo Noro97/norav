@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { clientIp, requireUser } from '@/lib/auth'
-import { fail, ok } from '@/lib/http'
+import { conflict, fail, ok } from '@/lib/http'
 import { publishDrafts } from '@/lib/publish-run'
 import { planPublish } from '@/lib/publish-plan'
 
@@ -62,6 +62,7 @@ export async function POST(request: Request) {
         'Your drafts were not restored, so publishing puts them live in its place.',
     })
   }
+  if (!published.ok && 'moved' in published) return conflict('The drafts changed after you looked. Look again, then publish.')
   if (!published.ok) {
     // A publish that would render a broken page is refused, with the exact
     // block and field that needs attention.

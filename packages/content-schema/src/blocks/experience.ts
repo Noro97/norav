@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS, linkTarget, sectionHeader } from './shared'
+import { EYEBROW_UNEDITED, SECTION_HEADER_FIELDS, linkTarget, sectionHeader } from './shared'
 
 /**
  * The rows live in the `experience` collection — the block only owns the
@@ -42,9 +42,12 @@ export const experienceBlock = defineBlock({
     content: { sectionLabel: 'Career', title: 'Experience', description: '' },
     settings: { showImages: true },
   },
+  unedited: {
+    ...EYEBROW_UNEDITED,
+    showImages: 'No list of roles draws a picture. Kept so saved settings stay valid.',
+  },
   form: [
     ...SECTION_HEADER_FIELDS,
-    { field: 'showImages', control: 'boolean', label: 'Show role images', source: 'settings' },
     { field: 'compact', control: 'boolean', label: 'Roles side by side, no timeline', source: 'settings' },
     {
       field: 'limit',

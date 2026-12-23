@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { workIndexBlock } from '@norav/content-schema'
 import { migratedPglite } from '@/test/pglite-db'
 
 /**
@@ -203,6 +204,27 @@ describe('publishing a renamed page on its own', () => {
     await publishPages({ selection: { pages: ['a1-me'] }, actorId: owner })
     const after = (await liveIn('en')).collections.navigation.map((row) => row.data.page)
     expect(after).toEqual(before.map((page) => (page === 'about' ? 'a1-me' : page)))
+  })
+
+  it('keeps the page’s card in the live work lists', async () => {
+    const [list] = await sql<{ id: string }>(
+      `insert into blocks (page_id, type, position) select id, 'work_index', 80000 from pages where slug = 'contact' returning id`,
+    )
+    await sql(`insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2, 'ready')`, [
+      list!.id,
+      JSON.stringify({ ...workIndexBlock.defaults.content, items: [{ page: 'about' }] }),
+    ])
+    await publishDrafts({ actorId: owner, replaceRestore: true })
+
+    await rename('about', 'a1-me')
+    await publishPages({ selection: { pages: ['a1-me'] }, actorId: owner })
+    for (const locale of ['en', 'ru'] as const) {
+      const contact = (await liveIn(locale)).pages.find((page) => page.slug === 'contact') as unknown as {
+        blocks: { id: string; content: { items: unknown } }[]
+      }
+      expect(contact.blocks.find((block) => block.id === list!.id)?.content.items).toEqual([{ page: 'a1-me' }])
+    }
+    await sql(`update blocks set deleted_at = now() where id = $1`, [list!.id])
   })
 
   it('moves the Russian links to a Lab page too, though Russian doesn’t carry the page', async () => {

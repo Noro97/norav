@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { mergeLocale, type Locale } from '@norav/content-schema'
+import { apiFetch } from '@/lib/api-client'
 import { diffPublications } from '@/lib/publish-diff'
 import { dateTime } from '@/lib/format'
 import { Dialog } from '../ui/Dialog'
@@ -59,7 +60,7 @@ export function BlockHistoryDialog({
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const response = await fetch(`/api/admin/blocks/${blockId}/revisions?locale=${locale}`).catch(() => null)
+      const response = await apiFetch(`/api/admin/blocks/${blockId}/revisions?locale=${locale}`).catch(() => null)
       const body = await response?.json().catch(() => null)
       if (cancelled) return
       if (!response?.ok) setError(body?.error?.message ?? 'The earlier versions did not load.')

@@ -21,13 +21,15 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The rest of the audit's CMS findings are fixed, 2026-12-23** (`.tasks/done/cms-rest.md`): redirects for moved pages and posts, honest copies of an old version, a sign-in instead of lost words when the session ends, lists that say they didn't load, forms with only the fields the site draws, and `seed`/`import` kept off the live database. Code only, nothing to publish. The audit's infrastructure and content-migration findings are still open.
+
 **`/work`'s radar fits the first screen, 2026-12-23** (`.tasks/done/work-radar.md`): from 1024 px it takes the height the screen leaves it, up to its old 38rem. Code only, nothing to publish.
 
-**The site's own bugs from the audit are fixed, 2026-12-23** (`.tasks/done/site-bugs.md`): the phone's menu, scrolling behind an open picture, the Russian 404, addresses with a trailing slash, a missing build file cached for a year, `$` in the copy, the badge under Save-Data, an older manifest just after a publish, and the terminal's plurals. Code only, nothing to publish. The audit's smaller findings in the CMS and the infrastructure are still open.
+**The site's own bugs from the audit are fixed, 2026-12-23** (`.tasks/done/site-bugs.md`): the phone's menu, scrolling behind an open picture, the Russian 404, addresses with a trailing slash, a missing build file cached for a year, `$` in the copy, the badge under Save-Data, an older manifest just after a publish, and the terminal's plurals. Code only, nothing to publish.
 
 **Scheduled publishes go out on time, 2026-12-23** (`.tasks/done/schedule-on-time.md`): Vercel calls the cron route every 15 minutes (`schedules` in `cms/vercel.json`), with the GitHub workflow behind it, which alone ran about four times a day. A publish that is late says so in the CMS. Code only, nothing to publish.
 
-**The CMS's serious bugs are fixed, 2026-12-23** (`.tasks/done/cms-serious-fixes.md`), from a full audit: the sign-in limit, Undo after a copy, text lost after a conflict, a restore forgotten after a page publish, a renamed page left at its old address, schedules and the Trash, and the picker behind the editor. Code only, nothing to publish. The audit's smaller findings are still open.
+**The CMS's serious bugs are fixed, 2026-12-23** (`.tasks/done/cms-serious-fixes.md`), from a full audit: the sign-in limit, Undo after a copy, text lost after a conflict, a restore forgotten after a page publish, a renamed page left at its old address, schedules and the Trash, and the picker behind the editor. Code only, nothing to publish.
 
 **A case study's words and its devices share the first screen, 2026-12-21** (`.tasks/done/case-hero-side.md`): the title, the format, the description and the stack are one column, with the laptop and the phone beside it from 1024 px. Code only, nothing to publish.
 

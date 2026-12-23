@@ -1,8 +1,9 @@
 /**
  * Moves the content the site shipped before the CMS out of the code and into it.
  *
- *   npm run import              # the embedded database
- *   npm run import:production   # the live one, deliberately
+ *   npm run import
+ *
+ * The embedded database only: this puts the first content back over the drafts.
  *
  * `src/lib/import-content.ts` builds every block and entry and checks it against
  * the registry first. If anything is refused, nothing is written.
@@ -12,7 +13,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
+import { assertEmbeddedDatabase, assertExclusiveLocalDb, closeDb, query, queryOne } from '../src/lib/db'
 import { prepareImport, type NamespaceReader, type PreparedBlock } from '../src/lib/import-content'
 
 /**
@@ -28,7 +29,7 @@ const LEGACY = join(import.meta.dirname, 'legacy-i18n')
 const namespace: NamespaceReader = (locale, name) =>
   JSON.parse(readFileSync(join(LEGACY, locale, `${name}.json`), 'utf8'))
 
-assertIntendedDatabase('import')
+assertEmbeddedDatabase('import')
 await assertExclusiveLocalDb()
 
 const prepared = prepareImport(namespace)

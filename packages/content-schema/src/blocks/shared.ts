@@ -64,8 +64,15 @@ export const sectionHeader = z.object({
   description: z.string().max(400),
 })
 
+/** Only the Lab's index still draws the words above its heading. */
+export const EYEBROW_FIELD: FormField = { field: 'sectionLabel', control: 'text', label: 'Eyebrow' }
+
+/** For every other section that has one saved. */
+export const EYEBROW_UNEDITED = {
+  sectionLabel: 'Not drawn: the title says what the section is. Kept so saved content stays valid.',
+}
+
 export const SECTION_HEADER_FIELDS: FormField[] = [
-  { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
   { field: 'title', control: 'text', label: 'Title' },
   { field: 'description', control: 'textarea', label: 'Description' },
 ]

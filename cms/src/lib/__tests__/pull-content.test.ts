@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { pullContent, type Queryable } from '../pull-content'
+import { CONTENT_TABLES, LEFT_OUT, pullContent, type Queryable } from '../pull-content'
 
 /**
  * Two ephemeral databases — one playing production, one playing the laptop —
@@ -67,6 +67,25 @@ beforeAll(async () => {
     `insert into media (storage_key, url, mime, alt, variants) values
        ('cv.pdf', 'https://blob.example/cv.pdf', 'application/pdf', '{"en":"CV"}', '[{"w":320}]')`,
   )
+  // A video whose poster, and a file whose replacement, come after it in the copy.
+  await live.query(
+    `insert into media (id, storage_key, url, mime) values
+       ('00000000-0000-4000-8000-000000000001', 'clip.mp4', 'https://blob.example/clip.mp4', 'video/mp4'),
+       ('00000000-0000-4000-8000-000000000002', 'still.png', 'https://blob.example/still.png', 'image/png')`,
+  )
+  await live.query(
+    `update media set poster_id = '00000000-0000-4000-8000-000000000002', replaced_by = '00000000-0000-4000-8000-000000000002'
+      where id = '00000000-0000-4000-8000-000000000001'`,
+  )
+  // Written last, so it is read last: the video is copied before the poster it names.
+  await live.query(`update media set name = 'Still' where storage_key = 'still.png'`)
+  await live.query(`insert into redirects (from_path, to_path) values ('/old', '/about')`)
+  await live.query(`insert into setting_translations (key, locale, value) values ('theme', 'ru', '{"name":"Тема"}')`)
+  await live.query(
+    `insert into translation_reviews (unit_type, unit_id, locale, status, source, reviewed_by)
+     values ('setting', 'theme', 'ru', 'ready', '{"accent":"#B51A2B"}', $1)`,
+    [liveAuthor],
+  )
   await live.query(
     `insert into revisions (entity_type, entity_id, locale, data, author_id) values ('block', $1, 'en', '{"title":"Hello"}', $2)`,
     [block!.id, liveAuthor],
@@ -127,7 +146,7 @@ describe('pullContent', () => {
     expect(await slugs(local)).toContain('home')
     expect(await slugs(local)).not.toContain('experiments')
 
-    for (const table of ['blocks', 'block_translations', 'entries', 'entry_translations', 'settings', 'media', 'revisions', 'publications'] as const) {
+    for (const table of ['blocks', 'block_translations', 'entries', 'entry_translations', 'settings', 'setting_translations', 'translation_reviews', 'redirects', 'media', 'revisions', 'publications'] as const) {
       expect(await count(local, table), table).toBe(await count(live, table))
     }
     // Not a total: migrations seed translations of their own, so the count
@@ -152,11 +171,36 @@ describe('pullContent', () => {
   })
 
   it('carries jsonb values across whatever their shape', async () => {
-    const [media] = await local.query<{ alt: unknown; variants: unknown }>('select alt, variants from media')
+    const [media] = await local.query<{ alt: unknown; variants: unknown }>(`select alt, variants from media where storage_key = 'cv.pdf'`)
     expect(media!.alt).toEqual({ en: 'CV' })
     expect(media!.variants).toEqual([{ w: 320 }])
     const [pub] = await local.query<{ locales: unknown }>('select locales from publications order by version limit 1')
     expect(pub!.locales).toEqual(['en', 'ru'])
+  })
+
+  it('has a place for every table, copied or left out', async () => {
+    const tables = await live.query<{ name: string }>(
+      `select table_name as name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'`,
+    )
+    expect(tables.map((table) => table.name).sort()).toEqual([...CONTENT_TABLES, ...LEFT_OUT].sort())
+  })
+
+  it('keeps a video’s poster and the file that replaced another', async () => {
+    const [clip] = await local.query(`select poster_id, replaced_by from media where storage_key = 'clip.mp4'`)
+    expect(clip).toEqual({
+      poster_id: '00000000-0000-4000-8000-000000000002',
+      replaced_by: '00000000-0000-4000-8000-000000000002',
+    })
+  })
+
+  it('brings the redirects, the translated settings and the reviews, without who reviewed', async () => {
+    expect(await local.query(`select from_path, to_path from redirects where from_path = '/old'`)).toEqual([
+      { from_path: '/old', to_path: '/about' },
+    ])
+    expect(await local.query(`select value from setting_translations where key = 'theme'`)).toEqual([{ value: { name: 'Тема' } }])
+    expect(await local.query(`select status, reviewed_by from translation_reviews where unit_id = 'theme'`)).toEqual([
+      { status: 'ready', reviewed_by: null },
+    ])
   })
 
   it('leaves the laptop login alone and copies none of production\'s', async () => {

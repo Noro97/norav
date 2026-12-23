@@ -9,6 +9,7 @@ import {
   type SnapshotEntry,
   type SnapshotPage,
 } from '@norav/content-schema'
+import { withMovedPages } from './address-moves'
 import { audit } from './audit'
 import { budgetProblems, measureContent, type ContentBudget } from './content-budget'
 import { query, queryOne, withTransaction, type Queries } from './db'
@@ -154,9 +155,9 @@ export function swapIntoLive(
     if (posts.size > 0) {
       collections.posts = merged<SnapshotEntry>(was.collections.posts ?? [], next.collections.posts ?? [], (post) => post.id, posts)
     }
-    // Redirects are the drafts', as a full publish would have them, less any
-    // that would lead to a page or post this publish leaves off the site.
-    const redirects = answeredRedirects(next, pageList, collections.posts ?? [], locale)
+    // Redirects are the drafts', as a full publish would have them. One that
+    // leads to a page or post this publish leaves off the site stays as it was live.
+    const redirects = answeredRedirects(next, pageList, collections.posts ?? [], locale, was.redirects)
     locales[locale] = { ...was, publishedAt, pages: pageList, collections, redirects: redirects.length > 0 ? redirects : undefined }
   }
 
@@ -192,7 +193,10 @@ function followMoves(was: Snapshot, followed: readonly (readonly [string, string
     pages: was.pages.map((page) => ({
       ...page,
       ...(page.canonical ? { canonical: canonicals.get(page.canonical) ?? page.canonical } : {}),
-      blocks: page.blocks.map((block) => ({ ...block, content: relink(block.content) as typeof block.content })),
+      blocks: page.blocks.map((block) => ({
+        ...block,
+        content: relink(withMovedPages(block.type, block.content, slugs)) as typeof block.content,
+      })),
     })),
     collections: {
       ...was.collections,
@@ -329,6 +333,8 @@ interface Built {
   taken: string[]
   payload: PublicationPayload
   checksum: string
+  /** Live already, with nothing in the way. A chosen page or post that can't go out changes nothing either, and isn't this. */
+  unchanged: boolean
   problems: PublishProblem[]
   pages: PageChange[]
   drafts: AssembledPublication
@@ -340,10 +346,11 @@ async function buildOnLive(db: Queries, live: LiveDocument, asked: Selection): P
   const moved = await movedPages(db, live.payload, asked.pages)
   const taken = [...new Set([...asked.pages, ...moved.keys()])]
   const selection: Selection = { ...asked, pages: taken }
-  const chosenPosts = new Set(selection.posts ?? [])
-  const postSlugs = new Set(
-    (drafts.payload.locales.en?.collections.posts ?? []).filter((post) => chosenPosts.has(post.id)).map((post) => post.slug),
-  )
+  // From the table, not the drafts' document: a post with no text isn't in it, and that is its problem.
+  const chosenPosts = await db.query<{ slug: string }>(`select slug from posts where id = any($1::uuid[]) and deleted_at is null`, [
+    selection.posts ?? [],
+  ])
+  const postSlugs = new Set(chosenPosts.map((post) => post.slug))
   const chosenPages = new Set(selection.pages)
   const own = drafts.problems.filter((problem) =>
     problem.page === '(posts)' ? postSlugs.has(problem.block) : chosenPages.has(problem.page),
@@ -358,10 +365,11 @@ async function buildOnLive(db: Queries, live: LiveDocument, asked: Selection): P
     ...danglingReferences(payload, new Map(ids.map((row) => [row.id, row.slug]))),
   ]
   const checksum = payload.locales.en?.checksum ?? ''
-  if (problems.length === 0 && checksum !== live.checksum) {
+  const unchanged = checksum === live.checksum && own.length === 0
+  if (problems.length === 0 && !unchanged) {
     problems.push(...budgetProblems(measureContent(payload, live.version + 1)))
   }
-  return { taken, payload, checksum, problems, pages: pageChanges(live.payload, drafts.payload, taken), drafts }
+  return { taken, payload, checksum, unchanged, problems, pages: pageChanges(live.payload, drafts.payload, taken), drafts }
 }
 
 const addressed = (problems: PublishProblem[]) =>
@@ -376,7 +384,7 @@ export async function planPages(selection: Selection): Promise<PagesPlan | null>
   const live = await liveDocument(db)
   if (!live) return null
   const built = await buildOnLive(db, live, selection)
-  const unchanged = built.checksum === live.checksum
+  const { unchanged } = built
   const chosen = new Set(built.pages.map((page) => pageLabel(page.slug)))
 
   const warn = <T,>(work: Promise<T[]>, what: string) =>
@@ -435,7 +443,7 @@ export async function publishPages(options: {
     if (!live) return { kind: 'no_live' }
     if (options.expectLive !== undefined && live.version !== options.expectLive) return { kind: 'moved', live: live.version }
     const built = await buildOnLive(tx, live, options.selection)
-    if (built.checksum === live.checksum) return { kind: 'unchanged', version: live.version, checksum: live.checksum }
+    if (built.unchanged) return { kind: 'unchanged', version: live.version, checksum: live.checksum }
     if (options.keepRestore && live.restoredFrom !== null) {
       return { kind: 'restore_live', version: live.version, restoredFrom: live.restoredFrom }
     }

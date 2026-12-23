@@ -63,8 +63,9 @@ export function slugify(title: string): string {
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^-+/, '')
     .slice(0, 80)
+    .replace(/-+$/, '')
 }
 
 /** Minutes to read, at a pace for technical prose. Never zero. */

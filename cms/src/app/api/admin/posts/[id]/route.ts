@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { LOCALES, SOURCE_LOCALE, type Locale } from '@norav/content-schema'
 import { queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
+import { postMoved } from '@/lib/address-moves'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok, staleVersion } from '@/lib/http'
 import { sanitizePostHtml } from '@/lib/sanitize-post'
@@ -197,6 +198,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       [id, patch.version, patch.slug ?? null, status, publishedAt, patch.cover ?? null, patch.tags ?? null],
     )
     if (!updated) return staleVersion('post')
+    if (before && updated.slug !== before.slug) await postMoved(tx, { id, ...updated }, before.slug)
     await keepRevision(tx, { type: 'post', id, key: 'meta' }, {
       before: before && metaState(before),
       after: metaState(updated),

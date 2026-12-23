@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SEGMENT_FIELDS, segments } from './shared'
+import { EYEBROW_UNEDITED, SEGMENT_FIELDS, segments } from './shared'
 
 const content = z.object({
   sectionLabel: z.string().max(60),
@@ -59,10 +59,10 @@ export const aboutBlock = defineBlock({
     },
   },
   unedited: {
+    ...EYEBROW_UNEDITED,
     socials: 'Read from Settings → Profile since 2026-12-16, one place for the contact links on every page. Kept so saved content stays valid.',
   },
   form: [
-    { field: 'sectionLabel', control: 'text', label: 'Eyebrow' },
     { field: 'name', control: 'text', label: 'Name' },
     { field: 'role', control: 'text', label: 'Role' },
     {

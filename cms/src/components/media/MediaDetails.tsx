@@ -2,50 +2,36 @@
 
 import { useRef, useState } from 'react'
 import type { Locale } from '@norav/content-schema'
+import { apiFetch, isStaleVersion, jsonInit } from '@/lib/api-client'
 import { dateTime, fileSize } from '@/lib/format'
 import { toMediaRef } from '@/lib/media-refs'
 import { uploadMedia } from '@/lib/upload-media'
-import { useAdmin } from '../shell/admin-context'
-import { useConfirm } from '../ui/confirm'
+import { useAdmin, useUnsaved } from '../shell/admin-context'
+import { useConfirm, type ConfirmOptions } from '../ui/confirm'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
 import { CopyIcon, ReplaceIcon, TrashIcon } from '../ui/icons'
 import { LocalePanel, LocaleSwitch } from '../ui/screen'
-import { FocalPoint, type Focal } from './FocalPoint'
+import { FocalPoint } from './FocalPoint'
+import { draftOf, rebaseDraft, sameDraft, type MediaDraft } from './media-draft'
 import { DownloadIcon, RestoreIcon } from './media-icons'
 import { MediaPicker } from './MediaPicker'
 import { MediaPreview } from './MediaGrid'
 import { TagInput } from './TagInput'
 import { bulkActionAsking, downloadFiles, fetchMediaItem, mediaKind, mediaName, type MediaItem } from './use-media'
 
-interface Draft {
-  name: string
-  alt: Record<string, string>
-  caption: Record<string, string>
-  source: string
-  licence: string
-  tags: string[]
-  focal: Focal | null
-  posterId: string | null
-}
-
-function draftOf(item: MediaItem): Draft {
-  return {
-    name: item.name ?? '',
-    alt: { ...item.alt },
-    caption: { ...item.caption },
-    source: item.source ?? '',
-    licence: item.licence ?? '',
-    tags: [...(item.tags ?? [])],
-    focal: item.focal_x != null && item.focal_y != null ? { x: item.focal_x, y: item.focal_y } : null,
-    posterId: item.poster_id ?? null,
-  }
-}
-
-const same = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b)
 const places = (count: number) => `${count} ${count === 1 ? 'place' : 'places'}`
 const DAY = 24 * 60 * 60 * 1000
 const WORDS_PANEL_ID = 'media-words'
+
+/** What closing the drawer, or leaving the screen, asks while words are unsaved. */
+const DISCARD: ConfirmOptions = {
+  title: 'Discard your changes?',
+  body: 'What you changed in this file’s description hasn’t been saved.',
+  confirmLabel: 'Discard',
+  cancelLabel: 'Keep editing',
+  danger: true,
+}
 
 /**
  * One file: what it shows and in which words, where it came from, what uses
@@ -58,6 +44,7 @@ export function MediaDetails({
   tags: knownTags,
   trashDays,
   onClose,
+  onRead,
   onSaved,
   onChanged,
   onTrashed,
@@ -67,13 +54,15 @@ export function MediaDetails({
   tags: string[]
   trashDays: number
   onClose: () => void
-  /** The file as the server now has it. */
+  /** The file as it was just read again. */
+  onRead: (item: MediaItem) => void
+  /** The file as this drawer just saved it. */
   onSaved: (item: MediaItem) => void
   /** Something changed that the list should read again, with a line to say what. */
   onChanged: (message: string) => void
   onTrashed: (item: MediaItem) => void
 }) {
-  const { locales, sourceLocale } = useAdmin()
+  const { locales, sourceLocale, setUnsaved } = useAdmin()
   const confirm = useConfirm()
   const [item, setItem] = useState(initial)
   const [draft, setDraft] = useState(() => draftOf(initial))
@@ -87,45 +76,48 @@ export function MediaDetails({
 
   const kind = mediaKind(item)
   const inTrash = Boolean(item.deleted_at)
-  const dirty = !same(draft, draftOf(item))
+  const dirty = !sameDraft(draft, draftOf(item))
+  useUnsaved(dirty, undefined, DISCARD)
   const used = item.usedBy ?? []
   const missingAlt = locales.filter((code) => !draft.alt[code]?.trim())
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }))
+  const set = <K extends keyof MediaDraft>(key: K, value: MediaDraft[K]) => setDraft((current) => ({ ...current, [key]: value }))
   const setLocaleText = (key: 'alt' | 'caption', text: string) =>
     setDraft((current) => ({ ...current, [key]: { ...current[key], [locale]: text } }))
 
   async function close() {
-    if (
-      dirty &&
-      !(await confirm({
-        title: 'Discard your changes?',
-        body: 'What you changed in this file’s description hasn’t been saved.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep editing',
-        danger: true,
-      }))
-    ) {
-      return
-    }
-    onClose()
+    if (dirty && !(await confirm(DISCARD))) return
+    leave(onClose)
+  }
+
+  /** The answer is in: closing may change the address, which would ask again. */
+  function leave(then: () => void) {
+    setUnsaved(false)
+    then()
   }
 
   /**
-   * Reads the file again. `keepWords` keeps what was typed and not yet saved,
-   * as after a replace, which changes the bytes and the focal point but none
-   * of the words.
+   * Reads the file again, keeping what was typed and not yet saved. After a
+   * replace the focal point and the poster are the new file's.
    */
-  async function reloadItem(keepWords = false) {
-    const fresh = await fetchMediaItem(item.id)
-    if (!fresh) {
-      setError({ message: 'That file is no longer in the library.' })
+  async function reloadItem({ replaced = false } = {}) {
+    const read = await fetchMediaItem(item.id)
+    if (!read.item) {
+      setError(
+        read.gone
+          ? { message: 'That file is no longer in the library.' }
+          : { message: 'The file did not load. What you typed is still here.', stale: true },
+      )
       return
     }
-    const freshDraft = draftOf(fresh)
-    setItem(fresh)
-    setDraft((current) => (keepWords ? { ...current, focal: freshDraft.focal, posterId: freshDraft.posterId } : freshDraft))
+    const before = draftOf(item)
+    const now = draftOf(read.item)
+    setItem(read.item)
+    setDraft((current) => ({
+      ...rebaseDraft(current, before, now),
+      ...(replaced ? { focal: now.focal, posterId: now.posterId } : {}),
+    }))
     setError(null)
-    onSaved(fresh)
+    onRead(read.item)
   }
 
   async function save() {
@@ -135,27 +127,23 @@ export function MediaDetails({
     const sent = draft
     const before = draftOf(item)
     const patch: Record<string, unknown> = { version: item.version }
-    for (const key of Object.keys(sent) as (keyof Draft)[]) {
+    for (const key of Object.keys(sent) as (keyof MediaDraft)[]) {
       if (JSON.stringify(sent[key]) !== JSON.stringify(before[key])) patch[key] = sent[key]
     }
-    const response = await fetch(`/api/admin/media/${item.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    }).catch(() => null)
+    const response = await apiFetch(`/api/admin/media/${item.id}`, jsonInit('PATCH', patch)).catch(() => null)
     const body = await response?.json().catch(() => null)
     setBusy(false)
     if (!response?.ok) {
       const field = body?.error?.fields?.[0]
       setError({
         message: field ? `${field.path}: ${field.message}` : (body?.error?.message ?? 'The description could not be saved.'),
-        stale: response?.status === 409,
+        stale: isStaleVersion(response, body),
       })
       return
     }
     setItem(body.data)
     // Words typed while the save was on its way stay, still to be saved.
-    setDraft((current) => (same(current, sent) ? draftOf(body.data) : current))
+    setDraft((current) => (sameDraft(current, sent) ? draftOf(body.data) : current))
     onSaved(body.data)
   }
 
@@ -191,7 +179,7 @@ export function MediaDetails({
       setError({ message: result.message })
       return
     }
-    await reloadItem(true)
+    await reloadItem({ replaced: true })
     const repointed = result.repointed ?? 0
     onChanged(
       used.length > 0
@@ -205,7 +193,7 @@ export function MediaDetails({
   async function trash(force = false) {
     setBusy(true)
     setError(null)
-    const response = await fetch(`/api/admin/media/${item.id}${force ? '?force=1' : ''}`, { method: 'DELETE' }).catch(() => null)
+    const response = await apiFetch(`/api/admin/media/${item.id}${force ? '?force=1' : ''}`, { method: 'DELETE' }).catch(() => null)
     const body = await response?.json().catch(() => null)
     setBusy(false)
     if (response?.status === 409 && body?.error?.code === 'in_use') {
@@ -230,7 +218,7 @@ export function MediaDetails({
       setError({ message: body?.error?.message ?? 'That file could not be moved to the trash.' })
       return
     }
-    onTrashed(item)
+    leave(() => onTrashed(item))
   }
 
   async function fromTrash(action: 'restore' | 'forever') {
@@ -256,7 +244,7 @@ export function MediaDetails({
       return
     }
     onChanged(action === 'restore' ? 'Restored to the library.' : 'Deleted for good.')
-    onClose()
+    leave(onClose)
   }
 
   async function copy() {

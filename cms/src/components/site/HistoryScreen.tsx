@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { apiFetch } from '@/lib/api-client'
 import { dateTime, timeAgo } from '@/lib/format'
 import { useAdmin } from '../shell/admin-context'
-import { FeedbackNotice, Notice, type Feedback } from '../ui/feedback'
+import { FeedbackNotice, LoadFailed, Notice, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton } from '../ui/screen'
 import { CopyIcon, EyeIcon, HistoryIcon, DownloadIcon } from '../ui/icons'
 import { CopyDialog } from '../admin/CopyDialog'
@@ -56,8 +57,9 @@ type Drafts = 'match' | 'differ' | 'blocked'
  * grows, and undoing a restore is one more restore.
  */
 export function HistoryScreen() {
-  const { refreshPlan, openPublish } = useAdmin()
+  const { reloadPages, refreshPlan, openPublish } = useAdmin()
   const [publications, setPublications] = useState<Publication[] | null>(null)
+  const [failed, setFailed] = useState(false)
   const [drafts, setDrafts] = useState<Drafts>('match')
   const [restoreLive, setRestoreLive] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
@@ -68,13 +70,10 @@ export function HistoryScreen() {
   const [comparing, setComparing] = useState(false)
 
   const load = useCallback(async () => {
-    const response = await fetch('/api/admin/publications').catch(() => null)
-    if (!response?.ok) {
-      setFeedback({ kind: 'err', message: 'The history did not load. Reload to try again.' })
-      setPublications((current) => current ?? [])
-      return
-    }
-    const body = await response.json()
+    const response = await apiFetch('/api/admin/publications').catch(() => null)
+    const body = response?.ok ? await response.json().catch(() => null) : null
+    setFailed(!body?.data?.publications)
+    if (!body?.data?.publications) return
     setPublications(body.data.publications)
     setDrafts(body.data.drafts)
     setRestoreLive(body.data.restoreLive)
@@ -93,6 +92,7 @@ export function HistoryScreen() {
     setCopying(null)
     setFeedback(next)
     await load()
+    void reloadPages()
     void refreshPlan()
   }
 
@@ -157,8 +157,9 @@ export function HistoryScreen() {
           </form>
         )}
 
+        {failed && <LoadFailed message="The history did not load." onRetry={() => void load()} />}
         {!publications ? (
-          <Skeleton lines={3} />
+          !failed && <Skeleton lines={3} />
         ) : publications.length === 0 ? (
           <div className="empty">
             <h2>Nothing published yet</h2>

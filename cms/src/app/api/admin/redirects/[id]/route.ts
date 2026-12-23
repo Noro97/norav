@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { withTransaction } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
+import { lockRedirects } from '@/lib/address-moves'
 import { audit } from '@/lib/audit'
 import { conflict, invalid, isUniqueViolation, notFound, ok } from '@/lib/http'
 import { followOn, readAddressBook, type Redirect } from '@/lib/redirects'
@@ -28,7 +29,7 @@ export async function PATCH(request: Request, context: Params) {
   if (!parsed.success) return invalid(bodyIssues(parsed.error))
 
   const outcome = await withTransaction<{ refused: Response } | { saved: Redirect; before: Redirect; followed: number }>(async (tx) => {
-    await tx.query(`select pg_advisory_xact_lock(hashtext('redirects'))`)
+    await lockRedirects(tx)
     const before = await tx.queryOne<Redirect>(`select ${COLUMNS} from redirects where id = $1`, [id])
     if (!before) return { refused: notFound('Redirect') }
     const book = await readAddressBook(tx)

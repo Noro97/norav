@@ -64,6 +64,18 @@ export function FeedbackNotice({ feedback }: { feedback: Feedback | null }) {
   )
 }
 
+/** Something the screen needed didn't come. An empty list in its place would say there is nothing, which isn't known. */
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <Notice kind="err">
+      <p className="m-0">{message}</p>
+      <button type="button" className="btn btn-outline btn-sm mt-3" onClick={onRetry}>
+        Try again
+      </button>
+    </Notice>
+  )
+}
+
 /** The words for where the screen's saving stands. */
 export function saveLabel(status: SaveStatus): string {
   const failure = shownFailure(status)

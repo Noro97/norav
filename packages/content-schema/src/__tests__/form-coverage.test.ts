@@ -64,6 +64,40 @@ describe('every form matches its schema, both ways', () => {
   })
 })
 
+describe('a field nothing draws', () => {
+  /** What the site has stopped drawing. The rows keep it, and the form doesn't offer it. */
+  const RETIRED: Record<string, string[]> = {
+    about: ['sectionLabel'],
+    case_study: ['sectionLabel'],
+    experience: ['sectionLabel', 'showImages'],
+    kit_faq: ['headNumber', 'headLabel', 'accent'],
+    kit_writing: ['headGlyph', 'headLabel', 'posts', 'accent'],
+    lab_exhibit: ['backLabel', 'fullscreenLabel', 'exitLabel'],
+    lab_teaser: ['sectionLabel'],
+    proof: ['sectionLabel'],
+    site_footer: ['terminalCloseLabel'],
+    stack: ['sectionLabel'],
+    terminal_footer: ['sectionLabel', 'hire.burst'],
+    testimonials: ['sectionLabel'],
+    work_index: ['sectionLabel'],
+  }
+
+  for (const [type, fields] of Object.entries(RETIRED)) {
+    it(`is not in the form of ${type}`, () => {
+      const paths = formPaths(BLOCK_REGISTRY[type as keyof typeof BLOCK_REGISTRY].form).map(({ path }) => path)
+      expect(fields.filter((field) => paths.some((path) => path === field || path.startsWith(`${field}.`)))).toEqual([])
+    })
+  }
+
+  it('is not in the form of a role, which no list draws with a picture', () => {
+    expect(formPaths(COLLECTION_REGISTRY.experience.form).map(({ path }) => path)).not.toContain('image')
+  })
+
+  it('stays in the form of the Lab index, the one section that draws its eyebrow', () => {
+    expect(formPaths(BLOCK_REGISTRY.lab_index.form).map(({ path }) => path)).toContain('sectionLabel')
+  })
+})
+
 describe('what is published now still validates', () => {
   // Version 47, as the site bakes it. Its content is what publish parsed, so
   // a schema change that rejects it would also refuse a restore of it.

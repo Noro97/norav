@@ -22,13 +22,17 @@ function partOf(draft: EntryDraft, part: Part): unknown {
   return draft.content[part]
 }
 
-function withPart(draft: EntryDraft, part: Part, value: unknown, version: StoredDraft['version']): EntryDraft {
+function withPart(draft: EntryDraft, part: Part, { value, version, copied = [] }: StoredDraft): EntryDraft {
   const base = typeof version === 'number' ? { ...draft, version } : draft
   if (part === 'own') {
     const own = (value ?? {}) as Partial<Pick<EntryDraft, 'isVisible' | 'slug' | 'data'>>
     return { ...base, isVisible: own.isVisible ?? draft.isVisible, slug: own.slug ?? draft.slug, data: own.data ?? draft.data }
   }
-  return { ...base, content: { ...draft.content, [part]: (value ?? {}) as Record<string, unknown> } }
+  return {
+    ...base,
+    content: { ...draft.content, [part]: (value ?? {}) as Record<string, unknown> },
+    copied: { ...draft.copied, [part]: copied },
+  }
 }
 
 /** Why a row can't be saved as it stands, before asking the server. */
@@ -161,7 +165,7 @@ export function useEntrySaving({
   const restore = useCallback(() => {
     for (const stored of offered) {
       const [, , id = '', part = ''] = stored.scope
-      updateWork((all) => editDraft(all, id, part as Part, (draft) => withPart(draft, part as Part, stored.value, stored.version)))
+      updateWork((all) => editDraft(all, id, part as Part, (draft) => withPart(draft, part as Part, stored)))
     }
     adopt(offered)
     setOffered([])

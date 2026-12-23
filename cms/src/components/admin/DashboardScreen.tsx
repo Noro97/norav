@@ -5,6 +5,7 @@ import { PAGES_VIEW, type WorkspaceView } from '@/lib/admin-route'
 import { apiFetch, send } from '@/lib/api-client'
 import type { ActivityEntry, Dashboard, DashboardPublishing } from '@/lib/dashboard'
 import { count, dateTime, timeAgo } from '@/lib/format'
+import { onReturn } from '@/lib/on-return'
 import type { SystemHealth } from '@/lib/system-health'
 import { useAdmin } from '../shell/admin-context'
 import { Notice, openPreview } from '../ui/feedback'
@@ -36,10 +37,11 @@ function useDashboard(): Reading {
   const [loading, setLoading] = useState(true)
   const asked = useRef(0)
 
-  const reload = useCallback(() => {
+  // Quiet when nobody asked: an expired session doesn't open the sign-in dialog.
+  const read = useCallback((quiet: boolean) => {
     const ticket = ++asked.current
     setLoading(true)
-    void send(() => apiFetch('/api/admin/dashboard')).then(({ response, body }) => {
+    void send(() => (quiet ? fetch : apiFetch)('/api/admin/dashboard')).then(({ response, body }) => {
       if (ticket !== asked.current) return
       const next = response?.ok ? (body?.data as Dashboard | undefined) : undefined
       setFailed(!next)
@@ -48,17 +50,19 @@ function useDashboard(): Reading {
     })
   }, [])
 
+  const reload = useCallback(() => read(false), [read])
+
   useEffect(() => {
     reload()
-    window.addEventListener('focus', reload)
+    const stop = onReturn(() => read(true))
     window.addEventListener(PUBLISHED_EVENT, reload)
     return () => {
       // Whatever is still on its way answers a screen that has gone.
       asked.current += 1
-      window.removeEventListener('focus', reload)
+      stop()
       window.removeEventListener(PUBLISHED_EVENT, reload)
     }
-  }, [reload])
+  }, [read, reload])
 
   return { data, failed, loading, reload }
 }

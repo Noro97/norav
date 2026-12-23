@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Editor } from '@tinymce/tinymce-react'
+import { apiFetch } from '@/lib/api-client'
 import { mediaDisplaySrc, toMediaRef } from '@/lib/media-refs'
 import { MediaPicker } from '../media/MediaPicker'
 import type { MediaItem } from '../media/use-media'
@@ -122,7 +123,7 @@ export function PostBodyEditor({
           images_upload_handler: async (blob) => {
             const form = new FormData()
             form.append('file', blob.blob(), blob.filename())
-            const response = await fetch('/api/admin/media', { method: 'POST', body: form })
+            const response = await apiFetch('/api/admin/media', { method: 'POST', body: form })
             const body = await response.json().catch(() => null)
             if (!response.ok) throw new Error(body?.error?.message ?? 'Upload failed.')
             return mediaDisplaySrc(toMediaRef(body.data.id))

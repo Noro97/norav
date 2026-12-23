@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
+import { setReauthenticate } from '@/lib/api-client'
+import { announceSignIn } from '@/lib/on-return'
 import { fakeAdmin, fakeServer, Shell } from '@/test/admin'
 import type { Schedule } from '../schedule-store'
 import { ScheduleLine, ScheduleStatus } from '../ScheduleStatus'
@@ -32,6 +34,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  setReauthenticate(null)
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -78,5 +81,37 @@ describe('ScheduleStatus', () => {
     expect(server.calls.length).toBeGreaterThan(reads)
     expect(screen.queryByText(LATE)).toBeNull()
     expect(screen.queryByText(/the whole site/)).toBeNull()
+  })
+
+  it('asks nobody to sign in on coming back to the tab, and reads again once they have', async () => {
+    let signedIn = true
+    let pending: Schedule[] = []
+    const server = fakeServer(() =>
+      signedIn
+        ? { body: { data: { enabled: true, off: null, deployHook: true, pending, recent: [] } } }
+        : { status: 401, body: { error: { code: 'unauthorized', message: 'Sign in.' } } },
+    )
+    vi.stubGlobal('fetch', server.fetch)
+    render(
+      <Shell admin={fakeAdmin({})}>
+        <ScheduleStatus />
+      </Shell>,
+    )
+    await vi.waitFor(() => expect(server.calls.length).toBeGreaterThan(0))
+    await act(async () => undefined)
+    const ask = vi.fn(async () => true)
+    setReauthenticate(ask)
+
+    signedIn = false
+    const reads = server.calls.length
+    act(() => void window.dispatchEvent(new Event('focus')))
+    await vi.waitFor(() => expect(server.calls.length).toBeGreaterThan(reads))
+    await act(async () => undefined)
+    expect(ask).not.toHaveBeenCalled()
+
+    signedIn = true
+    pending = [due(-60)]
+    act(() => announceSignIn())
+    expect(await screen.findByText(/the whole site/)).toBeTruthy()
   })
 })

@@ -146,6 +146,26 @@ describe('PageEditor autosave', () => {
     })
   })
 
+  it('brings back a translation copied from English still marked as copied', async () => {
+    window.localStorage.setItem(
+      draftKey(['page', 'home', 'b1', 'ru']),
+      JSON.stringify({ value: { title: 'Hello', body: '', imageAlt: '', linkLabel: '' }, version: 3, copied: ['title'], at: '2026-12-14T11:58:00' }),
+    )
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') return { body: { data: { blocks: [block('b1', 'Hello', 'Привет', 3)] } } }
+      if (call.method === 'PATCH') return savedBlock(call)
+      return undefined
+    })
+    await user.click(screen.getByRole('button', { name: 'Restore them' }))
+    // Kept again as it is now, the mark with it.
+    expect(readDrafts(window.localStorage, ['page', 'home'])).toMatchObject([{ copied: ['title'] }])
+
+    await settle(1500)
+    expect(sent('PATCH', '/api/admin/blocks/b1')[0]?.body).toMatchObject({
+      translations: [{ locale: 'ru', content: { title: 'Hello' }, stale: true }],
+    })
+  })
+
   it('leaves a kept draft on offer as it was while the person types in the same part', async () => {
     const key = draftKey(['page', 'home', 'b1', 'en'])
     window.localStorage.setItem(

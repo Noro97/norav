@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { apiFetch, jsonInit } from '@/lib/api-client'
 import type { ChangeArea } from '@/lib/publish-restore'
 import { REBUILD_NOTE } from '@/lib/publish-client'
 import { problemLines } from '@/lib/form-errors'
@@ -33,7 +34,7 @@ export function RestoreDialog({
   const [error, setError] = useState<Feedback | null>(null)
 
   const look = useCallback(async () => {
-    const response = await fetch(`/api/admin/publications/${version}`).catch(() => null)
+    const response = await apiFetch(`/api/admin/publications/${version}`).catch(() => null)
     const body = await response?.json().catch(() => null)
     if (!response?.ok) {
       setError({ kind: 'err', message: body?.error?.message ?? 'This version could not be compared with the site.' })
@@ -50,11 +51,8 @@ export function RestoreDialog({
     if (!plan) return
     setBusy(true)
     setError(null)
-    const response = await fetch(`/api/admin/publications/${version}/restore`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ live: plan.live, ...(note.trim() ? { note: note.trim() } : {}) }),
-    }).catch(() => null)
+    const init = jsonInit('POST', { live: plan.live, ...(note.trim() ? { note: note.trim() } : {}) })
+    const response = await apiFetch(`/api/admin/publications/${version}/restore`, init).catch(() => null)
     const body = await response?.json().catch(() => null)
     setBusy(false)
     if (!response?.ok) {

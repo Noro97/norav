@@ -2,6 +2,7 @@ import { SOURCE_LOCALE, type Locale } from '@norav/content-schema'
 import { query, queryOne, type Queries } from './db'
 import { liveSource } from './translation-drift'
 import {
+  copyChanged,
   describeCell,
   driftKey,
   postCopy,
@@ -128,6 +129,37 @@ export async function sourceChanged(tx: Queries, unit: UnitRef): Promise<void> {
       where unit_type = $1 and unit_id = $2 and locale <> $3 and status = 'ready'`,
     [unit.type, unit.id, SOURCE_LOCALE],
   )
+}
+
+/**
+ * The status of a translation once a version's text is copied over it and its
+ * source. One that was ready stays ready, against the source it has now. One
+ * that was behind is ready only if it was last reviewed against exactly these
+ * words: a copy that brings back the source it fell behind. Otherwise nobody
+ * has read the two together, and it stays behind.
+ */
+export async function restoredStatus(
+  tx: Queries,
+  unit: UnitRef,
+  kind: string,
+  locale: Locale,
+  source: unknown,
+  /** A section's or a row's status, which its translation row keeps. */
+  own?: StoredStatus | null,
+): Promise<'ready' | 'stale'> {
+  const review = await readReview(tx, unit, locale)
+  const reviewed = review?.source ?? null
+  const behind = (own ?? review?.status) === 'stale'
+  if (behind && (reviewed === null || copyChanged(unit.type, kind, reviewed, source))) return 'stale'
+  if (review) {
+    await tx.query(
+      `update translation_reviews
+          set source = $4, status = case when status is null then null else 'ready' end
+        where unit_type = $1 and unit_id = $2 and locale = $3`,
+      [unit.type, unit.id, locale, JSON.stringify(source ?? {})],
+    )
+  }
+  return 'ready'
 }
 
 /** A unit as it is now: its kind, its source and translation documents, and its status. */

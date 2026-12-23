@@ -4,11 +4,12 @@
  * Idempotent: re-running updates the rows it created instead of duplicating
  * them, so it is safe to run after adding a block to the registry.
  *
- *   npm run seed                # the embedded database
- *   npm run seed:production     # the live one, deliberately
+ *   npm run seed
+ *
+ * The embedded database only: this puts the first content back over the drafts.
  */
 import { DEFAULT_THEME, heroBlock } from '@norav/content-schema'
-import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
+import { assertEmbeddedDatabase, assertExclusiveLocalDb, closeDb, query, queryOne } from '../src/lib/db'
 
 /**
  * The Russian copy lifted from src/i18n/locales/ru/hero.json. It lives here
@@ -31,7 +32,7 @@ const HERO_RU = {
   scrollHint: 'Прокрутите для навигации',
 }
 
-assertIntendedDatabase('seed')
+assertEmbeddedDatabase('seed')
 await assertExclusiveLocalDb()
 
 const page = await queryOne<{ id: string }>(

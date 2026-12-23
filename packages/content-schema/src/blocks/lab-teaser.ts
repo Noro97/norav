@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineBlock } from '../define-block'
-import { SECTION_HEADER_FIELDS, sectionHeader } from './shared'
+import { EYEBROW_UNEDITED, SECTION_HEADER_FIELDS, sectionHeader } from './shared'
 
 /**
  * A short look at Creative-Lab: a heading, the first few exhibits from the `lab`
@@ -40,6 +40,7 @@ export const labTeaserBlock = defineBlock({
     content: { sectionLabel: 'Lab', title: 'Experiments', description: '', linkLabel: 'Open the Lab' },
     settings: { count: 3, linkHref: '/lab/' },
   },
+  unedited: EYEBROW_UNEDITED,
   form: [
     ...SECTION_HEADER_FIELDS,
     { field: 'linkLabel', control: 'text', label: 'Link text' },

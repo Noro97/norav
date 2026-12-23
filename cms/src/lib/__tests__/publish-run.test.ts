@@ -14,6 +14,7 @@ vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => 
 vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 
 const { publishDrafts } = await import('../publish-run')
+const { buildPublication } = await import('../publish')
 const { restorePublication } = await import('../publish-restore')
 const { POST: publishRoute } = await import('@/app/api/admin/publish/route')
 
@@ -104,6 +105,22 @@ describe('publishing under the lock', () => {
     expect(first).toMatchObject({ ok: true, unchanged: false })
     expect(again).toMatchObject({ ok: true, unchanged: true, version: (await latest()).version })
     expect(await count()).toBe(before)
+  })
+
+  it('publishes only the drafts whose checksum was read, checked once the lock is held', async () => {
+    await changeDrafts()
+    const read = await buildPublication()
+    if (!read.ok) throw new Error('refused')
+    await changeDrafts()
+    const before = await count()
+
+    const refused = await publishDrafts({ actorId: owner, expect: read.checksum })
+    expect(refused).toMatchObject({ ok: false, moved: { checksum: expect.any(String) } })
+    expect(await count()).toBe(before)
+
+    const now = !refused.ok && 'moved' in refused ? refused.moved.checksum : ''
+    expect(now).not.toBe(read.checksum)
+    expect(await publishDrafts({ actorId: owner, expect: now })).toMatchObject({ ok: true, unchanged: false, checksum: now })
   })
 
   it('stamps the version into the stored snapshot in the same transaction as the insert', async () => {
