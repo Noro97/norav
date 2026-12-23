@@ -1,6 +1,6 @@
 # The audit's content findings
 
-**Status:** 2026-12-23. Migration 0092 and its code; the release follows the merge.
+**Status:** 2026-12-23. Migration 0092, published as version 77 (92 migrations).
 
 **Changed** (words approved by the owner, 2026-12-23).
 - **Yerkir** is "Contract, full-time" everywhere: the year is over and the contract was extended. The dates stay.

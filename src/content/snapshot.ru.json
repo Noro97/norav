@@ -4,11 +4,11 @@
       "seo": {
         "en": {
           "title": "About — Norayr Avetisyan",
-          "description": "Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
+          "description": "Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience role by role, the numbers, and the stack."
         },
         "ru": {
           "title": "Обо мне — Норайр Аветисян",
-          "description": "Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт, стек и вопросы, которые задаёт нанимающий менеджер."
+          "description": "Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт по ролям, цифры и стек."
         }
       },
       "slug": "about",
@@ -36,8 +36,8 @@
                 }
               ]
             },
-            "name": "Norayr Avetisyan",
-            "role": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows",
+            "name": "Норайр Аветисян",
+            "role": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI-воркфлоу",
             "facts": [
               {
                 "label": "Где",
@@ -685,12 +685,12 @@
               },
               {
                 "label": "SQL-миграций, только добавлением",
-                "value": "35+",
+                "value": "90+",
                 "source": "norav.dev"
               },
               {
                 "label": "автотестов: сайт, CMS и схема",
-                "value": "590+",
+                "value": "3000+",
                 "source": "norav.dev"
               }
             ],
@@ -851,15 +851,15 @@
             "metrics": [
               {
                 "label": "SQL-миграций, только дописываются",
-                "value": "35+"
+                "value": "90+"
               },
               {
                 "label": "API-маршрутов в CMS",
-                "value": "30+"
+                "value": "60+"
               },
               {
                 "label": "автотестов: сайт, CMS и схема",
-                "value": "590+"
+                "value": "3000+"
               },
               {
                 "label": "LCP на мобильном, главная",
@@ -878,7 +878,7 @@
                 "title": "Один реестр блоков для админки, публикации и сайта"
               },
               {
-                "body": "Здесь 35+ пронумерованных SQL-миграций, и вышедшую в прод никто не правит. Тесты схемы применяют их все к PGlite — Postgres, скомпилированному в WebAssembly, — и локальная разработка идёт на нём без сервера базы данных. Каждая публикация — неизменяемая строка, поэтому любую версию можно прочитать обратно. Цена: никакая ORM не напишет миграцию за меня, а изменения контента — это SQL, написанный руками.",
+                "body": "Здесь 90+ пронумерованных SQL-миграций, и вышедшую в прод никто не правит. Тесты схемы применяют их все к PGlite — Postgres, скомпилированному в WebAssembly, — и локальная разработка идёт на нём без сервера базы данных. Каждая публикация — неизменяемая строка, поэтому любую версию можно прочитать обратно. Цена: никакая ORM не напишет миграцию за меня, а изменения контента — это SQL, написанный руками.",
                 "title": "Чистый SQL и миграции только вперёд, проверенные на встроенном Postgres"
               }
             ],
@@ -1356,7 +1356,7 @@
             ],
             "retro": "",
             "title": "Yerkir Real Estate",
-            "format": "Контракт на год, full-time",
+            "format": "Контракт, full-time",
             "context": "Yerkir — агентство недвижимости в Ереване: продаёт и сдаёт квартиры, дома, участки и коммерческие помещения. С декабря 2025 года я работаю с ним по контракту, full-stack и DevOps-инженером в небольшой команде. Продуктов три. Публичный сайт показывает объекты агентства на продажу и в аренду: поиск, карта и страница у каждого объекта. В CRM брокеры и менеджеры ведут объекты, покупателей и договоры; она только для сотрудников, за логином. Под обоими работает один Django REST API, который ещё и держит портал Bitrix24 в согласии с CRM. В команде я вёл синхронизацию с Bitrix24, тесты и проверки бэкенда, деплои, бэкапы и оповещения, переезд сайта на Next 16 и перенос CRM.",
             "figures": [
               {
@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 76,
-  "checksum": "7915de85dc22c2e078f5d3251ae5618e76fdf2d0f6717be186965fe14d426834",
+  "version": 77,
+  "checksum": "128f8d3b41e53bb3739c8ba53803dc0532e4989cae2b7ba3d8faa8bedef7aa9b",
   "settings": {
     "site": {},
     "theme": {
@@ -1631,7 +1631,7 @@
       "roles": [
         {
           "role": "Full-stack & DevOps Engineer",
-          "type": "One-year contract, full-time",
+          "type": "Contract, full-time",
           "dates": "Dec 2025 – Present",
           "company": "Yerkir Real Estate",
           "highlights": [
@@ -1796,16 +1796,16 @@
       ],
       "skills": [
         {
-          "group": "Frontend",
-          "items": "React 19, Next.js 16, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui, Storybook, design systems, Module Federation, Core Web Vitals"
+          "group": "Фронтенд",
+          "items": "React 19, Next.js 16, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui, Storybook, дизайн-системы, Module Federation, Core Web Vitals"
         },
         {
-          "group": "Backend and data",
+          "group": "Бэкенд и данные",
           "items": "Node.js, NestJS, Fastify, Hono, Python, Django, Django REST Framework, Celery, RabbitMQ, REST, GraphQL, OpenAPI, WebSockets, SSE, PostgreSQL, Drizzle, Supabase (Edge Functions, RLS, pgmq), Better Auth, Inngest, Bitrix24 API"
         },
         {
-          "group": "Infrastructure, DevOps and testing",
-          "items": "Docker, nginx, Cloudflare (Pages, R2, proxy), Cloudflare Workers, Vercel, GitHub Actions, Linux servers with systemd, backups with restore checks, Turborepo, Vitest, Playwright, MSW"
+          "group": "Инфраструктура, DevOps и тесты",
+          "items": "Docker, nginx, Cloudflare (Pages, R2, proxy), Cloudflare Workers, Vercel, GitHub Actions, Linux-серверы с systemd, бэкапы с проверкой восстановления, Turborepo, Vitest, Playwright, MSW"
         },
         {
           "group": "AI",
@@ -1865,6 +1865,12 @@
           "name": "TypeScript"
         },
         {
+          "name": "Node.js"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
           "name": "Design Systems"
         },
         {
@@ -1872,9 +1878,6 @@
         },
         {
           "name": "Storybook"
-        },
-        {
-          "name": "Telegram Mini Apps"
         }
       ],
       "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. Interfaces at scale, and the systems under them.",
@@ -2066,7 +2069,7 @@
         "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
         "data": {
           "role": "Full-stack & DevOps Engineer",
-          "type": "Контракт на год, full-time",
+          "type": "Контракт, full-time",
           "image": "",
           "stack": [
             {
@@ -2475,5 +2478,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T17:23:34.208Z"
+  "publishedAt": "2026-12-23T17:52:27.998Z"
 }
