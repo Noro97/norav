@@ -1,5 +1,8 @@
 /* The radar on /work (RadarScope), standing still: the same lines the shader draws over it. */
 .radar { position: relative; width: 100%; max-width: 38rem; margin-inline: auto; aspect-ratio: 1; }
+/* Beside the words it fits the first screen whole: the height less the section's space above (11rem)
+   and a little below (owner, 2026-12-23). A very short window keeps it at 20rem. */
+@media (min-width: 1024px) { .radar { max-width: clamp(20rem, 100svh - 12.5rem, 38rem); } }
 .radar canvas, .radar-scope { position: absolute; inset: 0; width: 100%; height: 100%; }
 .radar[data-gl='live'] > :is(.radar-scope, .radar-glow) { visibility: hidden; }
 
