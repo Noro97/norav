@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": { "claude/**": false } },
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "schedules": {
+    "scheduled-publishes": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/publish",
+      "requestMethod": "POST"
+    }
+  }
 }

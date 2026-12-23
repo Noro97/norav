@@ -3,16 +3,15 @@
 import { useState } from 'react'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import { dateTime } from '@/lib/format'
+import { CRON_MINUTES } from '@/lib/schedule-times'
 import { pagePath, useAdmin } from '../shell/admin-context'
 import { Dialog } from '../ui/Dialog'
 import { Notice } from '../ui/feedback'
 import { Skeleton } from '../ui/screen'
 import { announceSchedules, scheduleScope, useSchedules, useSchedulesFailed, type Schedule } from './schedule-store'
 
-/** The cron's step: a time between two runs lands at the next. */
-const STEP_MINUTES = 15
-
-const STEP_MS = STEP_MINUTES * 60_000
+/** The time steps by the cron's own interval: one between two runs lands at the next. */
+const STEP_MS = CRON_MINUTES * 60_000
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** A date as `<input type="datetime-local">` reads it, in the reader's own zone. */
@@ -120,7 +119,7 @@ export function ScheduleDialog({
           id="schedule-when"
           className="input"
           type="datetime-local"
-          step={STEP_MINUTES * 60}
+          step={CRON_MINUTES * 60}
           value={when}
           // On the quarter-hour, since the step counts from here.
           min={localValue(new Date(Math.ceil(openedAt / STEP_MS) * STEP_MS))}
@@ -136,7 +135,7 @@ export function ScheduleDialog({
           </p>
         )}
         <p className="field-help">
-          In your own time zone. It goes live within {STEP_MINUTES} minutes of this: that is how often the CMS looks.
+          In your own time zone. It usually goes live within {CRON_MINUTES} minutes of this: that is how often the CMS looks.
           {schedules && !schedules.deployHook && ' No deploy hook is set, so the site shows it at its next deploy.'}
         </p>
       </div>

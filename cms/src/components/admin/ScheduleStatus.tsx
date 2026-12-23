@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, send } from '@/lib/api-client'
 import { dateTime, timeAgo } from '@/lib/format'
+import { isLate } from '@/lib/schedule-times'
 import { useConfirm } from '../ui/confirm'
 import { Notice, type Feedback } from '../ui/feedback'
 import { useToast } from '../ui/toast'
@@ -53,6 +54,7 @@ export function ScheduleLine({
 }) {
   const cancel = useCancel()
   const [moving, setMoving] = useState(false)
+  const now = useMinuteClock()
   const running = schedule.status === 'running'
   return (
     <div className="schedule-line">
@@ -61,6 +63,9 @@ export function ScheduleLine({
         <strong className="text-tertiary-fg">{running ? 'Publishing now' : dateTime(schedule.runAt)}</strong>
         <span className="faint"> · {scheduleScope(schedule)}</span>
         {schedule.note && <span className="block faint">{schedule.note}</span>}
+        {!running && isLate(schedule.runAt, now) && (
+          <span className="block text-tertiary-fg">Late: it should have gone out by now. Publish by hand and cancel this, or move it.</span>
+        )}
       </span>
       {!running && (
         <span className="schedule-actions">

@@ -1,12 +1,12 @@
 name: Scheduled publishes
 
 # The CMS runs the publishes set for later, and puts out posts whose date has
-# come, when this calls it. Every 15 minutes: Vercel's Hobby plan runs its own
-# cron once a day, which is too coarse for a publish set for 09:00.
+# come, when something calls it. Vercel does, every 15 minutes (`schedules` in
+# cms/vercel.json). This stands behind it, for a day Vercel's calls stop.
 #
-# GitHub may start a scheduled run some minutes late, and skips runs on a busy
-# hour; the next run catches up, because the CMS publishes everything that is
-# due, not only what fell in the last 15 minutes.
+# It can't do the job alone: GitHub drops most runs of a schedule this frequent.
+# From 15 to 23 December 2026 it made 34 of about 770, up to 19 hours apart.
+# A call finds everything that is due, so a second one has nothing left to do.
 
 on:
   schedule:

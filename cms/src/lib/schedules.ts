@@ -9,10 +9,12 @@ import { publishDrafts, type PublishOutcome } from './publish-run'
  * Publishes set for later.
  *
  * A schedule is a row: when, the whole site or some pages, and a note. Nothing
- * in the CMS wakes up on its own, so a cron outside it calls
- * `POST /api/cron/publish` every 15 minutes with `CRON_SECRET`, and that runs
- * every schedule whose time has come through the same publish the button
+ * in the CMS wakes up on its own, so Vercel calls `POST /api/cron/publish`
+ * every 15 minutes with `CRON_SECRET` (`schedules` in `vercel.json`), and that
+ * runs every schedule whose time has come through the same publish the button
  * runs. The same call publishes each post whose date has come, on its own.
+ * Calls may repeat or overlap: a schedule is claimed once, and a publish of
+ * what is already live cuts no version.
  *
  * A schedule can be cancelled or moved until it runs. It runs once: claimed as
  * 'running', then 'done' with the version it cut, or 'failed' with why.
@@ -48,8 +50,6 @@ export interface SchedulingState {
   deployHook: boolean
 }
 
-/** How often the cron calls: what the screen promises about when a publish lands. */
-export const CRON_MINUTES = 15
 /** A run that started and never finished, after this long, failed. */
 const STALE_MINUTES = 10
 /** How far ahead a publish can be set. */
