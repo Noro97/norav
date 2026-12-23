@@ -57,12 +57,27 @@ export function readSchedules(): Promise<void> {
   return store.pending
 }
 
-function subscribe(listener: () => void): () => void {
-  store.listeners.add(listener)
-  return () => store.listeners.delete(listener)
+/** How often a publish that is due is asked about, until it has run. */
+const DUE_CHECK_MS = 60_000
+let dueCheck: ReturnType<typeof setInterval> | undefined
+
+/** The cron runs a schedule without telling this tab, which would go on showing it as waiting. */
+function readWhenDue(): void {
+  if (store.value?.pending.some((schedule) => Date.parse(schedule.runAt) <= Date.now())) void readSchedules()
 }
 
-/** The schedules, read on mount, on focus, after a publish and after any change to them. */
+function subscribe(listener: () => void): () => void {
+  store.listeners.add(listener)
+  dueCheck ??= setInterval(readWhenDue, DUE_CHECK_MS)
+  return () => {
+    store.listeners.delete(listener)
+    if (store.listeners.size > 0) return
+    clearInterval(dueCheck)
+    dueCheck = undefined
+  }
+}
+
+/** The schedules, read on mount, on focus, after a publish, after any change to them and while one is due. */
 export function useSchedules(): Schedules | null {
   const value = useSyncExternalStore(
     subscribe,

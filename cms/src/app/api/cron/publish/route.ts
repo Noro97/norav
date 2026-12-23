@@ -8,8 +8,9 @@ export const maxDuration = 60
 
 /**
  * Runs the scheduled publishes whose time has come, then publishes each post
- * whose date has come. Called every 15 minutes by the GitHub Actions workflow
- * `publish-schedule.yml` with `Authorization: Bearer <CRON_SECRET>`.
+ * whose date has come. Vercel calls it every 15 minutes (`schedules` in
+ * `vercel.json`), and the GitHub Actions workflow `publish-schedule.yml` stands
+ * behind that. Both send `Authorization: Bearer <CRON_SECRET>`.
  *
  * No session: the secret is the only way in, and without one set (of at
  * least 32 characters) nothing runs.
