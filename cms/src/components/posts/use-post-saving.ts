@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { apiFetch, isStaleVersion, jsonInit, send } from '@/lib/api-client'
-import { refusal, reloaded, sameValue, type HeldConflict } from '@/lib/draft-diff'
+import { refusal, reloaded, sameValue, unsavedText, type HeldConflict } from '@/lib/draft-diff'
 import { problemLines } from '@/lib/form-errors'
 import { browserStore, differingDrafts, type StoredDraft } from '@/lib/local-drafts'
 import { NOTHING_TO_SAVE, OFFLINE, SAVED, type SaveOutcome } from '@/lib/save-outcome'
@@ -136,7 +136,7 @@ export function usePostSaving({
     // Another post opened while this one was on its way: nothing here is about it any more.
     if (postRef.current?.id !== current.id) return response.ok ? SAVED : NOTHING_TO_SAVE
     if (isStaleVersion(response, body)) {
-      setConflict((held) => refusal(held, sent))
+      setConflict((held) => refusal(held))
       return { kind: 'conflict' }
     }
     const saved = body?.data?.post as PostDetail | undefined
@@ -169,10 +169,13 @@ export function usePostSaving({
     [autosave],
   )
 
-  const entries = useMemo(
-    () => (post && draft ? (dirty ? [{ scope: ['post', post.id], value: draft, version: post.version }] : []) : null),
-    [post, draft, dirty],
-  )
+  const entries = useMemo(() => {
+    if (!post || !draft) return null
+    const scope = ['post', post.id]
+    const typed = unsavedText(conflict, draft)
+    if (typed && !sameValue(typed.text, draft)) return [{ scope, value: typed.text, version: typed.version }]
+    return dirty ? [{ scope, value: draft, version: post.version }] : []
+  }, [post, draft, dirty, conflict])
   const { adopt } = useKeptDrafts(entries, post?.id, kept)
 
   const recovery = useMemo(() => {
@@ -213,7 +216,7 @@ export function usePostSaving({
     updateDraft(fresh)
     updateSavedRevision(revisionRef.current)
     setBodyKey((key) => key + 1)
-    setConflict((held) => reloaded(held, mine, fresh))
+    setConflict((held) => reloaded(held, mine, fresh, current.version))
     setFeedback(null)
   }, [postRef, draftRef, revisionRef, autosave, setFeedback, updatePost, updateDraft, updateSavedRevision, setConflict])
 

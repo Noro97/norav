@@ -12,6 +12,7 @@ import {
   emptyWork,
   isDirty,
   mergeReloaded,
+  rebaseHeld,
   previewPatch,
   replaceDraft,
   toFormErrors,
@@ -33,7 +34,7 @@ import { FeedbackNotice, SaveState, type Feedback } from '../ui/feedback'
 import { ScreenBar, ScreenHead, Skeleton, useSaveShortcut } from '../ui/screen'
 import { ChevronLeftIcon, PlusIcon, SettingsIcon } from '../ui/icons'
 import { useConfirm } from '../ui/confirm'
-import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { useCopyUndo, useToast } from '../ui/toast'
 import { focusBack, focusIsLost, mainRegion } from '../ui/focus'
 import { useStateRef } from '../ui/state-ref'
 import { RecoveryBanner } from '../ui/kept-drafts'
@@ -66,6 +67,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     useAdmin()
   const confirm = useConfirm()
   const toast = useToast()
+  const copyUndo = useCopyUndo()
   const definitionsByType = useMemo(() => new Map(definitions.map((d) => [d.type, d])), [definitions])
 
   const [blocks, blocksRef, updateBlocks] = useStateRef<EditorBlock[] | null>(null)
@@ -135,6 +137,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     work,
     workRef,
     updateWork,
+    conflicts,
     conflictsRef,
     setConflicts,
     onRefused,
@@ -168,8 +171,10 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
       const fresh = buildDrafts(next, definitionsByType, locales, sourceLocale)
       setLoadError(null)
       updateBlocks(() => next)
+      const before = workRef.current
       updateWork((current) => mergeReloaded(current, fresh))
-      setConflicts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => next.some((b) => b.id === id))))
+      const after = workRef.current
+      setConflicts((current) => rebaseHeld(current, before, after))
       setSelectedId((current) => {
         const wanted = selectId ?? current
         return next.some((b) => b.id === wanted) ? wanted : (next[0]?.id ?? '')
@@ -180,7 +185,7 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
       }
       return true
     },
-    [slug, definitionsByType, locales, sourceLocale, updateBlocks, updateWork, setConflicts, setSelectedId, checkKept],
+    [slug, definitionsByType, locales, sourceLocale, updateBlocks, workRef, updateWork, setConflicts, setSelectedId, checkKept],
   )
 
   useEffect(() => {
@@ -251,8 +256,8 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     [setSelectedId, onPane],
   )
 
-  function edit(part: Locale | 'own', update: (draft: Draft) => Draft) {
-    const id = selectedRef.current
+  /** Changes the open section, or `id` for an action that outlives the selection. */
+  function edit(part: Locale | 'own', update: (draft: Draft) => Draft, id = selectedRef.current) {
     if (id) updateWork((current) => editDraft(current, id, part, update))
   }
 
@@ -268,22 +273,17 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
   function copyAll() {
     if (!definition || !draft || locale === sourceLocale) return
     const before = { content: draft.content[locale], copied: draft.copied }
+    const id = selectedId
     const into = locale
     const form = definition.form
-    edit(into, (existing) => withSourceCopied(existing, into, sourceLocale, form))
-    toast.show({
-      message: `The ${into.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
-      action: {
-        label: 'Undo',
-        run: () =>
-          edit(into, (existing) => ({
-            ...existing,
-            content: { ...existing.content, [into]: before.content ?? {} },
-            copied: before.copied,
-          })),
-      },
-      duration: UNDO_WINDOW,
-    })
+    edit(into, (existing) => withSourceCopied(existing, into, sourceLocale, form), id)
+    copyUndo.offer(into, sourceLocale, () =>
+      edit(
+        into,
+        (existing) => ({ ...existing, content: { ...existing.content, [into]: before.content ?? {} }, copied: before.copied }),
+        id,
+      ),
+    )
   }
 
   /** One field's source text into the language on screen. */
@@ -317,9 +317,10 @@ export function PageEditor({ slug, pane, onPane }: { slug: string; pane: Pane; o
     }
     const [freshDraft] = Object.values(buildDrafts([fresh], definitionsByType, locales, sourceLocale))
     if (!freshDraft) return
+    copyUndo.clear()
     updateBlocks((all) => all?.map((block) => (block.id === id ? fresh : block)) ?? all)
     updateWork((current) => replaceDraft(current, id, freshDraft))
-    setConflicts((all) => ({ ...all, [id]: reloaded(all[id], mine, freshDraft) }))
+    setConflicts((all) => ({ ...all, [id]: reloaded(all[id], mine, freshDraft, mine.version) }))
     setFeedback(null)
     setRefocus({ element })
   }

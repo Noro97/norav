@@ -36,6 +36,20 @@ interface DialogProps {
 }
 
 /**
+ * The key comes up after the dialog has closed and focus is back where it was.
+ * TinyMCE's dialogs close on that keyup, so without this one press would close
+ * the media picker and the image dialog that opened it.
+ */
+function swallowEscapeKeyup() {
+  function swallow(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    window.removeEventListener('keyup', swallow, true)
+  }
+  window.addEventListener('keyup', swallow, true)
+}
+
+/**
  * A dialog that behaves like one: Escape closes it, Tab stays inside, focus
  * starts in the body and goes back where it came from. Rendered into the body
  * so no sticky bar or scroll box clips it.
@@ -94,6 +108,7 @@ export function Dialog({ title, subtitle, onClose, children, footer, wide, drawe
       if (!isInnermost()) return
       if (event.key === 'Escape') {
         event.preventDefault()
+        swallowEscapeKeyup()
         void requestClose()
         return
       }

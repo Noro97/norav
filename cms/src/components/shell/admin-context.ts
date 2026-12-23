@@ -5,6 +5,7 @@ import type { Locale, SerializedBlockDefinition, SerializedCollectionDefinition 
 import type { RevealTarget, WorkspaceView } from '@/lib/admin-route'
 import type { EnvironmentInfo } from '@/lib/environment'
 import type { PublishPlan } from '@/lib/publish-plan'
+import type { ConfirmOptions } from '../ui/confirm-context'
 
 export interface PageSummary {
   id: string
@@ -71,7 +72,8 @@ export interface Admin extends Omit<Boot, 'user'> {
   planError: boolean
   refreshPlan: () => Promise<void>
   openPublish: (options?: PublishOptions) => void
-  setUnsaved: (unsaved: boolean) => void
+  /** `leave` is what leaving asks, for a screen whose loss isn't an edit this device keeps. */
+  setUnsaved: (unsaved: boolean, leave?: ConfirmOptions) => void
   /** How the shell saves this screen before leaving it; resolves true when nothing is left unsaved. */
   setFlush: (flush: (() => Promise<boolean>) | null) => void
   setCommands: (commands: ScreenCommands | null) => void
@@ -95,14 +97,15 @@ export function useAdmin(): Admin {
 
 /**
  * Tells the shell this screen holds edits that aren't saved. Leaving saves
- * them first with `flush`, and asks only when that leaves something unsaved.
+ * them first with `flush`, and asks only when that leaves something unsaved:
+ * whether to leave edits this device keeps, or `leave` for anything else.
  */
-export function useUnsaved(unsaved: boolean, flush?: () => Promise<boolean>) {
+export function useUnsaved(unsaved: boolean, flush?: () => Promise<boolean>, leave?: ConfirmOptions) {
   const { setUnsaved, setFlush } = useAdmin()
   useEffect(() => {
-    setUnsaved(unsaved)
+    setUnsaved(unsaved, leave)
     return () => setUnsaved(false)
-  }, [unsaved, setUnsaved])
+  }, [unsaved, leave, setUnsaved])
   useEffect(() => {
     if (!flush) return
     setFlush(flush)

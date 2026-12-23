@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getAtPath, setAtPath, type Locale } from '@norav/content-schema'
 import { apiFetch, isStaleVersion, jsonInit } from '@/lib/api-client'
-import { leafDifferences, refusal, reloaded, sameValue, type Difference, type HeldConflict } from '@/lib/draft-diff'
+import { leafDifferences, refusal, reloaded, sameValue, unsavedText, type Difference, type HeldConflict } from '@/lib/draft-diff'
 import { browserStore, differingDrafts, type StoredDraft } from '@/lib/local-drafts'
 import { NOTHING_TO_SAVE, OFFLINE, SAVED, type SaveOutcome } from '@/lib/save-outcome'
 import { useAutosave } from '../ui/autosave'
@@ -84,7 +84,9 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
       updateVersion(loaded.version)
       setSource(loaded.source ?? null)
       setExists(loaded.exists ?? true)
-      setKept(differingDrafts(browserStore(), scope, (draft) => !sameValue(draft.value, loaded.value)))
+      // A setting's scope also starts its translations': those drafts are for their own screen to offer.
+      const isOwn = (draft: StoredDraft) => draft.scope.length === scope.length
+      setKept(differingDrafts(browserStore(), scope, (draft) => !isOwn(draft) || !sameValue(draft.value, loaded.value)).filter(isOwn))
     })()
   }, [key, locale, scope, updateValue, updateSaved, updateVersion])
 
@@ -113,7 +115,7 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
     if (!response) return OFFLINE
     const body = await response.json().catch(() => null)
     if (isStaleVersion(response, body)) {
-      setConflict((current) => refusal(current, sent))
+      setConflict((current) => refusal(current))
       return { kind: 'conflict' }
     }
     if (!response.ok || !body?.data) {
@@ -133,10 +135,12 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
 
   const autosave = useAutosave({ dirty, revision, flush, paused: conflict?.kind === 'refused' })
 
-  const entries = useMemo(
-    () => (value === null || saved === null ? null : dirty ? [{ scope, value, version }] : []),
-    [value, saved, dirty, scope, version],
-  )
+  const entries = useMemo(() => {
+    if (value === null || saved === null) return null
+    const typed = unsavedText(conflict, value)
+    if (typed && !sameValue(typed.text, value)) return [{ scope, value: typed.text, version: typed.version }]
+    return dirty ? [{ scope, value, version }] : []
+  }, [value, saved, dirty, scope, version, conflict])
   const { adopt } = useKeptDrafts(entries, undefined, kept)
 
   const recovery = useMemo(() => {
@@ -146,7 +150,8 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
       drafts: kept,
       restore: () => {
         adopt(kept)
-        updateVersion(typeof newest.version === 'string' ? newest.version : versionRef.current)
+        // Null is a version too: typed before there was a saved one, so it must be the first.
+        updateVersion(newest.version === null ? null : String(newest.version))
         edit(newest.value as T)
         setKept([])
       },
@@ -155,11 +160,12 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
         setKept([])
       },
     }
-  }, [kept, adopt, edit, updateVersion, versionRef])
+  }, [kept, adopt, edit, updateVersion])
 
   /** After a refused save: the saved value into the form, the typed one beside it. */
   const reload = useCallback(async (): Promise<boolean> => {
     const mine = valueRef.current
+    const typedOver = versionRef.current
     if (mine === null) return false
     await autosave.idle()
     setReloading(true)
@@ -167,12 +173,12 @@ export function useSetting<T>(key: string, { problem, onSaved, locale, extra }: 
     setReloading(false)
     if (!loaded) return false
     if (loaded.source !== undefined) setSource(loaded.source)
-    setConflict((held) => reloaded(held, mine, loaded.value))
+    setConflict((held) => reloaded(held, mine, loaded.value, typedOver))
     updateValue(loaded.value)
     updateSaved(loaded.value)
     updateVersion(loaded.version)
     return true
-  }, [key, locale, valueRef, autosave, updateValue, updateSaved, updateVersion])
+  }, [key, locale, valueRef, versionRef, autosave, updateValue, updateSaved, updateVersion])
 
   const differences: Difference[] =
     conflict?.kind === 'reloaded' && value !== null ? leafDifferences(conflict.mine, value) : []

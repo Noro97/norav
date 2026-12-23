@@ -302,6 +302,135 @@ describe('PageEditor saving', () => {
   })
 })
 
+/** A page of one section that someone else saved first: every save is refused until the reload. */
+async function reloadedConflict(mine: string, theirs: string) {
+  let stored = block('b1', 'Hello', 'Привет', 3)
+  const user = await renderEditor((call) => {
+    if (call.method === 'GET') return { body: { data: { blocks: [stored] } } }
+    if (call.method === 'PATCH') {
+      const { version } = call.body as { version: number }
+      return version === stored.version
+        ? savedBlock(call)
+        : { status: 409, body: { error: { code: 'stale_version', message: 'Saved somewhere else.' } } }
+    }
+    return undefined
+  })
+  await user.clear(titleField())
+  await user.type(titleField(), mine)
+  stored = block('b1', theirs, 'Привет', 4)
+  await user.click(saveAll())
+  await settle()
+  await user.click(screen.getByRole('button', { name: 'Reload this section' }))
+  await settle()
+  return user
+}
+
+describe('PageEditor text held after a reload', () => {
+  const kept = () => readDrafts(window.localStorage, ['page', 'home'])
+
+  it('keeps the text on this device while it waits beside the form, on the version it was typed over', async () => {
+    await reloadedConflict('Mine', 'Theirs')
+    expect(titleField().value).toBe('Theirs')
+    expect(kept()).toMatchObject([{ scope: ['page', 'home', 'b1', 'en'], value: { title: 'Mine' }, version: 3 }])
+  })
+
+  it('offers it back on return, and restoring it meets the conflict check again', async () => {
+    await reloadedConflict('Mine', 'Theirs')
+    cleanup()
+
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') return { body: { data: { blocks: [block('b1', 'Theirs', 'Привет', 4)] } } }
+      return { status: 409, body: { error: { code: 'stale_version', message: 'Saved somewhere else.' } } }
+    })
+    await user.click(screen.getByRole('button', { name: 'Restore them' }))
+    expect(titleField().value).toBe('Mine')
+    await settle(1500)
+    expect(sent('PATCH', '/api/admin/blocks/b1')[0]?.body).toMatchObject({ version: 3 })
+    expect(screen.getByRole('button', { name: 'Reload this section' })).toBeTruthy()
+  })
+
+  it('lets it go once the person discards it', async () => {
+    const user = await reloadedConflict('Mine', 'Theirs')
+    await user.click(screen.getByRole('button', { name: 'Discard my text' }))
+    await settle()
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Discard' }))
+    await settle()
+    expect(screen.queryByText('Your unsaved text')).toBeNull()
+    expect(kept()).toEqual([])
+  })
+
+  it('lets it go once it is back in the form and saved', async () => {
+    const user = await reloadedConflict('Mine', 'Theirs')
+    await user.click(screen.getByRole('button', { name: 'Use mine' }))
+    await settle(1500)
+    expect(sent('PATCH', '/api/admin/blocks/b1').at(-1)?.body).toMatchObject({ version: 4, translations: [{ content: { title: 'Mine' } }] })
+    expect(kept()).toEqual([])
+  })
+})
+
+describe('PageEditor copying a language', () => {
+  it('undoes the copy in the section it was made in, though another is open by then', async () => {
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') return { body: { data: { blocks: [block('b1', 'First', 'Первый'), block('b2', 'Second', 'Второй')] } } }
+      if (call.method === 'PATCH') return savedBlock(call)
+      return undefined
+    })
+    await user.click(tab(/RU/))
+    await user.click(screen.getByRole('button', { name: 'Copy all from EN' }))
+    await user.click(rows()[1]!)
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+
+    expect(titleField().value).toBe('Второй')
+    await user.click(rows()[0]!)
+    expect(titleField().value).toBe('Первый')
+    await settle(1500)
+    expect(sent('PATCH', '/api/admin/blocks/b2')).toHaveLength(0)
+  })
+})
+
+describe('PageEditor’s Undo for a copied language', () => {
+  const undo = () => screen.queryByRole('button', { name: 'Undo' })
+
+  it('goes when the page does, since there is no form left to undo it in', async () => {
+    const fake = fakeServer((call) =>
+      call.method === 'PATCH' ? savedBlock(call) : { body: { data: { blocks: [block('b1', 'First', 'Первый')] } } },
+    )
+    vi.stubGlobal('fetch', fake.fetch)
+    const on = (slug: string) => (
+      <Shell admin={fakeAdmin({ definitions: [WORK_INTRO] })}>
+        <PageEditor key={slug} slug={slug} pane="editor" onPane={() => undefined} />
+      </Shell>
+    )
+    const { rerender } = render(on('home'))
+    await settle()
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) })
+    await user.click(tab(/RU/))
+    await user.click(screen.getByRole('button', { name: 'Copy all from EN' }))
+    expect(undo()).toBeTruthy()
+
+    rerender(on('work'))
+    await settle()
+    expect(undo()).toBeNull()
+  })
+
+  it('goes once the section is reloaded over a conflict, so it can’t put old text over the saved one', async () => {
+    let stored = block('b1', 'First', 'Первый', 3)
+    const user = await renderEditor((call) => {
+      if (call.method === 'GET') return { body: { data: { blocks: [stored] } } }
+      return { status: 409, body: { error: { code: 'stale_version', message: 'Saved somewhere else.' } } }
+    })
+    await user.click(tab(/RU/))
+    stored = block('b1', 'First', 'Их перевод', 4)
+    await user.click(screen.getByRole('button', { name: 'Copy all from EN' }))
+    await user.click(saveAll())
+    await settle()
+    await user.click(screen.getByRole('button', { name: 'Reload this section' }))
+    await settle()
+    expect(titleField().value).toBe('Их перевод')
+    expect(undo()).toBeNull()
+  })
+})
+
 describe('PageEditor structure', () => {
   it('holds autosave while a copy is made, so the section saves once, and a second click makes no second copy', async () => {
     let copied = false

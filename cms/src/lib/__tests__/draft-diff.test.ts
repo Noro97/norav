@@ -8,6 +8,7 @@ import {
   refusal,
   reloaded,
   sameValue,
+  unsavedText,
 } from '../draft-diff'
 
 const form: FormField[] = [
@@ -97,31 +98,40 @@ describe('sameValue on empty structures', () => {
 })
 
 describe('refusal and reloaded', () => {
+  const mine = { title: 'Mine', body: 'Mine' }
   const base = { title: 'Theirs', body: 'Theirs' }
+  const newer = { title: 'Newest', body: 'Newest' }
+  const held = { kind: 'reloaded' as const, mine, base, version: 3 }
 
   it('holds nothing extra the first time a save is refused', () => {
-    expect(refusal(null, { title: 'Mine', body: 'Mine' })).toEqual({ kind: 'refused' })
-    expect(reloaded({ kind: 'refused' }, { title: 'Mine', body: 'Mine' }, base)).toEqual({
-      kind: 'reloaded',
-      mine: { title: 'Mine', body: 'Mine' },
-      base,
-    })
+    expect(refusal(null)).toEqual({ kind: 'refused' })
+    expect(unsavedText({ kind: 'refused' }, mine)).toBeNull()
+    expect(reloaded({ kind: 'refused' }, mine, base, 3)).toEqual(held)
   })
 
   it('keeps the text not yet brought back through a second refusal', () => {
-    const held = { kind: 'reloaded' as const, mine: { title: 'Mine', body: 'Mine' }, base }
     // The person brought back the title, then saved into another newer version.
     const draft = { title: 'Mine', body: 'Theirs' }
-    const refused = refusal(held, draft)
-    expect(refused).toEqual({ kind: 'refused', carried: { title: 'Mine', body: 'Mine' } })
-
-    const newer = { title: 'Newest', body: 'Newest' }
-    expect(reloaded(refused, draft, newer)).toEqual({ kind: 'reloaded', mine: { title: 'Mine', body: 'Mine' }, base: newer })
+    expect(reloaded(refusal(held), draft, newer, 4)).toEqual({ kind: 'reloaded', mine, base: newer, version: 4 })
   })
 
   it('lets what was typed after the reload win over the held text', () => {
-    const held = { kind: 'reloaded' as const, mine: { title: 'Mine', body: 'Mine' }, base }
-    const refused = refusal(held, { title: 'Typed later', body: 'Theirs' })
-    expect(refused).toEqual({ kind: 'refused', carried: { title: 'Typed later', body: 'Mine' } })
+    const draft = { title: 'Typed later', body: 'Theirs' }
+    expect(reloaded(refusal(held), draft, newer, 4)).toMatchObject({ mine: { title: 'Typed later', body: 'Mine' } })
+  })
+
+  it('counts what is typed between the second refusal and its reload', () => {
+    const refused = refusal(held)
+    expect(reloaded(refused, { title: 'Theirs', body: 'Typed while refused' }, newer, 4)).toMatchObject({
+      mine: { title: 'Mine', body: 'Typed while refused' },
+    })
+  })
+
+  it('says what is unsaved while text is held, on the version it was typed over', () => {
+    const draft = { title: 'Typed later', body: 'Theirs' }
+    const unsaved = { text: { title: 'Typed later', body: 'Mine' }, version: 3 }
+    expect(unsavedText(held, draft)).toEqual(unsaved)
+    expect(unsavedText(refusal(held), draft)).toEqual(unsaved)
+    expect(unsavedText(null, draft)).toBeNull()
   })
 })

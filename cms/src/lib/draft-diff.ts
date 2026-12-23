@@ -98,27 +98,55 @@ export function otherLocalesWithDifferences(
   )
 }
 
+/** Text held beside a form: what the person had typed, the saved version it was set beside, and the version it was typed over. */
+export interface HeldText<T> {
+  mine: T
+  base: T
+  version: number | string | null
+}
+
 /**
  * A save refused for an older version. Refused: the form still holds the
  * person's edits, and `carried` any text held from an earlier refusal that
  * they hadn't brought back yet. Reloaded: the form holds the saved version
  * (`base`), and `mine` what they had typed.
  */
-export type HeldConflict<T> = { kind: 'refused'; carried?: T } | { kind: 'reloaded'; mine: T; base: T }
+export type HeldConflict<T> = { kind: 'refused'; carried?: HeldText<T> } | ({ kind: 'reloaded' } & HeldText<T>)
 
-/**
- * What a refused save leaves held. A second refusal while text from the first
- * is still on screen keeps that text: what the person changed since the reload
- * (the form against `base`) wins, and the rest of `mine` stays to bring back.
- */
-export function refusal<T>(held: HeldConflict<T> | undefined | null, draft: T): HeldConflict<T> {
-  if (held?.kind !== 'reloaded') return { kind: 'refused' }
-  const carried = leafDifferences(draft, held.base).reduce((mine, change) => setAtPath(mine, change.path, change.mine), held.mine)
-  return { kind: 'refused', carried }
+/** What a refused save leaves held. A second refusal while text from the first is still on screen keeps that text. */
+export function refusal<T>(held: HeldConflict<T> | undefined | null): HeldConflict<T> {
+  const carried = heldBeside(held)
+  return carried ? { kind: 'refused', carried } : { kind: 'refused' }
 }
 
-/** What a reload holds beside the saved version: text carried from an earlier refusal, else the form as it was. */
-export function reloaded<T>(held: HeldConflict<T> | undefined | null, draft: T, base: T): HeldConflict<T> {
-  const mine = held?.kind === 'refused' && held.carried !== undefined ? held.carried : draft
-  return { kind: 'reloaded', mine, base }
+/** What a reload holds beside the saved version: everything the person typed that isn't saved. */
+export function reloaded<T>(
+  held: HeldConflict<T> | undefined | null,
+  draft: T,
+  base: T,
+  version: HeldText<T>['version'],
+): HeldConflict<T> {
+  return { kind: 'reloaded', mine: unsavedText(held, draft)?.text ?? draft, base, version }
+}
+
+/**
+ * Everything typed while text is held beside the form: what the person changed
+ * since the reload (the form against `base`) wins, and the rest of `mine` stays
+ * to bring back. With the version it was typed over, so putting it back later
+ * still meets the conflict check. Null when nothing is held.
+ */
+export function unsavedText<T>(
+  held: HeldConflict<T> | undefined | null,
+  draft: T,
+): { text: T; version: HeldText<T>['version'] } | null {
+  const beside = heldBeside(held)
+  if (!beside) return null
+  const text = leafDifferences(draft, beside.base).reduce((mine, change) => setAtPath(mine, change.path, change.mine), beside.mine)
+  return { text, version: beside.version }
+}
+
+function heldBeside<T>(held: HeldConflict<T> | undefined | null): HeldText<T> | undefined {
+  if (held?.kind !== 'reloaded') return held?.carried
+  const { mine, base, version } = held
+  return { mine, base, version }
 }

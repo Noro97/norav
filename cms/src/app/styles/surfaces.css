@@ -672,6 +672,12 @@
   }
 }
 
+/* TinyMCE's own dialogs and menus sit at 1300, over everything here, so the
+   picker its image dialog opens would open behind it. Under .scrim instead.
+   Outside the layer, or TinyMCE's skin, which is in none, would win. */
+body > .tox-tinymce-aux {
+  z-index: 50;
+}
 
 @keyframes skeleton {
   50% {
