@@ -988,6 +988,8 @@ contacts drift, the sweep marks each as it passes, and a fine pointer warms the
 lines under it and is marked too. It is drawn in `secondary-500`, the live
 mark's green, and draws every frame while it is on screen. Without a graphics
 card, under reduced motion or when its frames don't hold, the still scope stays.
+Beside the title, from 1024 px, it is no taller than what the first screen leaves
+it, up to 38rem (owner, 2026-12-23).
 
 `/lab` has the Creative Lab logo beside its title (owner, 2026-12-20): `lab/logo/` and
 `src/gl/glass/`, with the licence beside it. The HTML holds the logo. A droplet lands on it, spreads
