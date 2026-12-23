@@ -4,11 +4,11 @@
       "seo": {
         "en": {
           "title": "About — Norayr Avetisyan",
-          "description": "Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience, stack, and the questions a hiring manager asks."
+          "description": "Fullstack Engineer in Yerevan, writing JavaScript and TypeScript since 2018. Experience role by role, the numbers, and the stack."
         },
         "ru": {
           "title": "Обо мне — Норайр Аветисян",
-          "description": "Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт, стек и вопросы, которые задаёт нанимающий менеджер."
+          "description": "Fullstack Engineer из Еревана, пишу на JavaScript и TypeScript с 2018 года. Опыт по ролям, цифры и стек."
         }
       },
       "slug": "about",
@@ -1023,12 +1023,12 @@
               },
               {
                 "label": "SQL migrations, append-only",
-                "value": "35+",
+                "value": "90+",
                 "source": "norav.dev"
               },
               {
                 "label": "automated tests: site, CMS and schema",
-                "value": "590+",
+                "value": "3000+",
                 "source": "norav.dev"
               }
             ],
@@ -1189,15 +1189,15 @@
             "metrics": [
               {
                 "label": "SQL migrations, append-only",
-                "value": "35+"
+                "value": "90+"
               },
               {
                 "label": "API routes in the CMS",
-                "value": "30+"
+                "value": "60+"
               },
               {
                 "label": "automated tests: site, CMS and schema",
-                "value": "590+"
+                "value": "3000+"
               },
               {
                 "label": "LCP on mobile, home page",
@@ -1216,7 +1216,7 @@
                 "title": "One block registry for the admin, publish and the site"
               },
               {
-                "body": "There are 35+ numbered SQL migrations, never edited once shipped. The schema tests apply them all to PGlite, Postgres compiled to WebAssembly, and local development runs on it with no database server. Each publication is an immutable row, so any version can be read back. The cost: no ORM writes a migration for me, and content changes are SQL written by hand.",
+                "body": "There are 90+ numbered SQL migrations, never edited once shipped. The schema tests apply them all to PGlite, Postgres compiled to WebAssembly, and local development runs on it with no database server. Each publication is an immutable row, so any version can be read back. The cost: no ORM writes a migration for me, and content changes are SQL written by hand.",
                 "title": "Raw SQL and append-only migrations, tested on an embedded Postgres"
               }
             ],
@@ -1694,7 +1694,7 @@
             ],
             "retro": "",
             "title": "Yerkir Real Estate",
-            "format": "One-year contract, full-time",
+            "format": "Contract, full-time",
             "context": "Yerkir is a real-estate agency in Yerevan that sells and rents out apartments, houses, land and commercial property. Since December 2025 I've worked with it on contract, as a full-stack and DevOps engineer in a small team. There are three products. The public site lists the agency's estates for sale and for rent, with a search, a map and a page for each. The CRM is where brokers and managers keep estates, buyers and contracts; it is for staff only, behind a login. Under both runs one Django REST API, which also keeps the agency's Bitrix24 portal in step. In the team, I led the Bitrix24 sync, the backend's tests and checks, the deploys, backups and alerts, the site's move to Next 16 and the CRM's port.",
             "figures": [
               {
@@ -1906,8 +1906,8 @@
     }
   ],
   "locale": "en",
-  "version": 76,
-  "checksum": "7915de85dc22c2e078f5d3251ae5618e76fdf2d0f6717be186965fe14d426834",
+  "version": 77,
+  "checksum": "128f8d3b41e53bb3739c8ba53803dc0532e4989cae2b7ba3d8faa8bedef7aa9b",
   "settings": {
     "site": {},
     "theme": {
@@ -1969,7 +1969,7 @@
       "roles": [
         {
           "role": "Full-stack & DevOps Engineer",
-          "type": "One-year contract, full-time",
+          "type": "Contract, full-time",
           "dates": "Dec 2025 – Present",
           "company": "Yerkir Real Estate",
           "highlights": [
@@ -2203,6 +2203,12 @@
           "name": "TypeScript"
         },
         {
+          "name": "Node.js"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
           "name": "Design Systems"
         },
         {
@@ -2210,9 +2216,6 @@
         },
         {
           "name": "Storybook"
-        },
-        {
-          "name": "Telegram Mini Apps"
         }
       ],
       "description": "Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows. Interfaces at scale, and the systems under them.",
@@ -2404,7 +2407,7 @@
         "id": "63e94ef6-fd8e-464a-9f46-6c2ca461dbc8",
         "data": {
           "role": "Full-stack & DevOps Engineer",
-          "type": "One-year contract, full-time",
+          "type": "Contract, full-time",
           "image": "",
           "stack": [
             {
@@ -2813,5 +2816,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-20T17:23:34.208Z"
+  "publishedAt": "2026-12-23T17:52:27.998Z"
 }
