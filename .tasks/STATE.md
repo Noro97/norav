@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The audit's infrastructure findings are fixed, 2026-12-23** (`.tasks/done/infra.md`): old publications no longer open by counting, preview keys leave the logs and end with the session, `/api/chat` refuses other sites and spends nothing while `ask` is paused, sign-ins are capped per address, the SVG check closes the ways past it, every `.env*` stays out of git, and dependencies are up to date short of four major versions. Code only, nothing to publish. The audit's content-migration findings are still open.
+**The audit's content findings are fixed in migration 0092, 2026-12-23** (`.tasks/done/content-facts.md`): Yerkir's extended contract, norav.dev's counts on the site and in the CV, `/about`'s search listing, the Russian About's name, role and stack, and the structured data's topics. It is published by a release after the merge.
+
+**The audit's infrastructure findings are fixed, 2026-12-23** (`.tasks/done/infra.md`): old publications no longer open by counting, preview keys leave the logs and end with the session, `/api/chat` refuses other sites and spends nothing while `ask` is paused, sign-ins are capped per address, the SVG check closes the ways past it, every `.env*` stays out of git, and dependencies are up to date short of four major versions. Code only, nothing to publish.
 
 **The rest of the audit's CMS findings are fixed, 2026-12-23** (`.tasks/done/cms-rest.md`): redirects for moved pages and posts, honest copies of an old version, a sign-in instead of lost words when the session ends, lists that say they didn't load, forms with only the fields the site draws, and `seed`/`import` kept off the live database. Code only, nothing to publish.
 

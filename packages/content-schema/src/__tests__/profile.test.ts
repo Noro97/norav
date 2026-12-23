@@ -50,13 +50,13 @@ describe('the profile’s translation', () => {
   }
 
   it('translates the words a reader sees', () => {
-    for (const path of [['name'], ['headline'], ['jobTitle'], ['location', 'city'], ['roles', 'role'], ['projects', 'summary'], ['skills', 'group']]) {
+    for (const path of [['name'], ['headline'], ['jobTitle'], ['location', 'city'], ['roles', 'role'], ['projects', 'summary'], ['skills', 'group'], ['skills', 'items']]) {
       expect(localized(path), path.join('.')).toBe(true)
     }
   })
 
   it('shares addresses, codes and names that are the same in every language', () => {
-    for (const path of [['email'], ['links', 'github'], ['location', 'countryCode'], ['location', 'timezone'], ['roles', 'company'], ['projects', 'name'], ['skills', 'items']]) {
+    for (const path of [['email'], ['links', 'github'], ['location', 'countryCode'], ['location', 'timezone'], ['roles', 'company'], ['projects', 'name'], ['knowsAbout', 'name']]) {
       expect(localized(path), path.join('.')).toBe(false)
     }
   })
@@ -67,5 +67,14 @@ describe('the profile’s translation', () => {
     const merged = mergeLocale(PROFILE, words)
     expect(profileSchema.parse(merged)).toMatchObject({ headline: 'Заголовок', email: PROFILE.email })
     expect(profileSchema.parse(mergeLocale(PROFILE, {}))).toEqual(PROFILE)
+  })
+
+  it('reads the stack in the translation’s words, group by group, and the rest in English', () => {
+    const [first, ...rest] = PROFILE.skills
+    const words = pickLocalized(PROFILE_FORM, { skills: [{ group: 'Фронтенд', items: 'React 19, дизайн-системы' }] })
+    const merged = profileSchema.parse(mergeLocale(PROFILE, words))
+    expect(first).toBeDefined()
+    expect(merged.skills).toEqual([{ group: 'Фронтенд', items: 'React 19, дизайн-системы' }, ...rest])
+    expect(merged.name).toBe(PROFILE.name)
   })
 })

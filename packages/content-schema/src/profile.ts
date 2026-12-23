@@ -180,6 +180,7 @@ export const PROFILE_FORM: FormField[] = [
     label: 'Skills',
     itemLabel: 'group',
     max: 8,
-    fields: [text('group', 'Group'), shared({ field: 'items', control: 'textarea', label: 'Skills' })],
+    // Tool names read the same in every language, but not every item is one: "design systems", "backups with restore checks".
+    fields: [text('group', 'Group'), { field: 'items', control: 'textarea', label: 'Skills' }],
   },
 ]
