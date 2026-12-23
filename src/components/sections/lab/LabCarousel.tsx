@@ -30,6 +30,7 @@ const SUBJECT: ReadonlyMap<string, string> = new Map([
   ['aero', '62%'],
   ['hands-free', '0%'],
   ['showroom', '20%'],
+  ['neon-masks', '11%'],
   ['cellforge', '14%'],
   ['voice-booth', '22%'],
   ['voice-to-text', '55%'],
