@@ -73,6 +73,8 @@ export function Lightbox({
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // With a modifier the arrows are the browser's: Alt+Left goes back a page.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     if (event.key === 'ArrowLeft') step(-1)
     else if (event.key === 'ArrowRight') step(1)
   }

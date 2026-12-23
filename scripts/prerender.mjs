@@ -121,11 +121,12 @@ export function fillShell(
   if (language) head.push(`<link rel="modulepreload" crossorigin href="${escapeAttribute(language.strings)}">`)
   if (noindex) head.push('<meta name="robots" content="noindex" />')
   for (const href of styles) head.push(`<link rel="stylesheet" crossorigin href="${escapeAttribute(href)}">`)
-  html = html.replace('</head>', `${head.map((tag) => `  ${tag}`).join('\n')}\n  </head>`)
+  // Functions, not strings: in a replacement string `$&` and `$'` in the copy would paste in the shell.
+  html = html.replace('</head>', () => `${head.map((tag) => `  ${tag}`).join('\n')}\n  </head>`)
 
   const page = html.replace(
     '<div id="root"></div>',
-    `<div id="root" data-prerendered="${escapeAttribute(path)}">${body}</div>`,
+    () => `<div id="root" data-prerendered="${escapeAttribute(path)}">${body}</div>`,
   )
   // A page whose first screen is a picture links the stylesheet, so its head stays small, and
   // another carries only the rules it uses (scripts/inline-stylesheet.mjs).

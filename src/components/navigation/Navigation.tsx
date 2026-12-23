@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type MouseEvent, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { useContent } from '@/content/ContentProvider'
@@ -134,18 +134,26 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
   const items = isRefreshing ? [] : published
   // Which item is lit follows the address: every item is a page.
   const active = activeNavItem(items, here)
-  // Open on the page it was opened on: a choice moves to another page, and the panel closes behind it.
+  // Open on the page it was opened on. Any other address closes it for good, the browser's Back
+  // included, or it would be open again on the way back to that page.
   const [openOn, setOpenOn] = useState<string | null>(null)
+  if (openOn !== null && openOn !== pathname) setOpenOn(null)
   const open = openOn === pathname
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null)
   const panel = useId()
   const button = useRef<HTMLButtonElement>(null)
 
   // Focus goes back to the button, rather than to the page, when the panel it was in goes.
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return
+  const close = () => {
     setOpen(false)
     button.current?.focus()
+  }
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') close()
+  }
+  // A link chosen closes it too: the page it leads to may be this one, or outside the app.
+  const closeOnChoice = (event: MouseEvent) => {
+    if (open && (event.target as Element).closest('a')) close()
   }
 
   return (
@@ -154,7 +162,7 @@ export function Navigation({ ref }: { ref?: Ref<HTMLElement> }) {
       data-surface="chrome"
       className="fixed top-0 left-0 right-0 z-50 border-b border-tertiary-ink/[0.06] bg-tertiary-bg/80 backdrop-blur-md"
     >
-      <nav aria-label={t('nav.label')}>
+      <nav aria-label={t('nav.label')} onClick={closeOnChoice}>
         {/* On the page grid, so the logo starts on the same edge as every section below it. */}
         <PageGrid className="flex items-center justify-between gap-4 py-2">
           <Link

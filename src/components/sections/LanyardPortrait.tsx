@@ -4,6 +4,7 @@ import { Logo } from '@/components/brand/Logo'
 import type { PortraitPhoto } from '@/content/portrait'
 import { acquireGL, isSoftware } from '@/gl/acquire'
 import type { LanyardScene } from '@/lib/lanyard/scene'
+import { canDrawHeavy } from '@/motion/canRunHeavy'
 import styles from './lanyard-portrait.css?inline'
 
 interface LanyardPortraitProps {
@@ -39,7 +40,7 @@ async function pictureOf(src: string, srcSet?: string, sizes?: string): Promise<
  * from the side; it can be dragged, thrown, and clicked to turn over. The second photo is on its back.
  *
  * The page itself holds a still card with the same photo. It is what there is without WebGL or scripts,
- * and under reduced motion it stands there until the badge takes its place, hanging still.
+ * with Save-Data on and on a weak machine, neither of which fetches three.js, and under reduced motion it stands there until the badge takes its place, hanging still.
  */
 export function LanyardPortrait({ photo, sizes, alt, style }: LanyardPortraitProps) {
   const { t } = useTranslation('common')
@@ -59,7 +60,7 @@ export function LanyardPortrait({ photo, sizes, alt, style }: LanyardPortraitPro
     const canvas = document.createElement('canvas')
     canvas.className = 'lanyard-canvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const lease = acquireGL(canvas, BUFFER)
+    const lease = canDrawHeavy() ? acquireGL(canvas, BUFFER) : null
     let isOver = false
     const stop = () => {
       if (isOver) return

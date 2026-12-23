@@ -1,9 +1,10 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Snapshot } from '@norav/content-schema'
 import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
+import { applySeo, forgetShellDefaults } from '@/content/PageHead'
 import { NOT_FOUND_PATH } from '@/content/routing'
 import { NotFound } from '../NotFound'
 
@@ -64,6 +65,36 @@ describe('NotFound', () => {
     expect(screen.getByRole('link', { name: /^Работы/ })).toHaveAttribute('href', '/ru/work')
     expect(screen.getByRole('link', { name: /^Yerkir Real Estate/ })).toHaveAttribute('href', '/ru/work/yerkir')
     expect(deadEnd()).toHaveTextContent('/ru/rabota')
+  })
+})
+
+describe('NotFound, in the tab and to a screen reader', () => {
+  beforeEach(() => {
+    forgetShellDefaults()
+    document.documentElement.lang = 'en'
+    document.head.innerHTML = '<title>The site</title><meta name="description" content="The site." />'
+  })
+
+  it.each([
+    ['en', '/nope'],
+    ['ru', '/ru/nope'],
+  ] as const)('speaks the page’s language, %s, and says in the tab that there is no such page', (locale, path) => {
+    renderAt(path, locale)
+    expect(document.documentElement.lang).toBe(locale)
+    expect(document.title).toBe('notFound.title')
+  })
+
+  it('drops the title and the words of the page the reader came from', () => {
+    applySeo({ title: 'About', description: 'About me.' })
+    renderAt('/nope')
+    expect(document.title).toBe('notFound.title')
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute('content', 'The site.')
+  })
+
+  it('keeps the site’s own title for the next page that says none', () => {
+    renderAt('/nope').unmount()
+    applySeo({})
+    expect(document.title).toBe('The site')
   })
 })
 
