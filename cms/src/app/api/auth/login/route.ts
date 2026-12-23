@@ -12,7 +12,8 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const bodySchema = z.object({
-  email: z.string().email().max(320),
+  // One account, one spelling: the attempts are counted by it, and the account is found whatever the case.
+  email: z.string().email().max(320).toLowerCase(),
   password: z.string().min(1).max(1024),
 })
 
