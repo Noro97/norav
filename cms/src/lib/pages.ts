@@ -22,6 +22,12 @@ export const ROOT_SLUG = 'home'
  */
 export const SITE_SLUG = 'site'
 
+/**
+ * A page the site can't do without: the one at its root, and the one under
+ * every other. It stays published, at its own address, out of the Trash.
+ */
+export const isFixedPage = (slug: string): boolean => slug === ROOT_SLUG || slug === SITE_SLUG
+
 /** The address a page has on the site. */
 export function pagePath(slug: string): string {
   return slug === ROOT_SLUG ? '/' : `/${slug}`

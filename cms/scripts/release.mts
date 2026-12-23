@@ -99,7 +99,7 @@ async function release() {
     const changes = diffPublications(latest?.payload ?? {}, built.payload)
     const live = await livePublication()
     if (live?.restoredFrom != null) {
-      console.log(`Version ${live.version} is a restore of version ${live.restoredFrom}. Releasing puts the drafts live in its place.`)
+      console.log(`The site shows a restore of version ${live.restoredFrom}. Releasing puts the drafts live in its place.`)
     }
     console.log(`Compared with version ${latest?.version ?? '(none)'}: ${changes.length} change(s).`)
     for (const change of changes) console.log(`  ${change.path}: ${show(change.before)} -> ${show(change.after)}`)

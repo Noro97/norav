@@ -3,6 +3,7 @@ import { queryOne } from './db'
 import { altWarnings, type AltWarning } from './media-alt'
 import { assemblePublication, type AssembledPublication, type PublishProblem } from './publish'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
+import { liveRestore } from './publish-run'
 import { translationWarnings, type TranslationWarning } from './translation-warnings'
 
 /**
@@ -48,12 +49,11 @@ export async function compareWithLive(built: AssembledPublication): Promise<Draf
   const row = await queryOne<{
     version: string
     checksum: string
-    restored_from: string | null
     published_at: string
     note: string | null
     payload: unknown
   }>(
-    `select version::text, checksum, restored_from::text, published_at, note, payload
+    `select version::text, checksum, published_at, note, payload
        from publications order by publications.version desc limit 1`,
   )
 
@@ -61,7 +61,7 @@ export async function compareWithLive(built: AssembledPublication): Promise<Draf
     ? {
         version: Number(row.version),
         publishedAt: new Date(row.published_at).toISOString(),
-        restoredFrom: row.restored_from === null ? null : Number(row.restored_from),
+        restoredFrom: await liveRestore(),
         note: row.note,
       }
     : null

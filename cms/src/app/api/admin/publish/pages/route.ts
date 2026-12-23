@@ -55,6 +55,9 @@ export async function POST(request: Request) {
   if (!published.ok && published.reason === 'moved') {
     return conflict(`Version ${published.live} was published since you opened this. Look at the changes again.`)
   }
+  if (!published.ok && published.reason === 'restore_live') {
+    return conflict(`The site shows a restore of version ${published.restoreLive.restoredFrom}, and this publish was set not to replace it.`)
+  }
   if (!published.ok) {
     return fail(422, {
       code: 'publish_blocked',

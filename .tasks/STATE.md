@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**The CMS's serious bugs are fixed, 2026-12-23** (`.tasks/done/cms-serious-fixes.md`), from a full audit: the sign-in limit, Undo after a copy, text lost after a conflict, a restore forgotten after a page publish, a renamed page left at its old address, schedules and the Trash, and the picker behind the editor. Code only, nothing to publish. The audit's smaller findings are still open.
+
 **A case study's words and its devices share the first screen, 2026-12-21** (`.tasks/done/case-hero-side.md`): the title, the format, the description and the stack are one column, with the laptop and the phone beside it from 1024 px. Code only, nothing to publish.
 
 **The language switch keeps the reader's place, 2026-12-20** (`.tasks/done/language-switch-place.md`): it still loads the other language's page whole, and now lands on the same part of the same section, with the page fetched ahead in Chrome. On 2026-12-21 the same PR made a page's head carry only the styles its markup uses, with the whole file loaded before the app starts: the pages had grown to their 900 ms on CI's slow machines, and now go over it in 0–2% of runs there. The place then holds while the app starts and the work cards take their height. Live after #335: `/` 0.99 s, `/ru/` 1.00 s. Code only, nothing to publish.

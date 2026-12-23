@@ -4,7 +4,7 @@ import { query, queryOne, withTransaction, type Queries } from '@/lib/db'
 import { clientIp, requireUser } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { conflict, fail, invalid, isUniqueViolation, notFound, ok } from '@/lib/http'
-import { pagePath, ROOT_SLUG, SLUG } from '@/lib/pages'
+import { isFixedPage, pagePath, ROOT_SLUG, SLUG } from '@/lib/pages'
 import { mediaRefId } from '@/lib/media-refs'
 import { addressTaken, trashPage } from '@/lib/page-copy'
 import { canonicalProblem, readAddressBook, tidyAddress } from '@/lib/redirects'
@@ -139,13 +139,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
     if (reason) return invalid([{ path: `seo.${locale}.ogImage`, message: reason }])
   }
 
-  // The site serves this page at its root, by that name. Renaming it would not
-  // move the homepage — it would leave the site without one.
-  if (path === ROOT_SLUG && body.slug && body.slug !== ROOT_SLUG) {
-    return fail(422, {
-      code: 'root_page',
-      message: `"${ROOT_SLUG}" is the address of the site itself and cannot be renamed.`,
-    })
+  // The site finds these two by name. Renaming one, or taking it off, would
+  // leave the site without its front page or its footer.
+  if (isFixedPage(path)) {
+    const what = path === ROOT_SLUG ? 'is the site’s front page' : 'holds what every page ends with'
+    if (body.slug && body.slug !== path) return fail(422, { code: 'root_page', message: `"${path}" ${what} and cannot be renamed.` })
+    if (body.status && body.status !== 'published') {
+      return fail(422, { code: 'root_page', message: `"${path}" ${what}, so it stays published.` })
+    }
   }
 
   const renamed = body.slug && body.slug !== path ? body.slug : null

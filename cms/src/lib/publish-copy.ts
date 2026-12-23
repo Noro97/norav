@@ -24,6 +24,7 @@ import {
   translationOverlay,
   type LibraryIndex,
 } from './publication-drafts'
+import { isFixedPage } from './pages'
 import { pageLabel } from './publish-pages'
 import { lockPublications } from './publish-run'
 import { summarizeChanges, type ChangeArea } from './publish-restore'
@@ -413,7 +414,7 @@ async function draftPagesNotIn(ctx: Context): Promise<void> {
     `select id, slug, status, seo from pages where status = 'published' and deleted_at is null and not (slug = any($1::text[]))`,
     [ctx.docs.en.pages.map((page) => page.slug)],
   )
-  for (const row of rows) {
+  for (const row of rows.filter(({ slug }) => !isFixedPage(slug))) {
     await keep(ctx, { type: 'page', id: row.id }, { slug: row.slug, status: row.status, seo: row.seo }, {
       slug: row.slug,
       status: 'draft',

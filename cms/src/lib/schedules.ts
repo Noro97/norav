@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { query, queryOne } from './db'
+import { count } from './format'
 import type { PublishProblem } from './publish'
 import { duePosts, publishPages, type PagesOutcome } from './publish-pages'
 import { publishDrafts, type PublishOutcome } from './publish-run'
@@ -22,7 +23,7 @@ export type ScheduleStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancel
 export interface Schedule {
   id: string
   runAt: string
-  /** Null for the whole site. A page since deleted is left out. */
+  /** Null for the whole site. A page since deleted or moved to the Trash is left out. */
   pages: { id: string; slug: string }[] | null
   note: string | null
   status: ScheduleStatus
@@ -91,9 +92,16 @@ interface Row {
 
 const COLUMNS = `id, run_at, page_ids, note, status, result, version::text, created_at, ran_at, created_by`
 
+/**
+ * The pages' addresses by id, less any in the Trash. Those aren't in the
+ * drafts, so publishing one would take it off the site.
+ */
 async function pageSlugs(ids: readonly string[]): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map()
-  const rows = await query<{ id: string; slug: string }>(`select id, slug from pages where id = any($1::uuid[])`, [ids])
+  const rows = await query<{ id: string; slug: string }>(
+    `select id, slug from pages where id = any($1::uuid[]) and deleted_at is null`,
+    [ids],
+  )
   return new Map(rows.map((row) => [row.id, row.slug]))
 }
 
@@ -193,8 +201,14 @@ export interface CronReport {
 const addressed = (problems: PublishProblem[]) =>
   problems.map((problem) => ({ path: `${problem.page}/${problem.block}/${problem.locale}/${problem.path}`, message: problem.message }))
 
+interface Settled {
+  status: 'done' | 'failed'
+  version?: number
+  result: ScheduleResult
+}
+
 /** One publish's outcome, as a schedule keeps it. */
-function settle(outcome: PublishOutcome | PagesOutcome): { status: 'done' | 'failed'; version?: number; result: ScheduleResult } {
+function settle(outcome: PublishOutcome | PagesOutcome): Settled {
   if (outcome.ok && outcome.unchanged) {
     return {
       status: 'done',
@@ -207,7 +221,7 @@ function settle(outcome: PublishOutcome | PagesOutcome): { status: 'done' | 'fai
     return {
       status: 'failed',
       result: {
-        message: `The site showed version ${outcome.restoreLive.version}, a restore of version ${outcome.restoreLive.restoredFrom}. A scheduled publish doesn’t replace a restore: publish by hand to put the drafts live.`,
+        message: `The site showed a restore of version ${outcome.restoreLive.restoredFrom}. A scheduled publish doesn’t replace a restore: publish by hand to put the drafts live.`,
       },
     }
   }
@@ -221,16 +235,27 @@ function settle(outcome: PublishOutcome | PagesOutcome): { status: 'done' | 'fai
   }
 }
 
+/** Publishes the pages a schedule was set for that are still there, and says how many weren't. */
+async function runForPages(row: Row, ids: readonly string[]): Promise<Settled> {
+  const slugs = [...(await pageSlugs(ids)).values()]
+  if (slugs.length === 0) {
+    return { status: 'failed', result: { message: 'The pages it was set for are in the Trash or deleted.' } }
+  }
+  const settled = settle(
+    await publishPages({ selection: { pages: slugs }, note: row.note ?? undefined, actorId: row.created_by, keepRestore: true }),
+  )
+  const gone = new Set(ids).size - slugs.length
+  if (gone === 0) return settled
+  const left = `Left out ${count(gone, 'page')} that ${gone === 1 ? 'is' : 'are'} in the Trash or deleted.`
+  return { ...settled, result: { ...settled.result, message: `${settled.result.message} ${left}` } }
+}
+
 async function runOne(row: Row): Promise<CronRun> {
   const note = row.note ?? undefined
-  let settled: ReturnType<typeof settle>
+  let settled: Settled
   try {
     if (row.page_ids) {
-      const slugs = [...(await pageSlugs(row.page_ids)).values()]
-      settled =
-        slugs.length === 0
-          ? { status: 'failed', result: { message: 'The pages it was set for no longer exist.' } }
-          : settle(await publishPages({ selection: { pages: slugs }, note, actorId: row.created_by }))
+      settled = await runForPages(row, row.page_ids)
     } else {
       settled = settle(await publishDrafts({ note: note ?? 'Scheduled publish', actorId: row.created_by }))
     }
