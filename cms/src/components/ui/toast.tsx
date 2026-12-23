@@ -169,6 +169,36 @@ export function useMoveUndo() {
   return useMemo(() => ({ offer, clear }), [offer, clear])
 }
 
+/**
+ * Undo for a language filled from the source. It goes with the form it was
+ * made in, or once `clear` says that form holds other text: a reload over a
+ * conflict, another post.
+ */
+export function useCopyUndo() {
+  const toast = useToast()
+  const shown = useRef<number | null>(null)
+
+  const clear = useCallback(() => {
+    if (shown.current !== null) toast.dismiss(shown.current)
+    shown.current = null
+  }, [toast])
+  useEffect(() => clear, [clear])
+
+  const offer = useCallback(
+    (into: string, from: string, undo?: () => void) => {
+      clear()
+      shown.current = toast.show({
+        message: `The ${into.toUpperCase()} fields now hold the ${from.toUpperCase()} text.`,
+        action: undo && { label: 'Undo', run: undo },
+        duration: UNDO_WINDOW,
+      })
+    },
+    [toast, clear],
+  )
+
+  return useMemo(() => ({ offer, clear }), [offer, clear])
+}
+
 export function useToast(): Toaster {
   const toaster = useContext(ToastContext)
   if (!toaster) throw new Error('useToast outside a ToastProvider')

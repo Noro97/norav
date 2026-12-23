@@ -1,7 +1,9 @@
 import {
+  inLocale,
   isResolvedReference,
   LOCALES,
   parseReference,
+  SOURCE_LOCALE,
   type Locale,
   type Snapshot,
   type SnapshotEntry,
@@ -11,7 +13,7 @@ import { audit } from './audit'
 import { budgetProblems, measureContent, type ContentBudget } from './content-budget'
 import { query, queryOne, withTransaction, type Queries } from './db'
 import { altWarnings, type AltWarning } from './media-alt'
-import { ROOT_SLUG } from './pages'
+import { pagePath } from './pages'
 import { answeredRedirects } from './redirects'
 import {
   assemblePublication,
@@ -21,7 +23,7 @@ import {
   type PublishProblem,
 } from './publish'
 import { checkRestorable, summarizeChanges, type ChangeArea } from './publish-restore'
-import { afterPublication, lockPublications, recordPublication, type Rebuild } from './publish-run'
+import { afterPublication, liveRestore, lockPublications, recordPublication, type Rebuild } from './publish-run'
 import { isServedIn } from './served-pages'
 import { translationWarnings, type TranslationWarning } from './translation-warnings'
 
@@ -31,7 +33,9 @@ import { translationWarnings, type TranslationWarning } from './translation-warn
  * A publication is always the whole site, so this one is the live version with
  * the chosen pages' drafts in place of what it had: a page that is published in
  * the drafts goes in, replacing or joining, and one that isn't (a draft, or
- * gone) comes out. Everything else is the live version's, byte for byte. Posts
+ * gone) comes out. A page renamed since it went live comes out at its old
+ * address too, and what linked to it there follows it. Everything else is the
+ * live version's, byte for byte. Posts
  * whose date has come are taken the same way, by id, which is how the cron
  * publishes them without publishing anything else.
  *
@@ -86,6 +90,7 @@ export type PagesOutcome =
   | { ok: false; reason: 'no_live' }
   | { ok: false; reason: 'moved'; live: number }
   | { ok: false; reason: 'problems'; problems: PublishProblem[] }
+  | { ok: false; reason: 'restore_live'; restoreLive: { version: number; restoredFrom: number } }
   | { ok: true; unchanged: true; version: number; checksum: string }
   | {
       ok: true
@@ -103,10 +108,9 @@ export async function liveDocument(db: Pick<Queries, 'queryOne'> = { queryOne })
     version: string
     checksum: string
     published_at: string
-    restored_from: string | null
     payload: PublicationPayload
   }>(
-    `select version::text, checksum, published_at, restored_from::text, payload
+    `select version::text, checksum, published_at, payload
        from publications order by publications.version desc limit 1`,
   )
   if (!row) return null
@@ -114,33 +118,37 @@ export async function liveDocument(db: Pick<Queries, 'queryOne'> = { queryOne })
     version: Number(row.version),
     checksum: row.checksum,
     publishedAt: new Date(row.published_at).toISOString(),
-    restoredFrom: row.restored_from === null ? null : Number(row.restored_from),
+    restoredFrom: await liveRestore(db),
     payload: row.payload,
   }
 }
 
 /** A page's address, as the admin shows it. */
-export const pageLabel = (slug: string): string => (slug === ROOT_SLUG ? '/' : `/${slug}`)
+export const pageLabel = pagePath
 
 /**
  * Puts the chosen items of `drafts` in place of the same items of `live`, in
- * the order a full publish would give them. Pure: no database, no clock but
- * `publishedAt`.
+ * the order a full publish would give them. `moved` are the live addresses of
+ * chosen pages renamed since, each with its new one. Pure: no database, no
+ * clock but `publishedAt`.
  */
 export function swapIntoLive(
   live: PublicationPayload,
   drafts: PublicationPayload,
   selection: Selection,
   publishedAt: string,
+  moved: ReadonlyMap<string, string> = new Map(),
 ): PublicationPayload {
   const pages = new Set(selection.pages)
   const posts = new Set(selection.posts ?? [])
+  const published = new Set(drafts.locales[SOURCE_LOCALE]?.pages.map((page) => page.slug))
+  const followed = [...moved].filter(([, to]) => published.has(to))
   const locales = {} as Record<Locale, Snapshot>
 
   for (const locale of LOCALES) {
-    const was = live.locales[locale]
     const next = drafts.locales[locale]
-    if (!was || !next) continue
+    if (!live.locales[locale] || !next) continue
+    const was = followMoves(live.locales[locale], followed, locale)
     const pageList = merged<SnapshotPage>(was.pages, next.pages, (page) => page.slug, pages)
     const collections = { ...was.collections }
     if (posts.size > 0) {
@@ -159,6 +167,73 @@ export function swapIntoLive(
     if (snapshot) snapshot.checksum = checksum
   }
   return payload
+}
+
+/**
+ * The live content with its links to a renamed page led to where the page is
+ * now: menu items, cards and canonicals, as the rename itself did in the
+ * drafts. `followed` names pages the drafts publish, in the source language:
+ * another one links to a page of the Lab without carrying it.
+ */
+function followMoves(was: Snapshot, followed: readonly (readonly [string, string])[], locale: Locale): Snapshot {
+  if (followed.length === 0) return was
+  const slugs = new Map(followed)
+  const hrefs = new Map(followed.map(([from, to]) => [pagePath(from), pagePath(to)]))
+  const canonicals = new Map(followed.map(([from, to]) => [inLocale(pagePath(from), locale), inLocale(pagePath(to), locale)]))
+
+  const relink = (node: unknown): unknown => {
+    if (isResolvedReference(node)) return { ...node, href: hrefs.get(node.href) ?? node.href }
+    if (Array.isArray(node)) return node.map(relink)
+    if (!node || typeof node !== 'object') return node
+    return Object.fromEntries(Object.entries(node).map(([key, item]) => [key, relink(item)]))
+  }
+  return {
+    ...was,
+    pages: was.pages.map((page) => ({
+      ...page,
+      ...(page.canonical ? { canonical: canonicals.get(page.canonical) ?? page.canonical } : {}),
+      blocks: page.blocks.map((block) => ({ ...block, content: relink(block.content) as typeof block.content })),
+    })),
+    collections: {
+      ...was.collections,
+      ...(was.collections.navigation && {
+        navigation: was.collections.navigation.map((row) => {
+          const to = slugs.get(String(row.data.page))
+          return to ? { ...row, data: { ...row.data, page: to } } : row
+        }),
+      }),
+    },
+  }
+}
+
+/**
+ * Live addresses the chosen pages had before they were renamed: old slug → new.
+ * A snapshot doesn't name its pages' rows, but it does its sections', and a
+ * live page is the one that holds most of its sections now. An address some
+ * page has, in the Trash or out of it, is that page's to publish.
+ */
+async function movedPages(db: Queries, live: PublicationPayload, chosen: readonly string[]): Promise<Map<string, string>> {
+  const pages = live.locales[SOURCE_LOCALE]?.pages ?? []
+  const rows = await db.query<{ block: string; slug: string }>(
+    `select b.id::text as block, p.slug from blocks b join pages p on p.id = b.page_id
+      where b.id::text = any($1::text[])`,
+    [pages.flatMap((page) => page.blocks.map((block) => block.id))],
+  )
+  const slugOf = new Map(rows.map((row) => [row.block, row.slug]))
+  const taken = new Set((await db.query<{ slug: string }>(`select slug from pages`)).map((row) => row.slug))
+
+  const moved = pages.flatMap((page): [string, string][] => {
+    if (taken.has(page.slug)) return []
+    const now = mostCommon(page.blocks.flatMap((block) => slugOf.get(block.id) ?? []))
+    return now !== undefined && now !== page.slug && chosen.includes(now) ? [[page.slug, now]] : []
+  })
+  return new Map(moved)
+}
+
+function mostCommon(values: readonly string[]): string | undefined {
+  const counts = new Map<string, number>()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return [...counts].sort(([, a], [, b]) => b - a)[0]?.[0]
 }
 
 /**
@@ -250,6 +325,8 @@ function walk(node: unknown, path: string, onReference: (path: string, ref: stri
 }
 
 interface Built {
+  /** The selection's pages, and the old addresses of those renamed since they went live. */
+  taken: string[]
   payload: PublicationPayload
   checksum: string
   problems: PublishProblem[]
@@ -258,8 +335,11 @@ interface Built {
 }
 
 /** The document a selection would publish on top of `live`, and what stops it. */
-async function buildOnLive(db: Queries, live: LiveDocument, selection: Selection): Promise<Built> {
+async function buildOnLive(db: Queries, live: LiveDocument, asked: Selection): Promise<Built> {
   const drafts = await assemblePublication(db)
+  const moved = await movedPages(db, live.payload, asked.pages)
+  const taken = [...new Set([...asked.pages, ...moved.keys()])]
+  const selection: Selection = { ...asked, pages: taken }
   const chosenPosts = new Set(selection.posts ?? [])
   const postSlugs = new Set(
     (drafts.payload.locales.en?.collections.posts ?? []).filter((post) => chosenPosts.has(post.id)).map((post) => post.slug),
@@ -269,7 +349,7 @@ async function buildOnLive(db: Queries, live: LiveDocument, selection: Selection
     problem.page === '(posts)' ? postSlugs.has(problem.block) : chosenPages.has(problem.page),
   )
 
-  const payload = swapIntoLive(live.payload, drafts.payload, selection, new Date().toISOString())
+  const payload = swapIntoLive(live.payload, drafts.payload, selection, new Date().toISOString(), moved)
   const ids = await db.query<{ id: string; slug: string }>(`select id, slug from pages where deleted_at is null`)
   const whole = await checkRestorable(payload, db)
   const problems = [
@@ -281,7 +361,7 @@ async function buildOnLive(db: Queries, live: LiveDocument, selection: Selection
   if (problems.length === 0 && checksum !== live.checksum) {
     problems.push(...budgetProblems(measureContent(payload, live.version + 1)))
   }
-  return { payload, checksum, problems, pages: pageChanges(live.payload, drafts.payload, selection.pages), drafts }
+  return { taken, payload, checksum, problems, pages: pageChanges(live.payload, drafts.payload, taken), drafts }
 }
 
 const addressed = (problems: PublishProblem[]) =>
@@ -311,17 +391,17 @@ export async function planPages(selection: Selection): Promise<PagesPlan | null>
     unchanged,
     problems: unchanged ? [] : addressed(built.problems),
     areas: unchanged ? [] : summarizeChanges(live.payload, built.payload),
-    elsewhere: summarizeChanges(live.payload, built.drafts.payload).filter((area) => !chosen.has(area.label)),
+    elsewhere: summarizeChanges(built.payload, built.drafts.payload).filter((area) => !chosen.has(area.label)),
     budget: measureContent(built.payload, live.version + 1),
     // Only the chosen pages': the others go out as they are live, behind or not.
     translations: unchanged
       ? []
       : (await warn(translationWarnings(live.payload, built.payload), 'translation warnings')).filter(
-          (warning) => warning.area.kind === 'page' && selection.pages.includes(warning.area.slug),
+          (warning) => warning.area.kind === 'page' && built.taken.includes(warning.area.slug),
         ),
     alt: unchanged
       ? []
-      : await warn(altWarnings(built.drafts.mediaUses.filter((use) => selection.pages.includes(use.page))), 'alt text'),
+      : await warn(altWarnings(built.drafts.mediaUses.filter((use) => built.taken.includes(use.page))), 'alt text'),
   }
 }
 
@@ -329,6 +409,7 @@ type Locked =
   | { kind: 'no_live' }
   | { kind: 'moved'; live: number }
   | { kind: 'problems'; problems: PublishProblem[] }
+  | { kind: 'restore_live'; version: number; restoredFrom: number }
   | { kind: 'unchanged'; version: number; checksum: string }
   | { kind: 'recorded'; version: number; checksum: string; publishedAt: string | undefined; scope: PublicationScope }
 
@@ -336,7 +417,9 @@ type Locked =
  * Publishes the selection on top of the live version. Built and written under
  * the publications lock, from the drafts as they are once it's held, as a full
  * publish is. `expectLive` is the version the person looked at: if another
- * publish landed since, nothing is written and they look again.
+ * publish landed since, nothing is written and they look again. `keepRestore`
+ * is for a publish nobody is looking at: it stops at a restore, which took
+ * drafts off the site on purpose.
  */
 export async function publishPages(options: {
   selection: Selection
@@ -344,6 +427,7 @@ export async function publishPages(options: {
   actorId: string | null
   ip?: string | null
   expectLive?: number
+  keepRestore?: boolean
 }): Promise<PagesOutcome> {
   const locked = await withTransaction(async (tx): Promise<Locked> => {
     await lockPublications(tx)
@@ -352,6 +436,9 @@ export async function publishPages(options: {
     if (options.expectLive !== undefined && live.version !== options.expectLive) return { kind: 'moved', live: live.version }
     const built = await buildOnLive(tx, live, options.selection)
     if (built.checksum === live.checksum) return { kind: 'unchanged', version: live.version, checksum: live.checksum }
+    if (options.keepRestore && live.restoredFrom !== null) {
+      return { kind: 'restore_live', version: live.version, restoredFrom: live.restoredFrom }
+    }
     if (built.problems.length > 0) return { kind: 'problems', problems: built.problems }
 
     const posts = built.drafts.payload.locales.en?.collections.posts ?? []
@@ -375,6 +462,9 @@ export async function publishPages(options: {
   if (locked.kind === 'no_live') return { ok: false, reason: 'no_live' }
   if (locked.kind === 'moved') return { ok: false, reason: 'moved', live: locked.live }
   if (locked.kind === 'problems') return { ok: false, reason: 'problems', problems: locked.problems }
+  if (locked.kind === 'restore_live') {
+    return { ok: false, reason: 'restore_live', restoreLive: { version: locked.version, restoredFrom: locked.restoredFrom } }
+  }
   if (locked.kind === 'unchanged') return { ok: true, unchanged: true, version: locked.version, checksum: locked.checksum }
 
   await audit({

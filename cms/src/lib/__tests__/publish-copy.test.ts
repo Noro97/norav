@@ -266,6 +266,24 @@ describe('the profile in Russian', () => {
   })
 })
 
+describe('copying a whole version from before a page the site can’t do without', () => {
+  it('leaves that page published', async () => {
+    await sql(`insert into pages (slug, status) values ('site', 'published') on conflict (slug) do update set status = 'published'`)
+    const [old] = await sql<{ version: number }>(
+      `insert into publications (payload, locales, checksum)
+       select jsonb_set(jsonb_set(payload,
+                '{locales,en,pages}', (select jsonb_agg(p) from jsonb_array_elements(payload #> '{locales,en,pages}') p where p->>'slug' <> 'site')),
+                '{locales,ru,pages}', (select jsonb_agg(p) from jsonb_array_elements(payload #> '{locales,ru,pages}') p where p->>'slug' <> 'site')),
+              locales, 'before the footer'
+         from publications where version = $1 returning version::int`,
+      [v1.version],
+    )
+    const copied = await copyIntoDrafts({ version: old!.version, scope: { kind: 'site' }, actorId: owner })
+    expect(copied).toMatchObject({ ok: true })
+    expect(await sql(`select status from pages where slug = 'site'`)).toEqual([{ status: 'published' }])
+  })
+})
+
 describe('copying back the Lab’s pages, which the Russian snapshot doesn’t carry', () => {
   let exhibit: string
 

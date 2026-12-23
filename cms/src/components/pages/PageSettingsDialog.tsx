@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { SOURCE_LOCALE, inLocale, LOCALES, type Locale } from '@norav/content-schema'
-import { ROOT_SLUG, SLUG } from '@/lib/pages'
+import { isFixedPage, ROOT_SLUG, SLUG } from '@/lib/pages'
 import { shownText } from '@/lib/serp'
 import { apiFetch, jsonInit, send } from '@/lib/api-client'
 import { sameValue } from '@/lib/draft-diff'
@@ -33,6 +33,15 @@ const STATUSES = [
   { value: 'draft', label: 'Draft' },
   { value: 'archived', label: 'Archived' },
 ]
+
+/** What the address field says under itself for `slug`, typed over the page's `saved` one. */
+function addressHelp(saved: string, slug: string): string {
+  if (saved === ROOT_SLUG) return 'This page is the site’s front door and keeps its address.'
+  if (isFixedPage(saved)) return 'Every page ends with this one, so it keeps its name.'
+  if (slug && !SLUG.test(slug)) return 'Lowercase words, separated by - and /.'
+  if (slug !== saved) return `Moves to /${slug}. Menu links, redirects and canonical addresses follow it.`
+  return 'Changing it moves the page; menu links follow.'
+}
 
 /**
  * Everything about a page that is not its sections: its address, whether it is
@@ -82,12 +91,13 @@ export function PageSettingsDialog({
   const review = useReview({ type: 'seo', id: page.id }, reviewLocale, sourceLocale, JSON.stringify(page.seo ?? {}))
 
   const isRoot = page.slug === ROOT_SLUG
+  const isFixed = isFixedPage(page.slug)
   const slugValid = SLUG.test(slug)
   const listing: Listing = seo[locale] ?? {}
   const menuLabel = `${page.menuItems} menu ${page.menuItems === 1 ? 'item' : 'items'}`
   const searchChanged = !sameValue(search, savedSearch)
   const dirty = slug !== page.slug || status !== page.status || !sameValue(seo, page.seo ?? {}) || searchChanged
-  const moving = !isRoot && slugValid && slug !== page.slug
+  const moving = !isFixed && slugValid && slug !== page.slug
   // As the site reads it: this language's listing, else the English one, field by field the first section's, then the site's.
   const written: Listing = seo[locale] ?? seo[SOURCE_LOCALE] ?? {}
   const section = firstSection[locale] ?? firstSection[SOURCE_LOCALE] ?? {}
@@ -190,7 +200,7 @@ export function PageSettingsDialog({
       dirty={dirty}
       footer={
         <>
-          {!isRoot && (
+          {!isFixed && (
             <button type="button" className="btn btn-danger" onClick={() => void remove()} disabled={busy}>
               <TrashIcon />
               Move to Trash
@@ -228,8 +238,10 @@ export function PageSettingsDialog({
             toForm={(data) => data as { slug: string; status: string; seo: Seo } & Partial<SearchEngineSettings>}
             disabled={busy}
             onUse={(value) => {
-              if (!isRoot) setSlug(value.slug)
-              setStatus(value.status)
+              if (!isFixed) {
+                setSlug(value.slug)
+                setStatus(value.status)
+              }
               setSeo(value.seo ?? {})
               setSearch({
                 canonical: value.canonical ?? '',
@@ -252,18 +264,12 @@ export function PageSettingsDialog({
               value={isRoot ? '' : slug}
               placeholder={isRoot ? '(the front page)' : undefined}
               onChange={(event) => setSlug(event.target.value)}
-              disabled={isRoot || busy}
+              disabled={isFixed || busy}
               spellCheck={false}
             />
           </div>
-          <p className={!isRoot && slug && !slugValid ? 'field-error' : 'field-help'}>
-            {isRoot
-              ? 'This page is the site’s front door and keeps its address.'
-              : slug && !slugValid
-                ? 'Lowercase words, separated by - and /.'
-                : slug !== page.slug
-                  ? `Moves to /${slug}. Menu links, redirects and canonical addresses follow it.`
-                  : 'Changing it moves the page; menu links follow.'}
+          <p className={!isFixed && slug && !slugValid ? 'field-error' : 'field-help'}>
+            {addressHelp(page.slug, slug)}
           </p>
           {moving && page.status === 'published' && (
             <label className="switch">
@@ -292,13 +298,17 @@ export function PageSettingsDialog({
                 aria-selected={status === option.value}
                 aria-checked={status === option.value}
                 onClick={() => setStatus(option.value)}
-                disabled={busy}
+                disabled={busy || (isFixed && option.value !== 'published')}
               >
                 {option.label}
               </button>
             ))}
           </div>
-          <p className="field-help">Only published pages are on the site after the next publish.</p>
+          <p className="field-help">
+            {isFixed
+              ? 'The site can’t do without this page, so it stays published.'
+              : 'Only published pages are on the site after the next publish.'}
+          </p>
         </div>
 
         <fieldset className="subgroup">

@@ -30,6 +30,7 @@ export type PublishOutcome =
 export interface LivePublication {
   version: number
   checksum: string
+  /** The version a restore put back, for as long as the site shows it (`liveRestore`). */
   restoredFrom: number | null
 }
 
@@ -49,18 +50,25 @@ export async function lockPublications(tx: Queries): Promise<void> {
   await tx.query('select pg_advisory_xact_lock($1)', [PUBLICATIONS_LOCK])
 }
 
+/**
+ * The version the restore on the site put back, or null. A publish of some
+ * pages goes on top of what is live and leaves the rest as it was, so the
+ * restore still stands under it: only a publish of the whole site ends it.
+ */
+export async function liveRestore(db: Pick<Queries, 'queryOne'> = { queryOne }): Promise<number | null> {
+  const row = await db.queryOne<{ restored_from: string | null }>(
+    `select restored_from::text from publications where scope is null order by publications.version desc limit 1`,
+  )
+  return row?.restored_from == null ? null : Number(row.restored_from)
+}
+
 /** What the site shows now: the newest publication. */
 export async function livePublication(db: Queries = { query, queryOne }): Promise<LivePublication | null> {
-  const row = await db.queryOne<{ version: string; checksum: string; restored_from: string | null }>(
-    `select version::text, checksum, restored_from::text from publications
-     order by publications.version desc limit 1`,
+  const row = await db.queryOne<{ version: string; checksum: string }>(
+    `select version::text, checksum from publications order by publications.version desc limit 1`,
   )
   if (!row) return null
-  return {
-    version: Number(row.version),
-    checksum: row.checksum,
-    restoredFrom: row.restored_from === null ? null : Number(row.restored_from),
-  }
+  return { version: Number(row.version), checksum: row.checksum, restoredFrom: await liveRestore(db) }
 }
 
 type Locked =

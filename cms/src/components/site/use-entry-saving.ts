@@ -5,7 +5,7 @@ import type { Locale, SerializedCollectionDefinition } from '@norav/content-sche
 import { apiFetch, isStaleVersion, jsonInit, send, type ApiBody } from '@/lib/api-client'
 import { entryIssues } from '@/lib/form-errors'
 import { browserStore, differingDrafts, type DraftEntry, type StoredDraft } from '@/lib/local-drafts'
-import { editDraft, editRevision, isDirty, sentOf, settleSaved, type Work } from '@/lib/page-drafts'
+import { editDraft, editRevision, isDirty, keptParts, sentOf, settleSaved, type Work } from '@/lib/page-drafts'
 import { refusal, sameValue, type HeldConflict } from '@/lib/draft-diff'
 import { combineOutcomes, fixReason, NOTHING_TO_SAVE, OFFLINE, SAVED, type SaveOutcome } from '@/lib/save-outcome'
 import { count } from '@/lib/format'
@@ -56,6 +56,7 @@ export function useEntrySaving({
   work,
   workRef,
   updateWork,
+  conflicts,
   conflictsRef,
   setConflicts,
   onRefused,
@@ -70,6 +71,7 @@ export function useEntrySaving({
   work: Work<EntryDraft>
   workRef: MutableRefObject<Work<EntryDraft>>
   updateWork: (update: (current: Work<EntryDraft>) => Work<EntryDraft>) => void
+  conflicts: Record<string, EntryConflict>
   conflictsRef: MutableRefObject<Record<string, EntryConflict>>
   setConflicts: (update: (current: Record<string, EntryConflict>) => Record<string, EntryConflict>) => void
   onRefused: (id: string, body: ApiBody | null) => void
@@ -92,7 +94,7 @@ export function useEntrySaving({
       const { response, body } = await send(() => apiFetch(`/api/admin/entries/${id}`, jsonInit('PATCH', patch)))
       if (!response) return OFFLINE
       if (isStaleVersion(response, body)) {
-        setConflicts((all) => ({ ...all, [id]: refusal(all[id], draft) }))
+        setConflicts((all) => ({ ...all, [id]: refusal(all[id]) }))
         return { kind: 'conflict' }
       }
       if (!response.ok) {
@@ -134,13 +136,10 @@ export function useEntrySaving({
 
   const kept = useMemo<DraftEntry[] | null>(() => {
     if (!entries) return null
-    return Object.entries(work.dirty).flatMap(([id, mark]) => {
-      const draft = work.drafts[id]
-      if (!draft) return []
-      const parts: Part[] = [...(mark.own ? ['own' as const] : []), ...mark.locales]
-      return parts.map((part) => ({ scope: ['collection', key, id, part], value: partOf(draft, part), version: draft.version }))
-    })
-  }, [entries, work.dirty, work.drafts, key])
+    return Object.entries(work.drafts).flatMap(([id, draft]) =>
+      keptParts({ scope: ['collection', key, id], draft, mark: work.dirty[id], held: conflicts[id], locales, partOf }),
+    )
+  }, [entries, work.dirty, work.drafts, conflicts, key, locales])
   const [offered, setOffered] = useState<StoredDraft[]>([])
   const { adopt } = useKeptDrafts(kept, undefined, offered)
 

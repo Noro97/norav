@@ -109,7 +109,8 @@ export function redirectProblem(redirect: Pick<Redirect, 'id' | 'from' | 'to'>, 
 
 /**
  * The drafts' redirects that lead somewhere a publication answers: another
- * site, a server path, or one of its pages or posts. For a publish of some
+ * site, a server path, or one of its pages or posts, and that start where it
+ * has none, since a redirect would hide what is there. For a publish of some
  * pages only, whose pages and posts are partly the live ones.
  */
 export function answeredRedirects(
@@ -118,17 +119,19 @@ export function answeredRedirects(
   posts: readonly { slug: string }[],
   locale: Locale,
 ): SnapshotRedirect[] {
-  const answered = new Set([
-    ...pages.filter((page) => page.slug !== SITE_SLUG && page.blocks.length > 0).map((page) => inLocale(pagePath(page.slug), locale)),
-    ...posts.map((post) => inLocale(`/writing/${post.slug}`, locale)),
-  ])
+  const addressed = pages.filter((page) => page.slug !== SITE_SLUG)
+  const addressOf = (page: { slug: string }) => inLocale(pagePath(page.slug), locale)
+  const postAddresses = posts.map((post) => inLocale(`/writing/${post.slug}`, locale))
+  const answered = new Set([...addressed.filter((page) => page.blocks.length > 0).map(addressOf), ...postAddresses])
+  const taken = new Set([...addressed.map(addressOf), ...postAddresses])
   // vercel.json answers a target it redirects itself, such as /ru/lab/thermal, whose page this language doesn't carry.
   return (drafts.redirects ?? []).filter(
     (redirect) =>
-      isHttpsAddress(redirect.to) ||
-      isServerPath(redirect.to) ||
-      isRedirectedByServer(tidyPath(redirect.to)) ||
-      answered.has(tidyPath(redirect.to)),
+      !taken.has(tidyPath(redirect.from)) &&
+      (isHttpsAddress(redirect.to) ||
+        isServerPath(redirect.to) ||
+        isRedirectedByServer(tidyPath(redirect.to)) ||
+        answered.has(tidyPath(redirect.to))),
   )
 }
 

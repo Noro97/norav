@@ -54,11 +54,11 @@ export async function POST(request: Request) {
     ip: clientIp(request),
   })
   if (!published.ok && 'restoreLive' in published) {
-    const { version, restoredFrom } = published.restoreLive
+    const { restoredFrom } = published.restoreLive
     return fail(409, {
       code: 'restore_live',
       message:
-        `The site shows version ${version}, a restore of version ${restoredFrom}. ` +
+        `The site shows a restore of version ${restoredFrom}. ` +
         'Your drafts were not restored, so publishing puts them live in its place.',
     })
   }

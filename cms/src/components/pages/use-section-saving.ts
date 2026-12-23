@@ -11,6 +11,7 @@ import {
   editDraft,
   editRevision,
   isDirty,
+  keptParts,
   sentOf,
   settleSaved,
   withSavedTranslations,
@@ -94,6 +95,7 @@ export function useSectionSaving({
   work,
   workRef,
   updateWork,
+  conflicts,
   conflictsRef,
   setConflicts,
   onRefused,
@@ -109,6 +111,7 @@ export function useSectionSaving({
   work: Work<Draft>
   workRef: MutableRefObject<Work<Draft>>
   updateWork: (update: (current: Work<Draft>) => Work<Draft>) => void
+  conflicts: Record<string, Conflict>
   conflictsRef: MutableRefObject<Record<string, Conflict>>
   setConflicts: (update: (current: Record<string, Conflict>) => Record<string, Conflict>) => void
   onRefused: (refusal: Refusal) => void
@@ -134,7 +137,7 @@ export function useSectionSaving({
       const { response, body } = await send(() => apiFetch(`/api/admin/blocks/${id}`, jsonInit('PATCH', patch)))
       if (!response) return OFFLINE
       if (isStaleVersion(response, body)) {
-        setConflicts((all) => ({ ...all, [id]: refusal(all[id], draft) }))
+        setConflicts((all) => ({ ...all, [id]: refusal(all[id]) }))
         return { kind: 'conflict' }
       }
       const anchorSent = 'anchorId' in patch
@@ -175,16 +178,13 @@ export function useSectionSaving({
   // A section waiting on "Reload this section" isn't saved on its own; the rest of the page still is.
   const autosave = useAutosave({ dirty, revision: editRevision(work), flush })
 
-  // What is unsaved now, kept on this device by page, section and part.
+  // What is unsaved now, held beside a reloaded section included, kept on this device by page, section and part.
   const entries = useMemo<DraftEntry[] | null>(() => {
     if (!blocks) return null
-    return Object.entries(work.dirty).flatMap(([id, mark]) => {
-      const draft = work.drafts[id]
-      if (!draft) return []
-      const parts: Part[] = [...(mark.own ? ['own' as const] : []), ...mark.locales]
-      return parts.map((part) => ({ scope: ['page', slug, id, part], value: partOf(draft, part), version: draft.version }))
-    })
-  }, [blocks, work.dirty, work.drafts, slug])
+    return Object.entries(work.drafts).flatMap(([id, draft]) =>
+      keptParts({ scope: ['page', slug, id], draft, mark: work.dirty[id], held: conflicts[id], locales, partOf }),
+    )
+  }, [blocks, work.dirty, work.drafts, conflicts, slug, locales])
   const [offered, setOffered] = useState<StoredDraft[]>([])
   const { adopt } = useKeptDrafts(entries, undefined, offered)
 

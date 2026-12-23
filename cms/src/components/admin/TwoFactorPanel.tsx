@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { count, dateTime } from '@/lib/format'
 import { Notice } from '../ui/feedback'
 import { useUnsaved } from '../shell/admin-context'
+import type { ConfirmOptions } from '../ui/confirm-context'
 import { send, type AccountData } from './account-api'
 import { QrCode } from './QrCode'
 import { RecoveryCodes } from './RecoveryCodes'
@@ -15,6 +16,14 @@ type Step =
   | { kind: 'codes'; codes: string[]; fresh: boolean }
   | { kind: 'disable' }
   | { kind: 'regenerate' }
+
+const LEAVE_CODES: ConfirmOptions = {
+  title: 'Leave without the recovery codes?',
+  body: 'They are shown only now, and nothing keeps them. If you haven’t saved them, stay and copy or download them first.',
+  confirmLabel: 'Leave',
+  cancelLabel: 'Stay',
+  danger: true,
+}
 
 interface Props {
   email: string
@@ -55,7 +64,7 @@ export function TwoFactorPanel({ email, status, onChanged }: Props) {
   const moved = useRef(false)
 
   // Leaving while the codes are on screen loses them for good.
-  useUnsaved(step.kind === 'codes')
+  useUnsaved(step.kind === 'codes', undefined, LEAVE_CODES)
 
   useEffect(() => {
     // Not on first render: the screen opening shouldn't pull focus here.

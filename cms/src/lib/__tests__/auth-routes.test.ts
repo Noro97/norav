@@ -30,8 +30,8 @@ const sql = async <T = Record<string, unknown>>(text: string, params?: unknown[]
 const PASSWORD = 'correct horse battery staple'
 const EMAIL = 'editor@a1.test'
 
-const signIn = async (password: string, headers: Record<string, string> = {}) =>
-  read(await login(adminRequest('/api/auth/login', 'POST', { email: EMAIL, password }, headers)))
+const signIn = async (password: string, headers: Record<string, string> = {}, email = EMAIL) =>
+  read(await login(adminRequest('/api/auth/login', 'POST', { email, password }, headers)))
 
 beforeAll(async () => {
   pg.db = await migratedDatabase()
@@ -70,6 +70,21 @@ describe('signing in', () => {
 
     // Another address is not held back by this one's guesses.
     expect((await signIn(PASSWORD, { 'x-forwarded-for': '203.0.113.9' })).status).toBe(200)
+  })
+
+  it('counts the same address in other letter case as the same account', async () => {
+    const spellings = [EMAIL, 'Editor@a1.test', 'EDITOR@a1.test', 'editor@A1.test', 'eDiToR@A1.TEST']
+    for (const email of spellings) {
+      expect((await signIn('guess', {}, email)).status).toBe(401)
+    }
+    expect((await signIn(PASSWORD, {}, 'editoR@a1.test')).status).toBe(429)
+    expect(await sql(`select identifier, failures from login_attempts`)).toEqual([{ identifier: EMAIL, failures: 6 }])
+  })
+
+  it('clears the count for the account, however its address was typed', async () => {
+    await signIn('guess')
+    expect((await signIn(PASSWORD, {}, 'Editor@A1.test')).status).toBe(200)
+    expect(await sql(`select 1 from login_attempts`)).toEqual([])
   })
 
   it('refuses a sign-in posted from another site', async () => {

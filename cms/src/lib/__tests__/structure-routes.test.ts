@@ -202,6 +202,28 @@ describe('a page in the trash', () => {
   })
 })
 
+describe('the pages the site can’t do without', () => {
+  beforeEach(() => sql(`insert into pages (slug, status) values ('home', 'published'), ('site', 'published') on conflict do nothing`))
+
+  it('keeps the front page and the footer’s page published and at their address', async () => {
+    for (const slug of ['home', 'site']) {
+      for (const change of [{ status: 'draft' }, { status: 'archived' }, { slug: 'a6-renamed' }]) {
+        const refused = await call.patch(slug, change)
+        expect(refused.status, `${slug} ${JSON.stringify(change)}`).toBe(422)
+        expect(refused.body.error.code).toBe('root_page')
+      }
+      expect((await pageRow(slug))?.status).toBe('published')
+    }
+  })
+
+  it('still takes their other settings, and publishes one that was left a draft', async () => {
+    await sql(`update pages set status = 'draft' where slug = 'home'`)
+    expect((await call.patch('home', { status: 'published', slug: 'home' })).status).toBe(200)
+    expect((await pageRow('home'))?.status).toBe('published')
+    expect((await call.patch('site', { inSitemap: true })).status).toBe(200)
+  })
+})
+
 describe('a page’s search settings', () => {
   beforeEach(async () => {
     await call.create({ slug: 'a6-target' })

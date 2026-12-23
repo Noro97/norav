@@ -11,6 +11,9 @@ import {
   type SerializedBlockDefinition,
 } from '@norav/content-schema'
 
+import { sameValue, unsavedText, type HeldConflict } from './draft-diff'
+import type { DraftEntry } from './local-drafts'
+
 export { toFormErrors } from './form-errors'
 
 /** A section as `GET /api/admin/pages/<slug>` returns it. */
@@ -177,6 +180,28 @@ export function mergeReloaded<D>(work: Work<D>, fresh: Record<string, D>): Work<
   return { drafts, dirty, edits }
 }
 
+/**
+ * The conflicts after `mergeReloaded` took `before` to `after`. Text held
+ * beside a draft that got the server's newer text is held beside that text
+ * from then on, or what changed on the server would read as typed here and
+ * push the person's own aside. Conflicts of rows that are gone are dropped.
+ */
+export function rebaseHeld<D>(
+  conflicts: Record<string, HeldConflict<D>>,
+  before: Work<D>,
+  after: Work<D>,
+): Record<string, HeldConflict<D>> {
+  return Object.fromEntries(
+    Object.entries(conflicts).flatMap(([id, held]): [string, HeldConflict<D>][] => {
+      const was = before.drafts[id]
+      const now = after.drafts[id]
+      if (now === undefined) return []
+      if (held.kind !== 'reloaded' || was === undefined || was === now) return [[id, held]]
+      return [[id, { ...held, mine: unsavedText(held, was)?.text ?? held.mine, base: now }]]
+    }),
+  )
+}
+
 /** One edit to one draft, marking the part it touched. */
 export function editDraft<D>(work: Work<D>, id: string, part: Locale | 'own', update: (draft: D) => D): Work<D> {
   const existing = work.drafts[id]
@@ -221,6 +246,36 @@ export function settleSaved<D>(work: Work<D>, id: string, update: (draft: D) => 
     drafts: { ...work.drafts, [id]: update(existing) },
     dirty: isDirty(remaining) ? { ...work.dirty, [id]: remaining } : withoutKey(work.dirty, id),
   }
+}
+
+/**
+ * What this device keeps of a section or a row, part by part: the parts not
+ * saved yet, and text held beside the form after a reload, until it is brought
+ * back or let go. While any is held, every part is kept on the version it was
+ * typed over, so restoring them can't slip past the conflict check.
+ */
+export function keptParts<D extends { version: number }>({
+  scope,
+  draft,
+  mark,
+  held,
+  locales,
+  partOf,
+}: {
+  scope: readonly string[]
+  draft: D
+  mark: DirtyMark | undefined
+  held: HeldConflict<D> | undefined
+  locales: readonly Locale[]
+  partOf: (draft: D, part: Locale | 'own') => unknown
+}): DraftEntry[] {
+  const typed = unsavedText(held, draft)
+  const waiting = typed
+    ? (['own', ...locales] as const).filter((part) => !sameValue(partOf(typed.text, part), partOf(draft, part)))
+    : []
+  const { text, version } = typed && waiting.length > 0 ? typed : { text: draft, version: draft.version }
+  const unsaved = new Set<Locale | 'own'>([...(mark?.own ? (['own'] as const) : []), ...(mark?.locales ?? []), ...waiting])
+  return [...unsaved].map((part) => ({ scope: [...scope, part], value: partOf(text, part), version }))
 }
 
 /** A draft taken back to what the server holds, its unsaved edits gone. */

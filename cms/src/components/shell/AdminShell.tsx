@@ -24,7 +24,7 @@ import { readSingleKeys, useShortcuts, writeSingleKeys, type ShortcutName } from
 import { LiveStatus } from '../admin/LiveStatus'
 import { ScheduleStatus } from '../admin/ScheduleStatus'
 import { Brand } from '../ui/Brand'
-import { ConfirmProvider, useConfirm } from '../ui/confirm'
+import { ConfirmProvider, useConfirm, type ConfirmOptions } from '../ui/confirm'
 import { ToastProvider, useToast } from '../ui/toast'
 import { SessionGate } from '../ui/SignInDialog'
 import {
@@ -50,7 +50,7 @@ import {
 } from '../ui/icons'
 import { useNeedsWork } from '../translations/use-needs-work'
 
-const LEAVE = {
+const LEAVE: ConfirmOptions = {
   title: 'Leave with edits not saved?',
   body: 'Some edits did not reach the server. This device keeps them, and the screen offers them back when you return.',
   confirmLabel: 'Leave',
@@ -93,6 +93,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
   const [publishing, setPublishing] = useState<PublishOptions | null>(null)
   const [navOpen, setNavOpen] = useState(false)
   const unsaved = useRef(false)
+  const leaveRef = useRef(LEAVE)
   const [unsavedNow, setUnsavedNow] = useState(false)
   const flushRef = useRef<(() => Promise<boolean>) | null>(null)
   const commandsRef = useRef<ScreenCommands | null>(null)
@@ -101,8 +102,9 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
   const [revealing, setRevealing] = useState<RevealTarget | null>(null)
   const [overlay, setOverlay] = useState<'palette' | 'shortcuts' | null>(null)
 
-  const setUnsaved = useCallback((next: boolean) => {
+  const setUnsaved = useCallback((next: boolean, leave: ConfirmOptions = LEAVE) => {
     unsaved.current = next
+    leaveRef.current = leave
     setUnsavedNow(next)
   }, [])
 
@@ -134,7 +136,7 @@ function Frame({ boot, onSignOut, children }: ShellProps) {
     if (!unsaved.current) return true
     const flush = flushRef.current
     if (flush && (await flush().catch(() => false))) return true
-    return confirm(LEAVE)
+    return confirm(leaveRef.current)
   }, [confirm])
 
   const navigate = useCallback(

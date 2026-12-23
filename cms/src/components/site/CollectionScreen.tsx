@@ -10,6 +10,7 @@ import {
   emptyWork,
   isDirty,
   mergeReloaded,
+  rebaseHeld,
   replaceDraft,
   withFieldCopied,
   withCopiedKept,
@@ -25,7 +26,7 @@ import { LocalePanel, LocaleSwitch, ScreenBar, ScreenHead, Skeleton, useSaveShor
 import { CopyIcon, PlusIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
-import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { useCopyUndo, useToast } from '../ui/toast'
 import { RecoveryBanner } from '../ui/kept-drafts'
 import { useStateRef } from '../ui/state-ref'
 import { BlockForm, type FieldSource } from '../form/BlockForm'
@@ -58,6 +59,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
   const { locales, sourceLocale, refreshPlan, revealing, revealed } = useAdmin()
   const confirm = useConfirm()
   const toast = useToast()
+  const copyUndo = useCopyUndo()
   const [entries, entriesRef, updateEntries] = useStateRef<CollectionEntry[] | null>(null)
   const [work, workRef, updateWork] = useStateRef<Work<EntryDraft>>(emptyWork)
   const [conflicts, conflictsRef, setConflicts] = useStateRef<Record<string, EntryConflict>>({})
@@ -116,6 +118,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     work,
     workRef,
     updateWork,
+    conflicts,
     conflictsRef,
     setConflicts,
     onRefused,
@@ -142,8 +145,10 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
       setLoadFailed(false)
       const fresh = buildEntryDrafts(next, definition, locales, sourceLocale)
       updateEntries(() => next)
+      const before = workRef.current
       updateWork((current) => mergeReloaded(current, fresh))
-      setConflicts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => next.some((e) => e.id === id))))
+      const after = workRef.current
+      setConflicts((current) => rebaseHeld(current, before, after))
       // Nothing opens on its own: a drawer in front of the table on every load would hide it.
       setOpenId((current) => openAfter ?? (next.some((entry) => entry.id === current) ? current : ''))
       if (!keptChecked.current) {
@@ -152,7 +157,7 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
       }
       return true
     },
-    [definition, locales, sourceLocale, updateEntries, updateWork, setConflicts, setOpenId, checkKept],
+    [definition, locales, sourceLocale, updateEntries, workRef, updateWork, setConflicts, setOpenId, checkKept],
   )
 
   useEffect(() => {
@@ -227,8 +232,8 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     revealed()
   }, [revealing, definition.key, entries, openRow, revealed, requestReveal])
 
-  function edit(part: Locale | 'own', update: (draft: EntryDraft) => EntryDraft) {
-    const id = openIdRef.current
+  /** Changes the open row, or `id` for an action that outlives the drawer. */
+  function edit(part: Locale | 'own', update: (draft: EntryDraft) => EntryDraft, id = openIdRef.current) {
     if (id) updateWork((current) => editDraft(current, id, part, update))
   }
 
@@ -244,17 +249,16 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
   function copyAll() {
     if (!draft || !translating) return
     const before = { content: draft.content[locale], copied: draft.copied }
+    const id = openId
     const into = locale
-    edit(into, (existing) => withSourceCopied(existing, into, sourceLocale, definition.form))
-    toast.show({
-      message: `The ${into.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
-      action: {
-        label: 'Undo',
-        run: () =>
-          edit(into, (existing) => ({ ...existing, content: { ...existing.content, [into]: before.content ?? {} }, copied: before.copied })),
-      },
-      duration: UNDO_WINDOW,
-    })
+    edit(into, (existing) => withSourceCopied(existing, into, sourceLocale, definition.form), id)
+    copyUndo.offer(into, sourceLocale, () =>
+      edit(
+        into,
+        (existing) => ({ ...existing, content: { ...existing.content, [into]: before.content ?? {} }, copied: before.copied }),
+        id,
+      ),
+    )
   }
 
   function copyField(path: string) {
@@ -288,9 +292,10 @@ export function CollectionScreen({ definition }: { definition: SerializedCollect
     }
     const freshDraft = buildEntryDrafts([fresh], definition, locales, sourceLocale)[id]
     if (!freshDraft) return
+    copyUndo.clear()
     updateEntries((all) => all?.map((entry) => (entry.id === id ? fresh : entry)) ?? all)
     updateWork((current) => replaceDraft(current, id, freshDraft))
-    setConflicts((all) => ({ ...all, [id]: reloaded(all[id], mine, freshDraft) }))
+    setConflicts((all) => ({ ...all, [id]: reloaded(all[id], mine, freshDraft, mine.version) }))
     setFeedback(null)
   }
 

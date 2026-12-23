@@ -13,7 +13,7 @@ import { LocalePanel, LocaleSwitch, ScreenBar, ScreenHead, Skeleton } from '../u
 import { ChevronLeftIcon, CopyIcon, PenIcon, PlusIcon, TrashIcon } from '../ui/icons'
 import { Dialog } from '../ui/Dialog'
 import { useConfirm } from '../ui/confirm'
-import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { UNDO_WINDOW, useCopyUndo, useToast } from '../ui/toast'
 import { RecoveryBanner } from '../ui/kept-drafts'
 import { useDocumentScreen } from '../ui/use-document-screen'
 import { PreviewToggle } from '../preview/PreviewSplit'
@@ -66,6 +66,7 @@ export function PostsScreen() {
   const { view, go, openPublish, refreshPlan, sourceLocale, revealing, revealed } = useAdmin()
   const confirm = useConfirm()
   const toast = useToast()
+  const copyUndo = useCopyUndo()
   const viewId = view.kind === 'posts' ? view.id : undefined
   const [posts, setPosts] = useState<PostSummary[] | null>(null)
   const [listFailed, setListFailed] = useState(false)
@@ -93,6 +94,9 @@ export function PostsScreen() {
   }, [loadList, refreshPlan])
   const saving = usePostSaving({ onSaved, setFeedback })
   const { post, draft, dirty, conflict, autosave, recovery, bodyKey, open } = saving
+  const openPostId = post?.id
+  // The Undo of a copy is about the post it was made in.
+  useEffect(() => copyUndo.clear, [openPostId, copyUndo])
   const extra = useMemo(() => ({ newPost: () => setCreating('') }), [])
   const saveAll = useDocumentScreen({ autosave, dirty, held: conflict?.kind === 'reloaded', extra })
   // Read for the translation even while English is on screen: its tab marks one behind.
@@ -245,11 +249,12 @@ export function PostsScreen() {
     const into = locale
     const before = draft.translations[into]
     saving.copyFromSource(into)
-    toast.show({
-      message: `The ${into.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
-      action: before ? { label: 'Undo', run: () => saving.restoreCopy(postId, into, before) } : undefined,
-      duration: UNDO_WINDOW,
-    })
+    copyUndo.offer(into, sourceLocale, before && (() => saving.restoreCopy(postId, into, before)))
+  }
+
+  async function reloadPost() {
+    await saving.reload()
+    copyUndo.clear()
   }
 
   const translationProps =
@@ -429,7 +434,7 @@ export function PostsScreen() {
                 )}
                 <FeedbackNotice feedback={feedback} />
                 {conflict?.kind === 'refused' && (
-                  <ConflictNotice what="post" busy={saving.reloading} onReload={() => void saving.reload()} />
+                  <ConflictNotice what="post" busy={saving.reloading} onReload={() => void reloadPost()} />
                 )}
                 {conflict?.kind === 'reloaded' && (
                   <ConflictPanel lines={conflictLines} onUse={bringBackMine} onDismiss={() => void dismissConflict()} />

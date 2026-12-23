@@ -180,8 +180,8 @@ export function PublishDialog({
       {restore && (
         <Notice kind="warn">
           <p className="m-0">
-            The site shows version {restore.version}, a restore of version {restore.restoredFrom}. The drafts
-            weren&rsquo;t restored, so publishing puts them live in its place.
+            The site shows a restore of version {restore.restoredFrom}. The drafts weren&rsquo;t restored,
+            so publishing puts them live in its place.
           </p>
           <label className="switch mt-3">
             <input

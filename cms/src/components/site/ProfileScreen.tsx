@@ -15,7 +15,7 @@ import { ReviewBar } from '../translations/ReviewBar'
 import { useSideBySide } from '../translations/side-by-side'
 import { useReview } from '../translations/use-review'
 import { useConfirm } from '../ui/confirm'
-import { UNDO_WINDOW, useToast } from '../ui/toast'
+import { useCopyUndo } from '../ui/toast'
 import { RecoveryBanner } from '../ui/kept-drafts'
 import { useDocumentScreen } from '../ui/use-document-screen'
 import { BlockForm } from '../form/BlockForm'
@@ -68,7 +68,7 @@ export function ProfileScreen() {
 function ProfileEditor({ locale, focusTab, onLocale }: { locale: Locale; focusTab: boolean; onLocale: (next: Locale) => void }) {
   const { refreshPlan, locales, sourceLocale } = useAdmin()
   const confirm = useConfirm()
-  const toast = useToast()
+  const copyUndo = useCopyUndo()
   const translating = locale !== sourceLocale
   const onSaved = useCallback(() => void refreshPlan(), [refreshPlan])
   // Fields holding text copied from the source, saved as behind it until translated.
@@ -118,16 +118,9 @@ function ProfileEditor({ locale, focusTab, onLocale }: { locale: Locale; focusTa
     const before = { profile, copied }
     setProfile(source as unknown as Profile)
     setCopied(copiedFields(PROFILE_FORM))
-    toast.show({
-      message: `The ${locale.toUpperCase()} fields now hold the ${sourceLocale.toUpperCase()} text.`,
-      action: {
-        label: 'Undo',
-        run: () => {
-          setProfile(before.profile)
-          setCopied(before.copied)
-        },
-      },
-      duration: UNDO_WINDOW,
+    copyUndo.offer(locale, sourceLocale, () => {
+      setProfile(before.profile)
+      setCopied(before.copied)
     })
   }
 
@@ -135,7 +128,9 @@ function ProfileEditor({ locale, focusTab, onLocale }: { locale: Locale; focusTa
     setFeedback(null)
     if (!(await setting.reload())) {
       setFeedback({ kind: 'err', message: 'The saved profile did not load. Try again.' })
+      return
     }
+    copyUndo.clear()
   }
 
   async function dismissConflict() {

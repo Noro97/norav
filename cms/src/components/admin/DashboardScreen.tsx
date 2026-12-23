@@ -181,8 +181,8 @@ function LastPublish({ publishing }: { publishing: DashboardPublishing | null })
   return (
     <>
       Version {live.version} went out <time dateTime={live.publishedAt} title={dateTime(live.publishedAt)}>{timeAgo(live.publishedAt)}</time>
-      {live.restoredFrom !== null && `, restoring version ${live.restoredFrom}`}
-      {live.note ? `: “${live.note}”` : '.'}
+      {live.note ? `: “${live.note}”.` : '.'}
+      {live.restoredFrom !== null && ` The site shows a restore of version ${live.restoredFrom}.`}
     </>
   )
 }

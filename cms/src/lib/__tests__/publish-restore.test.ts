@@ -161,7 +161,7 @@ describe('publishing after a restore', () => {
     const { status, body } = await doPublish()
     expect(status).toBe(409)
     expect(body.error.code).toBe('restore_live')
-    expect(body.error.message).toContain('version 3, a restore of version 1')
+    expect(body.error.message).toContain('a restore of version 1')
     expect(await rows()).toHaveLength(3)
   })
 

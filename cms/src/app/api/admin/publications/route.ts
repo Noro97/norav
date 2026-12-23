@@ -2,7 +2,7 @@ import { query } from '@/lib/db'
 import { requireUser } from '@/lib/auth'
 import { ok } from '@/lib/http'
 import { buildPublication } from '@/lib/publish'
-import type { Rebuild } from '@/lib/publish-run'
+import { liveRestore, type Rebuild } from '@/lib/publish-run'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -45,6 +45,8 @@ export async function GET(request: Request) {
 
   return ok({
     drafts,
+    /** The version a restore put back, while the site still shows it: pages published since don't end it. */
+    restoreLive: await liveRestore(),
     publications: publications.map((row) => ({
       ...row,
       version: Number(row.version),

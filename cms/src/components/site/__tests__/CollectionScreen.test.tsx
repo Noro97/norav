@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { listCollectionDefinitions } from '@norav/content-schema'
 import { fakeAdmin, fakeServer, memoryStorage, Shell, type Call } from '@/test/admin'
+import { readDrafts } from '@/lib/local-drafts'
 import type { CollectionEntry } from '../entry-drafts'
 import { CollectionScreen } from '../CollectionScreen'
 
@@ -108,5 +109,46 @@ describe('CollectionScreen', () => {
     expect(sent('/api/admin/entries/e1')[0]?.body).toMatchObject({
       translations: [{ locale: 'ru', content: { label: 'Home' }, stale: true }],
     })
+  })
+  it('undoes a copy in the row it was made in, though another is open by then', async () => {
+    const user = renderScreen([entry('e1', 'Home'), entry('e2', 'Work')])
+    const label = () => (screen.getByLabelText(/^Label/) as HTMLInputElement).value
+    await user.click(await screen.findByRole('button', { name: 'Home' }))
+    await user.click(screen.getByRole('tab', { name: /RU/ }))
+    await user.click(screen.getByRole('button', { name: 'Copy all from EN' }))
+    await user.click(screen.getByRole('button', { name: 'Work', hidden: true }))
+    expect(label()).toBe('Work RU')
+
+    await user.click(screen.getByRole('button', { name: 'Undo', hidden: true }))
+    expect(label()).toBe('Work RU')
+    await user.click(screen.getByRole('button', { name: 'Home', hidden: true }))
+    expect(label()).toBe('Home RU')
+  })
+
+  it('keeps the text held after a reload on this device until it is discarded', async () => {
+    let stored = entry('e1', 'Home')
+    const fake = fakeServer((call) => {
+      if (call.method === 'GET') return { body: { data: { entries: [stored] } } }
+      if (call.method === 'PATCH') return { status: 409, body: { error: { code: 'stale_version', message: 'Saved somewhere else.' } } }
+      return undefined
+    })
+    vi.stubGlobal('fetch', fake.fetch)
+    render(
+      <Shell admin={fakeAdmin({ collections: [NAVIGATION], view: { kind: 'collection', key: 'navigation' } })}>
+        <CollectionScreen definition={NAVIGATION} />
+      </Shell>,
+    )
+    const user = userEvent.setup()
+    const kept = () => readDrafts(window.localStorage, ['collection', 'navigation'])
+    await user.click(await screen.findByRole('button', { name: 'Home' }))
+    await user.type(screen.getByLabelText(/^Label/), ' of mine')
+    stored = { ...entry('e1', 'Home'), version: 2, translations: { ...stored.translations, en: { data: { label: 'Theirs' }, status: 'ready' } } }
+    const drawer = () => within(screen.getByRole('dialog'))
+    await user.click(drawer().getByRole('button', { name: /^Save all/ }))
+    await user.click(await screen.findByRole('button', { name: 'Reload this row' }))
+    await screen.findByText('Your unsaved text')
+
+    expect((screen.getByLabelText(/^Label/) as HTMLInputElement).value).toBe('Theirs')
+    expect(kept()).toMatchObject([{ scope: ['collection', 'navigation', 'e1', 'en'], value: { label: 'Home of mine' }, version: 1 }])
   })
 })

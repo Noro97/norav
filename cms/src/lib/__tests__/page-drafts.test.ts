@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SerializedBlockDefinition } from '@norav/content-schema'
 import type { FormField } from '@norav/content-schema'
+import { unsavedText } from '../draft-diff'
 import {
   anchorProblem,
   blockPatch,
@@ -15,6 +16,7 @@ import {
   markSaved,
   mergeReloaded,
   neighbourOf,
+  rebaseHeld,
   replaceDraft,
   toFormErrors,
   withSavedTranslations,
@@ -130,6 +132,24 @@ describe('work on a screen', () => {
     expect(merged.dirty.a).toEqual({ own: false, locales: ['en'] })
     expect(merged.drafts.b?.content.en.title).toBe('Server B')
     expect(merged.drafts.c).toBeDefined()
+  })
+
+  it('sets held text beside what a reload brought, so a change on the server doesn’t read as typed here', () => {
+    const held = { kind: 'reloaded', mine: draft('Mine', 1), base: draft('Theirs', 2), version: 1 } as const
+    const before: Work<Draft> = { ...start, drafts: { ...start.drafts, a: draft('Theirs', 2) } }
+    const after = mergeReloaded(before, { a: draft('Theirs again', 3), b: start.drafts.b! })
+    const { a } = rebaseHeld({ a: held }, before, after)
+    expect(a).toMatchObject({ kind: 'reloaded', version: 1, base: { content: { en: { title: 'Theirs again' } } } })
+    expect(unsavedText(a, after.drafts.a!)?.text.content.en.title).toBe('Mine')
+  })
+
+  it('leaves held text as it was beside a draft the reload kept, and drops it with its row', () => {
+    const held = { kind: 'reloaded', mine: draft('Mine', 1), base: draft('Theirs', 2), version: 1 } as const
+    const before = editDraft(start, 'a', 'en', (d) => ({ ...d, content: { ...d.content, en: { title: 'Typed since' } } }))
+    const after = mergeReloaded(before, { a: draft('Theirs again', 3) })
+    const rebased = rebaseHeld({ a: held, b: held }, before, after)
+    expect(rebased.a).toBe(held)
+    expect(rebased.b).toBeUndefined()
   })
 
   it('drops drafts of rows that are gone, dirty or not', () => {

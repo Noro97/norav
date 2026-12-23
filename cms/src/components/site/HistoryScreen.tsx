@@ -59,6 +59,7 @@ export function HistoryScreen() {
   const { refreshPlan, openPublish } = useAdmin()
   const [publications, setPublications] = useState<Publication[] | null>(null)
   const [drafts, setDrafts] = useState<Drafts>('match')
+  const [restoreLive, setRestoreLive] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [restoring, setRestoring] = useState<number | null>(null)
   const [browsing, setBrowsing] = useState<number | null>(null)
@@ -76,6 +77,7 @@ export function HistoryScreen() {
     const body = await response.json()
     setPublications(body.data.publications)
     setDrafts(body.data.drafts)
+    setRestoreLive(body.data.restoreLive)
   }, [])
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function HistoryScreen() {
           }
         />
 
-        {live && <DraftsNote live={live} drafts={drafts} onPublish={() => openPublish()} />}
+        {live && <DraftsNote live={live} drafts={drafts} restoreLive={restoreLive} onPublish={() => openPublish()} />}
         <FeedbackNotice feedback={feedback} />
         <ScheduleList onFeedback={setFeedback} />
 
@@ -288,7 +290,18 @@ const sideLabel = (side: Side, live: number | undefined) =>
   side === 'drafts' ? 'the drafts' : side === live ? `v${side} (live)` : `v${side}`
 
 /** The one thing about the drafts this screen has to say: whether publishing would change the site. */
-function DraftsNote({ live, drafts, onPublish }: { live: Publication; drafts: Drafts; onPublish: () => void }) {
+function DraftsNote({
+  live,
+  drafts,
+  restoreLive,
+  onPublish,
+}: {
+  live: Publication
+  drafts: Drafts
+  /** The version a restore put back, while the site shows it. */
+  restoreLive: number | null
+  onPublish: () => void
+}) {
   if (drafts === 'match') return <Notice kind="ok">The drafts match the live site, version {live.version}.</Notice>
   if (drafts === 'blocked') {
     return (
@@ -300,11 +313,11 @@ function DraftsNote({ live, drafts, onPublish }: { live: Publication; drafts: Dr
       </Notice>
     )
   }
-  if (live.restoredFrom !== null) {
+  if (restoreLive !== null) {
     return (
       <Notice kind="warn">
-        The site shows version {live.version}, a restore of version {live.restoredFrom}. The drafts weren’t restored, so
-        publishing puts them live in its place. Change them first if they should match.
+        The site shows a restore of version {restoreLive}. The drafts weren’t restored, so publishing puts them live in
+        its place. Change them first if they should match.
       </Notice>
     )
   }

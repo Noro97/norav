@@ -13,6 +13,7 @@ vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => 
 
 const { POST: cron } = await import('@/app/api/cron/publish/route')
 const { publishDrafts } = await import('../publish-run')
+const { restorePublication } = await import('../publish-restore')
 const { createSchedule } = await import('../schedules')
 
 const SECRET = 'a-test-secret-for-the-cron-of-forty-chars'
@@ -127,6 +128,70 @@ describe('POST /api/cron/publish', () => {
     })
     expect((await latest()).version).toBe(before.version)
     await sql(`update block_translations set content = jsonb_set(content, '{title}', '"Fixed"') where block_id = $1 and locale = 'en'`, [banner])
+  })
+
+  describe('set for some pages', () => {
+    const titled = (title: string) =>
+      sql(`update block_translations set content = jsonb_set(content, '{title}', to_jsonb($2::text)) where block_id = $1 and locale = 'en'`, [banner, title])
+    const pageId = async (slug: string) => (await sql<{ id: string }>(`select id from pages where slug = $1`, [slug]))[0]!.id
+    const livePages = async () =>
+      (await sql<{ slug: string }>(
+        `select p->>'slug' as slug from jsonb_array_elements(
+           (select payload->'locales'->'en'->'pages' from publications order by version desc limit 1)) p`,
+      )).map((row) => row.slug)
+    /** Sets the pages an hour ahead, lets `meanwhile` happen, and calls the cron after it. */
+    async function runLater(slugs: string[], meanwhile: () => Promise<unknown>) {
+      vi.stubEnv('CRON_SECRET', SECRET)
+      const runAt = new Date(Date.now() + 60 * 60 * 1000)
+      const created = await createSchedule({ runAt, pageIds: await Promise.all(slugs.map(pageId)), createdBy: owner })
+      if ('refused' in created) throw new Error(created.refused)
+      await meanwhile()
+      const before = await latest()
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(runAt.getTime() + 60 * 1000))
+      await call(`Bearer ${SECRET}`)
+      return { before, after: await latest(), run: await schedule(created.id) }
+    }
+    afterEach(() => sql(`update pages set deleted_at = null where slug in ('about', 'contact')`))
+
+    it('leaves a page that is in the Trash by then on the site, and says why nothing went out', async () => {
+      const { before, after, run } = await runLater(['about'], () => sql(`update pages set deleted_at = now() where slug = 'about'`))
+      expect(run).toMatchObject({ status: 'failed', result: { message: 'The pages it was set for are in the Trash or deleted.' } })
+      expect(after.version).toBe(before.version)
+      expect(await livePages()).toContain('about')
+    })
+
+    it('publishes the rest when one of them is in the Trash, and says it was left out', async () => {
+      const { after, run } = await runLater(['about', 'contact'], async () => {
+        await titled('Beside a trashed page')
+        await sql(`update pages set deleted_at = now() where slug = 'contact'`)
+      })
+      expect(run).toMatchObject({ status: 'done', version: after.version })
+      expect(run.result?.message).toBe(`Published as version ${after.version}. Left out 1 page that is in the Trash or deleted.`)
+      expect(after.scope).toEqual({ pages: ['about'], posts: [] })
+      expect(await livePages()).toContain('contact')
+    })
+
+    it('refuses to be set for a page in the Trash', async () => {
+      await sql(`update pages set deleted_at = now() where slug = 'about'`)
+      const refused = await createSchedule({ runAt: new Date(Date.now() + 60 * 60 * 1000), pageIds: [await pageId('about')], createdBy: owner })
+      expect(refused).toEqual({ refused: 'Choose pages that exist.' })
+    })
+
+    it('stops at a restore, as one of the whole site does', async () => {
+      const taken = Number((await latest()).version)
+      const { before, after, run } = await runLater(['about'], async () => {
+        await titled('Before the restore')
+        await publishDrafts({ actorId: owner })
+        const restored = await restorePublication({ version: taken, expectLive: taken + 1, actorId: owner })
+        if (!restored.ok) throw new Error(JSON.stringify(restored))
+        await titled('Set for later, over the restore')
+      })
+      expect(run.status).toBe('failed')
+      expect(run.result?.message).toContain(`a restore of version ${taken}`)
+      expect(after.version).toBe(before.version)
+      await publishDrafts({ actorId: owner, replaceRestore: true })
+    })
   })
 
   it('publishes a post on its own once its date has come', async () => {

@@ -167,6 +167,21 @@ describe('answeredRedirects', () => {
     expect(answeredRedirects(toLab, [], [], 'ru').map((redirect) => redirect.from)).toEqual(['/ru/g'])
   })
 
+  it('drops one that starts where the publication still has a page or a post', () => {
+    const over = {
+      redirects: [
+        { from: '/about', to: '/work', permanent: true },
+        { from: '/writing/first-post', to: '/work', permanent: true },
+        { from: '/old', to: '/work', permanent: true },
+      ],
+    }
+    const pages = [
+      { slug: 'work', blocks: [{}] },
+      { slug: 'about', blocks: [{}] },
+    ]
+    expect(answeredRedirects(over, pages, [{ slug: 'first-post' }], 'en').map((redirect) => redirect.from)).toEqual(['/old'])
+  })
+
   it('has none when the drafts have none', () => {
     expect(answeredRedirects({}, [], [], 'en')).toEqual([])
   })
