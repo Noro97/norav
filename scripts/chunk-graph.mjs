@@ -89,6 +89,10 @@ export const LAZY_ONLY = [
   { what: 'the not-found page and its map', module: /^src\/(components\/NotFound\.tsx|content\/site-map\.ts)$/ },
   // Only a page framed beside the CMS's editor, opened with a preview key, loads it.
   { what: 'the preview beside the CMS', module: /^(src\/content\/embed\/|packages\/content-schema\/src\/preview-protocol\.ts$)/ },
+  // Only a page opened with a preview key asks for a draft.
+  { what: 'the request for a draft', module: /^src\/content\/fetch-preview\.ts$/ },
+  // Every page asks whether an address is a post; only one that shows posts draws them.
+  { what: 'how a post is shown', module: /^src\/content\/post-view\.ts$/ },
   // Fetched the first time someone opens a Composer gallery's picture.
   { what: "the Composer gallery's lightbox", module: /^src\/components\/sections\/composer\/Lightbox\.tsx$/ },
 ]

@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router'
 import type { Snapshot } from '@norav/content-schema'
-import type { PreviewRefusal } from './ContentProvider'
+import type { PreviewRefusal } from './fetch-preview'
 import { readPath } from './routing'
 
 /**

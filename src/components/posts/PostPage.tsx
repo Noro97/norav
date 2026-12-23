@@ -4,7 +4,8 @@ import { useContent } from '@/content/ContentProvider'
 import { PageHead, SITE } from '@/content/PageHead'
 import { useProfile } from '@/content/useProfile'
 import { DEFAULT_LOCALE, hrefFor } from '@/content/routing'
-import { postCoverOf, postDate, postSeo, WRITING_SLUG, type Post } from '@/content/posts'
+import { postCoverOf, postDate, postSeo } from '@/content/post-view'
+import { WRITING_SLUG, type Post } from '@/content/posts'
 
 /**
  * One post, at /writing/<slug>.

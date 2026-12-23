@@ -8,7 +8,8 @@ import {
   type SectionPatch,
   type SiteMessageBody,
 } from '@norav/content-schema/preview-protocol'
-import { cmsOrigin, fetchPreview, previewToken, type PreviewRefusal } from '../ContentProvider'
+import { cmsOrigin, previewToken } from '../ContentProvider'
+import { fetchPreview, type PreviewRefusal } from '../fetch-preview'
 import { setCurrentSnapshots } from '../current'
 import { applyTheme } from '../theme'
 import { readPath } from '../routing'

@@ -236,7 +236,7 @@ function writeInside(dist, src, data) {
 
 /**
  * Writes the cover the build drew for each post with none uploaded, where the page
- * asks for it (src/content/posts.ts). An English post under /ru shares the English
+ * asks for it (src/content/post-view.ts). An English post under /ru shares the English
  * file. One that can't be written is left out, and the page hides the picture.
  */
 export function writeCovers(dist, routes) {
