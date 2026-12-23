@@ -5,6 +5,7 @@ import { BUTTON_PRIMARY } from '@/components/ui/button'
 import { rendersHere } from '@/content/address'
 import { useContent } from '@/content/ContentProvider'
 import { useNavigation } from '@/content/navigation'
+import { applySeo } from '@/content/PageHead'
 import { HOME_SLUG, hrefFor, NOT_FOUND_PATH } from '@/content/routing'
 import { redirectFor } from '@/content/redirect'
 import { nearestPage, siteMap, type MapNode } from '@/content/site-map'
@@ -40,6 +41,14 @@ export function NotFound() {
     if (to.startsWith('/') && rendersHere(to, snapshot, locale, isPreview)) navigate(to, { replace: true })
     else window.location.replace(to)
   }, [to, snapshot, locale, isPreview, navigate])
+  // No page is drawn here, so no PageHead: 404.html is one file in English for both languages, and
+  // inside the app the tab would keep the name of the page the reader came from.
+  const title = t('notFound.title')
+  useEffect(() => {
+    if (to) return
+    document.documentElement.lang = locale
+    applySeo({ title })
+  }, [to, locale, title])
   if (to) return null
   const root = siteMap(snapshot, locale, menu, isPreview)
   const asked = pathname === NOT_FOUND_PATH ? undefined : pathname
@@ -48,7 +57,7 @@ export function NotFound() {
   return (
     <section className="min-h-screen px-gutter-x pt-36 pb-24 md:pt-44">
       <div className="mx-auto w-full max-w-content">
-        <h1 className="font-display text-heading-large font-black text-tertiary-ink">{t('notFound.title')}</h1>
+        <h1 className="font-display text-heading-large font-black text-tertiary-ink">{title}</h1>
         <p className="mt-4 max-w-md text-body-regular text-tertiary-ink/55">{t('notFound.body')}</p>
         <Link
           to={hrefFor(HOME_SLUG, locale)}

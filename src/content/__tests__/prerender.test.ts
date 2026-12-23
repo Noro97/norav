@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { LAB_RESERVED_IDS } from '@norav/content-schema'
 import en from '@/content/snapshot.en.json'
 import ru from '@/content/snapshot.ru.json'
+import missingAsset from '../../../api/missing-asset'
 import { LAB_DEPLOYMENT, LAB_SERVED } from '../../../vite-preview-plugin'
 import { carriesStylesheet, inlineStylesheet } from '../../../scripts/inline-stylesheet.mjs'
 import { chunkStylesheets, contentAssets, fileFor, fillShell, languageAssets, redirectStub, writeRedirects } from '../../../scripts/prerender.mjs'
@@ -153,6 +154,22 @@ describe('fillShell', () => {
     const notFound = fillShell(SHELL, { path: '/__not-found__', body: '<main>Nothing</main>', noindex: true })
     expect(notFound).toContain('<meta name="robots" content="noindex" />')
     expect(notFound).not.toContain('rel="canonical"')
+  })
+})
+
+describe('fillShell, with a dollar sign in the copy', () => {
+  // `$&`, `$'` and `$$` mean something in a replacement string: the matched tag, what follows it, a dollar.
+  const COPY = "from $$5, $& and $' to $1"
+
+  it('writes the page’s words as they are', () => {
+    const html = fillShell(SHELL, { ...route, body: `<main>${COPY}</main>` })
+    expect(html).toContain(`<main>${COPY}</main></div>`)
+    expect(html.match(/<div id="root"/g)).toHaveLength(1)
+  })
+
+  it('writes an address in the head as it is', () => {
+    const html = fillShell(SHELL, { ...route, canonical: 'https://norav.dev/a$$b' })
+    expect(html).toContain('<link rel="canonical" href="https://norav.dev/a$$b" />')
   })
 })
 
@@ -389,15 +406,26 @@ describe('vercel.json', () => {
   }
 
   const LAB = `${LAB_DEPLOYMENT}/lab/`
+  const MISSING_ASSET = { source: '/assets/(.*)', destination: '/api/missing-asset' }
   const FRAME = ['/lab/embed', '/lab/assets/(.*)', '/lab/posters/(.*)']
 
   it('rewrites only the Lab frame and its files, so an unknown address is a real 404', () => {
-    const rewrites = config.rewrites ?? []
+    const rewrites = (config.rewrites ?? []).filter((rewrite) => rewrite.source !== MISSING_ASSET.source)
     // The site draws /lab and every exhibit's page itself (G7), from the baked snapshot.
     expect((en as { pages: { slug: string }[] }).pages.some((page) => page.slug === 'lab')).toBe(true)
     expect(rewrites.map((rewrite) => rewrite.source)).toEqual(FRAME)
     expect(rewrites[0]).toEqual({ source: '/lab/embed', destination: LAB })
     for (const rewrite of rewrites) expect(rewrite.destination.startsWith(LAB)).toBe(true)
+  })
+
+  // A header rule can't see the answer's status, so the year below went out with a 404 too, and a
+  // browser that asked for a file between two deploys was left without it. A real file still wins
+  // over a rewrite, and what a function says of caching wins over the rule.
+  it('answers a build file that isn’t there with a 404 nothing keeps', async () => {
+    expect(config.rewrites).toContainEqual(MISSING_ASSET)
+    const answer = missingAsset()
+    expect(answer.status).toBe(404)
+    expect(answer.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('sends the same paths to the Lab from the dev and preview servers', () => {

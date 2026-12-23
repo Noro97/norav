@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useNavigate } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { LanguageSwitch, Navigation } from '../Navigation'
 
@@ -15,6 +15,31 @@ vi.mock('@/content/navigation', async (original) => ({
     { id: 'repo', label: 'Repo', href: 'https://github.com/Noro97/norav', page: null, external: true, newTab: true },
   ],
 }))
+
+/** The browser's own Back, which goes round the menu. */
+function Back() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      back
+    </button>
+  )
+}
+
+/** The phone's panel at /work, reached from the front page, and open. */
+async function openAtWork() {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/', '/work']}>
+      <Navigation />
+      <Back />
+    </MemoryRouter>,
+  )
+  const button = screen.getByRole('button', { expanded: false })
+  await user.click(button)
+  const panel = document.getElementById(button.getAttribute('aria-controls')!)!
+  return { user, button, panel }
+}
 
 describe('Navigation', () => {
   it('lists every item, as the footer does, and the other language, named for a screen reader', () => {
@@ -45,6 +70,38 @@ describe('Navigation', () => {
     await user.keyboard('{Escape}')
     expect(document.getElementById(button.getAttribute('aria-controls')!)).toBeNull()
     expect(button).toHaveFocus()
+  })
+
+  it('stays closed when the reader comes back to the page it was opened on', async () => {
+    const { user, button, panel } = await openAtWork()
+    await user.click(within(panel).getByRole('link', { name: 'About' }))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    await user.click(screen.getByRole('button', { name: 'back' }))
+    expect(screen.getAllByRole('link', { name: 'Work' })[0]).toHaveAttribute('aria-current', 'page')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes on the browser’s Back, and stays closed on the way forward again', async () => {
+    const { user, button } = await openAtWork()
+    await user.click(screen.getByRole('button', { name: 'back' }))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    await user.click(screen.getAllByRole('link', { name: 'Work' })[0]!)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes on the page the reader is already on, and on a link that leaves the app', async () => {
+    const { user, button, panel } = await openAtWork()
+    within(panel).getByRole('link', { name: 'Work' }).focus()
+    await user.keyboard('{Enter}')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveFocus()
+    await user.click(button)
+    const again = document.getElementById(button.getAttribute('aria-controls')!)!
+    const repo = within(again).getByRole('link', { name: 'Repo' })
+    // jsdom can't open a page.
+    repo.addEventListener('click', (event) => event.preventDefault())
+    await user.click(repo)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('opens a full URL in a new tab, and a path the router has no page for in this one', () => {

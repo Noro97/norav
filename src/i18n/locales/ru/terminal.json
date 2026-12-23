@@ -1,5 +1,8 @@
 {
-  "labels.commands": "команд",
+  "labels.commands_one": "{{count}} команда",
+  "labels.commands_few": "{{count}} команды",
+  "labels.commands_many": "{{count}} команд",
+  "labels.commands_other": "{{count}} команды",
   "help.title": "Доступные команды:",
   "help.help": "  help              Показать справку",
   "help.ls": "  ls [projects]     Список проектов портфолио",

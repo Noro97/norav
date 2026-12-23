@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutHero } from '../AboutHero'
 
 const useBlock = vi.hoisted(() => vi.fn())
-const { acquireGL, isSoftware, scene } = vi.hoisted(() => ({
+const { acquireGL, canDrawHeavy, isSoftware, scene } = vi.hoisted(() => ({
   acquireGL: vi.fn(),
+  canDrawHeavy: vi.fn(() => true),
   isSoftware: vi.fn(() => false),
   scene: { flip: vi.fn(), setBack: vi.fn(), setCalm: vi.fn(), dispose: vi.fn() },
 }))
 vi.mock('@/gl/acquire', () => ({ acquireGL, isSoftware }))
+vi.mock('@/motion/canRunHeavy', () => ({ canDrawHeavy }))
 vi.mock('@/lib/lanyard/scene', () => ({
   startLanyard: ({ onTurn }: { onTurn: (isBack: boolean) => void }) => {
     scene.flip.mockImplementation(() => onTurn(true))
@@ -61,6 +63,7 @@ describe('AboutHero', () => {
     useBlock.mockReset()
     vi.clearAllMocks()
     isSoftware.mockReturnValue(false)
+    canDrawHeavy.mockReturnValue(true)
     acquireGL.mockReturnValue(null)
     // jsdom has neither of these: pictures that decode, and the page's fonts.
     HTMLImageElement.prototype.decode = () => Promise.resolve()
@@ -116,6 +119,14 @@ describe('AboutHero', () => {
     expect(photo.getAttribute('srcset')).toContain('portrait-normal-v1.400w.webp 400w')
     await waitFor(() => expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still'))
     expect(screen.queryByRole('button', { name: 'badge.turn' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the still card, and asks for no context, where data is saved or the machine is weak', async () => {
+    canDrawHeavy.mockReturnValue(false)
+    acquireGL.mockReturnValue({ gl: { getExtension: () => null }, release: vi.fn() })
+    const { container } = renderAbout({ photo: '/assets/img/portrait-normal-v1.webp' })
+    await waitFor(() => expect(container.querySelector('[data-swings]')).toHaveAttribute('data-state', 'still'))
+    expect(acquireGL).not.toHaveBeenCalled()
   })
 
   it('hangs the badge with the second photo on its back, and a button turns it (owner, 2026-12-19)', async () => {

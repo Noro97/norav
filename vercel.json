@@ -3,42 +3,42 @@
   "git": { "deploymentEnabled": { "claude/**": false } },
   "redirects": [
     {
-      "source": "/cv",
+      "source": "/cv{/}?",
       "destination": "/Norayr_Avetisyan_CV.pdf",
       "permanent": false
     },
     {
-      "source": "/automation",
+      "source": "/automation{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/experience",
+      "source": "/experience{/}?",
       "destination": "/about",
       "permanent": true
     },
     {
-      "source": "/skills",
+      "source": "/skills{/}?",
       "destination": "/about",
       "permanent": true
     },
     {
-      "source": "/work/logistics",
+      "source": "/work/logistics{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/work/ecommerce",
+      "source": "/work/ecommerce{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/work/merch",
+      "source": "/work/merch{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/work/omnigrid",
+      "source": "/work/omnigrid{/}?",
       "destination": "/lab/",
       "permanent": false
     },
@@ -53,12 +53,12 @@
       "permanent": false
     },
     {
-      "source": "/site",
+      "source": "/site{/}?",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/ru/lab",
+      "source": "/ru/lab{/}?",
       "destination": "/lab/",
       "permanent": false
     },
@@ -68,47 +68,47 @@
       "permanent": false
     },
     {
-      "source": "/lab/tactile-glitch",
+      "source": "/lab/tactile-glitch{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/2048",
+      "source": "/lab/2048{/}?",
       "destination": "/lab/arcade",
       "permanent": false
     },
     {
-      "source": "/lab/bomber",
+      "source": "/lab/bomber{/}?",
       "destination": "/lab/arcade",
       "permanent": false
     },
     {
-      "source": "/lab/globe",
+      "source": "/lab/globe{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/axiom",
+      "source": "/lab/axiom{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/avatar",
+      "source": "/lab/avatar{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/organic-pattern",
+      "source": "/lab/organic-pattern{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/black-hole",
+      "source": "/lab/black-hole{/}?",
       "destination": "/lab/",
       "permanent": false
     },
     {
-      "source": "/lab/cyber-city",
+      "source": "/lab/cyber-city{/}?",
       "destination": "/lab/",
       "permanent": false
     }
@@ -125,6 +125,10 @@
     {
       "source": "/lab/posters/(.*)",
       "destination": "https://creative-lab-rho.vercel.app/lab/posters/$1"
+    },
+    {
+      "source": "/assets/(.*)",
+      "destination": "/api/missing-asset"
     }
   ],
   "headers": [

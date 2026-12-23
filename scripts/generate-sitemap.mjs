@@ -89,14 +89,15 @@ function indexable(pages) {
 
 /**
  * Whether one of vercel.json's redirects answers an address before any page does:
- * an exact source, or a source ending in `/(.*)` or `/:path*` for what's under it.
+ * an exact source, with or without the `{/}?` that takes a trailing slash too, or a source
+ * ending in `/(.*)` or `/:path*` for what's under it.
  * `isRedirectedByServer` in packages/content-schema/src/redirects.ts says the same for
  * the prerender, from the list vercel-redirects.test.ts keeps equal to vercel.json's.
  */
 export function redirectedBy(redirects, path) {
   return redirects.some(({ source }) => {
     const under = /^(.*)\/(?:\(\.\*\)|:path\*)$/.exec(source)
-    if (!under) return path === source
+    if (!under) return path === source.replace('{/}?', '')
     return path.startsWith(`${under[1]}/`) || (source.endsWith(':path*') && path === under[1])
   })
 }

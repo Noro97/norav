@@ -145,9 +145,7 @@ export function TerminalFooter({ blockId, onClose }: TerminalFooterProps) {
         </div>
 
         <div className="terminal-status">
-          <span>
-            {commands} {t('labels.commands')}
-          </span>
+          <span>{t('labels.commands', { count: commands })}</span>
           <span>zsh</span>
         </div>
       </div>

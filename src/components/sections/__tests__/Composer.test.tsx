@@ -165,6 +165,9 @@ describe('Composer', () => {
     expect(within(dialog).getByText('1 of 2')).toBeInTheDocument()
     await user.keyboard('{ArrowRight}')
     expect(within(screen.getByRole('dialog')).getByText('2 of 2')).toBeInTheDocument()
+    // With a modifier the arrows are the browser's: Alt+Left goes back a page.
+    await user.keyboard('{Alt>}{ArrowLeft}{/Alt}')
+    expect(within(screen.getByRole('dialog')).getByText('2 of 2')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(opener).toHaveFocus()

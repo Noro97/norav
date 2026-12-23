@@ -1,5 +1,6 @@
 {
-  "labels.commands": "commands",
+  "labels.commands_one": "{{count}} command",
+  "labels.commands_other": "{{count}} commands",
   "help.title": "Available commands:",
   "help.help": "  help              Show this help message",
   "help.ls": "  ls [projects]     List portfolio projects",

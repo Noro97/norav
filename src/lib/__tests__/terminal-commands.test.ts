@@ -235,6 +235,11 @@ describe('executeCommand', () => {
     expect(contents.toLowerCase()).toContain('not found')
   })
 
+  it.each(['constructor', '__proto__'])('knows no command called %s, a name every object has', (name) => {
+    const contents = executeCommand(`${name} x`).map((l) => l.content).join('\n')
+    expect(contents.toLowerCase()).toContain('not found')
+  })
+
   // `ask` is switched off while the account behind it has no credit. These two
   // describe that state; when ASK_ENABLED goes back to true they are what has
   // to change with it, which is the point of testing the behaviour rather than

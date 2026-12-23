@@ -244,6 +244,10 @@ export function ContentProvider({
           return
         }
 
+ // The CDN keeps the manifest for a while, so just after a publish it can still name the version
+ // before this build's. Only in production: a new local database starts its numbers again.
+ if (import.meta.env.PROD && manifest.version < baked.en.version) return
+
         startTransition(() => setIsRefreshing(true))
  // The language this page was loaded in. Switching language reloads the page.
  const latest = await fetchLatest(baseUrl, manifest, readPath(window.location.pathname).locale)

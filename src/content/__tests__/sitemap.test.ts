@@ -105,6 +105,14 @@ describe('buildSitemap with pages that keep themselves out', () => {
   })
 })
 
+describe('redirectedBy', () => {
+  it('reads a source that takes a trailing slash too as the address without one', () => {
+    const redirects = [{ source: '/lab/globe{/}?' }]
+    expect(redirectedBy(redirects, '/lab/globe')).toBe(true)
+    expect(redirectedBy(redirects, '/lab/globes')).toBe(false)
+  })
+})
+
 describe('buildSitemap with the Lab, whose Russian addresses vercel.json redirects', () => {
   const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as { redirects: { source: string }[] }
   const xml = buildSitemap(

@@ -258,7 +258,8 @@ export function executeCommand(input: string): TerminalLine[] {
 
   const result: TerminalLine[] = [{ type: 'input', content: trimmed }]
 
-  const handler = COMMANDS[cmd]
+  // Its own names only: every object also has a `constructor` and a `__proto__`.
+  const handler = Object.keys(COMMANDS).includes(cmd) ? COMMANDS[cmd] : undefined
   if (handler) {
     const output = handler(args)
     output.forEach((line) => {

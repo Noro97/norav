@@ -7,7 +7,7 @@ import { SOURCE_LOCALE, type Locale } from './locales'
  */
 
 export interface FixedRedirect {
-  /** As vercel.json writes it: a path, or a pattern such as `/ru/lab/(.*)`. */
+  /** As vercel.json writes it: a path, less the `{/}?` that takes a trailing slash too, or a pattern such as `/ru/lab/(.*)`. */
   from: string
   to: string
   permanent: boolean
