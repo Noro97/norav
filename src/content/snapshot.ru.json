@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 78,
-  "checksum": "fe27a4b44b60838f4dbdefcf7a3daa5f02766f7c73aa333198d1e9179e970be1",
+  "version": 79,
+  "checksum": "9fc6f9257a53bddb498f8db89440127eaca6b309f29ede314cec240868c74c4a",
   "settings": {
     "site": {},
     "theme": {
@@ -2005,6 +2005,18 @@
           "poster": "/assets/lab/showroom-v1.webp"
         },
         "slug": "showroom"
+      },
+      {
+        "id": "bf04752e-a5a9-4e8b-bdd8-aae837ad4528",
+        "data": {
+          "clip": "",
+          "href": "/lab/neon-masks",
+          "line": "Тринадцать тяжёлых 3D-моделей на одной странице, и она не тормозит. Выберите маску, и загрузится только она, или загрузите все сразу и посмотрите, чего это стоит.",
+          "group": "projects",
+          "title": "Neon Masks",
+          "poster": "/assets/lab/neon-masks-v1.webp"
+        },
+        "slug": "neon-masks"
       },
       {
         "id": "f4642871-c795-4a40-a672-8e539a99ce66",
@@ -2490,5 +2502,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T20:15:52.711Z"
+  "publishedAt": "2026-12-23T22:22:47.624Z"
 }
