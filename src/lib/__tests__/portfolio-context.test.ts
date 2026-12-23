@@ -5,6 +5,14 @@ import { bareUrl, profileOf, wrapWords } from '../profile'
 
 const PROFILE = profileOf(baked.settings)
 
+/** `ask` is paused; these describe the endpoint as it is when it isn't. */
+const paused = vi.hoisted(() => ({ value: false }))
+vi.mock('@/lib/ask', () => ({
+  get ASK_ENABLED() {
+    return !paused.value
+  },
+}))
+
 describe('buildPortfolioContext', () => {
   const prompt = buildPortfolioContext(PROFILE)
 
@@ -80,10 +88,14 @@ describe('the prompt /api/chat sends', () => {
   async function ask() {
     vi.resetModules()
     const { handleChat } = await import('../../../server/chat')
-    const request = () =>
+    const request = (
+      body: unknown = { messages: [{ role: 'user', content: 'hello' }] },
+      headers: Record<string, string> = {},
+    ) =>
       new Request('http://localhost/api/chat', {
         method: 'POST',
-        body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }] }),
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
       })
     return { handleChat, request }
   }
@@ -94,6 +106,7 @@ describe('the prompt /api/chat sends', () => {
   })
 
   afterEach(() => {
+    paused.value = false
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
@@ -135,14 +148,57 @@ describe('the prompt /api/chat sends', () => {
 
   it('does not call the CMS for a request it refuses', async () => {
     const { fetchMock } = stubNetwork(async () => Response.json(published))
-    const { handleChat } = await ask()
+    const { handleChat, request } = await ask()
 
-    const response = await handleChat(
-      new Request('http://localhost/api/chat', { method: 'POST', body: JSON.stringify({ messages: [] }) }),
-      '4.4.4.4',
-    )
+    const response = await handleChat(request({ messages: [] }), '4.4.4.4')
 
     expect(response.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['null', null],
+    ['a message that is null', { messages: [null] }],
+    ['a message whose text is an object', { messages: [{ role: 'user', content: { text: 'hi' } }] }],
+    ['a message with no text', { messages: [{ role: 'user' }] }],
+    ['no JSON at all', 'hello'],
+  ])('refuses %s rather than failing on it', async (_name, body) => {
+    const { fetchMock } = stubNetwork(async () => Response.json(published))
+    const { handleChat, request } = await ask()
+
+    expect((await handleChat(request(body), '5.5.5.5')).status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('answers the site’s own pages, and no other site’s', async () => {
+    const { sent } = stubNetwork(async () => Response.json(published))
+    const { handleChat, request } = await ask()
+    const from = async (origin: string) =>
+      (await handleChat(request(undefined, { Origin: origin, Host: 'norav.dev' }), '6.6.6.6')).status
+
+    expect(await from('https://elsewhere.example')).toBe(403)
+    expect(await from('null')).toBe(403)
+    expect(sent).toHaveLength(0)
+    expect(await from('https://norav.dev')).toBe(200)
+  })
+
+  it('refuses a body a page elsewhere could post without asking', async () => {
+    const { fetchMock } = stubNetwork(async () => Response.json(published))
+    const { handleChat, request } = await ask()
+
+    expect((await handleChat(request(undefined, { 'Content-Type': 'text/plain' }), '7.7.7.7')).status).toBe(415)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('spends nothing while ask is paused', async () => {
+    paused.value = true
+    const { fetchMock } = stubNetwork(async () => Response.json(published))
+    const { handleChat, request } = await ask()
+
+    const response = await handleChat(request(), '8.8.8.8')
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ error: 'unconfigured' })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

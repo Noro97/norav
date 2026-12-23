@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { queryOne } from '@/lib/db'
 import { verifyPassword } from '@/lib/password'
-import { clearFailedLogins, createSession, reserveAttempt } from '@/lib/session'
+import { clearFailedLogins, createSession, reserveSignIn } from '@/lib/session'
 import { openChallenge } from '@/lib/login-challenge'
 import { clientIp } from '@/lib/auth'
 import { audit } from '@/lib/audit'
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const { email, password } = parsed.data
   const ip = clientIp(request)
 
-  if (!(await reserveAttempt(email, ip))) {
+  if (!(await reserveSignIn(email, ip))) {
     return fail(429, {
       code: 'too_many_attempts',
       message: 'Too many attempts. Try again in 15 minutes.',

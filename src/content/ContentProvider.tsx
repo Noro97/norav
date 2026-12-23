@@ -95,8 +95,8 @@ export interface PreviewRefusal {
 
 export async function fetchPreview(baseUrl: string, locale: Locale, token: string): Promise<Snapshot> {
  const response = await fetch(
-    `${baseUrl}/api/public/preview?locale=${locale}&token=${encodeURIComponent(token)}`,
-    { cache: 'no-store' },
+    `${baseUrl}/api/public/preview?locale=${locale}`,
+    { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
   )
  if (!response.ok) {
  // The CMS explains itself — an expired key, or a draft that does not

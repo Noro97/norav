@@ -26,8 +26,8 @@ cms/public/tinymce/
 *.tsbuildinfo
 
 # env
-.env
-.env.production
+.env*
+!.env.example
 
 # logs
 logs/

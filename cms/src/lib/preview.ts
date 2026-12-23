@@ -4,11 +4,11 @@ import { query, queryOne } from './db'
 /**
  * Keys that let the site render what has not been published.
  *
- * Short-lived on purpose. The token travels in a URL — pasted into a browser,
- * forwarded to whoever is reviewing, written into a server log — so the useful
- * question is not whether it will leak but how long a leaked one is worth
- * anything. Thirty minutes is long enough to look at a page and short enough
- * that a stale link in a chat is already dead.
+ * Short-lived on purpose. The token travels in a link — pasted into a browser,
+ * forwarded to whoever is reviewing — so the useful question is not whether it
+ * will leak but how long a leaked one is worth anything. Thirty minutes is long
+ * enough to look at a page and short enough that a stale link in a chat is
+ * already dead. Signing out, ending a session and a new password end them all.
  *
  * The preview beside the editor holds a key of its own for as long as it is
  * open: scoped to the page it shows, ten minutes at a time, renewed while the
@@ -61,6 +61,11 @@ export async function renewPreviewToken(token: string, userId: string): Promise<
 /** The panel closed: its key is worth nothing from now on. */
 export async function revokePreviewToken(token: string, userId: string): Promise<void> {
   await query(`delete from preview_tokens where token_hash = $1 and created_by = $2 and scope is not null`, [digest(token), userId])
+}
+
+/** Every key the person made, whichever session made it: a key doesn't say. */
+export async function dropPreviewTokens(userId: string): Promise<void> {
+  await query(`delete from preview_tokens where created_by = $1`, [userId])
 }
 
 /** What a key opens: nothing, the whole draft (`scope` null), or one page's. */

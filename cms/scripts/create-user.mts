@@ -12,6 +12,7 @@
 import { assertExclusiveLocalDb, assertIntendedDatabase, closeDb, query, queryOne } from '../src/lib/db'
 import { hashPassword } from '../src/lib/password'
 import { askNewPassword, checkPasswordFlag, PasswordInputError } from '../src/lib/password-prompt'
+import { dropPreviewTokens } from '../src/lib/preview'
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
@@ -59,10 +60,11 @@ if (existing) {
     existing.id,
     hash,
   ])
-  // Any session opened with the old password stops working immediately.
+  // Any session opened with the old password stops working immediately, and any preview it made.
   await query(`update sessions set revoked_at = now() where user_id = $1 and revoked_at is null`, [
     existing.id,
   ])
+  await dropPreviewTokens(existing.id)
   console.log(`Password updated for ${email}; existing sessions revoked.`)
 } else {
   await query(`insert into admin_users (email, password_hash, role) values ($1, $2, $3)`, [

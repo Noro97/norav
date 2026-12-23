@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**The rest of the audit's CMS findings are fixed, 2026-12-23** (`.tasks/done/cms-rest.md`): redirects for moved pages and posts, honest copies of an old version, a sign-in instead of lost words when the session ends, lists that say they didn't load, forms with only the fields the site draws, and `seed`/`import` kept off the live database. Code only, nothing to publish. The audit's infrastructure and content-migration findings are still open.
+**The audit's infrastructure findings are fixed, 2026-12-23** (`.tasks/done/infra.md`): old publications no longer open by counting, preview keys leave the logs and end with the session, `/api/chat` refuses other sites and spends nothing while `ask` is paused, sign-ins are capped per address, the SVG check closes the ways past it, every `.env*` stays out of git, and dependencies are up to date short of four major versions. Code only, nothing to publish. The audit's content-migration findings are still open.
+
+**The rest of the audit's CMS findings are fixed, 2026-12-23** (`.tasks/done/cms-rest.md`): redirects for moved pages and posts, honest copies of an old version, a sign-in instead of lost words when the session ends, lists that say they didn't load, forms with only the fields the site draws, and `seed`/`import` kept off the live database. Code only, nothing to publish.
 
 **`/work`'s radar fits the first screen, 2026-12-23** (`.tasks/done/work-radar.md`): from 1024 px it takes the height the screen leaves it, up to its old 38rem. Code only, nothing to publish.
 
@@ -975,7 +977,7 @@ The owner's answers to S8's questions, asked with the `grilling` skill:
 - **Lab exhibits:** all ten stay (D8), web3 included at about 47 fps at 375 px under the throttle.
 - **The old CV:** goes on its own with the sweep at version 35.
 - **Proof App's footage:** dropped. The study stays as it is, and `docs/plan/proof-shot-list.md` is kept in case it's wanted later.
-- **`ask`:** paused. The Anthropic account won't be topped up. The command stays hidden behind `ASK_ENABLED` in `src/lib/terminal-commands.ts`, and its code stays. Don't raise it with the owner again; it comes back only if the owner brings it up.
+- **`ask`:** paused. The Anthropic account won't be topped up. The command stays hidden behind `ASK_ENABLED` in `src/lib/ask.ts`, `/api/chat` answers 503 while it is off, and its code stays. Don't raise it with the owner again; it comes back only if the owner brings it up.
 
 ## Tech debt register
 
