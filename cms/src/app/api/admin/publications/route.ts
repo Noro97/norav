@@ -7,7 +7,7 @@ import { liveRestore, type Rebuild } from '@/lib/publish-run'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** More than a portfolio publishes in a long while. Older ones stay readable by `?v=`. */
+/** More than a portfolio publishes in a long while. Older ones stay in the table. */
 const LISTED = 100
 
 /**

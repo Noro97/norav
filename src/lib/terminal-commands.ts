@@ -1,6 +1,7 @@
 import type { TerminalLine } from '@/types'
 import i18n from '@/i18n'
 import { currentBlockContent, currentSettings } from '@/content/current'
+import { ASK_ENABLED } from '@/lib/ask'
 import { bareUrl, profileOf, wrapWords } from '@/lib/profile'
 import type { Locale, TerminalFooterContent } from '@norav/content-schema'
 import { PUBLISH_PIPELINE } from '@/diagrams/publish-pipeline/spec'
@@ -19,19 +20,6 @@ const t = (key: string) => i18n.t(key, { ns: 'terminal' })
 const copy = () => currentBlockContent<TerminalFooterContent>('terminal_footer', i18n.language)
 
 const profile = () => profileOf(currentSettings())
-
-/**
- * Whether the terminal offers `ask`.
- *
- * Off while the Anthropic account behind it has no credit. The endpoint, its
- * rate limit and its error messages are all deployed and working — the only
- * thing between them and an answer is billing — but a command that can only
- * fail is worse than one that is not offered, so it is neither listed in help
- * nor left to reach the network.
- *
- * Turn it back on by flipping this to true. Nothing else needs changing.
- */
-const ASK_ENABLED = false
 
 const COMMANDS: Record<string, CommandHandler> = {
   help: () => [

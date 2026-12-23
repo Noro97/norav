@@ -15,7 +15,7 @@ vi.mock('@/lib/db', async () => (await import('@/test/pglite-db')).dbOver(() => 
 vi.mock('@/lib/auth', () => ({ requireUser, clientIp: () => '127.0.0.1' }))
 
 const { POST: mint, PATCH: renew, DELETE: revoke } = await import('@/app/api/admin/preview/route')
-const { GET: draftFor } = await import('@/app/api/public/preview/route')
+const { GET: draftFor, OPTIONS: preflight } = await import('@/app/api/public/preview/route')
 
 const sql = async <T = Record<string, unknown>>(text: string, values?: unknown[]) =>
   (await pg.db!.query<T>(text, values)).rows
@@ -27,7 +27,8 @@ const call = {
   mint: async (body: Record<string, unknown>) => read(await mint(adminRequest('/api/admin/preview', 'POST', body))),
   renew: async (token: string) => read(await renew(adminRequest('/api/admin/preview', 'PATCH', { token }))),
   revoke: async (token: string) => read(await revoke(adminRequest('/api/admin/preview', 'DELETE', { token }))),
-  draft: async (token: string) => draftFor(new Request(`https://cms.test/api/public/preview?locale=en&token=${encodeURIComponent(token)}`)),
+  draft: async (token: string) =>
+    draftFor(new Request('https://cms.test/api/public/preview?locale=en', { headers: { Authorization: `Bearer ${token}` } })),
 }
 
 const scopeOf = async () =>
@@ -111,6 +112,17 @@ describe('the panel’s key', () => {
     expect((await call.revoke(token)).status).toBe(200)
     expect((await call.draft(token)).status).toBe(401)
     expect((await call.renew(token)).status).toBe(404)
+  })
+
+  it('is read from a header the browser is told it may send, never from the address, which logs keep', async () => {
+    const { body } = await call.mint({ panel: true, page: 'about' })
+    const token = body.data.token as string
+    const inAddress = await draftFor(new Request(`https://cms.test/api/public/preview?locale=en&token=${token}`))
+    expect(inAddress.status).toBe(401)
+    expect((await call.draft(token)).status).not.toBe(401)
+
+    const answer = await preflight(new Request('https://cms.test/api/public/preview', { method: 'OPTIONS' }))
+    expect(answer.headers.get('Access-Control-Allow-Headers')).toBe('Authorization')
   })
 
   it('never renews the Preview button’s key, nor one that already ran out', async () => {

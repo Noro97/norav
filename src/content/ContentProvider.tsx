@@ -9,6 +9,7 @@ import { bakedSnapshots, findBlock, findBlockById } from './index'
 import { bakedPage, loadBakedPage, withPage } from './baked'
 import { setCurrentSnapshots } from './current'
 import { applyTheme } from './theme'
+import type { PreviewRefusal } from './fetch-preview'
 import type { PreviewNoticesProps } from './PreviewNotices'
 import type { PreviewEmbedProps } from './embed/PreviewEmbed'
 
@@ -85,36 +86,6 @@ export function cmsOrigin(): string | undefined {
 export function previewToken(): string | null {
  if (typeof window === 'undefined') return null
  return new URLSearchParams(window.location.hash.replace(/^#/, '')).get('preview')
-}
-
-/** What the CMS says when it will not render a draft. */
-export interface PreviewRefusal {
- message: string
- fields: { page: string; block: string; locale: string; path: string; message: string }[]
-}
-
-export async function fetchPreview(baseUrl: string, locale: Locale, token: string): Promise<Snapshot> {
- const response = await fetch(
-    `${baseUrl}/api/public/preview?locale=${locale}&token=${encodeURIComponent(token)}`,
-    { cache: 'no-store' },
-  )
- if (!response.ok) {
- // The CMS explains itself — an expired key, or a draft that does not
- // validate. Throwing the status alone turned every one of those into the
- // site quietly falling back to published content, which then renders a 404
- // for the page being previewed. The reader is the person who pressed
- // Preview; they should be told which field is wrong, not shown a wrong
- // answer.
- const body = (await response.json().catch(() => null)) as
-      | { error?: { message?: string; fields?: PreviewRefusal['fields'] } }
-      | null
- const refusal: PreviewRefusal = {
- message: body?.error?.message ?? `The CMS answered ${response.status}.`,
- fields: body?.error?.fields ?? [],
-    }
- throw Object.assign(new Error(refusal.message), { refusal })
-  }
- return (await response.json()) as Snapshot
 }
 
 /** What the manifest says is live: a version number, and what it contains. */
@@ -215,6 +186,7 @@ export function ContentProvider({
  if (token) {
  // Straight to the draft: there is no manifest for unpublished content,
  // and nothing to compare a checksum against.
+ const { fetchPreview } = await import('./fetch-preview')
  const [en, ru] = await Promise.all([
             fetchPreview(baseUrl, 'en', token),
             fetchPreview(baseUrl, 'ru', token),

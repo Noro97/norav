@@ -38,6 +38,12 @@ function fromParent(data: unknown, origin = CMS, source: unknown = parent) {
 }
 
 const hello = { channel: PREVIEW_CHANNEL, type: 'hello', labels: { hero: 'Hero' }, editable: true, selected: null, scale: 1 }
+/** The key goes in a header: an address is kept in request logs. */
+const keySent = (call: number) => {
+  const [address, init] = (fetchMock.mock.calls[call] ?? []) as [string, RequestInit]
+  expect(address).not.toContain('key-')
+  return (init.headers as Record<string, string>).Authorization
+}
 const lastShown = () => (setSnapshots.mock.calls[setSnapshots.mock.calls.length - 1]?.[0] as Record<string, Snapshot> | undefined)?.en
 
 function mount() {
@@ -71,7 +77,7 @@ describe('the framed preview', () => {
     mount()
     expect(parent.postMessage).toHaveBeenCalledWith({ channel: PREVIEW_CHANNEL, type: 'ready' }, CMS)
     expect(await screen.findByText(/DRAFT PREVIEW/)).toBeTruthy()
-    expect(fetchMock.mock.calls[0]?.[0]).toContain('token=key-1')
+    expect(keySent(0)).toBe('Bearer key-1')
     // The badge can come a moment before the draft does.
     await waitFor(() => expect(lastShown()?.pages[0]?.blocks[0]?.content.title).toBe('Saved'))
   })
@@ -131,7 +137,7 @@ describe('the framed preview', () => {
     fromParent(hello)
     fromParent({ channel: PREVIEW_CHANNEL, type: 'refresh', token: 'key-2' })
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    expect(fetchMock.mock.calls[1]?.[0]).toContain('token=key-2')
+    expect(keySent(1)).toBe('Bearer key-2')
   })
 
   it('turns a click in a section into its id and page, and keeps links from taking the frame elsewhere', async () => {

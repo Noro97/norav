@@ -6,12 +6,16 @@ import { withCors } from '@/lib/http'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+/** A version number, short enough for its column. */
+const VERSION = /^\d{1,15}$/
+
 /**
  * The published snapshot for one locale.
  *
  * `?v=<version>&c=<checksum>` addresses an immutable document, so it is cached
- * forever; without the checksum the endpoint serves the version, or "latest",
- * with a short TTL.
+ * forever; without either the endpoint serves the latest, with a short TTL.
+ * A version is never served by its number alone: counting up from one would
+ * read everything that was ever published and taken down since.
  *
  * The checksum is what makes the address immutable, not the version. A version
  * number is only unique within one database: a laptop that recreates its
@@ -36,18 +40,19 @@ export async function GET(request: Request) {
   }
 
   type Row = { payload: { locales: Record<string, unknown> }; checksum: string }
-  const row = versionParam
-    ? await queryOne<Row>(`select payload, checksum from publications where version = $1`, [
-        Number(versionParam),
-      ])
-    : await queryOne<Row>(`select payload, checksum from publications order by version desc limit 1`)
+  const row =
+    versionParam === null
+      ? await queryOne<Row>(`select payload, checksum from publications order by version desc limit 1`)
+      : checksumParam && VERSION.test(versionParam)
+        ? await queryOne<Row>(`select payload, checksum from publications where version = $1`, [versionParam])
+        : null
 
   // A version that exists but is not the document asked for is the case above
   // in the flesh: the number has been reused. Nothing is the right answer.
   if (!row || (checksumParam && checksumParam !== row.checksum)) {
     return withCors(
       NextResponse.json(
-        { error: { code: 'not_published', message: 'Nothing has been published yet.' } },
+        { error: { code: 'not_published', message: 'Nothing is published at that address.' } },
         { status: 404 },
       ),
       request,
@@ -58,7 +63,7 @@ export async function GET(request: Request) {
   const response = NextResponse.json(snapshot, {
     headers: {
       'Cache-Control':
-        versionParam && checksumParam
+        versionParam !== null
           ? 'public, max-age=31536000, immutable'
           : 'public, s-maxage=60, stale-while-revalidate=600',
     },

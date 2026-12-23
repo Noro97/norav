@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { query, queryOne } from './db'
+import { dropPreviewTokens } from './preview'
 
 const SESSION_COOKIE = 'norav_cms_session'
 export const SESSION_DAYS = 30
@@ -132,7 +133,11 @@ export async function destroySession(): Promise<void> {
   const store = await cookies()
   const token = store.get(SESSION_COOKIE)?.value
   if (token) {
-    await query(`update sessions set revoked_at = now() where token_hash = $1`, [digest(token)])
+    const ended = await queryOne<{ user_id: string }>(
+      `update sessions set revoked_at = now() where token_hash = $1 returning user_id`,
+      [digest(token)],
+    )
+    if (ended) await dropPreviewTokens(ended.user_id)
   }
   store.delete(SESSION_COOKIE)
 }
@@ -167,6 +172,7 @@ export async function revokeSession(userId: string, sessionId: string): Promise<
       returning id`,
     [sessionId, userId],
   )
+  if (row) await dropPreviewTokens(userId)
   return Boolean(row)
 }
 
@@ -178,10 +184,15 @@ export async function revokeOtherSessions(userId: string, keep: string): Promise
       returning id`,
     [userId, keep],
   )
+  await dropPreviewTokens(userId)
   return rows.length
 }
 
 export const MAX_ATTEMPTS = 5
+/** Sign-ins one address may try in the same fifteen minutes, whatever emails it names. */
+export const MAX_ATTEMPTS_PER_ADDRESS = 20
+/** Not an email, so no account's own count is ever kept under it. */
+const ANY_EMAIL = '*'
 
 /**
  * Counts an attempt before it is checked, and says whether it is within the
@@ -189,7 +200,7 @@ export const MAX_ATTEMPTS = 5
  * statement, means a burst of parallel guesses can't all pass a check made
  * before any of them was counted. A success clears the count.
  */
-export async function reserveAttempt(identifier: string, ip: string): Promise<boolean> {
+export async function reserveAttempt(identifier: string, ip: string, limit = MAX_ATTEMPTS): Promise<boolean> {
   const row = await queryOne<{ failures: number }>(
     `insert into login_attempts (identifier, ip, failures, window_start)
      values ($1, $2, 1, now())
@@ -203,7 +214,18 @@ export async function reserveAttempt(identifier: string, ip: string): Promise<bo
      returning failures`,
     [identifier, ip],
   )
-  return (row?.failures ?? MAX_ATTEMPTS + 1) <= MAX_ATTEMPTS
+  return (row?.failures ?? limit + 1) <= limit
+}
+
+/**
+ * An attempt to sign in, counted for its address before its email. Each check
+ * of a password is slow on purpose, and each new email leaves a row, so an
+ * address that goes through made-up ones is stopped before either.
+ */
+export async function reserveSignIn(email: string, ip: string): Promise<boolean> {
+  if (!(await reserveAttempt(ANY_EMAIL, ip, MAX_ATTEMPTS_PER_ADDRESS))) return false
+  await query(`delete from login_attempts where window_start < now() - interval '1 day'`)
+  return reserveAttempt(email, ip)
 }
 
 export async function clearFailedLogins(identifier: string, ip: string): Promise<void> {

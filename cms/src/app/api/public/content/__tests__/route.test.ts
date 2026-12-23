@@ -11,7 +11,10 @@ const published = [
 vi.mock('@/lib/db', () => ({
   queryOne: async (sql: string, params?: unknown[]) => {
     if (sql.includes('where version = $1')) {
-      return published.find((row) => row.version === Number(params?.[0]))
+      const version = String(params?.[0])
+      // As Postgres would for its bigint column.
+      if (!/^\d{1,18}$/.test(version)) throw new Error(`invalid input syntax for type bigint: "${version}"`)
+      return published.find((row) => row.version === Number(version))
     }
     return published[published.length - 1]
   },
@@ -38,13 +41,13 @@ describe('GET /api/public/content', () => {
     expect(response.status).toBe(404)
   })
 
-  it('does not call a version alone immutable', async () => {
-    // Version numbers repeat across databases; only the checksum names one
-    // document. Without it the answer is right today but must not be kept for
-    // a year.
-    const response = await get('locale=en&v=36')
-    expect(response.status).toBe(200)
-    expect(response.headers.get('Cache-Control')).not.toContain('immutable')
+  it('serves no version by its number alone, so what was taken down can’t be counted up to', async () => {
+    expect((await get('locale=en&v=36')).status).toBe(404)
+    expect((await get('locale=en&v=36&c=')).status).toBe(404)
+  })
+
+  it.each(['abc', '', '-1', '1.5', '1e3', '99999999999999999999'])('refuses v=%s without asking the database', async (version) => {
+    expect((await get(`locale=en&v=${version}&c=new-checksum`)).status).toBe(404)
   })
 
   it('serves the latest with a short TTL when no version is asked for', async () => {

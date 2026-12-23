@@ -17,11 +17,12 @@ export const dynamic = 'force-dynamic'
  * leaves out, each piece flagged, and leaves out any of those that is broken.
  * Never cached: a draft that is one edit old is the one thing a preview must
  * not show. A key from the panel beside the editor shows its own page's draft
- * and the published site around it (`scopeSnapshot`).
+ * and the published site around it (`scopeSnapshot`). The key comes in a
+ * header, since an address is written to request logs.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const token = url.searchParams.get('token')
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? null
 
   const access = await readPreviewToken(token)
   if (!access.valid) {
@@ -82,6 +83,10 @@ async function publishedSnapshot(locale: string): Promise<Snapshot | null> {
   return row?.snapshot ?? null
 }
 
+/** Asked by the browser before the key's header may cross from the site. */
 export async function OPTIONS(request: Request) {
-  return withCors(new NextResponse(null, { status: 204 }), request)
+  return withCors(
+    new NextResponse(null, { status: 204, headers: { 'Access-Control-Allow-Headers': 'Authorization' } }),
+    request,
+  )
 }

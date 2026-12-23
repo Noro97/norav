@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Snapshot } from '@norav/content-schema'
-import { COVER_HEIGHT, COVER_WIDTH, postAt, postCoverOf, postDate, postSeo, postsOf, type Post } from '../posts'
+import { COVER_HEIGHT, COVER_WIDTH, postCoverOf, postDate, postSeo } from '../post-view'
+import { postAt, postsOf, type Post } from '../posts'
 
 const snapshot = {
   version: 1,

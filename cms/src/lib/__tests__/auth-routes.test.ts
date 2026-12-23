@@ -22,6 +22,7 @@ vi.mock('next/headers', () => ({
 const { POST: login } = await import('@/app/api/auth/login/route')
 const { requireUser } = await import('@/lib/auth')
 const { hashPassword } = await import('@/lib/password')
+const { MAX_ATTEMPTS_PER_ADDRESS } = await import('@/lib/session')
 
 const sql = async <T = Record<string, unknown>>(text: string, params?: unknown[]) =>
   (await pg.db!.query<T>(text, params)).rows
@@ -78,13 +79,37 @@ describe('signing in', () => {
       expect((await signIn('guess', {}, email)).status).toBe(401)
     }
     expect((await signIn(PASSWORD, {}, 'editoR@a1.test')).status).toBe(429)
-    expect(await sql(`select identifier, failures from login_attempts`)).toEqual([{ identifier: EMAIL, failures: 6 }])
+    expect(await sql(`select identifier, failures from login_attempts where identifier like '%@%'`)).toEqual([
+      { identifier: EMAIL, failures: 6 },
+    ])
   })
 
   it('clears the count for the account, however its address was typed', async () => {
     await signIn('guess')
     expect((await signIn(PASSWORD, {}, 'Editor@A1.test')).status).toBe(200)
-    expect(await sql(`select 1 from login_attempts`)).toEqual([])
+    expect(await sql(`select 1 from login_attempts where identifier = $1`, [EMAIL])).toEqual([])
+  })
+
+  it('stops an address that goes through made-up emails, and no other', async () => {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_ADDRESS; attempt += 1) {
+      expect((await signIn('guess', {}, `nobody${attempt}@a1.test`)).status).toBe(401)
+    }
+    expect((await signIn('guess', {}, 'one-more@a1.test')).status).toBe(429)
+    expect((await signIn(PASSWORD)).status).toBe(429)
+    // Refused before it is written down: the table stops growing with the guesses.
+    expect(await sql(`select 1 from login_attempts where identifier = 'one-more@a1.test'`)).toEqual([])
+
+    expect((await signIn(PASSWORD, { 'x-forwarded-for': '203.0.113.9' })).status).toBe(200)
+  })
+
+  it('forgets attempts more than a day old', async () => {
+    await sql(
+      `insert into login_attempts (identifier, ip, failures, window_start)
+       values ('old@a1.test', '203.0.113.7', 5, now() - interval '25 hours'),
+              ('recent@a1.test', '203.0.113.7', 5, now() - interval '1 hour')`,
+    )
+    await signIn(PASSWORD)
+    expect(await sql(`select identifier from login_attempts where ip = '203.0.113.7'`)).toEqual([{ identifier: 'recent@a1.test' }])
   })
 
   it('refuses a sign-in posted from another site', async () => {

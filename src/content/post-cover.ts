@@ -8,7 +8,8 @@
  * the file and draws the share card from it). The browser gets a path, never this
  * code: the entry has no room for it, and a computed picture needs no second copy.
  */
-import { COVER_HEIGHT, COVER_WIDTH, hashOf } from './posts'
+import { hashOf } from './hash'
+import { COVER_HEIGHT, COVER_WIDTH } from './post-view'
 
 export { COVER_HEIGHT, COVER_WIDTH }
 

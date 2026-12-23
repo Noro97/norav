@@ -4,7 +4,8 @@ import type { Snapshot } from '@norav/content-schema'
 import { isLabSlug } from '@norav/content-schema/lab-pages'
 import { isRedirectedByServer } from '@norav/content-schema/redirects'
 import ru from '@/content/snapshot.ru.json'
-import { postCoverOf, postsOf } from '../posts'
+import { postCoverOf } from '../post-view'
+import { postsOf } from '../posts'
 
 const posts = postsOf(en as unknown as Snapshot)
 

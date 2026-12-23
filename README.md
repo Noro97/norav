@@ -72,15 +72,16 @@ CMS edit ──► publish ──► immutable snapshot (one JSON per locale)
    through the real site with a fixed `DRAFT PREVIEW` badge, and is forgotten on
    the next reload.
 
-**Restore.** Every publication stays readable at `/api/public/content?v=<n>`, and
-the admin's History screen can put any of them back on the site. A restore never
-rewrites a row: it checks the old content against today's block registry, profile
-and media, shows what would change, and publishes that content again as a new
-version that names its source. The drafts stay as they were, so the next publish
-asks before it puts them live over the restore. A single section's earlier texts
-are under History in its editor, and go back through an ordinary save. Sessions
-restore through the runbook: see "Roll back" in
-[the publish runbook](./docs/plan/runbook-publish.md).
+**Restore.** Every publication is kept, and the admin's History screen can put any
+of them back on the site. `/api/public/content` serves a past one only to a request
+that names its checksum too, so what was taken down can't be read by counting. A
+restore never rewrites a row: it checks the old content against today's block
+registry, profile and media, shows what would change, and publishes that content
+again as a new version that names its source. The drafts stay as they were, so the
+next publish asks before it puts them live over the restore. A single section's
+earlier texts are under History in its editor, and go back through an ordinary
+save. Sessions restore through the runbook: see "Roll back" in [the publish
+runbook](./docs/plan/runbook-publish.md).
 
 **Page metadata.** Each page's settings hold its search title and description and
 its own link-preview image with alt text, per language. Anything left empty falls
@@ -256,8 +257,8 @@ how they were measured.
 
 **The terminal.** `help`, `ls`, `cat`, `whoami`, `date`, `echo`, `neofetch`,
 `pwd`, `cd`, `sudo` and `clear` are local. `ask` is switched off on the live site
-for now, by `ASK_ENABLED` in `src/lib/terminal-commands.ts`; the handler behind it
-is deployed. When on, `ask` streams from Claude through
+for now, by `ASK_ENABLED` in `src/lib/ask.ts`; the handler behind it is deployed and
+answers 503 until then. When on, `ask` streams from Claude through
 `/api/chat`, with the system prompt built by `src/lib/portfolio-context.ts` from the
 profile the CMS publishes now, kept for five minutes per instance, and from the baked
 snapshot if the CMS doesn't answer in two seconds. That
@@ -266,7 +267,7 @@ function, because it once existed only in dev and production answered "could not
 reach AI service" to everyone. It caps the model at 512 tokens, keeps the last
 10 messages, truncates each to 600 characters, and rate-limits 5 requests per
 minute per IP — in memory, so it bounds a loop from one machine and nothing
-more.
+more. It takes JSON only, and refuses other sites' pages.
 
 **Case studies.** `case_study` is one block type placed once per study, reading its
 own row by id. It holds context, the problem, screens, decisions, the outcome and what
@@ -289,7 +290,7 @@ npm run content:check # the committed snapshots still match what the CMS publish
 `.github/workflows/ci.yml` runs on every push and pull request to `main`: typecheck,
 lint, tests, build, `size:check` and `prerender:check` for the site, Lighthouse on `/`
 as a failure at D11's targets, plus schema tests and a Next build for the CMS. It does not deploy. `claude.yml`
-answers `@claude` mentions in issues and reviews.
+answers `@claude` mentions in issues and reviews, for people who can write to the repository.
 
 Two choices there are deliberate. `content:check` stays out of CI, because a publish
 would turn every open pull request red until someone rebaked the snapshot. And

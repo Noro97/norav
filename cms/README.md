@@ -23,9 +23,9 @@ edit ──► save ──► publish ──► immutable snapshot ──► sit
 
 ## History and restore
 
-Every `publications` row keeps its resolved payload, and
-`/api/public/content?v=<n>` serves any of them. The **History** screen lists them
-and restores one:
+Every `publications` row keeps its resolved payload. The public API serves a past one
+only by its version and checksum together. The **History** screen lists them and
+restores one:
 
 1. **Restore…** checks the old content against what the site can render today:
    every block against the current registry, the profile, and every file it
@@ -261,7 +261,8 @@ Public (cached, CORS-enabled for `SITE_ORIGIN`):
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/public/manifest` | `{ version, publishedAt, checksum }` — what the site polls |
-| GET | `/api/public/content?locale=&v=` | the published snapshot; `v` makes it immutable |
+| GET | `/api/public/content?locale=&v=&c=` | the published snapshot; `v` and its checksum `c`, always together, make it immutable |
+| GET | `/api/public/preview?locale=` | the draft, for a preview key in `Authorization: Bearer` |
 
 Admin (session cookie, same-origin only):
 

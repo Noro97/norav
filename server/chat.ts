@@ -8,6 +8,7 @@
 // =============================================================================
 import type { Profile } from '@norav/content-schema'
 import baked from '../src/content/snapshot.en.json'
+import { ASK_ENABLED } from '../src/lib/ask'
 import { buildPortfolioContext } from '../src/lib/portfolio-context'
 import { profileOf } from '../src/lib/profile'
 
@@ -84,31 +85,53 @@ interface ChatMessage {
   content: string
 }
 
+function isMessage(value: unknown): value is ChatMessage {
+  return typeof value === 'object' && value !== null && typeof (value as ChatMessage).content === 'string'
+}
+
+/**
+ * Another site's page can send its visitors' questions here, each from a new
+ * address, so the per-IP limit never sees them. A browser names the page's
+ * origin on every POST.
+ */
+function fromAnotherSite(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return false
+  const host = request.headers.get('host') ?? new URL(request.url).host
+  return !URL.canParse(origin) || new URL(origin).host !== host
+}
+
+const isJson = (request: Request) => /^application\/json\b/i.test(request.headers.get('content-type') ?? '')
+
 export async function handleChat(request: Request, ip: string): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   // Distinguished from a failure: the terminal can say the command is switched
   // off rather than blaming a service the visitor cannot see.
-  if (!apiKey) return json({ error: 'unconfigured' }, 503)
+  if (!ASK_ENABLED || !apiKey) return json({ error: 'unconfigured' }, 503)
+
+  if (fromAnotherSite(request)) return json({ error: 'forbidden' }, 403)
+  // JSON is what makes a browser ask before it posts from another site.
+  if (!isJson(request)) return json({ error: 'json_required' }, 415)
 
   if (overLimit(ip)) return json({ error: 'rate_limited' }, 429)
 
-  let parsed: { messages?: ChatMessage[] }
+  let parsed: { messages?: unknown } | null
   try {
     parsed = await request.json()
   } catch {
     return json({ error: 'invalid_json' }, 400)
   }
 
-  const messages = parsed.messages
-  if (!Array.isArray(messages) || messages.length === 0) {
+  const messages = parsed?.messages
+  if (!Array.isArray(messages) || messages.length === 0 || !messages.every(isMessage)) {
     return json({ error: 'messages_required' }, 400)
   }
 
   const trimmed = messages.slice(-MAX_MESSAGES).map((m) => ({
     role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
-    content: String(m.content ?? '').slice(0, MAX_QUESTION_CHARS),
+    content: m.content.slice(0, MAX_QUESTION_CHARS),
   }))
   if (trimmed.every((m) => m.content.trim() === '')) {
     return json({ error: 'messages_required' }, 400)

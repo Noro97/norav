@@ -24,6 +24,7 @@ vi.mock('next/headers', () => ({
 }))
 
 const { POST: login } = await import('@/app/api/auth/login/route')
+const { POST: logout } = await import('@/app/api/auth/logout/route')
 const { GET: account } = await import('@/app/api/admin/account/route')
 const { POST: changePassword } = await import('@/app/api/admin/account/password/route')
 const { DELETE: revokeOthers } = await import('@/app/api/admin/account/sessions/route')
@@ -31,6 +32,7 @@ const { DELETE: revokeOne } = await import('@/app/api/admin/account/sessions/[id
 const { requireUser } = await import('@/lib/auth')
 const { hashPassword } = await import('@/lib/password')
 const { WRITE_LIMIT } = await import('@/lib/session')
+const { createPreviewToken, readPreviewToken } = await import('@/lib/preview')
 
 const sql = async <T = Record<string, unknown>>(text: string, params?: unknown[]) =>
   (await pg.db!.query<T>(text, params)).rows
@@ -128,6 +130,35 @@ describe('ending sessions', () => {
     const response = await read(await revokeOthers(adminRequest('/api/admin/account/sessions', 'DELETE')))
     expect(response.body.data.signedOut).toBe(2)
     expect((await listed()).sessions).toHaveLength(1)
+  })
+})
+
+describe('preview keys', () => {
+  const opens = async (key: string) => (await readPreviewToken(key)).valid
+  const sessionsNow = () => sql<{ id: string }>(`select id from sessions where revoked_at is null order by created_at`)
+
+  it.each([
+    ['signing out', async () => logout(adminRequest('/api/auth/logout', 'POST'))],
+    ['ending another session', async () => {
+      const [other] = await sessionsNow()
+      return revokeOne(adminRequest(`/api/admin/account/sessions/${other!.id}`, 'DELETE'), params({ id: other!.id }))
+    }],
+    ['signing out everywhere else', async () => revokeOthers(adminRequest('/api/admin/account/sessions', 'DELETE'))],
+    ['a new password', async () =>
+      changePassword(adminRequest('/api/admin/account/password', 'POST', { currentPassword: PASSWORD, newPassword: 'a whole new password' }))],
+  ])('go with %s, and only the person’s own', async (_name, end) => {
+    await sql(`insert into admin_users (email, password_hash) values ('colleague@b4-account.test', 'x') on conflict do nothing`)
+    const idOf = async (email: string) => (await sql<{ id: string }>(`select id from admin_users where email = $1`, [email]))[0]!.id
+    await signIn('phone', SAFARI)
+    await signIn('laptop', CHROME)
+    const mine = (await createPreviewToken(await idOf(EMAIL))).token
+    const theirs = (await createPreviewToken(await idOf('colleague@b4-account.test'))).token
+    expect(await opens(mine)).toBe(true)
+
+    expect((await end()).status).toBe(200)
+
+    expect(await opens(mine)).toBe(false)
+    expect(await opens(theirs)).toBe(true)
   })
 })
 

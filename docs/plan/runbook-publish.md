@@ -142,15 +142,11 @@ npm --prefix ~/Desktop/projects/webapp/cms run user:add:production -- --email yo
 
 It asks for the password twice and shows nothing as you type. Run it in the Mac's Terminal app all the same, not the Terminal panel in the Claude app: a session can read that panel, and a password typed at the shell prompt by mistake would show there. Use the email you sign in with, because any other one creates a second owner account. It should say `Password updated`, and it signs you out everywhere.
 
-Five failed sign-ins for one email from one address lock it for up to 15 minutes after the first failure. A new password doesn't lift that.
+Five failed sign-ins for one email from one address lock it for up to 15 minutes after the first failure. So do twenty sign-ins from one address, right or wrong, whatever the emails. A new password doesn't lift that.
 
 ## Roll back
 
-Every publication stays available, read-only:
-
-```bash
-curl "https://cms.norav.dev/api/public/content?v=<previous version>"
-```
+Every publication is kept, and **History** in the CMS lists the latest hundred. The public API serves an old one only to a request that names its checksum as well as its version.
 
 A restore publishes an older version's content again, as a new version that names its source. Nothing is rewritten, so a restore is undone by restoring the version it replaced. It refuses a version the site can no longer render: a block type that's gone, a profile that fails today's checks, a file swept from storage.
 
