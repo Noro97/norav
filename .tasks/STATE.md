@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Voice to Text joins the Lab, 2026-12-23** (`.tasks/done/lab-voice-to-text.md`): a voice note becomes text on the visitor's device, and a line plays the recording from its place. 14 exhibits are public. Migration 0093, published as version 78.
+
 **The audit's content findings are fixed in migration 0092, 2026-12-23** (`.tasks/done/content-facts.md`): Yerkir's extended contract, norav.dev's counts on the site and in the CV, `/about`'s search listing, the Russian About's name, role and stack, and the structured data's topics. Published as version 77.
 
 **The audit's infrastructure findings are fixed, 2026-12-23** (`.tasks/done/infra.md`): old publications no longer open by counting, preview keys leave the logs and end with the session, `/api/chat` refuses other sites and spends nothing while `ask` is paused, sign-ins are capped per address, the SVG check closes the ways past it, every `.env*` stays out of git, and dependencies are up to date short of four major versions. Code only, nothing to publish.

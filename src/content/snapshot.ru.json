@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 77,
-  "checksum": "128f8d3b41e53bb3739c8ba53803dc0532e4989cae2b7ba3d8faa8bedef7aa9b",
+  "version": 78,
+  "checksum": "fe27a4b44b60838f4dbdefcf7a3daa5f02766f7c73aa333198d1e9179e970be1",
   "settings": {
     "site": {},
     "theme": {
@@ -2031,6 +2031,18 @@
         "slug": "voice-booth"
       },
       {
+        "id": "f4bb735e-ac76-40a4-ad25-e1e7df28615e",
+        "data": {
+          "clip": "",
+          "href": "/lab/voice-to-text",
+          "line": "Голосовое на пять минут, а нужен из него один адрес. Превратите его в текст, найдите слово и нажмите на строку, чтобы её услышать. Запись никуда не загружается.",
+          "group": "projects",
+          "title": "Voice to Text",
+          "poster": "/assets/lab/voice-to-text-v1.webp"
+        },
+        "slug": "voice-to-text"
+      },
+      {
         "id": "b5524e13-7496-43de-a26f-32ca5da05904",
         "data": {
           "clip": "",
@@ -2478,5 +2490,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T17:52:27.998Z"
+  "publishedAt": "2026-12-23T20:15:52.711Z"
 }
