@@ -128,6 +128,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/voice-booth"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/voice-to-text</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/voice-to-text"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/voice-to-text"/>
+  </url>
+  <url>
     <loc>https://norav.dev/work</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/work"/>

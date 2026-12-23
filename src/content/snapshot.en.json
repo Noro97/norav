@@ -846,6 +846,30 @@
       ]
     },
     {
+      "seo": {
+        "en": {
+          "title": "Voice to Text — Lab",
+          "description": "A voice note of five minutes, and you need one address from it. Turn it into text, find the word and press the line to hear it. The recording is not uploaded."
+        }
+      },
+      "slug": "lab/voice-to-text",
+      "blocks": [
+        {
+          "id": "5224eb8a-1db8-4428-948e-e895c538fdb1",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "voice-to-text"
+          }
+        }
+      ]
+    },
+    {
       "seo": {},
       "slug": "site",
       "blocks": [
@@ -1906,8 +1930,8 @@
     }
   ],
   "locale": "en",
-  "version": 77,
-  "checksum": "128f8d3b41e53bb3739c8ba53803dc0532e4989cae2b7ba3d8faa8bedef7aa9b",
+  "version": 78,
+  "checksum": "fe27a4b44b60838f4dbdefcf7a3daa5f02766f7c73aa333198d1e9179e970be1",
   "settings": {
     "site": {},
     "theme": {
@@ -2369,6 +2393,18 @@
         "slug": "voice-booth"
       },
       {
+        "id": "f4bb735e-ac76-40a4-ad25-e1e7df28615e",
+        "data": {
+          "clip": "",
+          "href": "/lab/voice-to-text",
+          "line": "A voice note of five minutes, and you need one address from it. Turn it into text, find the word and press the line to hear it. The recording is not uploaded.",
+          "group": "projects",
+          "title": "Voice to Text",
+          "poster": "/assets/lab/voice-to-text-v1.webp"
+        },
+        "slug": "voice-to-text"
+      },
+      {
         "id": "b5524e13-7496-43de-a26f-32ca5da05904",
         "data": {
           "clip": "",
@@ -2816,5 +2852,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T17:52:27.998Z"
+  "publishedAt": "2026-12-23T20:15:52.711Z"
 }
