@@ -6453,6 +6453,222 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0092: the facts say what is true now
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0092_the_facts_say_what_is_true_now.sql'), 'utf8')
+  const constant = (name) => JSON.parse(new RegExp(`${name} constant jsonb := \\$json\\$([\\s\\S]*?)\\$json\\$`).exec(file)[1])
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  // Rolled back at the end, so what the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`update pages set slug = slug || '-aside' where slug in ('about', 'work', 'work/norav', 'work/yerkir')`)
+  await db.query(`update entries set slug = slug || '-aside' where collection = 'experience' and slug = 'yerkir'`)
+
+  const pageId = async (slug, seo = {}) =>
+    (await db.query(`insert into pages (slug, status, seo) values ($1, 'published', $2::jsonb) returning id`, [slug, JSON.stringify(seo)])).rows[0].id
+  const add = async (page, type, en, ru, { status = 'ready', trashed = false } = {}) => {
+    const { rows } = await db.query(
+      `insert into blocks (page_id, type, position, deleted_at) values ($1, $2, 906, case when $3::boolean then now() end) returning id`,
+      [page, type, trashed],
+    )
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, $4)`,
+      [rows[0].id, JSON.stringify(en), JSON.stringify(ru), status],
+    )
+    await db.query(`insert into translation_reviews (unit_type, unit_id, locale, source) values ('block', $1, 'ru', '{"before": true}')`, [rows[0].id])
+    return rows[0].id
+  }
+
+  const LISTING = { en: constant('listing_was').en, ru: constant('listing_was').ru }
+  const listing = (words) => ({ en: { title: 'About', description: words.en }, ru: { title: 'Обо мне', description: words.ru } })
+  const aboutPage = await pageId('about', listing(LISTING))
+  await db.query(`insert into translation_reviews (unit_type, unit_id, locale, status, source) values ('seo', $1, 'ru', 'ready', '{"before": true}')`, [aboutPage])
+  const [work, norav, yerkir, contact] = [
+    await pageId('work'),
+    await pageId('work/norav'),
+    await pageId('work/yerkir'),
+    await pageId('added-for-0092'),
+  ]
+
+  const ROLE = 'Fullstack Engineer: Node.js, React, Next.js, TypeScript, AI workflows'
+  const NAMED = { name: 'Norayr Avetisyan', role: ROLE, cvLabel: 'Download CV' }
+  const numbers = (...values) => ({ items: values.map((value) => ({ value, label: `about ${value}` })) })
+  const study = (body) => ({ format: 'Personal project', metrics: numbers('35+', '30+', '590+', '<1s').items, decisions: [{ body }] })
+  const ids = {
+    about: await add(aboutPage, 'about', NAMED, { cvLabel: 'Скачать CV' }),
+    work: await add(work, 'metrics', numbers('600+', '35+', '590+'), numbers('600+', '35+', '590+')),
+    norav: await add(
+      norav,
+      'case_study',
+      study('There are 35+ numbered SQL migrations, never edited once shipped.'),
+      study('Здесь 35+ пронумерованных SQL-миграций, и вышедшую в прод никто не правит.'),
+    ),
+    yerkir: await add(yerkir, 'case_study', { format: 'One-year contract, full-time' }, { format: 'Контракт на год, full-time' }, { status: 'stale' }),
+    // The same words on another page, and in the Trash.
+    elsewhere: await add(contact, 'metrics', numbers('35+', '590+'), { format: 'Контракт на год, full-time' }),
+    trashed: await add(work, 'metrics', numbers('35+'), numbers('35+'), { trashed: true }),
+  }
+
+  const { rows: jobs } = await db.query(
+    `insert into entries (collection, slug, position) values ('experience', 'yerkir', 1), ('experience', 'fendr-0092', 2) returning id, slug`,
+  )
+  for (const { id } of jobs) {
+    await db.query(
+      `insert into entry_translations (entry_id, locale, data, status)
+       values ($1, 'en', '{"type": "One-year contract, full-time", "period": "Dec 2025"}', 'ready'),
+              ($1, 'ru', '{"type": "Контракт на год, full-time", "period": "дек 2025"}', 'ready')`,
+      [id],
+    )
+  }
+
+  const PROFILE = {
+    name: 'Norayr Avetisyan',
+    roles: [
+      { company: 'Yerkir Real Estate', type: 'One-year contract, full-time' },
+      { company: 'Another', type: 'One-year contract, full-time' },
+    ],
+    knowsAbout: constant('topics_were'),
+    skills: constant('stack_en'),
+  }
+  const setProfile = (value) =>
+    db.query(`insert into settings (key, value) values ('profile', $1::jsonb) on conflict (key) do update set value = excluded.value`, [JSON.stringify(value)])
+  await db.query(`delete from setting_translations where key = 'profile'`)
+  await db.query(`delete from translation_reviews where unit_type = 'setting' and unit_id = 'profile'`)
+  await setProfile(PROFILE)
+
+  const state = async () => {
+    const rows = async (sql, params = []) => (await db.query(sql, params)).rows
+    const sections = await rows(
+      `select b.id, b.version, t.locale, t.content, r.source
+         from blocks b join block_translations t on t.block_id = b.id
+         left join translation_reviews r on r.unit_type = 'block' and r.unit_id = b.id::text and r.locale = t.locale
+        where b.id = any($1::uuid[]) order by b.id, t.locale`,
+      [Object.values(ids)],
+    )
+    const section = (id) => {
+      const [en, ru] = sections.filter((row) => row.id === id)
+      return { version: en.version, en: en.content, ru: ru.content, reviewed: ru.source }
+    }
+    const timeline = await rows(
+      `select e.slug, e.version, t.data ->> 'type' as type, t.data ->> 'period' as period, r.source ->> 'type' as reviewed
+         from entries e join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.id = any($1::uuid[]) order by e.slug desc, t.locale`,
+      [jobs.map((job) => job.id)],
+    )
+    return {
+      ...Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, section(id)])),
+      timeline,
+      seo: (await rows(`select seo from pages where id = $1`, [aboutPage]))[0].seo,
+      seoReview: (await rows(`select source from translation_reviews where unit_type = 'seo' and unit_id = $1`, [aboutPage]))[0].source,
+      profile: (await rows(`select value from settings where key = 'profile'`))[0].value,
+      russian: await rows(`select value from setting_translations where key = 'profile' and locale = 'ru'`),
+      profileReview: await rows(`select status, source from translation_reviews where unit_type = 'setting' and unit_id = 'profile' and locale = 'ru'`),
+    }
+  }
+  const before = await state()
+
+  await db.exec(file)
+  const after = await state()
+  const values = (list) => list.map((item) => item.value).join()
+  check(
+    "norav.dev's floors go up on /work and in its case study, in both languages, and the other numbers stay",
+    [after.work.en, after.work.ru].every(({ items }) => values(items) === '600+,90+,3000+' && items[1].label === 'about 35+') &&
+      [after.norav.en, after.norav.ru].every(({ metrics }) => values(metrics) === '90+,60+,3000+,<1s') &&
+      after.norav.en.decisions[0].body.startsWith('There are 90+ numbered') &&
+      after.norav.ru.decisions[0].body.startsWith('Здесь 90+ пронумерованных'),
+    JSON.stringify([after.work, after.norav]),
+  )
+  check(
+    "Yerkir's contract loses its year in the case study, on the timeline and in the profile, and no one else's does",
+    after.yerkir.en.format === 'Contract, full-time' &&
+      after.yerkir.ru.format === 'Контракт, full-time' &&
+      after.timeline.map((row) => `${row.slug} ${row.type} ${row.period}`).join('; ') ===
+        'yerkir Contract, full-time Dec 2025; yerkir Контракт, full-time дек 2025; ' +
+          'fendr-0092 One-year contract, full-time Dec 2025; fendr-0092 Контракт на год, full-time дек 2025' &&
+      after.profile.roles.map((role) => role.type).join('; ') === 'Contract, full-time; One-year contract, full-time',
+    JSON.stringify([after.yerkir, after.timeline, after.profile.roles]),
+  )
+  check(
+    'the Russian About has its own name and role, and the English one stays',
+    same(after.about.en, before.about.en) &&
+      after.about.ru.name === 'Норайр Аветисян' &&
+      after.about.ru.role === ROLE.replace('AI workflows', 'AI-воркфлоу') &&
+      after.about.ru.cvLabel === 'Скачать CV',
+    JSON.stringify(after.about),
+  )
+  check(
+    "/about's listing no longer promises the questions, and keeps its titles",
+    same(after.seo, before.seo) === false &&
+      after.seo.en.description === constant('listing_is').en &&
+      after.seo.ru.description === constant('listing_is').ru &&
+      after.seo.en.title === 'About' &&
+      same(after.seoReview, after.seo.en),
+    JSON.stringify(after.seo),
+  )
+  check(
+    'the topics gain Node.js and PostgreSQL and lose Telegram Mini Apps',
+    same(after.profile.knowsAbout, constant('topics_are')) &&
+      !JSON.stringify(after.profile.knowsAbout).includes('Telegram') &&
+      ['Node.js', 'PostgreSQL'].every((name) => after.profile.knowsAbout.some((topic) => topic.name === name)),
+  )
+  const [english, russian] = [constant('stack_en'), constant('stack_ru')]
+  const tools = (group) => group.items.split(', ')
+  check(
+    'the Russian profile holds the stack: the same groups and tools in the same places, three phrases translated',
+    same(after.russian, [{ value: { skills: russian } }]) &&
+      russian.length === english.length &&
+      russian.every((group, index) => tools(group).length === tools(english[index]).length) &&
+      russian.flatMap((group, index) => tools(group).filter((tool, place) => tool !== tools(english[index])[place])).length === 3,
+    JSON.stringify(after.russian),
+  )
+  check(
+    'a ready translation is reviewed against the English beside it, and one behind stays behind',
+    ['about', 'work', 'norav'].every((key) => same(after[key].reviewed, after[key].en)) &&
+      after.timeline[1].reviewed === 'Contract, full-time' &&
+      same(after.profileReview, [{ status: 'ready', source: after.profile }]) &&
+      same(after.yerkir.reviewed, { before: true }),
+    JSON.stringify([after.profileReview, after.yerkir.reviewed]),
+  )
+  check(
+    'what changed is one version up, a section that changed in several places included',
+    ['about', 'work', 'norav', 'yerkir'].every((key) => after[key].version === before[key].version + 1) &&
+      after.timeline.map((row) => row.version).join() === '2,2,1,1',
+  )
+  check(
+    'the same words on another page and in the Trash stay',
+    same([after.elsewhere, after.trashed], [before.elsewhere, before.trashed]),
+  )
+
+  await db.exec(file)
+  check('a second run of 0092 changes nothing', same(await state(), after))
+
+  // What someone has rewritten since: a Russian profile, a stack, topics, a listing and a name.
+  await db.query(`update setting_translations set value = '{"name": "Норайр"}' where key = 'profile'`)
+  await setProfile({ ...PROFILE, knowsAbout: [{ name: 'React' }], roles: [{ company: 'Yerkir Real Estate', type: 'Part-time' }] })
+  await db.query(`update pages set seo = $2::jsonb where id = $1`, [aboutPage, JSON.stringify(listing({ en: 'Mine.', ru: LISTING.ru }))])
+  await db.query(`update block_translations set content = content || '{"name": "Норайр А."}' where block_id = $1 and locale = 'ru'`, [ids.about])
+  await db.exec(file)
+  const mine = await state()
+  check(
+    'what someone has rewritten stays',
+    same(mine.russian, [{ value: { name: 'Норайр' } }]) &&
+      same(mine.profile.knowsAbout, [{ name: 'React' }]) &&
+      mine.profile.roles[0].type === 'Part-time' &&
+      mine.seo.en.description === 'Mine.' &&
+      mine.seo.ru.description === constant('listing_is').ru &&
+      mine.about.ru.name === 'Норайр А.',
+    JSON.stringify(mine.seo),
+  )
+  await db.query(`delete from setting_translations where key = 'profile'`)
+  await setProfile({ ...PROFILE, skills: [...english].reverse() })
+  await db.exec(file)
+  check('the Russian stack is not laid over groups in another order', (await state()).russian.length === 0)
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))

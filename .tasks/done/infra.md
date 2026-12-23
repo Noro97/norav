@@ -17,4 +17,3 @@
 **Left.**
 - Major versions, each a change of its own: `next` 16, `@vercel/blob` 3, `i18next` 27, `satori` 0.67.
 - `claude.yml` hasn't run for real: nobody has written `@claude`, and the Anthropic account has no credit.
-- The audit's content-migration findings.
