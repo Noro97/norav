@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Hyper Conduit joins the Lab, 2026-12-24** (`.tasks/done/lab-hyper-conduit.md`): a flight through a giant synthesizer, the second of the Games, in which the ship only hits what is drawn. 16 exhibits are public. Migration 0095, published as version 80.
+
 **Neon Masks joins the Lab, 2026-12-24** (`.tasks/done/lab-neon-masks.md`): a shelf of 13 heavy 3D models on a page that stays light, with what each way of loading them costs. 15 exhibits are public. Migration 0094, published as version 79.
 
 **Voice to Text joins the Lab, 2026-12-23** (`.tasks/done/lab-voice-to-text.md`): a voice note becomes text on the visitor's device, and a line plays the recording from its place. 14 exhibits are public. Migration 0093, published as version 78.
