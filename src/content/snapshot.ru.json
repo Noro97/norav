@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 79,
-  "checksum": "9fc6f9257a53bddb498f8db89440127eaca6b309f29ede314cec240868c74c4a",
+  "version": 80,
+  "checksum": "cf33d302d59552bb4b1dab05f828842edf16a0edd820ac3029b71541a3f4da59",
   "settings": {
     "site": {},
     "theme": {
@@ -2065,6 +2065,18 @@
           "poster": "/assets/lab/arcade-v1.webp"
         },
         "slug": "arcade"
+      },
+      {
+        "id": "eed7cb8f-6575-4344-baf6-e964408ed9de",
+        "data": {
+          "clip": "",
+          "href": "/lab/hyper-conduit",
+          "line": "Обычно игры рисуют одну форму, а столкновения считают по другой, упрощённой. Здесь обе берутся из одной модели, поэтому врезаетесь вы только в то, что видите.",
+          "group": "games",
+          "title": "Hyper Conduit",
+          "poster": "/assets/lab/hyper-conduit-v1.webp"
+        },
+        "slug": "hyper-conduit"
       }
     ],
     "posts": [
@@ -2502,5 +2514,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T22:22:47.624Z"
+  "publishedAt": "2026-12-24T19:48:24.340Z"
 }

@@ -656,6 +656,30 @@
     {
       "seo": {
         "en": {
+          "title": "Hyper Conduit — Lab",
+          "description": "Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see."
+        }
+      },
+      "slug": "lab/hyper-conduit",
+      "blocks": [
+        {
+          "id": "6f8d90ad-523b-4da9-8315-561a47a78deb",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "hyper-conduit"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Adaptive AI Legal OS — Lab",
           "description": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live."
         }
@@ -1954,8 +1978,8 @@
     }
   ],
   "locale": "en",
-  "version": 79,
-  "checksum": "9fc6f9257a53bddb498f8db89440127eaca6b309f29ede314cec240868c74c4a",
+  "version": 80,
+  "checksum": "cf33d302d59552bb4b1dab05f828842edf16a0edd820ac3029b71541a3f4da59",
   "settings": {
     "site": {},
     "theme": {
@@ -2451,6 +2475,18 @@
           "poster": "/assets/lab/arcade-v1.webp"
         },
         "slug": "arcade"
+      },
+      {
+        "id": "eed7cb8f-6575-4344-baf6-e964408ed9de",
+        "data": {
+          "clip": "",
+          "href": "/lab/hyper-conduit",
+          "line": "Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see.",
+          "group": "games",
+          "title": "Hyper Conduit",
+          "poster": "/assets/lab/hyper-conduit-v1.webp"
+        },
+        "slug": "hyper-conduit"
       }
     ],
     "posts": [
@@ -2888,5 +2924,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-23T22:22:47.624Z"
+  "publishedAt": "2026-12-24T19:48:24.340Z"
 }
