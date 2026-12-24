@@ -6909,6 +6909,126 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0095: Hyper Conduit has a page
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0095_hyper_conduit_has_a_page.sql'), 'utf8')
+  const EN = 'Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see.'
+  const RU = 'Обычно игры рисуют одну форму, а столкновения считают по другой, упрощённой. Здесь обе берутся из одной модели, поэтому врезаетесь вы только в то, что видите.'
+  await db.exec('begin')
+
+  // The site as version 79 has it around this row: a hero somewhere, and Arcade the last of the Lab.
+  const {
+    rows: [home],
+  } = await db.query(
+    `insert into pages (slug, status) values ('home', 'published')
+     on conflict (slug) do update set status = 'published' returning id`,
+  )
+  await db.query(`insert into blocks (page_id, type, position) values ($1, 'hero', 100)`, [home.id])
+  await db.query(`update entries set deleted_at = now() where collection = 'lab' and deleted_at is null`)
+  await db.query(
+    `insert into entries (collection, slug, position, is_visible, data)
+     select 'lab', n.slug, n.position, true, jsonb_build_object('href', '/lab/' || n.slug, 'poster', '/assets/lab/' || n.slug || '-v1.webp', 'clip', '', 'group', n.grp)
+       from (values ('voice-to-text', 7975, 'projects'), ('arcade', 8500, 'games')) as n(slug, position, grp)`,
+  )
+  const clear = async () => {
+    await db.query(`delete from pages where slug = 'lab/hyper-conduit'`)
+    await db.query(`delete from entries where collection = 'lab' and slug = 'hyper-conduit'`)
+  }
+  await clear()
+
+  const state = async () => {
+    const { rows: order } = await db.query(`select slug from entries where collection = 'lab' and deleted_at is null order by position`)
+    const { rows: copy } = await db.query(
+      `select e.position, e.is_visible, e.data, t.locale, t.data as copy, t.status, r.source as reviewed
+         from entries e
+         left join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.collection = 'lab' and e.slug = 'hyper-conduit' and e.deleted_at is null
+        order by t.locale`,
+    )
+    const { rows: pages } = await db.query(
+      `select p.status, p.seo, b.type, b.settings, b.is_visible, t.locale, t.content
+         from pages p
+         left join blocks b on b.page_id = p.id and b.deleted_at is null
+         left join block_translations t on t.block_id = b.id
+        where p.slug = 'lab/hyper-conduit' and p.deleted_at is null`,
+    )
+    return { order: order.map((row) => row.slug), copy, pages }
+  }
+
+  await db.exec(file)
+  const after = await state()
+  const [en, ru] = after.copy
+  check(
+    "Hyper Conduit joins the collection with the Lab catalog's name and line, and its line in Russian, reviewed against the English",
+    after.copy.length === 2 &&
+      en.locale === 'en' &&
+      en.copy.title === 'Hyper Conduit' &&
+      en.copy.line === EN &&
+      ru.locale === 'ru' &&
+      ru.copy.line === RU &&
+      !('title' in ru.copy) &&
+      ru.reviewed?.line === EN &&
+      after.copy.every((row) => row.status === 'ready'),
+    JSON.stringify(after.copy),
+  )
+  check(
+    'it leads to its page, under Games, with its -v1 poster and no clip, after Arcade',
+    en.is_visible &&
+      en.data.href === '/lab/hyper-conduit' &&
+      en.data.group === 'games' &&
+      en.data.poster === '/assets/lab/hyper-conduit-v1.webp' &&
+      en.data.clip === '' &&
+      after.order.join() === 'voice-to-text,arcade,hyper-conduit',
+    JSON.stringify([en, after.order]),
+  )
+  const [page] = after.pages
+  check(
+    'it gets a published page with one lab_exhibit section naming it, and a listing of its whole name and line',
+    after.pages.length === 1 &&
+      page.status === 'published' &&
+      page.type === 'lab_exhibit' &&
+      page.is_visible &&
+      page.settings.exhibit === 'hyper-conduit' &&
+      page.locale === 'en' &&
+      page.content.exitLabel === 'Exit full screen' &&
+      page.seo.en.title === 'Hyper Conduit — Lab' &&
+      page.seo.en.description === EN,
+    JSON.stringify(after.pages),
+  )
+
+  await db.exec(file)
+  check('a second run of 0095 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await clear()
+  await db.query(
+    `with row as (
+       insert into entries (collection, slug, position, is_visible, data)
+       values ('lab', 'hyper-conduit', 100, false, '{"href":"/lab/hyper-conduit","poster":"/assets/lab/chosen.webp","clip":""}'::jsonb)
+       returning id
+     )
+     insert into entry_translations (entry_id, locale, data, status)
+     select id, 'en', '{"title":"A name someone wrote","line":"A line someone wrote."}'::jsonb, 'ready' from row`,
+  )
+  await db.exec(file)
+  const byHand = await state()
+  check(
+    'a hidden Hyper Conduit row made by hand keeps its copy and its place, and gets no page',
+    byHand.copy.length === 1 && byHand.copy[0].copy.title === 'A name someone wrote' && Number(byHand.copy[0].position) === 100 && byHand.pages.length === 0,
+    JSON.stringify(byHand),
+  )
+
+  await clear()
+  await db.query(`update blocks set deleted_at = now() where type = 'hero' and deleted_at is null`)
+  await db.exec(file)
+  const empty = await state()
+  check('a database without the site gets no Hyper Conduit', empty.copy.length === 0 && empty.pages.length === 0)
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
