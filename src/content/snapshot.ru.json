@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 83,
-  "checksum": "0566fbc1a1d101fc1f1f4aaae10ee949603c24b6e127fe334256161d33dc3212",
+  "version": 84,
+  "checksum": "b1bd47abcc2393c5cfed3a97f48feeb7861f3d1550f9c450b3894293a0951531",
   "settings": {
     "site": {},
     "theme": {
@@ -1939,10 +1939,10 @@
         "data": {
           "clip": "",
           "href": "/lab/legal",
-          "line": "Ответы ИИ приходят потоком, а страница не прыгает: каждая ячейка держит место под ответ ещё до первого слова, и браузер тут же измеряет сдвиг вёрстки.",
+          "line": "ИИ ещё пишет заметки к договору, а вы его уже подписываете. На обычной странице строка убегает из-под печати. На второй стоит на месте.",
           "group": "projects",
-          "title": "Adaptive AI Legal OS",
-          "poster": "/assets/lab/legal-v2.webp"
+          "title": "Sign Here",
+          "poster": "/assets/lab/legal-v3.webp"
         },
         "slug": "legal"
       },
@@ -2526,5 +2526,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T17:37:00.340Z"
+  "publishedAt": "2026-12-25T20:46:54.869Z"
 }
