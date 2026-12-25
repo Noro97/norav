@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 81,
-  "checksum": "9e3202f779916706a9667d05670f3e59f2b1e7fcadc5859465842a27527d32d0",
+  "version": 82,
+  "checksum": "e025833136c6532e56bd6c9c6a020bfed4554fb6a749d98a0aacd9e37668447d",
   "settings": {
     "site": {},
     "theme": {
@@ -1915,10 +1915,10 @@
         "data": {
           "clip": "",
           "href": "/lab/thermal",
-          "line": "Светлые крыши, деревья или ветровой коридор: что охладит какую улицу? Раскрасьте сгенерированный район, и модель за секунды покажет температуру поверхностей.",
+          "line": "Десять деревьев и одна раскалённая улица. Посадите их, прокрутите солнце с утра до ночи и посмотрите, на какой стороне они нужнее.",
           "group": "projects",
           "title": "Heat Island Sandbox",
-          "poster": "/assets/lab/thermal-v2.webp"
+          "poster": "/assets/lab/thermal-v3.webp"
         },
         "slug": "thermal"
       },
@@ -2526,5 +2526,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T09:31:49.217Z"
+  "publishedAt": "2026-12-25T12:55:51.026Z"
 }
