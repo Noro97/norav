@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 80,
-  "checksum": "cf33d302d59552bb4b1dab05f828842edf16a0edd820ac3029b71541a3f4da59",
+  "version": 81,
+  "checksum": "9e3202f779916706a9667d05670f3e59f2b1e7fcadc5859465842a27527d32d0",
   "settings": {
     "site": {},
     "theme": {
@@ -2077,6 +2077,18 @@
           "poster": "/assets/lab/hyper-conduit-v1.webp"
         },
         "slug": "hyper-conduit"
+      },
+      {
+        "id": "de94fd38-12c2-4485-a4bc-15473eb31c1c",
+        "data": {
+          "clip": "",
+          "href": "/lab/magneto-puck",
+          "line": "Аэрохоккей с магнитами. Стол из стрелок показывает, куда и как сильно магнит толкает шайбу.",
+          "group": "games",
+          "title": "Magneto Puck",
+          "poster": "/assets/lab/magneto-puck-v1.webp"
+        },
+        "slug": "magneto-puck"
       }
     ],
     "posts": [
@@ -2514,5 +2526,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-24T19:48:24.340Z"
+  "publishedAt": "2026-12-25T09:31:49.217Z"
 }

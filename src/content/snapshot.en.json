@@ -728,6 +728,30 @@
     {
       "seo": {
         "en": {
+          "title": "Magneto Puck — Lab",
+          "description": "Air hockey with magnets, on a table that shows the force."
+        }
+      },
+      "slug": "lab/magneto-puck",
+      "blocks": [
+        {
+          "id": "2d11d9ad-9e80-4155-85bb-6c2d655a9deb",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "magneto-puck"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Modular Type Poster — Lab",
           "description": "Will the poster print as it looks? Type a word and export an A4 page in millimetres: every letter an outline, no font to go missing at the printer."
         }
@@ -1978,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 80,
-  "checksum": "cf33d302d59552bb4b1dab05f828842edf16a0edd820ac3029b71541a3f4da59",
+  "version": 81,
+  "checksum": "9e3202f779916706a9667d05670f3e59f2b1e7fcadc5859465842a27527d32d0",
   "settings": {
     "site": {},
     "theme": {
@@ -2487,6 +2511,18 @@
           "poster": "/assets/lab/hyper-conduit-v1.webp"
         },
         "slug": "hyper-conduit"
+      },
+      {
+        "id": "de94fd38-12c2-4485-a4bc-15473eb31c1c",
+        "data": {
+          "clip": "",
+          "href": "/lab/magneto-puck",
+          "line": "Air hockey with magnets, on a table that shows the force.",
+          "group": "games",
+          "title": "Magneto Puck",
+          "poster": "/assets/lab/magneto-puck-v1.webp"
+        },
+        "slug": "magneto-puck"
       }
     ],
     "posts": [
@@ -2924,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-24T19:48:24.340Z"
+  "publishedAt": "2026-12-25T09:31:49.217Z"
 }
