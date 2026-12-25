@@ -132,7 +132,7 @@ At most three sessions run at once. Skills by stage:
 11. Hyper Conduit (owner, 2026-12-24), the second game, rebuilt from the owner's own prototype, live as version 80: 16 public. Its models and the grids for its hits come from one Blender script in the Lab repo.
 12. Magneto Puck (owner, 2026-12-25), the third game, written anew from a mini-game in the Lab's PRIZMA, live as version 81: 17 public. The match of the day and the goal replay in its brief are not built.
 13. Heat Island Sandbox, second version (owner, 2026-12-25), the first of the published exhibits to be improved in place, live as version 82: a city from Blender whose buildings cast shade, one task with ten trees, and a day to drag. The other exhibits follow one at a time, each with its own brief. A link to a layout, more streets with tasks and the wind's direction, in its brief, are not built.
-14. Optic Lab, second version (owner, 2026-12-25): a portrait of two friends from Blender, blurred by the thin-lens formula while the visitor turns the focus and aperture rings. One task: both faces sharp, the lights still big. The bench with rays, presets and 46 controls is gone.
+14. Optic Lab, second version (owner, 2026-12-25), live as version 83: a portrait of two friends from Blender, blurred by the thin-lens formula while the visitor turns the focus and aperture rings. One task: both faces sharp, the lights still big. The bench with rays, presets and 46 controls is gone.
 
 The site's own work pages get the same treatment in a separate stage: each case study gets desktop and phone screenshots and a link, and Yerkir Real Estate gets a case study.
 
