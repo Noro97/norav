@@ -680,8 +680,8 @@
     {
       "seo": {
         "en": {
-          "title": "Adaptive AI Legal OS — Lab",
-          "description": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live."
+          "title": "Sign Here — Lab",
+          "description": "An AI is still writing its notes while you sign a lease. On the usual page the line runs away from your stamp. On the second page it stays put."
         }
       },
       "slug": "lab/legal",
@@ -2002,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 83,
-  "checksum": "0566fbc1a1d101fc1f1f4aaae10ee949603c24b6e127fe334256161d33dc3212",
+  "version": 84,
+  "checksum": "b1bd47abcc2393c5cfed3a97f48feeb7861f3d1550f9c450b3894293a0951531",
   "settings": {
     "site": {},
     "theme": {
@@ -2373,10 +2373,10 @@
         "data": {
           "clip": "",
           "href": "/lab/legal",
-          "line": "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live.",
+          "line": "An AI is still writing its notes while you sign a lease. On the usual page the line runs away from your stamp. On the second page it stays put.",
           "group": "projects",
-          "title": "Adaptive AI Legal OS",
-          "poster": "/assets/lab/legal-v2.webp"
+          "title": "Sign Here",
+          "poster": "/assets/lab/legal-v3.webp"
         },
         "slug": "legal"
       },
@@ -2960,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T17:37:00.340Z"
+  "publishedAt": "2026-12-25T20:46:54.869Z"
 }

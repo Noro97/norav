@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Optic Lab is a portrait, 2026-12-25** (`.tasks/done/lab-optic-lab.md`): the second published exhibit improved in place. Two friends from Blender, one of them blurred, and a lens whose rings are turned until both are sharp and the lights stay big. Migration 0098, published as version 83. The owner picks the next exhibit.
+**Adaptive AI Legal OS is Sign Here, 2026-12-26** (`.tasks/done/lab-sign-here.md`): the third published exhibit improved in place, with a new name at its old address, `/lab/legal`. A visitor signs a lease while a robot prints notes on it, on a page that moves the line away from the stamp and on one that holds it still. Migration 0099, published as version 84. The owner picks the next exhibit.
+
+**Optic Lab is a portrait, 2026-12-25** (`.tasks/done/lab-optic-lab.md`): the second published exhibit improved in place. Two friends from Blender, one of them blurred, and a lens whose rings are turned until both are sharp and the lights stay big. Migration 0098, published as version 83.
 
 **Heat Island Sandbox is a city, 2026-12-25** (`.tasks/done/lab-heat-island.md`): the first published exhibit improved in place. Houses from Blender cast shade, ten trees go on one street, the sun is dragged through a day. Migration 0097, published as version 82. The other exhibits follow one at a time, each with its own brief.
 
