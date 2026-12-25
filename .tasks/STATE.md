@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Magneto Puck joins the Lab, 2026-12-25** (`.tasks/done/lab-magneto-puck.md`): air hockey with magnets, on a table whose 1,760 needles show the force that moves the puck. 17 exhibits are public. Migration 0096, published as version 81.
+
 **Hyper Conduit joins the Lab, 2026-12-24** (`.tasks/done/lab-hyper-conduit.md`): a flight through a giant synthesizer, the second of the Games, in which the ship only hits what is drawn. 16 exhibits are public. Migration 0095, published as version 80.
 
 **Neon Masks joins the Lab, 2026-12-24** (`.tasks/done/lab-neon-masks.md`): a shelf of 13 heavy 3D models on a page that stays light, with what each way of loading them costs. 15 exhibits are public. Migration 0094, published as version 79.
