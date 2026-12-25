@@ -873,7 +873,7 @@
       "seo": {
         "en": {
           "title": "Heat Island Sandbox — Lab",
-          "description": "Light roofs, trees or a wind corridor: which cools which street? Paint them on a generated district and watch the model's surface temperature answer in seconds."
+          "description": "Ten trees, one hot street. Plant them, drag the sun from morning to night, and see which side needs them more."
         }
       },
       "slug": "lab/thermal",
@@ -2002,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 81,
-  "checksum": "9e3202f779916706a9667d05670f3e59f2b1e7fcadc5859465842a27527d32d0",
+  "version": 82,
+  "checksum": "e025833136c6532e56bd6c9c6a020bfed4554fb6a749d98a0aacd9e37668447d",
   "settings": {
     "site": {},
     "theme": {
@@ -2349,10 +2349,10 @@
         "data": {
           "clip": "",
           "href": "/lab/thermal",
-          "line": "Light roofs, trees or a wind corridor: which cools which street? Paint them on a generated district and watch the model's surface temperature answer in seconds.",
+          "line": "Ten trees, one hot street. Plant them, drag the sun from morning to night, and see which side needs them more.",
           "group": "projects",
           "title": "Heat Island Sandbox",
-          "poster": "/assets/lab/thermal-v2.webp"
+          "poster": "/assets/lab/thermal-v3.webp"
         },
         "slug": "thermal"
       },
@@ -2960,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T09:31:49.217Z"
+  "publishedAt": "2026-12-25T12:55:51.026Z"
 }
