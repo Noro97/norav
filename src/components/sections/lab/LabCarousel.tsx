@@ -22,7 +22,6 @@ const loadBelt = () => import('@/motion/lazy/lab-belt')
 const SUBJECT: ReadonlyMap<string, string> = new Map([
   ['slow-query', '100%'],
   ['lost-edits', '2%'],
-  ['camera', '97%'],
   ['legal', '88%'],
   ['qr-tree', '18%'],
   ['modulor', '20%'],

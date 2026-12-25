@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Heat Island Sandbox is a city, 2026-12-25** (`.tasks/done/lab-heat-island.md`): the first published exhibit improved in place. Houses from Blender cast shade, ten trees go on one street, the sun is dragged through a day. Migration 0097, published as version 82. The other exhibits follow one at a time, each with its own brief; the owner picks the next.
+**Optic Lab is a portrait, 2026-12-25** (`.tasks/done/lab-optic-lab.md`): the second published exhibit improved in place. Two friends from Blender, one of them blurred, and a lens whose rings are turned until both are sharp and the lights stay big. Migration 0098, published as version 83. The owner picks the next exhibit.
+
+**Heat Island Sandbox is a city, 2026-12-25** (`.tasks/done/lab-heat-island.md`): the first published exhibit improved in place. Houses from Blender cast shade, ten trees go on one street, the sun is dragged through a day. Migration 0097, published as version 82. The other exhibits follow one at a time, each with its own brief.
 
 **Magneto Puck joins the Lab, 2026-12-25** (`.tasks/done/lab-magneto-puck.md`): air hockey with magnets, on a table whose 1,760 needles show the force that moves the puck. 17 exhibits are public. Migration 0096, published as version 81.
 

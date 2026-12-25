@@ -585,7 +585,7 @@
       "seo": {
         "en": {
           "title": "Optic Lab — Lab",
-          "description": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder."
+          "description": "Two friends, one of them blurred. Turn the rings of a portrait lens until both faces are sharp and the lights behind them stay big."
         }
       },
       "slug": "lab/camera",
@@ -2002,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 82,
-  "checksum": "e025833136c6532e56bd6c9c6a020bfed4554fb6a749d98a0aacd9e37668447d",
+  "version": 83,
+  "checksum": "0566fbc1a1d101fc1f1f4aaae10ee949603c24b6e127fe334256161d33dc3212",
   "settings": {
     "site": {},
     "theme": {
@@ -2361,10 +2361,10 @@
         "data": {
           "clip": "",
           "href": "/lab/camera",
-          "line": "How much of the picture will be sharp? Change the aperture, focal length or focus, and a thin-lens model shows the depth of field as numbers and in the viewfinder.",
+          "line": "Two friends, one of them blurred. Turn the rings of a portrait lens until both faces are sharp and the lights behind them stay big.",
           "group": "projects",
           "title": "Optic Lab",
-          "poster": "/assets/lab/camera-v2.webp"
+          "poster": "/assets/lab/camera-v3.webp"
         },
         "slug": "camera"
       },
@@ -2960,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T12:55:51.026Z"
+  "publishedAt": "2026-12-25T17:37:00.340Z"
 }
