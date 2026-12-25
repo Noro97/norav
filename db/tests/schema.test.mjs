@@ -7361,6 +7361,120 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0099: Adaptive AI Legal OS is Sign Here
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0099_adaptive_ai_legal_os_is_sign_here.sql'), 'utf8')
+  const WAS = {
+    name: 'Adaptive AI Legal OS',
+    en: "Streamed AI answers that don't move the page: each cell reserves its declared shape before the first word, and the browser measures the layout shift live.",
+    ru: 'Ответы ИИ приходят потоком, а страница не прыгает: каждая ячейка держит место под ответ ещё до первого слова, и браузер тут же измеряет сдвиг вёрстки.',
+  }
+  const IS = {
+    name: 'Sign Here',
+    en: 'An AI is still writing its notes while you sign a lease. On the usual page the line runs away from your stamp. On the second page it stays put.',
+    ru: 'ИИ ещё пишет заметки к договору, а вы его уже подписываете. На обычной странице строка убегает из-под печати. На второй стоит на месте.',
+  }
+  await db.exec('begin')
+
+  // The row and the page as version 83 has them, with the words given.
+  const place = async ({ name = WAS.name, en, ru, poster }) => {
+    await db.query(`delete from pages where slug = 'lab/legal'`)
+    await db.query(`delete from entries where collection = 'lab' and slug = 'legal'`)
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'legal', 8000, true, $1) returning id`,
+      [JSON.stringify({ href: '/lab/legal', poster, clip: '', group: 'projects' })],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready'), ($1, 'ru', $3, 'ready')`, [
+      row.id,
+      JSON.stringify({ title: name, line: en }),
+      JSON.stringify({ line: ru }),
+    ])
+    await db.query(
+      `insert into translation_reviews (unit_type, unit_id, locale, source, reviewed_at) values ('entry', $1, 'ru', $2, now())
+       on conflict (unit_type, unit_id, locale) do update set source = excluded.source`,
+      [row.id, JSON.stringify({ title: name, line: en })],
+    )
+    await db.query(`insert into pages (slug, status, seo) values ('lab/legal', 'published', $1)`, [
+      JSON.stringify({ en: { title: `${name} — Lab`, description: en } }),
+    ])
+  }
+  const state = async () => {
+    const { rows: copy } = await db.query(
+      `select e.version, e.position, e.data, t.locale, t.data as copy, t.status, r.source as reviewed
+         from entries e
+         join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.collection = 'lab' and e.slug = 'legal' and e.deleted_at is null
+        order by t.locale`,
+    )
+    const { rows: pages } = await db.query(`select seo from pages where slug = 'lab/legal' and deleted_at is null`)
+    return { copy, pages }
+  }
+
+  await place({ ...WAS, poster: '/assets/lab/legal-v2.webp' })
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  const [en, ru] = after.copy
+  check(
+    'the card says Sign Here and its new line in both languages, the Russian reviewed against the new English',
+    en.copy.line === IS.en &&
+      en.copy.title === IS.name &&
+      ru.copy.line === IS.ru &&
+      !('title' in ru.copy) &&
+      ru.reviewed?.line === IS.en &&
+      ru.reviewed?.title === IS.name &&
+      after.copy.every((row) => row.status === 'ready'),
+    JSON.stringify(after.copy),
+  )
+  check(
+    'it shows the new poster, in its place and at its address, one version up',
+    en.data.poster === '/assets/lab/legal-v3.webp' &&
+      en.data.href === '/lab/legal' &&
+      en.data.group === 'projects' &&
+      Number(en.position) === 8000 &&
+      en.version === before.copy[0].version + 1,
+    JSON.stringify(en),
+  )
+  check(
+    "its page's listing has the new name and describes it with the new line",
+    after.pages[0].seo.en.title === 'Sign Here — Lab' && after.pages[0].seo.en.description === IS.en,
+    JSON.stringify(after.pages),
+  )
+
+  await db.exec(file)
+  check('a second run of 0099 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await place({ en: WAS.en, ru: 'Строка, которую кто-то написал.', poster: '/assets/lab/chosen.webp' })
+  await db.exec(file)
+  const russianByHand = await state()
+  check(
+    'a Russian line and a poster chosen by hand stay, and the line is marked behind the new English',
+    russianByHand.copy[0].copy.line === IS.en &&
+      russianByHand.copy[0].data.poster === '/assets/lab/chosen.webp' &&
+      russianByHand.copy[1].copy.line === 'Строка, которую кто-то написал.' &&
+      russianByHand.copy[1].status === 'stale' &&
+      russianByHand.copy[1].reviewed?.line === WAS.en,
+    JSON.stringify(russianByHand),
+  )
+
+  for (const [what, card] of [
+    ['an English line', { en: 'A line someone wrote.' }],
+    ['a name', { name: 'A Name Someone Chose', en: WAS.en }],
+  ]) {
+    await place({ ...card, ru: WAS.ru, poster: '/assets/lab/chosen.webp' })
+    const { copy } = await state()
+    await db.exec(file)
+    check(`${what} written by hand stays, with the card beside it`, JSON.stringify((await state()).copy) === JSON.stringify(copy))
+  }
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
