@@ -7149,6 +7149,112 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0097: Heat Island Sandbox is a city
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0097_heat_island_sandbox_is_a_city.sql'), 'utf8')
+  const WAS = {
+    en: "Light roofs, trees or a wind corridor: which cools which street? Paint them on a generated district and watch the model's surface temperature answer in seconds.",
+    ru: 'Светлые крыши, деревья или ветровой коридор: что охладит какую улицу? Раскрасьте сгенерированный район, и модель за секунды покажет температуру поверхностей.',
+  }
+  const IS = {
+    en: 'Ten trees, one hot street. Plant them, drag the sun from morning to night, and see which side needs them more.',
+    ru: 'Десять деревьев и одна раскалённая улица. Посадите их, прокрутите солнце с утра до ночи и посмотрите, на какой стороне они нужнее.',
+  }
+  await db.exec('begin')
+
+  // The row and the page as version 81 has them, with the words given.
+  const place = async ({ en, ru, poster }) => {
+    await db.query(`delete from pages where slug = 'lab/thermal'`)
+    await db.query(`delete from entries where collection = 'lab' and slug = 'thermal'`)
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'thermal', 1000, true, $1) returning id`,
+      [JSON.stringify({ href: '/lab/thermal', poster, clip: '', group: 'projects' })],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready'), ($1, 'ru', $3, 'ready')`, [
+      row.id,
+      JSON.stringify({ title: 'Heat Island Sandbox', line: en }),
+      JSON.stringify({ line: ru }),
+    ])
+    await db.query(
+      `insert into translation_reviews (unit_type, unit_id, locale, source, reviewed_at) values ('entry', $1, 'ru', $2, now())
+       on conflict (unit_type, unit_id, locale) do update set source = excluded.source`,
+      [row.id, JSON.stringify({ title: 'Heat Island Sandbox', line: en })],
+    )
+    await db.query(`insert into pages (slug, status, seo) values ('lab/thermal', 'published', $1)`, [
+      JSON.stringify({ en: { title: 'Heat Island Sandbox — Lab', description: en } }),
+    ])
+  }
+  const state = async () => {
+    const { rows: copy } = await db.query(
+      `select e.version, e.position, e.data, t.locale, t.data as copy, t.status, r.source as reviewed
+         from entries e
+         join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.collection = 'lab' and e.slug = 'thermal' and e.deleted_at is null
+        order by t.locale`,
+    )
+    const { rows: pages } = await db.query(`select seo from pages where slug = 'lab/thermal' and deleted_at is null`)
+    return { copy, pages }
+  }
+
+  await place({ ...WAS, poster: '/assets/lab/thermal-v2.webp' })
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  const [en, ru] = after.copy
+  check(
+    "Heat Island Sandbox's card says the new line in both languages, the Russian reviewed against the new English",
+    en.copy.line === IS.en &&
+      en.copy.title === 'Heat Island Sandbox' &&
+      ru.copy.line === IS.ru &&
+      !('title' in ru.copy) &&
+      ru.reviewed?.line === IS.en &&
+      after.copy.every((row) => row.status === 'ready'),
+    JSON.stringify(after.copy),
+  )
+  check(
+    'it shows the new poster, in its place and at its address, one version up',
+    en.data.poster === '/assets/lab/thermal-v3.webp' &&
+      en.data.href === '/lab/thermal' &&
+      en.data.group === 'projects' &&
+      Number(en.position) === 1000 &&
+      en.version === before.copy[0].version + 1,
+    JSON.stringify(en),
+  )
+  check(
+    "its page's listing keeps its title and describes it with the new line",
+    after.pages[0].seo.en.title === 'Heat Island Sandbox — Lab' && after.pages[0].seo.en.description === IS.en,
+    JSON.stringify(after.pages),
+  )
+
+  await db.exec(file)
+  check('a second run of 0097 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await place({ en: WAS.en, ru: 'Строка, которую кто-то написал.', poster: '/assets/lab/chosen.webp' })
+  await db.exec(file)
+  const russianByHand = await state()
+  check(
+    'a Russian line and a poster chosen by hand stay, and the line is marked behind the new English',
+    russianByHand.copy[0].copy.line === IS.en &&
+      russianByHand.copy[0].data.poster === '/assets/lab/chosen.webp' &&
+      russianByHand.copy[1].copy.line === 'Строка, которую кто-то написал.' &&
+      russianByHand.copy[1].status === 'stale' &&
+      russianByHand.copy[1].reviewed?.line === WAS.en,
+    JSON.stringify(russianByHand),
+  )
+
+  await place({ en: 'A line someone wrote.', ru: WAS.ru, poster: '/assets/lab/chosen.webp' })
+  const written = await state()
+  await db.exec(file)
+  check('an English line written by hand stays, with everything beside it', JSON.stringify(await state()) === JSON.stringify(written))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
