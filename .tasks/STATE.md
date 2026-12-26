@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Six more exhibits leave the Lab, 2026-12-26** (`.tasks/done/lab-six-more-leave.md`): Slow Query, Lost Edits, Hands-free, CELLFORGE, Neon Masks and Voice to Text, taken off the site, out of the CMS and its Trash, and out of creative-lab's code, at the owner's request. 11 exhibits stay. Migrations 0102 and 0103, published as version 87. The owner picks the next exhibit.
+**Vehicle Showroom is Take It Apart, 2026-12-26** (`.tasks/done/lab-take-it-apart.md`): the sixth published exhibit improved in place, with a new name at its old address, `/lab/showroom`. Four home-made machines, Lantern, Stove, Postman and Gardener, have each lost one part. A visitor pulls parts off by hand to reach it, and a part that won't move shows what holds it. Migration 0104, published as version 88. The owner picks the next exhibit.
+
+**Six more exhibits leave the Lab, 2026-12-26** (`.tasks/done/lab-six-more-leave.md`): Slow Query, Lost Edits, Hands-free, CELLFORGE, Neon Masks and Voice to Text, taken off the site, out of the CMS and its Trash, and out of creative-lab's code, at the owner's request. 11 exhibits stay. Migrations 0102 and 0103, published as version 87.
 
 **QR Tree is four trees, 2026-12-26** (`.tasks/done/lab-qr-tree.md`): the fifth published exhibit improved in place, under its old name and address. A cherry, a willow, a maple or a pine grows from a visitor's link, and its leaves line up into the code from straight above. Migration 0101, published as version 86.
 

@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 87,
-  "checksum": "0e0c90a4eda24c640f5df4604a899bf5a64ec7b96073f2361fc7047f58238644",
+  "version": 88,
+  "checksum": "e639918620a17cd2d0164683500af4ae2b8aae5882dff9c4ad73e658aaa6c0c3",
   "settings": {
     "site": {},
     "theme": {
@@ -1963,10 +1963,10 @@
         "data": {
           "clip": "",
           "href": "/lab/showroom",
-          "line": "Где в машине стоит деталь и что снять, чтобы до неё добраться? Нажмите Battery: машина раскроется, покажет батарею и перечислит, что снять сначала.",
+          "line": "Четыре самодельные машины заглохли, и каждую кто-то ждёт. Потяните любую деталь: она снимется, или вы увидите, что её держит.",
           "group": "projects",
-          "title": "Vehicle Showroom",
-          "poster": "/assets/lab/showroom-v1.webp"
+          "title": "Take It Apart",
+          "poster": "/assets/lab/showroom-v2.webp"
         },
         "slug": "showroom"
       },
@@ -2454,5 +2454,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T18:14:36.437Z"
+  "publishedAt": "2026-12-26T19:05:26.248Z"
 }
