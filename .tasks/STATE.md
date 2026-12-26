@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**QR Tree is four trees, 2026-12-26** (`.tasks/done/lab-qr-tree.md`): the fifth published exhibit improved in place, under its old name and address. A cherry, a willow, a maple or a pine grows from a visitor's link, and its leaves line up into the code from straight above. Migration 0101, published as version 86. The owner picks the next exhibit.
+**Six more exhibits leave the Lab, 2026-12-26** (`.tasks/done/lab-six-more-leave.md`): Slow Query, Lost Edits, Hands-free, CELLFORGE, Neon Masks and Voice to Text, taken off the site, out of the CMS and its Trash, and out of creative-lab's code, at the owner's request. 11 exhibits stay. Migrations 0102 and 0103, published as version 87. The owner picks the next exhibit.
+
+**QR Tree is four trees, 2026-12-26** (`.tasks/done/lab-qr-tree.md`): the fifth published exhibit improved in place, under its old name and address. A cherry, a willow, a maple or a pine grows from a visitor's link, and its leaves line up into the code from straight above. Migration 0101, published as version 86.
 
 **Lift & Drag Tunnel is Stall, 2026-12-26** (`.tasks/done/lab-stall.md`): the fourth published exhibit improved in place, with a new name at its old address, `/lab/aero`. A visitor pulls a plane's nose up until the wing lets go of the air, then saves it by pushing the nose down. Migration 0100, published as version 85.
 

@@ -608,54 +608,6 @@
     {
       "seo": {
         "en": {
-          "title": "CELLFORGE — Lab",
-          "description": "How do molecules gather into droplets with no wall around them? Move one slider: a million simulated molecules form droplets, and dissolve when the pull is zero. It runs on your GPU."
-        }
-      },
-      "slug": "lab/cellforge",
-      "blocks": [
-        {
-          "id": "139a01b3-c242-49c2-9eb2-c8deb55e5718",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "cellforge"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Hands-free — Lab",
-          "description": "Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser."
-        }
-      },
-      "slug": "lab/hands-free",
-      "blocks": [
-        {
-          "id": "37bdd56d-359f-47e5-99b3-50b02438415b",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "hands-free"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Hyper Conduit — Lab",
           "description": "Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see."
         }
@@ -697,30 +649,6 @@
           "anchorId": null,
           "settings": {
             "exhibit": "legal"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Lost Edits — Lab",
-          "description": "Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits."
-        }
-      },
-      "slug": "lab/lost-edits",
-      "blocks": [
-        {
-          "id": "c811a9ee-fce5-4d8e-b296-31acc37cada8",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "lost-edits"
           }
         }
       ]
@@ -776,30 +704,6 @@
     {
       "seo": {
         "en": {
-          "title": "Neon Masks — Lab",
-          "description": "Thirteen heavy 3D models on one page, and it stays light. Choose a mask to load it, or load them all and watch what it costs."
-        }
-      },
-      "slug": "lab/neon-masks",
-      "blocks": [
-        {
-          "id": "222fe98f-5de7-4985-bf42-8ec044203d6d",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "neon-masks"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "QR Tree — Lab",
           "description": "There's a link in this tree. Climb above it and the leaves line up into a QR code. Grow one from your own link, in any season."
         }
@@ -848,30 +752,6 @@
     {
       "seo": {
         "en": {
-          "title": "Slow Query — Lab",
-          "description": "Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs."
-        }
-      },
-      "slug": "lab/slow-query",
-      "blocks": [
-        {
-          "id": "b7da4719-9d67-462a-ad73-169fc52e7c20",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "slow-query"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
           "title": "Heat Island Sandbox — Lab",
           "description": "Ten trees, one hot street. Plant them, drag the sun from morning to night, and see which side needs them more."
         }
@@ -913,30 +793,6 @@
           "anchorId": null,
           "settings": {
             "exhibit": "voice-booth"
-          }
-        }
-      ]
-    },
-    {
-      "seo": {
-        "en": {
-          "title": "Voice to Text — Lab",
-          "description": "A voice note of five minutes, and you need one address from it. Turn it into text, find the word and press the line to hear it. The recording is not uploaded."
-        }
-      },
-      "slug": "lab/voice-to-text",
-      "blocks": [
-        {
-          "id": "5224eb8a-1db8-4428-948e-e895c538fdb1",
-          "type": "lab_exhibit",
-          "content": {
-            "backLabel": "Lab",
-            "exitLabel": "Exit full screen",
-            "fullscreenLabel": "Full screen"
-          },
-          "anchorId": null,
-          "settings": {
-            "exhibit": "voice-to-text"
           }
         }
       ]
@@ -2002,8 +1858,8 @@
     }
   ],
   "locale": "en",
-  "version": 86,
-  "checksum": "8b65f2ad3e647877daf6804f058d46b2283d6a4cd1e76109ef6fac80a7304511",
+  "version": 87,
+  "checksum": "0e0c90a4eda24c640f5df4604a899bf5a64ec7b96073f2361fc7047f58238644",
   "settings": {
     "site": {},
     "theme": {
@@ -2321,30 +2177,6 @@
   "collections": {
     "lab": [
       {
-        "id": "d1cc5a5d-f639-49c5-8759-645711f17e98",
-        "data": {
-          "clip": "",
-          "href": "/lab/slow-query",
-          "line": "Why does a list that opened at once get slow as orders pile up? Choose an index and run the same query: a real Postgres in your browser counts the rows it reads and what the index costs.",
-          "group": "projects",
-          "title": "Slow Query",
-          "poster": "/assets/lab/slow-query-v1.webp"
-        },
-        "slug": "slow-query"
-      },
-      {
-        "id": "c283e54a-a6e4-4543-9e08-bbbd3ca69a8a",
-        "data": {
-          "clip": "",
-          "href": "/lab/lost-edits",
-          "line": "Two people edit one list and one has no signal. Send the whole list and the edits of one of them vanish. Merge the changes and they stay. Try both with the same edits.",
-          "group": "projects",
-          "title": "Lost Edits",
-          "poster": "/assets/lab/lost-edits-v1.webp"
-        },
-        "slug": "lost-edits"
-      },
-      {
         "id": "a2e5fe28-9227-4a5f-8a93-546072c85880",
         "data": {
           "clip": "",
@@ -2417,18 +2249,6 @@
         "slug": "aero"
       },
       {
-        "id": "6b65f130-377e-4487-9d4d-c05859308653",
-        "data": {
-          "clip": "",
-          "href": "/lab/hands-free",
-          "line": "Control a screen without touching it: point to move, pinch to click, carry to drag. One webcam, and the hand model runs in your browser.",
-          "group": "projects",
-          "title": "Hands-free",
-          "poster": "/assets/lab/hands-free-v1.webp"
-        },
-        "slug": "hands-free"
-      },
-      {
         "id": "77324e12-aca5-458c-a5e1-9ee1094d6b24",
         "data": {
           "clip": "",
@@ -2441,30 +2261,6 @@
         "slug": "showroom"
       },
       {
-        "id": "bf04752e-a5a9-4e8b-bdd8-aae837ad4528",
-        "data": {
-          "clip": "",
-          "href": "/lab/neon-masks",
-          "line": "Thirteen heavy 3D models on one page, and it stays light. Choose a mask to load it, or load them all and watch what it costs.",
-          "group": "projects",
-          "title": "Neon Masks",
-          "poster": "/assets/lab/neon-masks-v1.webp"
-        },
-        "slug": "neon-masks"
-      },
-      {
-        "id": "f4642871-c795-4a40-a672-8e539a99ce66",
-        "data": {
-          "clip": "",
-          "href": "/lab/cellforge",
-          "line": "How do molecules gather into droplets with no wall around them? Move one slider: a million simulated molecules form droplets, and dissolve when the pull is zero. It runs on your GPU.",
-          "group": "projects",
-          "title": "CELLFORGE",
-          "poster": "/assets/lab/cellforge-v1.webp"
-        },
-        "slug": "cellforge"
-      },
-      {
         "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
         "data": {
           "clip": "",
@@ -2475,18 +2271,6 @@
           "poster": "/assets/lab/voice-booth-v1.webp"
         },
         "slug": "voice-booth"
-      },
-      {
-        "id": "f4bb735e-ac76-40a4-ad25-e1e7df28615e",
-        "data": {
-          "clip": "",
-          "href": "/lab/voice-to-text",
-          "line": "A voice note of five minutes, and you need one address from it. Turn it into text, find the word and press the line to hear it. The recording is not uploaded.",
-          "group": "projects",
-          "title": "Voice to Text",
-          "poster": "/assets/lab/voice-to-text-v1.webp"
-        },
-        "slug": "voice-to-text"
       },
       {
         "id": "b5524e13-7496-43de-a26f-32ca5da05904",
@@ -2960,5 +2744,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T16:07:37.227Z"
+  "publishedAt": "2026-12-26T18:14:36.437Z"
 }

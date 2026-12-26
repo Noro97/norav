@@ -68,18 +68,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/camera"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/cellforge</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/cellforge"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/cellforge"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/hands-free</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/hands-free"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/hands-free"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/hyper-conduit</loc>
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/hyper-conduit"/>
@@ -90,12 +78,6 @@
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/legal"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/legal"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/lost-edits</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/lost-edits"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/lost-edits"/>
   </url>
   <url>
     <loc>https://norav.dev/lab/magneto-puck</loc>
@@ -110,12 +92,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/modulor"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/neon-masks</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/neon-masks"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/neon-masks"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/qr-tree</loc>
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/qr-tree"/>
@@ -128,12 +104,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/showroom"/>
   </url>
   <url>
-    <loc>https://norav.dev/lab/slow-query</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/slow-query"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/slow-query"/>
-  </url>
-  <url>
     <loc>https://norav.dev/lab/thermal</loc>
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/thermal"/>
@@ -144,12 +114,6 @@
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/voice-booth"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/voice-booth"/>
-  </url>
-  <url>
-    <loc>https://norav.dev/lab/voice-to-text</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/voice-to-text"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/voice-to-text"/>
   </url>
   <url>
     <loc>https://norav.dev/work</loc>

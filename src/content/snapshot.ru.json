@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 86,
-  "checksum": "8b65f2ad3e647877daf6804f058d46b2283d6a4cd1e76109ef6fac80a7304511",
+  "version": 87,
+  "checksum": "0e0c90a4eda24c640f5df4604a899bf5a64ec7b96073f2361fc7047f58238644",
   "settings": {
     "site": {},
     "theme": {
@@ -1887,30 +1887,6 @@
   "collections": {
     "lab": [
       {
-        "id": "d1cc5a5d-f639-49c5-8759-645711f17e98",
-        "data": {
-          "clip": "",
-          "href": "/lab/slow-query",
-          "line": "Почему список открывался мгновенно, а с ростом числа заказов начал тормозить? Выберите индекс и повторите запрос: настоящий Postgres в браузере посчитает прочитанные строки и цену индекса.",
-          "group": "projects",
-          "title": "Slow Query",
-          "poster": "/assets/lab/slow-query-v1.webp"
-        },
-        "slug": "slow-query"
-      },
-      {
-        "id": "c283e54a-a6e4-4543-9e08-bbbd3ca69a8a",
-        "data": {
-          "clip": "",
-          "href": "/lab/lost-edits",
-          "line": "Двое правят один список, у одного нет связи. Отправьте список целиком, и правки одного из них пропадут. Объедините изменения, и всё останется. Сравните оба способа на одних и тех же правках.",
-          "group": "projects",
-          "title": "Lost Edits",
-          "poster": "/assets/lab/lost-edits-v1.webp"
-        },
-        "slug": "lost-edits"
-      },
-      {
         "id": "a2e5fe28-9227-4a5f-8a93-546072c85880",
         "data": {
           "clip": "",
@@ -1983,18 +1959,6 @@
         "slug": "aero"
       },
       {
-        "id": "6b65f130-377e-4487-9d4d-c05859308653",
-        "data": {
-          "clip": "",
-          "href": "/lab/hands-free",
-          "line": "Управляйте экраном, не касаясь его: укажите, чтобы навести, сведите пальцы, чтобы нажать, ведите, чтобы перетащить. Нужна одна веб-камера, модель руки работает в браузере.",
-          "group": "projects",
-          "title": "Hands-free",
-          "poster": "/assets/lab/hands-free-v1.webp"
-        },
-        "slug": "hands-free"
-      },
-      {
         "id": "77324e12-aca5-458c-a5e1-9ee1094d6b24",
         "data": {
           "clip": "",
@@ -2007,30 +1971,6 @@
         "slug": "showroom"
       },
       {
-        "id": "bf04752e-a5a9-4e8b-bdd8-aae837ad4528",
-        "data": {
-          "clip": "",
-          "href": "/lab/neon-masks",
-          "line": "Тринадцать тяжёлых 3D-моделей на одной странице, и она не тормозит. Выберите маску, и загрузится только она, или загрузите все сразу и посмотрите, чего это стоит.",
-          "group": "projects",
-          "title": "Neon Masks",
-          "poster": "/assets/lab/neon-masks-v1.webp"
-        },
-        "slug": "neon-masks"
-      },
-      {
-        "id": "f4642871-c795-4a40-a672-8e539a99ce66",
-        "data": {
-          "clip": "",
-          "href": "/lab/cellforge",
-          "line": "Как молекулы собираются в капли, у которых нет стенок? Двигайте один ползунок: миллион смоделированных молекул соберётся в капли, а без притяжения растворится. Считает ваша видеокарта.",
-          "group": "projects",
-          "title": "CELLFORGE",
-          "poster": "/assets/lab/cellforge-v1.webp"
-        },
-        "slug": "cellforge"
-      },
-      {
         "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
         "data": {
           "clip": "",
@@ -2041,18 +1981,6 @@
           "poster": "/assets/lab/voice-booth-v1.webp"
         },
         "slug": "voice-booth"
-      },
-      {
-        "id": "f4bb735e-ac76-40a4-ad25-e1e7df28615e",
-        "data": {
-          "clip": "",
-          "href": "/lab/voice-to-text",
-          "line": "Голосовое на пять минут, а нужен из него один адрес. Превратите его в текст, найдите слово и нажмите на строку, чтобы её услышать. Запись никуда не загружается.",
-          "group": "projects",
-          "title": "Voice to Text",
-          "poster": "/assets/lab/voice-to-text-v1.webp"
-        },
-        "slug": "voice-to-text"
       },
       {
         "id": "b5524e13-7496-43de-a26f-32ca5da05904",
@@ -2526,5 +2454,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T16:07:37.227Z"
+  "publishedAt": "2026-12-26T18:14:36.437Z"
 }

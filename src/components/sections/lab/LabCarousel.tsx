@@ -20,17 +20,11 @@ const loadBelt = () => import('@/motion/lazy/lab-belt')
  * One that isn't here shows the middle, and a library image shows its own focal point.
  */
 const SUBJECT: ReadonlyMap<string, string> = new Map([
-  ['slow-query', '100%'],
-  ['lost-edits', '2%'],
   ['legal', '0%'],
   ['modulor', '20%'],
   ['aero', '0%'],
-  ['hands-free', '0%'],
   ['showroom', '20%'],
-  ['neon-masks', '11%'],
-  ['cellforge', '14%'],
   ['voice-booth', '22%'],
-  ['voice-to-text', '55%'],
   ['arcade', '45%'],
 ])
 

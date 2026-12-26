@@ -111,6 +111,36 @@
       "source": "/lab/cyber-city{/}?",
       "destination": "/lab/",
       "permanent": false
+    },
+    {
+      "source": "/lab/slow-query{/}?",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/lost-edits{/}?",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/hands-free{/}?",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/neon-masks{/}?",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/cellforge{/}?",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/voice-to-text{/}?",
+      "destination": "/lab/",
+      "permanent": false
     }
   ],
   "rewrites": [

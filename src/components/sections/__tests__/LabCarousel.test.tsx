@@ -49,10 +49,10 @@ describe('LabCarousel', () => {
   })
 
   it('shows the side of a poster its subject is on, and a library image by its own focal point', () => {
-    useCollection.mockReturnValue([exhibit('slow-query'), exhibit('legal', { posterFocus: '30% 40%' }), exhibit('newcomer')])
+    useCollection.mockReturnValue([exhibit('arcade'), exhibit('legal', { posterFocus: '30% 40%' }), exhibit('newcomer')])
     const { container } = show()
     const positions = [...container.querySelectorAll('img')].map((image) => image.style.objectPosition)
-    expect(positions).toEqual(['100% 50%', '30% 40%', ''])
+    expect(positions).toEqual(['45% 50%', '30% 40%', ''])
   })
 
   it('draws nothing without exhibits', () => {

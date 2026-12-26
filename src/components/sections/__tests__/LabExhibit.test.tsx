@@ -73,7 +73,7 @@ describe('LabExhibit', () => {
     expect(frame?.parentElement).toHaveClass('top-12', 'md:top-[4.5rem]')
     expect(frame).toHaveAttribute('src', '/lab/embed?embed=1#thermal')
     expect(frame).toHaveAttribute('title', 'Heat Island Sandbox')
-    // Any exhibit may go full screen on its own; only Voice Booth listens, and only Hands-free watches.
+    // Any exhibit may go full screen on its own; only Voice Booth listens, and none watches.
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toEqual(expect.arrayContaining(['fullscreen', "microphone 'none'", "camera 'none'"]))
     expect(allow).not.toContain('microphone')
@@ -81,25 +81,11 @@ describe('LabExhibit', () => {
     expect(frame).not.toHaveAttribute('sandbox')
   })
 
-  it('lets only the exhibit that watches use the camera', () => {
-    useBlock.mockReturnValue(page('hands-free'))
-    useCollection.mockReturnValue([
-      thermal,
-      { id: 'hands-free', slug: 'hands-free', data: { ...thermal.data, title: 'Hands-free', href: '/lab/hands-free' } },
-    ])
-    const { frame } = show()
-    const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
-    expect(allow).toContain('camera')
-    expect(allow).not.toContain("camera 'none'")
-    expect(allow).toContain("microphone 'none'")
-  })
+  const voiceBooth = { id: 'voice-booth', slug: 'voice-booth', data: { ...thermal.data, title: 'Voice Booth', href: '/lab/voice-booth' } }
 
-  it.each([
-    ['voice-booth', 'Voice Booth'],
-    ['voice-to-text', 'Voice to Text'],
-  ])('lets only the exhibits that listen use the microphone: %s', (id, title) => {
-    useBlock.mockReturnValue(page(id))
-    useCollection.mockReturnValue([thermal, { id, slug: id, data: { ...thermal.data, title, href: `/lab/${id}` } }])
+  it('lets only the exhibit that listens use the microphone', () => {
+    useBlock.mockReturnValue(page('voice-booth'))
+    useCollection.mockReturnValue([thermal, voiceBooth])
     const { frame } = show()
     const allow = frame?.getAttribute('allow')?.split(';').map((feature) => feature.trim())
     expect(allow).toContain('microphone')
@@ -107,10 +93,9 @@ describe('LabExhibit', () => {
     expect(allow).toContain("camera 'none'")
   })
 
-  it('gives the next exhibit a new frame with its own policy, so the camera stays with the one that watches', () => {
-    const handsFree = { id: 'hands-free', slug: 'hands-free', data: { ...thermal.data, title: 'Hands-free', href: '/lab/hands-free' } }
-    useBlock.mockReturnValue(page('hands-free'))
-    useCollection.mockReturnValue([thermal, handsFree])
+  it('gives the next exhibit a new frame with its own policy, so the microphone stays with the one that listens', () => {
+    useBlock.mockReturnValue(page('voice-booth'))
+    useCollection.mockReturnValue([thermal, voiceBooth])
     const view = show()
     useBlock.mockReturnValue(page('thermal'))
     view.rerender(
@@ -123,7 +108,7 @@ describe('LabExhibit', () => {
     const next = view.container.querySelector('iframe')
     expect(next).not.toBe(view.frame)
     expect(next).toHaveAttribute('src', '/lab/embed?embed=1#thermal')
-    expect(next?.getAttribute('allow')).toContain("camera 'none'")
+    expect(next?.getAttribute('allow')).toContain("microphone 'none'")
   })
 
   it('keeps the poster over the frame until that exhibit says it has drawn', () => {
