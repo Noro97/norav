@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 84,
-  "checksum": "b1bd47abcc2393c5cfed3a97f48feeb7861f3d1550f9c450b3894293a0951531",
+  "version": 85,
+  "checksum": "a3b995d14a8d12b04c0958e70b8852377803cde95ea755fc7a38ea2109452495",
   "settings": {
     "site": {},
     "theme": {
@@ -1975,10 +1975,10 @@
         "data": {
           "clip": "",
           "href": "/lab/aero",
-          "line": "Почему крыло создаёт подъёмную силу и что будет, если наклонить его слишком сильно? Наклоните его, замените цилиндром или нарисуйте свою форму: ответит двумерная модель потока.",
+          "line": "Тяните нос вверх, пока крыло не отпустит воздух. Тянуть сильнее бесполезно. Самолёт спасает нос вниз.",
           "group": "projects",
-          "title": "Lift & Drag Tunnel",
-          "poster": "/assets/lab/aero-v1.webp"
+          "title": "Stall",
+          "poster": "/assets/lab/aero-v2.webp"
         },
         "slug": "aero"
       },
@@ -2526,5 +2526,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T20:46:54.869Z"
+  "publishedAt": "2026-12-26T10:11:48.996Z"
 }

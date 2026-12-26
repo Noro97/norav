@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Adaptive AI Legal OS is Sign Here, 2026-12-26** (`.tasks/done/lab-sign-here.md`): the third published exhibit improved in place, with a new name at its old address, `/lab/legal`. A visitor signs a lease while a robot prints notes on it, on a page that moves the line away from the stamp and on one that holds it still. Migration 0099, published as version 84. The owner picks the next exhibit.
+**Lift & Drag Tunnel is Stall, 2026-12-26** (`.tasks/done/lab-stall.md`): the fourth published exhibit improved in place, with a new name at its old address, `/lab/aero`. A visitor pulls a plane's nose up until the wing lets go of the air, then saves it by pushing the nose down. Migration 0100, published as version 85. The owner picks the next exhibit.
+
+**Adaptive AI Legal OS is Sign Here, 2026-12-26** (`.tasks/done/lab-sign-here.md`): the third published exhibit improved in place, with a new name at its old address, `/lab/legal`. A visitor signs a lease while a robot prints notes on it, on a page that moves the line away from the stamp and on one that holds it still. Migration 0099, published as version 84.
 
 **Optic Lab is a portrait, 2026-12-25** (`.tasks/done/lab-optic-lab.md`): the second published exhibit improved in place. Two friends from Blender, one of them blurred, and a lens whose rings are turned until both are sharp and the lights stay big. Migration 0098, published as version 83.
 
