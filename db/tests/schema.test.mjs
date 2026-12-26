@@ -7965,6 +7965,44 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0105: Arcade shows its room
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0105_arcade_shows_its_room.sql'), 'utf8')
+  await db.exec('begin')
+
+  const place = async (poster) => {
+    await db.query(`delete from entries where collection = 'lab' and slug = 'arcade'`)
+    await db.query(`insert into entries (collection, slug, position, is_visible, data) values ('lab', 'arcade', 8000, true, $1)`, [
+      JSON.stringify({ href: '/lab/arcade', poster, clip: '', group: 'games' }),
+    ])
+  }
+  const state = async () => (await db.query(`select version, position, is_visible, data from entries where collection = 'lab' and slug = 'arcade'`)).rows
+
+  await place('/assets/lab/arcade-v1.webp')
+  const [before] = await state()
+  await db.exec(file)
+  const [after] = await state()
+  check(
+    "Arcade's card shows the poster of its room, one version up, with the rest as it was",
+    after.data.poster === '/assets/lab/arcade-v2.webp' &&
+      after.version === before.version + 1 &&
+      JSON.stringify({ ...after, version: 0, data: { ...after.data, poster: '' } }) === JSON.stringify({ ...before, version: 0, data: { ...before.data, poster: '' } }),
+    JSON.stringify(after),
+  )
+  check('the poster 0105 names is in the repository', existsSync(join(root, '..', 'public', after.data.poster)))
+  await db.exec(file)
+  check('a second run of 0105 changes nothing', JSON.stringify(await state()) === JSON.stringify([after]))
+
+  await place('/assets/lab/chosen.webp')
+  const chosen = await state()
+  await db.exec(file)
+  check("a poster chosen by hand for Arcade stays", JSON.stringify(await state()) === JSON.stringify(chosen))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
