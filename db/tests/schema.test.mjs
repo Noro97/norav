@@ -7475,6 +7475,120 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0100: Lift & Drag Tunnel is Stall
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0100_lift_and_drag_tunnel_is_stall.sql'), 'utf8')
+  const WAS = {
+    name: 'Lift & Drag Tunnel',
+    en: 'Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer.',
+    ru: 'Почему крыло создаёт подъёмную силу и что будет, если наклонить его слишком сильно? Наклоните его, замените цилиндром или нарисуйте свою форму: ответит двумерная модель потока.',
+  }
+  const IS = {
+    name: 'Stall',
+    en: "Pull the nose up until the wing lets go. Pulling harder won't save the plane. Pushing the nose down will.",
+    ru: 'Тяните нос вверх, пока крыло не отпустит воздух. Тянуть сильнее бесполезно. Самолёт спасает нос вниз.',
+  }
+  await db.exec('begin')
+
+  // The row and the page as version 84 has them, with the words given.
+  const place = async ({ name = WAS.name, en, ru, poster }) => {
+    await db.query(`delete from pages where slug = 'lab/aero'`)
+    await db.query(`delete from entries where collection = 'lab' and slug = 'aero'`)
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'aero', 7700, true, $1) returning id`,
+      [JSON.stringify({ href: '/lab/aero', poster, clip: '', group: 'projects' })],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready'), ($1, 'ru', $3, 'ready')`, [
+      row.id,
+      JSON.stringify({ title: name, line: en }),
+      JSON.stringify({ line: ru }),
+    ])
+    await db.query(
+      `insert into translation_reviews (unit_type, unit_id, locale, source, reviewed_at) values ('entry', $1, 'ru', $2, now())
+       on conflict (unit_type, unit_id, locale) do update set source = excluded.source`,
+      [row.id, JSON.stringify({ title: name, line: en })],
+    )
+    await db.query(`insert into pages (slug, status, seo) values ('lab/aero', 'published', $1)`, [
+      JSON.stringify({ en: { title: `${name} — Lab`, description: en } }),
+    ])
+  }
+  const state = async () => {
+    const { rows: copy } = await db.query(
+      `select e.version, e.position, e.data, t.locale, t.data as copy, t.status, r.source as reviewed
+         from entries e
+         join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.collection = 'lab' and e.slug = 'aero' and e.deleted_at is null
+        order by t.locale`,
+    )
+    const { rows: pages } = await db.query(`select seo from pages where slug = 'lab/aero' and deleted_at is null`)
+    return { copy, pages }
+  }
+
+  await place({ ...WAS, poster: '/assets/lab/aero-v1.webp' })
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  const [en, ru] = after.copy
+  check(
+    'the card says Stall and its new line in both languages, the Russian reviewed against the new English',
+    en.copy.line === IS.en &&
+      en.copy.title === IS.name &&
+      ru.copy.line === IS.ru &&
+      !('title' in ru.copy) &&
+      ru.reviewed?.line === IS.en &&
+      ru.reviewed?.title === IS.name &&
+      after.copy.every((row) => row.status === 'ready'),
+    JSON.stringify(after.copy),
+  )
+  check(
+    'it shows the new poster, in its place and at its address, one version up',
+    en.data.poster === '/assets/lab/aero-v2.webp' &&
+      en.data.href === '/lab/aero' &&
+      en.data.group === 'projects' &&
+      Number(en.position) === 7700 &&
+      en.version === before.copy[0].version + 1,
+    JSON.stringify(en),
+  )
+  check(
+    "its page's listing has the new name and describes it with the new line",
+    after.pages[0].seo.en.title === 'Stall — Lab' && after.pages[0].seo.en.description === IS.en,
+    JSON.stringify(after.pages),
+  )
+
+  await db.exec(file)
+  check('a second run of 0100 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await place({ en: WAS.en, ru: 'Строка, которую кто-то написал.', poster: '/assets/lab/chosen.webp' })
+  await db.exec(file)
+  const russianByHand = await state()
+  check(
+    'a Russian line and a poster chosen by hand stay, and the line is marked behind the new English',
+    russianByHand.copy[0].copy.line === IS.en &&
+      russianByHand.copy[0].data.poster === '/assets/lab/chosen.webp' &&
+      russianByHand.copy[1].copy.line === 'Строка, которую кто-то написал.' &&
+      russianByHand.copy[1].status === 'stale' &&
+      russianByHand.copy[1].reviewed?.line === WAS.en,
+    JSON.stringify(russianByHand),
+  )
+
+  for (const [what, card] of [
+    ['an English line', { en: 'A line someone wrote.' }],
+    ['a name', { name: 'A Name Someone Chose', en: WAS.en }],
+  ]) {
+    await place({ ...card, ru: WAS.ru, poster: '/assets/lab/chosen.webp' })
+    const { copy } = await state()
+    await db.exec(file)
+    check(`${what} written by hand stays, with the card beside it`, JSON.stringify((await state()).copy) === JSON.stringify(copy))
+  }
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
