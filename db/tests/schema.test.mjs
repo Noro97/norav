@@ -7700,6 +7700,157 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0102: six more exhibits leave the Lab
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0102_six_more_exhibits_leave_the_lab.sql'), 'utf8')
+  const GONE = ['cellforge', 'hands-free', 'lost-edits', 'neon-masks', 'slow-query', 'voice-to-text']
+  const STAY = ['showroom', 'voice-booth']
+  const ALL = [...GONE, ...STAY]
+  // Rolled back at the end, so the Lab the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`delete from pages where slug like 'lab/%'`)
+  await db.query(`delete from entries where collection = 'lab'`)
+  await db.query(
+    `insert into entries (collection, slug, position, data)
+     select 'lab', slug, 1000, jsonb_build_object('href', '/lab/' || slug) from unnest($1::text[]) as slug`,
+    [ALL],
+  )
+  // A row of the same name in another collection is nobody's exhibit.
+  const { rows: elsewhere } = await db.query(
+    `insert into entries (collection, slug, position) values ('projects', 'slow-query', 1000) returning id`,
+  )
+  await db.query(
+    `with page as (
+       insert into pages (slug, status) select 'lab/' || slug, 'published' from unnest($1::text[]) as slug returning id, slug
+     )
+     insert into blocks (page_id, type, position, settings)
+     select id, 'lab_exhibit', 1000, jsonb_build_object('exhibit', substr(slug, 5)) from page`,
+    [ALL],
+  )
+  const state = async () => {
+    const { rows: entries } = await db.query(
+      `select slug, deleted_at is not null as trashed, version from entries where collection = 'lab' order by slug`,
+    )
+    const { rows: pages } = await db.query(
+      `select substr(p.slug, 5) as slug, p.deleted_at is not null as trashed, b.deleted_at is not null as section_trashed
+         from pages p
+         join blocks b on b.page_id = p.id
+        where p.slug like 'lab/%'
+        order by p.slug`,
+    )
+    const { rows: other } = await db.query(`select deleted_at is not null as trashed, version from entries where id = $1`, [
+      elsewhere[0].id,
+    ])
+    return { entries, pages, other: other[0] }
+  }
+  const slugs = (rows, trashed) =>
+    rows
+      .filter((row) => row.trashed === trashed)
+      .map((row) => row.slug)
+      .sort()
+      .join()
+
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  check(
+    'the six more pages go to the Trash with their sections on them, and the others stay',
+    slugs(after.pages, true) === GONE.join() &&
+      slugs(after.pages, false) === STAY.join() &&
+      after.pages.every((page) => !page.section_trashed),
+    JSON.stringify(after.pages),
+  )
+  check(
+    'the six more rows go to the Trash one version on, and the others stay as they were',
+    slugs(after.entries, true) === GONE.join() &&
+      slugs(after.entries, false) === STAY.join() &&
+      after.entries.every((entry) => entry.version === (entry.trashed ? 2 : 1)) &&
+      JSON.stringify(after.other) === JSON.stringify(before.other),
+    JSON.stringify(after),
+  )
+
+  await db.exec(file)
+  check('a second run of 0102 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
+// 0103: the six more exhibits leave the Trash
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0103_the_six_more_exhibits_leave_the_trash.sql'), 'utf8')
+  // Rolled back at the end, so the Lab the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`delete from pages where slug like 'lab/%'`)
+  await db.query(`delete from entries where collection = 'lab'`)
+  // `slow-query` is trashed, `cellforge` was restored, and `bomber` is in the Trash for reasons of its own.
+  const { rows: pages } = await db.query(
+    `insert into pages (slug, status, deleted_at)
+     values ('lab/slow-query', 'published', now()), ('lab/cellforge', 'published', null), ('lab/bomber', 'published', now())
+     returning id`,
+  )
+  const { rows: blocks } = await db.query(
+    `insert into blocks (page_id, type, position) select id, 'lab_exhibit', 1000 from unnest($1::uuid[]) as id returning id`,
+    [pages.map((page) => page.id)],
+  )
+  const { rows: entries } = await db.query(
+    `insert into entries (collection, slug, position, deleted_at)
+     values ('lab', 'slow-query', 1000, now()), ('lab', 'cellforge', 1000, null), ('lab', 'bomber', 1000, now()), ('projects', 'slow-query', 1000, now())
+     returning id`,
+  )
+  const pageIds = pages.map((page) => page.id)
+  const blockIds = blocks.map((block) => block.id)
+  const entryIds = entries.map((entry) => entry.id)
+  await db.query(`insert into block_translations (block_id, locale) select id, 'ru' from unnest($1::uuid[]) as id`, [blockIds])
+  await db.query(`insert into entry_translations (entry_id, locale) select id, 'ru' from unnest($1::uuid[]) as id`, [entryIds])
+  await db.query(
+    `insert into translation_reviews (unit_type, unit_id, locale, status)
+     select 'seo', id, 'ru', 'ready' from unnest($1::text[]) as id
+     union all select 'block', id, 'ru', null from unnest($2::text[]) as id
+     union all select 'entry', id, 'ru', null from unnest($3::text[]) as id`,
+    [pageIds, blockIds, entryIds],
+  )
+  const state = async () => {
+    const names = async (sql, params) => (await db.query(sql, params)).rows.map((row) => row.name).join()
+    const count = async (sql, params) => Number((await db.query(sql, params)).rows[0].n)
+    return {
+      pages: await names(`select slug as name from pages where id = any($1::uuid[]) order by slug`, [pageIds]),
+      entries: await names(
+        `select collection || '/' || slug as name from entries where id = any($1::uuid[]) order by name`,
+        [entryIds],
+      ),
+      sections: await count(`select count(*) as n from blocks where id = any($1::uuid[])`, [blockIds]),
+      sectionCopy: await count(`select count(*) as n from block_translations where block_id = any($1::uuid[])`, [blockIds]),
+      rowCopy: await count(`select count(*) as n from entry_translations where entry_id = any($1::uuid[])`, [entryIds]),
+      reviews: await count(`select count(*) as n from translation_reviews where unit_id = any($1::text[])`, [
+        [...pageIds, ...blockIds, ...entryIds],
+      ]),
+    }
+  }
+
+  await db.exec(file)
+  const after = await state()
+  check(
+    'a trashed page of the six more is deleted with its section, and a restored one and the rest of the Trash stay',
+    after.pages === 'lab/bomber,lab/cellforge' && after.sections === 2 && after.sectionCopy === 2,
+    JSON.stringify(after),
+  )
+  check(
+    'a trashed row of the six more is deleted with its copy, and only from the Lab',
+    after.entries === 'lab/bomber,lab/cellforge,projects/slow-query' && after.rowCopy === 3,
+    JSON.stringify(after),
+  )
+  check('the reviews of what 0103 deletes go, and the others stay', after.reviews === 7, JSON.stringify(after))
+
+  await db.exec(file)
+  check('a second run of 0103 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
