@@ -7589,6 +7589,117 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0101: QR Tree is four trees
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0101_qr_tree_is_four_trees.sql'), 'utf8')
+  const NAME = 'QR Tree'
+  const WAS = {
+    en: 'A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.',
+    ru: 'Дерево с кроной из рабочего QR-кода: введите ссылку, посмотрите сверху и скачайте SVG или PNG. Тест считывает ссылку с каждого рендера.',
+  }
+  const IS = {
+    en: "There's a link in this tree. Climb above it and the leaves line up into a QR code. Grow one from your own link, in any season.",
+    ru: 'В этом дереве спрятана ссылка. Поднимитесь над ним, и листья сложатся в QR-код. Можно вырастить дерево из своей ссылки, в любое время года.',
+  }
+  await db.exec('begin')
+
+  // The row and the page as version 85 has them, with the words given.
+  const place = async ({ en, ru, poster }) => {
+    await db.query(`delete from pages where slug = 'lab/qr-tree'`)
+    await db.query(`delete from entries where collection = 'lab' and slug = 'qr-tree'`)
+    const {
+      rows: [row],
+    } = await db.query(
+      `insert into entries (collection, slug, position, is_visible, data) values ('lab', 'qr-tree', 7500, true, $1) returning id`,
+      [JSON.stringify({ href: '/lab/qr-tree', poster, clip: '', group: 'projects' })],
+    )
+    await db.query(`insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2, 'ready'), ($1, 'ru', $3, 'ready')`, [
+      row.id,
+      JSON.stringify({ title: NAME, line: en }),
+      JSON.stringify({ line: ru }),
+    ])
+    await db.query(
+      `insert into translation_reviews (unit_type, unit_id, locale, source, reviewed_at) values ('entry', $1, 'ru', $2, now())
+       on conflict (unit_type, unit_id, locale) do update set source = excluded.source`,
+      [row.id, JSON.stringify({ title: NAME, line: en })],
+    )
+    await db.query(`insert into pages (slug, status, seo) values ('lab/qr-tree', 'published', $1)`, [
+      JSON.stringify({ en: { title: `${NAME} — Lab`, description: en } }),
+    ])
+  }
+  const state = async () => {
+    const { rows: copy } = await db.query(
+      `select e.version, e.position, e.data, t.locale, t.data as copy, t.status, r.source as reviewed
+         from entries e
+         join entry_translations t on t.entry_id = e.id
+         left join translation_reviews r on r.unit_type = 'entry' and r.unit_id = e.id::text and r.locale = t.locale
+        where e.collection = 'lab' and e.slug = 'qr-tree' and e.deleted_at is null
+        order by t.locale`,
+    )
+    const { rows: pages } = await db.query(`select seo from pages where slug = 'lab/qr-tree' and deleted_at is null`)
+    return { copy, pages }
+  }
+
+  await place({ ...WAS, poster: '/assets/lab/qr-tree-v1.webp' })
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+  const [en, ru] = after.copy
+  check(
+    'the card has its new line in both languages under its old name, the Russian reviewed against the new English',
+    en.copy.line === IS.en &&
+      en.copy.title === NAME &&
+      ru.copy.line === IS.ru &&
+      !('title' in ru.copy) &&
+      ru.reviewed?.line === IS.en &&
+      ru.reviewed?.title === NAME &&
+      after.copy.every((row) => row.status === 'ready'),
+    JSON.stringify(after.copy),
+  )
+  check(
+    'it shows the new poster, in its place and at its address, one version up',
+    en.data.poster === '/assets/lab/qr-tree-v2.webp' &&
+      en.data.href === '/lab/qr-tree' &&
+      en.data.group === 'projects' &&
+      Number(en.position) === 7500 &&
+      en.version === before.copy[0].version + 1,
+    JSON.stringify(en),
+  )
+  check(
+    "its page's listing keeps its name and describes it with the new line",
+    after.pages[0].seo.en.title === `${NAME} — Lab` && after.pages[0].seo.en.description === IS.en,
+    JSON.stringify(after.pages),
+  )
+
+  await db.exec(file)
+  check('a second run of 0101 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+
+  await place({ en: WAS.en, ru: 'Строка, которую кто-то написал.', poster: '/assets/lab/chosen.webp' })
+  await db.exec(file)
+  const russianByHand = await state()
+  check(
+    'a Russian line and a poster chosen by hand stay, and the line is marked behind the new English',
+    russianByHand.copy[0].copy.line === IS.en &&
+      russianByHand.copy[0].data.poster === '/assets/lab/chosen.webp' &&
+      russianByHand.copy[1].copy.line === 'Строка, которую кто-то написал.' &&
+      russianByHand.copy[1].status === 'stale' &&
+      russianByHand.copy[1].reviewed?.line === WAS.en,
+    JSON.stringify(russianByHand),
+  )
+
+  await place({ en: 'A line someone wrote.', ru: WAS.ru, poster: '/assets/lab/chosen.webp' })
+  const englishByHand = await state()
+  await db.exec(file)
+  check(
+    'an English line written by hand stays, with the card and the listing beside it',
+    JSON.stringify(await state()) === JSON.stringify(englishByHand),
+  )
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
