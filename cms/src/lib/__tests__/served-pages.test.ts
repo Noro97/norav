@@ -21,7 +21,7 @@ const isLab = (slug: string) => slug === 'lab' || slug.startsWith('lab/')
 
 describe('isServedIn', () => {
   it('says the Lab’s pages have no Russian address, since vercel.json sends /ru/lab and all under it to /lab/', () => {
-    for (const slug of ['lab', 'lab/thermal', 'lab/hands-free']) {
+    for (const slug of ['lab', 'lab/thermal', 'lab/voice-booth']) {
       expect(isServedIn(slug, 'en'), slug).toBe(true)
       expect(isServedIn(slug, 'ru'), slug).toBe(false)
     }

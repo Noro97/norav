@@ -94,7 +94,11 @@ describe('isRedirectedByServer', () => {
   })
 
   it('knows the retired exhibits whose addresses vercel.json sends on', () => {
-    const retired = ['tactile-glitch', '2048', 'bomber', 'globe', 'axiom', 'avatar', 'organic-pattern', 'black-hole', 'cyber-city']
+    const retired = [
+      ...['tactile-glitch', '2048', 'bomber'],
+      ...['globe', 'axiom', 'avatar', 'organic-pattern', 'black-hole', 'cyber-city'],
+      ...['slow-query', 'lost-edits', 'hands-free', 'neon-masks', 'cellforge', 'voice-to-text'],
+    ]
     for (const path of retired.map((id) => `/lab/${id}`)) expect(isRedirectedByServer(path), path).toBe(true)
     for (const path of ['/lab/arcade', '/lab/voice-booth']) expect(isRedirectedByServer(path), path).toBe(false)
   })

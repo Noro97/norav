@@ -46,6 +46,13 @@ export const FIXED_REDIRECTS: readonly FixedRedirect[] = [
   { from: '/lab/organic-pattern', to: '/lab/', permanent: false },
   { from: '/lab/black-hole', to: '/lab/', permanent: false },
   { from: '/lab/cyber-city', to: '/lab/', permanent: false },
+  // And these six (migration 0102, version 87).
+  { from: '/lab/slow-query', to: '/lab/', permanent: false },
+  { from: '/lab/lost-edits', to: '/lab/', permanent: false },
+  { from: '/lab/hands-free', to: '/lab/', permanent: false },
+  { from: '/lab/neon-masks', to: '/lab/', permanent: false },
+  { from: '/lab/cellforge', to: '/lab/', permanent: false },
+  { from: '/lab/voice-to-text', to: '/lab/', permanent: false },
 ]
 
 /**

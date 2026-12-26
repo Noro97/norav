@@ -195,7 +195,7 @@ describe('keep-place', () => {
 
   it.each([
     ['at the top of the page', { scrollY: 0 }, {}],
-    ['for a switch that leads to another page, as the Lab’s does', { path: '/lab/slow-query', to: '/ru' }, {}],
+    ['for a switch that leads to another page, as the Lab’s does', { path: '/lab/thermal', to: '/ru' }, {}],
     ['for a click that opens a new tab', {}, { metaKey: true }],
   ])('leaves nothing %s', async (_, page, init) => {
     draw({ path: '/about', scrollY: 1200, heights: [1000, 1000], to: '/ru/about', ...page })
