@@ -23,7 +23,6 @@ const SUBJECT: ReadonlyMap<string, string> = new Map([
   ['slow-query', '100%'],
   ['lost-edits', '2%'],
   ['legal', '0%'],
-  ['qr-tree', '18%'],
   ['modulor', '20%'],
   ['aero', '0%'],
   ['hands-free', '0%'],
