@@ -801,7 +801,7 @@
       "seo": {
         "en": {
           "title": "QR Tree — Lab",
-          "description": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link."
+          "description": "There's a link in this tree. Climb above it and the leaves line up into a QR code. Grow one from your own link, in any season."
         }
       },
       "slug": "lab/qr-tree",
@@ -2002,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 85,
-  "checksum": "a3b995d14a8d12b04c0958e70b8852377803cde95ea755fc7a38ea2109452495",
+  "version": 86,
+  "checksum": "8b65f2ad3e647877daf6804f058d46b2283d6a4cd1e76109ef6fac80a7304511",
   "settings": {
     "site": {},
     "theme": {
@@ -2385,10 +2385,10 @@
         "data": {
           "clip": "",
           "href": "/lab/qr-tree",
-          "line": "A tree whose crown is a working QR code: type a link, look from above, and download it as SVG or PNG. A test decodes every render back to its link.",
+          "line": "There's a link in this tree. Climb above it and the leaves line up into a QR code. Grow one from your own link, in any season.",
           "group": "projects",
           "title": "QR Tree",
-          "poster": "/assets/lab/qr-tree-v1.webp"
+          "poster": "/assets/lab/qr-tree-v2.webp"
         },
         "slug": "qr-tree"
       },
@@ -2960,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T10:11:48.996Z"
+  "publishedAt": "2026-12-26T16:07:37.227Z"
 }

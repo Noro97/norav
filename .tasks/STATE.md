@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Lift & Drag Tunnel is Stall, 2026-12-26** (`.tasks/done/lab-stall.md`): the fourth published exhibit improved in place, with a new name at its old address, `/lab/aero`. A visitor pulls a plane's nose up until the wing lets go of the air, then saves it by pushing the nose down. Migration 0100, published as version 85. The owner picks the next exhibit.
+**QR Tree is four trees, 2026-12-26** (`.tasks/done/lab-qr-tree.md`): the fifth published exhibit improved in place, under its old name and address. A cherry, a willow, a maple or a pine grows from a visitor's link, and its leaves line up into the code from straight above. Migration 0101, published as version 86. The owner picks the next exhibit.
+
+**Lift & Drag Tunnel is Stall, 2026-12-26** (`.tasks/done/lab-stall.md`): the fourth published exhibit improved in place, with a new name at its old address, `/lab/aero`. A visitor pulls a plane's nose up until the wing lets go of the air, then saves it by pushing the nose down. Migration 0100, published as version 85.
 
 **Adaptive AI Legal OS is Sign Here, 2026-12-26** (`.tasks/done/lab-sign-here.md`): the third published exhibit improved in place, with a new name at its old address, `/lab/legal`. A visitor signs a lease while a robot prints notes on it, on a page that moves the line away from the stamp and on one that holds it still. Migration 0099, published as version 84.
 

@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 85,
-  "checksum": "a3b995d14a8d12b04c0958e70b8852377803cde95ea755fc7a38ea2109452495",
+  "version": 86,
+  "checksum": "8b65f2ad3e647877daf6804f058d46b2283d6a4cd1e76109ef6fac80a7304511",
   "settings": {
     "site": {},
     "theme": {
@@ -1951,10 +1951,10 @@
         "data": {
           "clip": "",
           "href": "/lab/qr-tree",
-          "line": "Дерево с кроной из рабочего QR-кода: введите ссылку, посмотрите сверху и скачайте SVG или PNG. Тест считывает ссылку с каждого рендера.",
+          "line": "В этом дереве спрятана ссылка. Поднимитесь над ним, и листья сложатся в QR-код. Можно вырастить дерево из своей ссылки, в любое время года.",
           "group": "projects",
           "title": "QR Tree",
-          "poster": "/assets/lab/qr-tree-v1.webp"
+          "poster": "/assets/lab/qr-tree-v2.webp"
         },
         "slug": "qr-tree"
       },
@@ -2526,5 +2526,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T10:11:48.996Z"
+  "publishedAt": "2026-12-26T16:07:37.227Z"
 }
