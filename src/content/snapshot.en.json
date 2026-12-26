@@ -1858,8 +1858,8 @@
     }
   ],
   "locale": "en",
-  "version": 88,
-  "checksum": "e639918620a17cd2d0164683500af4ae2b8aae5882dff9c4ad73e658aaa6c0c3",
+  "version": 89,
+  "checksum": "3c4462caff0818d6b7712e890f525a2701a0ee088b90ea4d222e1acddb7676b2",
   "settings": {
     "site": {},
     "theme": {
@@ -2280,7 +2280,7 @@
           "line": "A daily challenge usually needs a server. Here today's date is the seed: three games build the same levels on every device, and your best stays on yours.",
           "group": "games",
           "title": "Arcade",
-          "poster": "/assets/lab/arcade-v1.webp"
+          "poster": "/assets/lab/arcade-v2.webp"
         },
         "slug": "arcade"
       },
@@ -2744,5 +2744,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T19:05:26.248Z"
+  "publishedAt": "2026-12-26T22:03:25.960Z"
 }

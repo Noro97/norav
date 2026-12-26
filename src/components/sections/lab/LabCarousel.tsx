@@ -25,7 +25,7 @@ const SUBJECT: ReadonlyMap<string, string> = new Map([
   ['aero', '0%'],
   ['showroom', '63%'],
   ['voice-booth', '22%'],
-  ['arcade', '45%'],
+  ['arcade', '0%'],
 ])
 
 const subjectOf = (slug: string) => {

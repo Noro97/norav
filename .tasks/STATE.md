@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Vehicle Showroom is Take It Apart, 2026-12-26** (`.tasks/done/lab-take-it-apart.md`): the sixth published exhibit improved in place, with a new name at its old address, `/lab/showroom`. Four home-made machines, Lantern, Stove, Postman and Gardener, have each lost one part. A visitor pulls parts off by hand to reach it, and a part that won't move shows what holds it. Migration 0104, published as version 88. The owner picks the next exhibit.
+**Arcade opens on a room, 2026-12-27** (`.tasks/done/lab-arcade-room.md`): the seventh published exhibit improved in place, the first of three stages. Three machines show the day's real levels on their tables, turning the date rebuilds them, and Echo is a new game played by sound. Migration 0105, published as version 89. CryoGrid and Blast Haulers follow, one at a time, when the owner says so.
+
+**Vehicle Showroom is Take It Apart, 2026-12-26** (`.tasks/done/lab-take-it-apart.md`): the sixth published exhibit improved in place, with a new name at its old address, `/lab/showroom`. Four home-made machines, Lantern, Stove, Postman and Gardener, have each lost one part. A visitor pulls parts off by hand to reach it, and a part that won't move shows what holds it. Migration 0104, published as version 88.
 
 **Six more exhibits leave the Lab, 2026-12-26** (`.tasks/done/lab-six-more-leave.md`): Slow Query, Lost Edits, Hands-free, CELLFORGE, Neon Masks and Voice to Text, taken off the site, out of the CMS and its Trash, and out of creative-lab's code, at the owner's request. 11 exhibits stay. Migrations 0102 and 0103, published as version 87.
 
