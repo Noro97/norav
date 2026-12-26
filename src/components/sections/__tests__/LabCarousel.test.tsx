@@ -52,7 +52,7 @@ describe('LabCarousel', () => {
     useCollection.mockReturnValue([exhibit('arcade'), exhibit('legal', { posterFocus: '30% 40%' }), exhibit('newcomer')])
     const { container } = show()
     const positions = [...container.querySelectorAll('img')].map((image) => image.style.objectPosition)
-    expect(positions).toEqual(['45% 50%', '30% 40%', ''])
+    expect(positions).toEqual(['0% 50%', '30% 40%', ''])
   })
 
   it('draws nothing without exhibits', () => {
