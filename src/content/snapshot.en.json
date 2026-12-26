@@ -536,8 +536,8 @@
     {
       "seo": {
         "en": {
-          "title": "Lift & Drag Tunnel — Lab",
-          "description": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer."
+          "title": "Stall — Lab",
+          "description": "Pull the nose up until the wing lets go. Pulling harder won't save the plane. Pushing the nose down will."
         }
       },
       "slug": "lab/aero",
@@ -2002,8 +2002,8 @@
     }
   ],
   "locale": "en",
-  "version": 84,
-  "checksum": "b1bd47abcc2393c5cfed3a97f48feeb7861f3d1550f9c450b3894293a0951531",
+  "version": 85,
+  "checksum": "a3b995d14a8d12b04c0958e70b8852377803cde95ea755fc7a38ea2109452495",
   "settings": {
     "site": {},
     "theme": {
@@ -2409,10 +2409,10 @@
         "data": {
           "clip": "",
           "href": "/lab/aero",
-          "line": "Why does a wing lift, and what happens when it tilts too far? Tilt it, swap it for a cylinder or draw your own shape, and watch a 2D flow model answer.",
+          "line": "Pull the nose up until the wing lets go. Pulling harder won't save the plane. Pushing the nose down will.",
           "group": "projects",
-          "title": "Lift & Drag Tunnel",
-          "poster": "/assets/lab/aero-v1.webp"
+          "title": "Stall",
+          "poster": "/assets/lab/aero-v2.webp"
         },
         "slug": "aero"
       },
@@ -2960,5 +2960,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-25T20:46:54.869Z"
+  "publishedAt": "2026-12-26T10:11:48.996Z"
 }

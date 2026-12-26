@@ -25,7 +25,7 @@ const SUBJECT: ReadonlyMap<string, string> = new Map([
   ['legal', '0%'],
   ['qr-tree', '18%'],
   ['modulor', '20%'],
-  ['aero', '62%'],
+  ['aero', '0%'],
   ['hands-free', '0%'],
   ['showroom', '20%'],
   ['neon-masks', '11%'],
