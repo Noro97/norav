@@ -45,7 +45,7 @@ Then `<html data-embed>` is set, which makes `--lab-header-h` 0 and `--lab-stage
 
 **What embed mode draws.** The exhibit and nothing of the shell's but its own controls:
 
-- No header and no footer. A full-screen exhibit (`fullscreen` in the catalog) fills the frame as it filled the window; any other fills the frame's height, or scrolls inside it.
+- No header and no footer. A full-screen exhibit (`fullscreen` in the catalog) fills the frame as it filled the window; any other fills the frame's height.
 - The "How it works" button and panel stay, where the catalog puts them.
 - The round "←" stays on full-screen exhibits, where `backButton` puts it, and so do the gates' "Back to the lab" and the error screen's button. Each sends `back` instead of changing the hash.
 
