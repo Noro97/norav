@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 91,
-  "checksum": "f872f6f48ee58838db08129d3ccbaf681250e2a96180c7d3b03a7d210d0b456f",
+  "version": 92,
+  "checksum": "f01960a984b8db240b3b67296ec90a2eac92336a204c789b6db06dfe23239077",
   "settings": {
     "site": {},
     "theme": {
@@ -1969,6 +1969,18 @@
           "poster": "/assets/lab/showroom-v2.webp"
         },
         "slug": "showroom"
+      },
+      {
+        "id": "2441cc19-2055-4449-9b46-9c548c127d43",
+        "data": {
+          "clip": "",
+          "href": "/lab/chronos",
+          "line": "Четверо часов врут, каждые по своей причине. Один маленький рычажок может сделать вид, что они идут верно. Пропустите сутки и посмотрите, какие из них он вылечил.",
+          "group": "projects",
+          "title": "Right Twice a Day",
+          "poster": "/assets/lab/chronos-v1.webp"
+        },
+        "slug": "chronos"
       },
       {
         "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
@@ -2454,5 +2466,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-27T18:00:29.366Z"
+  "publishedAt": "2026-12-27T20:43:00.967Z"
 }

@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Right Twice a Day joins the Lab, 2026-12-28** (`.tasks/done/lab-right-twice-a-day.md`): the twelfth exhibit, at `/lab/chronos`. Four watches are wrong for four reasons, and one small lever can make them all look right but cures only one. A visitor moves it, lets a day pass and sees whom the watch let down. Migration 0108, published as version 92.
+
 **Arcade has a new Blast Haulers, 2026-12-27** (`.tasks/done/lab-blast-haulers.md`): the last of Arcade's three stages. The date builds a yard, a blast shoves things into trucks, and a visitor loads them all with as few charges as they can. Migration 0107, published as version 91. Voice Booth and Modular Type Poster are the exhibits still in their first version.
 
 **Arcade has a new CryoGrid, 2026-12-27** (`.tasks/done/lab-cryogrid.md`): the second of Arcade's three stages. The date builds a table of hot server racks, a visitor cools it with as few fans as they can, and a program sets the number to beat. Migration 0106, published as version 90.
