@@ -608,6 +608,30 @@
     {
       "seo": {
         "en": {
+          "title": "Right Twice a Day — Lab",
+          "description": "Four watches are wrong, each for its own reason. One small lever can make them look right. Let a day pass and see which one it cured."
+        }
+      },
+      "slug": "lab/chronos",
+      "blocks": [
+        {
+          "id": "449859f4-e62a-4bb1-a226-24e7470e7529",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "chronos"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Hyper Conduit — Lab",
           "description": "Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see."
         }
@@ -1858,8 +1882,8 @@
     }
   ],
   "locale": "en",
-  "version": 91,
-  "checksum": "f872f6f48ee58838db08129d3ccbaf681250e2a96180c7d3b03a7d210d0b456f",
+  "version": 92,
+  "checksum": "f01960a984b8db240b3b67296ec90a2eac92336a204c789b6db06dfe23239077",
   "settings": {
     "site": {},
     "theme": {
@@ -2259,6 +2283,18 @@
           "poster": "/assets/lab/showroom-v2.webp"
         },
         "slug": "showroom"
+      },
+      {
+        "id": "2441cc19-2055-4449-9b46-9c548c127d43",
+        "data": {
+          "clip": "",
+          "href": "/lab/chronos",
+          "line": "Four watches are wrong, each for its own reason. One small lever can make them look right. Let a day pass and see which one it cured.",
+          "group": "projects",
+          "title": "Right Twice a Day",
+          "poster": "/assets/lab/chronos-v1.webp"
+        },
+        "slug": "chronos"
       },
       {
         "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
@@ -2744,5 +2780,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-27T18:00:29.366Z"
+  "publishedAt": "2026-12-27T20:43:00.967Z"
 }
