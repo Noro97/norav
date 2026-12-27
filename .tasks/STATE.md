@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Arcade opens on a room, 2026-12-27** (`.tasks/done/lab-arcade-room.md`): the seventh published exhibit improved in place, the first of three stages. Three machines show the day's real levels on their tables, turning the date rebuilds them, and Echo is a new game played by sound. Migration 0105, published as version 89. CryoGrid and Blast Haulers follow, one at a time, when the owner says so.
+**Arcade has a new CryoGrid, 2026-12-27** (`.tasks/done/lab-cryogrid.md`): the second of Arcade's three stages. The date builds a table of hot server racks, a visitor cools it with as few fans as they can, and a program sets the number to beat. Migration 0106, published as version 90. Blast Haulers is the last stage, when the owner says so.
+
+**Arcade opens on a room, 2026-12-27** (`.tasks/done/lab-arcade-room.md`): the seventh published exhibit improved in place, the first of three stages. Three machines show the day's real levels on their tables, turning the date rebuilds them, and Echo is a new game played by sound. Migration 0105, published as version 89.
 
 **Vehicle Showroom is Take It Apart, 2026-12-26** (`.tasks/done/lab-take-it-apart.md`): the sixth published exhibit improved in place, with a new name at its old address, `/lab/showroom`. Four home-made machines, Lantern, Stove, Postman and Gardener, have each lost one part. A visitor pulls parts off by hand to reach it, and a part that won't move shows what holds it. Migration 0104, published as version 88.
 
