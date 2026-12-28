@@ -1,4 +1,52 @@
 {
+  "/assets/case-studies/fendr/case-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/fendr/case-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/fendr/estimate-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/fendr/estimate-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/fendr/home-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/fendr/home-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/fendr/rates-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/fendr/rates-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
+  "/assets/case-studies/fendr/request-desktop-v1.1440w.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "/assets/case-studies/fendr/request-desktop-v1.800w.webp": {
+    "width": 800,
+    "height": 500
+  },
+  "/assets/case-studies/fendr/request-desktop-v1.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/assets/case-studies/fendr/request-phone-v1.webp": {
+    "width": 750,
+    "height": 1624
+  },
   "/assets/case-studies/norav/compare-desktop-v1.webp": {
     "width": 2880,
     "height": 1800
