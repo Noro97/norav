@@ -8641,7 +8641,7 @@ await expectError(
       'case_study',
       { title: 'Yerkir', figures: ['redesign-home-desktop', 'redesign-home-phone', 'crm-list-desktop', 'crm-list-phone'].map((name) => ({ image: at(name), alt: name })) },
       // A Russian list may hold words alone, by place.
-      { title: 'Yerkir', figures: [{ alt: 'Новая главная' }, { alt: 'Она же' }, { alt: 'CRM' }, { alt: 'CRM на телефоне' }] },
+      { title: 'Yerkir', figures: [{ alt: 'Новая главная' }, { alt: 'Она же' }, { alt: 'CRM', image: at('crm-list-desktop'), portrait: false }, { alt: 'CRM на телефоне' }] },
     ),
     home: await add(await pageId('home'), 'work_index', { items: cards }, { title: 'Работы' }),
     work: await add(await pageId('work'), 'work_index', { items: cards }, { title: 'Работы' }),
@@ -8660,6 +8660,52 @@ await expectError(
     seo: (await db.query(`select seo, ctid::text as row from pages where slug = 'work/yerkir'`)).rows[0],
   })
   const words = (now, id, locale) => now.blocks.find((row) => row.id === id && row.locale === locale)
+  // What the migration must leave alone: each case is set up, run and undone.
+  const keeps = async (name, setUp) => {
+    await db.exec('savepoint kept')
+    await setUp()
+    const start = JSON.stringify(await state())
+    await db.exec(file)
+    const end = JSON.stringify(await state())
+    await db.exec('rollback to savepoint kept')
+    return check(name, start === end)
+  }
+  const setFigures = (names) =>
+    db.query(`update block_translations set content = jsonb_set(content, '{figures}', $2::jsonb) where block_id = $1 and locale = 'en'`, [
+      ids.study,
+      JSON.stringify(names.map((name) => ({ image: at(name), alt: name }))),
+    ])
+  const ownPictures = async () => {
+    await db.query(`update blocks set deleted_at = now() where id = any($1::uuid[])`, [[ids.home, ids.work]])
+    await db.query(`update pages set seo = '{"en": {"ogImage": "/own.jpg"}, "ru": {"ogImage": "/own.jpg"}}' where slug = 'work/yerkir'`)
+  }
+  await keeps('pictures someone has put there since stay', async () => {
+    await ownPictures()
+    await setFigures(['own-desktop', 'own-phone'])
+  })
+  await keeps('a case with no room for four more figures stays as it is', async () => {
+    await ownPictures()
+    await setFigures(['redesign-home-desktop', 'redesign-home-phone', 'a', 'b', 'c', 'd', 'e'])
+  })
+  await keeps('pages in the Trash stay as they are', () => db.query(`update pages set deleted_at = now() where slug in ('home', 'work', 'work/yerkir')`))
+
+  await db.exec('savepoint draft')
+  await db.query(`update block_translations set status = 'draft' where block_id = $1 and locale = 'ru'`, [ids.study])
+  await db.exec(file)
+  const draft = (await state()).blocks.find((row) => row.id === ids.study && row.locale === 'ru')
+  check('Russian still in draft is not marked as reviewed', draft.reviewed === null && draft.content.figures.length === 8)
+  await db.exec('rollback to savepoint draft')
+
+  const seoSource = async () =>
+    (
+      await db.query(
+        `select r.source from translation_reviews r join pages p on p.id::text = r.unit_id where r.unit_type = 'seo' and r.locale = 'ru' and p.slug = 'work/yerkir'`,
+      )
+    ).rows[0].source
+  await db.query(
+    `insert into translation_reviews (unit_type, unit_id, locale, status, source)
+     select 'seo', id::text, 'ru', 'ready', seo -> 'en' from pages where slug = 'work/yerkir'`,
+  )
   const before = await state()
   await db.exec(file)
   const after = await state()
@@ -8678,6 +8724,11 @@ await expectError(
     JSON.stringify(figures('ru').map((figure) => figure.alt)),
   )
   check(
+    'its Russian list keeps words alone, so a later English picture shows there too',
+    figures('ru').every((figure) => Object.keys(figure).every((key) => key === 'alt' || key === 'caption')),
+    JSON.stringify(figures('ru').map((figure) => Object.keys(figure))),
+  )
+  check(
     "Yerkir's cards show the live home page, and the others keep theirs",
     [ids.home, ids.work].every((id) => {
       const [first, second] = words(after, id, 'en').content.items
@@ -8693,6 +8744,7 @@ await expectError(
         after.seo.seo[locale].title === 'Yerkir',
     ),
   )
+  check('its Russian words are reviewed against the new English ones', JSON.stringify(await seoSource()) === JSON.stringify(after.seo.seo.en))
   const files = [...figures('en').map((figure) => figure.image), after.seo.seo.en.ogImage]
   check(
     'every file 0112 names is in the repository',

@@ -21,20 +21,20 @@ do $migration$
 declare
   shots constant jsonb := $json${
     "en": [
-      {"image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp", "video": "", "alt": "yerkir-real.com's home page in English: a search form over a photo of the city at dusk, and an invitation to list a property.", "caption": "The public site: the redesigned home page, live on yerkir-real.com.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-home-phone-v1.webp", "video": "", "alt": "The same home page at phone width.", "caption": "", "portrait": true, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-search-desktop-v1.webp", "video": "", "alt": "The search for apartments for sale: filters on the left, and cards with a photo, the price, rooms, area, floor and street.", "caption": "The public site: the search, with its filters, sorting, and cards or a list.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-search-phone-v1.webp", "video": "", "alt": "The same search at phone width, its filters behind a button.", "caption": "", "portrait": true, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp", "video": "", "alt": "The page of one apartment: its street and code, a gallery of photos, the details, and the price in three currencies.", "caption": "The public site: a property's page, with its photos, details and price.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-estate-phone-v1.webp", "video": "", "alt": "The same apartment at phone width, with the price and a Call button kept at the bottom.", "caption": "", "portrait": true, "autoplay": false}
+      {"image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp", "alt": "yerkir-real.com's home page in English: a search form over a photo of the city at dusk, and an invitation to list a property.", "caption": "The public site: the redesigned home page, live on yerkir-real.com.", "portrait": false},
+      {"image": "/assets/case-studies/yerkir/site-home-phone-v1.webp", "alt": "The same home page at phone width.", "caption": "", "portrait": true},
+      {"image": "/assets/case-studies/yerkir/site-search-desktop-v1.webp", "alt": "The search for apartments for sale: filters on the left, and cards with a photo, the price, rooms, area, floor and street.", "caption": "The public site: the search, with its filters, sorting, and cards or a list.", "portrait": false},
+      {"image": "/assets/case-studies/yerkir/site-search-phone-v1.webp", "alt": "The same search at phone width, its filters behind a button.", "caption": "", "portrait": true},
+      {"image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp", "alt": "The page of one apartment: its street and code, a gallery of photos, the details, and the price in three currencies.", "caption": "The public site: a property's page, with its photos, details and price.", "portrait": false},
+      {"image": "/assets/case-studies/yerkir/site-estate-phone-v1.webp", "alt": "The same apartment at phone width, with the price and a Call button kept at the bottom.", "caption": "", "portrait": true}
     ],
     "ru": [
-      {"image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp", "video": "", "alt": "Главная yerkir-real.com на английском: форма поиска поверх фото города в сумерках и приглашение разместить свой объект.", "caption": "Публичный сайт: новая главная, уже работает на yerkir-real.com.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-home-phone-v1.webp", "video": "", "alt": "Та же главная на ширине телефона.", "caption": "", "portrait": true, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-search-desktop-v1.webp", "video": "", "alt": "Поиск квартир на продажу: слева фильтры, справа карточки с фото, ценой, числом комнат, площадью, этажом и улицей.", "caption": "Публичный сайт: поиск с фильтрами, сортировкой, карточками или списком.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-search-phone-v1.webp", "video": "", "alt": "Тот же поиск на ширине телефона, фильтры открываются кнопкой.", "caption": "", "portrait": true, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp", "video": "", "alt": "Страница одной квартиры: улица и код, галерея фото, характеристики и цена в трёх валютах.", "caption": "Публичный сайт: страница объекта с фото, характеристиками и ценой.", "portrait": false, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-estate-phone-v1.webp", "video": "", "alt": "Та же квартира на ширине телефона, цена и кнопка Call закреплены внизу.", "caption": "", "portrait": true, "autoplay": false}
+      {"alt": "Главная yerkir-real.com на английском: форма поиска поверх фото города в сумерках и приглашение разместить свой объект.", "caption": "Публичный сайт: новая главная, уже работает на yerkir-real.com."},
+      {"alt": "Та же главная на ширине телефона.", "caption": ""},
+      {"alt": "Поиск квартир на продажу: слева фильтры, справа карточки с фото, ценой, числом комнат, площадью, этажом и улицей.", "caption": "Публичный сайт: поиск с фильтрами, сортировкой, карточками или списком."},
+      {"alt": "Тот же поиск на ширине телефона, фильтры открываются кнопкой.", "caption": ""},
+      {"alt": "Страница одной квартиры: улица и код, галерея фото, характеристики и цена в трёх валютах.", "caption": "Публичный сайт: страница объекта с фото, характеристиками и ценой."},
+      {"alt": "Та же квартира на ширине телефона, цена и кнопка Call закреплены внизу.", "caption": ""}
     ]
   }$json$;
   old_home constant text := '/assets/case-studies/yerkir/redesign-home-desktop-v1.webp';
@@ -45,8 +45,10 @@ declare
   touched uuid[] := '{}';
 begin
 -- 1. The case ---------------------------------------------------------------------
--- Russian lays its words over English by place and may name no picture, so the
--- English list says which places change, and both languages change there.
+-- Russian lays its words over English by place, so the English list says which
+-- places change, and both languages change there. A picture named in Russian would
+-- hide a later change of the English one, so the Russian list keeps words alone.
+-- A list with no room for four more is left as it is: the block takes ten.
 with old as (
   select t.block_id,
          min(shown.place) filter (where shown.figure ->> 'image' = old_home) as first,
@@ -62,13 +64,15 @@ with old as (
      and b.deleted_at is null
    group by t.block_id
   having count(*) filter (where shown.figure ->> 'image' = old_home) = 1
+     and count(*) - count(*) filter (where shown.figure ->> 'image' in (old_home, old_phone)) + jsonb_array_length(shots -> 'en') <= 10
 ),
 changed as (
   update block_translations t
      set content = jsonb_set(t.content, '{figures}', (
            select jsonb_agg(put.figure order by put.place, put.step)
              from (
-               select figure, place, 0 as step
+               select case when t.locale = 'en' then figure
+                           else figure - array['image', 'video', 'portrait', 'autoplay'] end as figure, place, 0 as step
                  from jsonb_array_elements(t.content -> 'figures') with ordinality as kept (figure, place)
                 where place <> all (old.places)
                union all
@@ -118,14 +122,24 @@ on conflict (unit_type, unit_id, locale) do update
    set source = excluded.source, reviewed_at = excluded.reviewed_at, reviewed_by = null;
 
 -- 3. The shared picture ---------------------------------------------------------------
-update pages p
-   set seo = (
-         select jsonb_object_agg(locale, case when listing ->> 'ogImage' = old_share
-                  then listing || jsonb_build_object('ogImage', '/assets/share/yerkir-v2.jpg', 'ogImageAlt', shots #> array[locale, '0', 'alt'])
-                  else listing end)
-           from jsonb_each(p.seo) as listed (locale, listing))
- where p.slug = 'work/yerkir'
-   and p.deleted_at is null
-   and (p.seo -> 'en' ->> 'ogImage' = old_share or p.seo -> 'ru' ->> 'ogImage' = old_share);
+with changed as (
+  update pages p
+     set seo = (
+           select jsonb_object_agg(locale, case when listing ->> 'ogImage' = old_share
+                    then listing || jsonb_build_object('ogImage', '/assets/share/yerkir-v2.jpg', 'ogImageAlt', shots #> array[locale, '0', 'alt'])
+                    else listing end)
+             from jsonb_each(p.seo) as listed (locale, listing))
+   where p.slug = 'work/yerkir'
+     and p.deleted_at is null
+     and (p.seo -> 'en' ->> 'ogImage' = old_share or p.seo -> 'ru' ->> 'ogImage' = old_share)
+  returning p.id, p.seo
+)
+update translation_reviews r
+   set source = changed.seo -> 'en', reviewed_at = now(), reviewed_by = null
+  from changed
+ where r.unit_type = 'seo'
+   and r.unit_id = changed.id::text
+   and r.locale = 'ru'
+   and r.status = 'ready';
 end
 $migration$;
