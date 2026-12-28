@@ -346,7 +346,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp"
               },
               {
                 "page": "work/fendr",
@@ -636,7 +636,7 @@
             "items": [
               {
                 "page": "work/yerkir",
-                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
+                "image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp"
               },
               {
                 "page": "work/fendr",
@@ -1538,14 +1538,14 @@
       "seo": {
         "en": {
           "title": "Yerkir Real Estate — a site, a CRM and the API under them",
-          "ogImage": "/assets/share/yerkir-v1.jpg",
-          "ogImageAlt": "yerkir-real.com's home page in English: the agency's menu, and one search across apartments, commercial property, land and houses, for sale or for rent.",
+          "ogImage": "/assets/share/yerkir-v2.jpg",
+          "ogImageAlt": "yerkir-real.com's home page in English: a search form over a photo of the city at dusk, and an invitation to list a property.",
           "description": "Three connected products for a real-estate agency in Yerevan: the public site, a staff CRM and a Django REST API with a Bitrix24 sync, in three languages."
         },
         "ru": {
           "title": "Yerkir Real Estate — сайт, CRM и API под ними",
-          "ogImage": "/assets/share/yerkir-v1.jpg",
-          "ogImageAlt": "Главная страница yerkir-real.com на английском: меню агентства и один поиск по квартирам, коммерческим помещениям, участкам и домам, на продажу или в аренду.",
+          "ogImage": "/assets/share/yerkir-v2.jpg",
+          "ogImageAlt": "Главная yerkir-real.com на английском: форма поиска поверх фото города в сумерках и приглашение разместить свой объект.",
           "description": "Три связанных продукта для агентства недвижимости в Ереване: публичный сайт, CRM для сотрудников и Django REST API с синхронизацией с Bitrix24, на трёх языках."
         }
       },
@@ -1567,14 +1567,38 @@
             "context": "Yerkir — агентство недвижимости в Ереване: продаёт и сдаёт квартиры, дома, участки и коммерческие помещения. С декабря 2025 года я работаю с ним по контракту, full-stack и DevOps-инженером в небольшой команде. Продуктов три. Публичный сайт показывает объекты агентства на продажу и в аренду: поиск, карта и страница у каждого объекта. В CRM брокеры и менеджеры ведут объекты, покупателей и договоры; она только для сотрудников, за логином. Под обоими работает один Django REST API, который ещё и держит портал Bitrix24 в согласии с CRM. В команде я вёл синхронизацию с Bitrix24, тесты и проверки бэкенда, деплои, бэкапы и оповещения, переезд сайта на Next 16 и перенос CRM.",
             "figures": [
               {
-                "alt": "Новая главная на английском: заголовок «Find your place in Armenia», форма поиска и силуэт города.",
-                "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp",
-                "caption": "Новая главная: редизайн в работе, запущен локально на обезличенных данных.",
+                "alt": "Главная yerkir-real.com на английском: форма поиска поверх фото города в сумерках и приглашение разместить свой объект.",
+                "image": "/assets/case-studies/yerkir/site-home-desktop-v1.webp",
+                "caption": "Публичный сайт: новая главная, уже работает на yerkir-real.com.",
                 "portrait": false
               },
               {
-                "alt": "Та же новая главная на ширине телефона.",
-                "image": "/assets/case-studies/yerkir/redesign-home-phone-v1.webp",
+                "alt": "Та же главная на ширине телефона.",
+                "image": "/assets/case-studies/yerkir/site-home-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Поиск квартир на продажу: слева фильтры, справа карточки с фото, ценой, числом комнат, площадью, этажом и улицей.",
+                "image": "/assets/case-studies/yerkir/site-search-desktop-v1.webp",
+                "caption": "Публичный сайт: поиск с фильтрами, сортировкой, карточками или списком.",
+                "portrait": false
+              },
+              {
+                "alt": "Тот же поиск на ширине телефона, фильтры открываются кнопкой.",
+                "image": "/assets/case-studies/yerkir/site-search-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Страница одной квартиры: улица и код, галерея фото, характеристики и цена в трёх валютах.",
+                "image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp",
+                "caption": "Публичный сайт: страница объекта с фото, характеристиками и ценой.",
+                "portrait": false
+              },
+              {
+                "alt": "Та же квартира на ширине телефона, цена и кнопка Call закреплены внизу.",
+                "image": "/assets/case-studies/yerkir/site-estate-phone-v1.webp",
                 "caption": "",
                 "portrait": true
               },
@@ -1775,8 +1799,8 @@
     }
   ],
   "locale": "ru",
-  "version": 95,
-  "checksum": "6e9844e00c84d0b2594e0e1db8e136a022fd6b654f7f5ae317197fb6fffe2277",
+  "version": 96,
+  "checksum": "a7d08fb98ef919905fac3923d9a01f73ad259d6f7f87b40dc923b45cd03f6cb8",
   "settings": {
     "site": {},
     "theme": {
@@ -2697,5 +2721,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-28T12:35:52.925Z"
+  "publishedAt": "2026-12-28T13:05:41.905Z"
 }

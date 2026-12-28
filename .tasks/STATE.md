@@ -21,7 +21,9 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
-**Fendr is the second case study, 2026-12-28** (`.tasks/done/work-fendr.md`): `/work/fendr`, right after Yerkir on Home and Work, with five desktop and five phone screens on made-up data that is blurred in the pictures. The client allows them, on the owner's word. The old Fendr counts are corrected on the site and in the CV. Migration 0111, published as version 95. The owner wants nothing more added to the Lab. Next: new screenshots of Yerkir's live site, migration 0112, waiting for the owner's look.
+**Yerkir shows its live site, 2026-12-28** (`.tasks/done/yerkir-live-screens.md`): the case opens on the redesigned home page from yerkir-real.com, then the search and a property's page, each at desktop and phone width; the CRM's list stays. Its cards and its shared picture show the same home page. Migration 0112, published as version 96. Nothing is waiting for the owner.
+
+**Fendr is the second case study, 2026-12-28** (`.tasks/done/work-fendr.md`): `/work/fendr`, right after Yerkir on Home and Work, with five desktop and five phone screens on made-up data that is blurred in the pictures. The client allows them, on the owner's word. The old Fendr counts are corrected on the site and in the CV. Migration 0111, published as version 95. The owner wants nothing more added to the Lab.
 
 **Combs Before Winter joins the Lab, 2026-12-28** (`.tasks/done/lab-combs-before-winter.md`): the fourteenth exhibit and the fourth game, at `/lab/combs`. A visitor builds a comb in summer, one cell a week, and in winter the bees have to walk it to eat. Five hives, each with a way through, and an end. Migration 0110, published as version 94.
 
