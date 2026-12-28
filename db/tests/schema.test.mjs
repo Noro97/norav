@@ -8442,6 +8442,179 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0111: Fendr is the second case
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0111_fendr_is_the_second_case.sql'), 'utf8')
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  // Rolled back at the end, so what the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`update pages set slug = slug || '-aside' where slug in ('home', 'work', 'work/fendr')`)
+  await db.query(`update entries set slug = slug || '-aside' where collection = 'experience' and slug = 'fendr'`)
+
+  const pageId = async (slug) =>
+    (await db.query(`insert into pages (slug, status) values ($1, 'published') returning id`, [slug])).rows[0].id
+  const add = async (page, type, anchor, en, ru) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position, anchor_id) values ($1, $2, 911, $3) returning id`, [
+      page,
+      type,
+      anchor,
+    ])
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [rows[0].id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return rows[0].id
+  }
+  const [home, work] = [await pageId('home'), await pageId('work')]
+  const cases = ['yerkir', 'nova-prism', 'norav', 'yerevan-hood'].map((name) => ({ page: `work/${name}`, image: `/${name}.webp` }))
+  const INTRO = {
+    en: { title: 'Four projects.', body: 'The client work comes first: Yerkir and Nova Prism. After it, two projects of my own: this site, and a browser game I make with friends.' },
+    ru: { title: 'Четыре проекта.', body: 'Сначала коммерческие проекты: Yerkir и Nova Prism. За ними два моих: этот сайт и браузерная игра, которую я делаю с друзьями.' },
+  }
+  const ids = {
+    hero: await add(home, 'hero', 'hero', { subtitle: 'Engineer' }, {}),
+    homeList: await add(home, 'work_index', 'case-studies', { title: 'Products.', items: cases }, { title: 'Продукты.' }),
+    workList: await add(work, 'work_index', 'case-studies', { title: 'Products.', items: cases }, { title: 'Продукты.' }),
+    intro: await add(work, 'projects_intro', 'work-intro', INTRO.en, INTRO.ru),
+    card: await add(
+      home,
+      'capabilities',
+      null,
+      { cards: [{ proof: 'MTS: 200+ components · Fendr: 35 components, 24 patterns' }] },
+      { cards: [{ proof: 'MTS: 200+ компонентов · Fendr: 35 компонентов, 24 паттерна' }] },
+    ),
+  }
+  const {
+    rows: [job],
+  } = await db.query(`insert into entries (collection, slug, position) values ('experience', 'fendr', 911) returning id`)
+  const achievements = (...lines) => ({ achievements: lines.map((text) => ({ text })) })
+  await db.query(
+    `insert into entry_translations (entry_id, locale, data, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+    [
+      job.id,
+      JSON.stringify(achievements('A design system of 35 components and 24 patterns', '47 test files')),
+      JSON.stringify(achievements('Дизайн-система из 35 компонентов и 24 паттернов', '47 тестовых файлов')),
+    ],
+  )
+  const role = (company) => ({ company, highlights: [{ text: 'Design system of 35 components and 24 patterns' }, { text: '47 test files' }] })
+  await db.query(
+    `insert into settings (key, value) values ('profile', $1::jsonb) on conflict (key) do update set value = excluded.value`,
+    [JSON.stringify({ name: 'Norayr', roles: [role('Fendr (via TIRSoft LLC)'), role('Another')] })],
+  )
+
+  const state = async () => ({
+    blocks: (
+      await db.query(
+        `select b.id, b.version, t.locale, t.content, r.source as reviewed
+           from blocks b
+           join block_translations t on t.block_id = b.id
+           left join translation_reviews r on r.unit_type = 'block' and r.unit_id = b.id::text and r.locale = t.locale
+          where b.id = any($1::uuid[]) order by b.id, t.locale`,
+        [Object.values(ids)],
+      )
+    ).rows,
+    job: (await db.query(`select e.version, t.locale, t.data from entries e join entry_translations t on t.entry_id = e.id where e.id = $1 order by t.locale`, [job.id])).rows,
+    profile: (await db.query(`select value from settings where key = 'profile'`)).rows[0].value,
+    savedAt: (await db.query(`select ctid::text as row from settings where key = 'profile'`)).rows[0].row,
+    page: (
+      await db.query(
+        `select b.id, b.type, b.anchor_id, b.settings, p.status, p.seo, en.content as en, ru.content as ru, r.source as reviewed
+           from pages p join blocks b on b.page_id = p.id
+           join block_translations en on en.block_id = b.id and en.locale = 'en'
+           join block_translations ru on ru.block_id = b.id and ru.locale = 'ru'
+           left join translation_reviews r on r.unit_type = 'block' and r.unit_id = b.id::text and r.locale = 'ru'
+          where p.slug = 'work/fendr' and b.deleted_at is null order by b.position`,
+      )
+    ).rows,
+  })
+  const words = (now, id, locale) => now.blocks.find((row) => row.id === id && row.locale === locale)
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+
+  const [study, ask] = after.page
+  check(
+    '/work/fendr is published with its case study and the ask, in both languages',
+    after.page.map((row) => row.type).join() === 'case_study,cta_banner' &&
+      study.status === 'published' &&
+      study.en.title === 'Fendr' &&
+      ['figures', 'decisions', 'metrics', 'links'].every((list) => study.en[list].length === study.ru[list].length) &&
+      same(study.reviewed, study.en) &&
+      ask.settings.primaryHref === '/contact' &&
+      study.seo.en.title.startsWith('Fendr') &&
+      study.seo.ru.title.startsWith('Fendr'),
+    JSON.stringify(after.page.map((row) => row.type)),
+  )
+  const files = [study.seo.en.ogImage, ...study.en.figures.map((figure) => figure.image)]
+  check(
+    'its screens are five pairs, a desktop then a phone, and every file 0111 names is in the repository',
+    study.en.figures.length === 10 &&
+      study.en.figures.every((figure, at) => figure.portrait === (at % 2 === 1)) &&
+      files.every((path) => existsSync(join(root, '..', 'public', path))),
+    files.filter((path) => !existsSync(join(root, '..', 'public', path))).join(),
+  )
+  check(
+    'it says the data on its screens is blurred and that the product is not public yet',
+    /blurred/.test(study.en.figures[0].caption) &&
+      /размыты/.test(study.ru.figures[0].caption) &&
+      /isn't public yet/.test(study.en.outcome) &&
+      /ещё не открыт/.test(study.ru.outcome),
+  )
+  check(
+    'both case lists name it right after Yerkir, and keep the rest in order',
+    [ids.homeList, ids.workList].every(
+      (id) =>
+        words(after, id, 'en').content.items.map((item) => item.page).join() ===
+        'work/yerkir,work/fendr,work/nova-prism,work/norav,work/yerevan-hood',
+    ) && words(after, ids.homeList, 'en').content.items[2].image === '/nova-prism.webp',
+  )
+  check(
+    "/work's intro counts five projects in both languages",
+    words(after, ids.intro, 'en').content.title === 'Five projects.' &&
+      words(after, ids.intro, 'ru').content.title === 'Пять проектов.' &&
+      /Yerkir, Fendr/.test(words(after, ids.intro, 'ru').content.body),
+  )
+  check(
+    "the counts are the code's on the home page, the timeline and Fendr's own role in the profile",
+    /Fendr: 35 components, 35 patterns/.test(words(after, ids.card, 'en').content.cards[0].proof) &&
+      /35 компонентов, 35 паттернов/.test(words(after, ids.card, 'ru').content.cards[0].proof) &&
+      after.job.map((row) => row.data.achievements.map((line) => line.text).join('; ')).join(' | ') ===
+        'A design system of 35 components and 35 patterns; 2300+ automated tests | Дизайн-система из 35 компонентов и 35 паттернов; 2300+ автотестов' &&
+      same(after.profile.roles[0].highlights.map((line) => line.text), ['Design system of 35 components and 35 patterns', '2300+ automated tests']) &&
+      same(after.profile.roles[1], before.profile.roles[1]),
+    JSON.stringify([after.job, after.profile]),
+  )
+  check(
+    'each changed row goes up by one version and is reviewed against its new English',
+    after.blocks.every((row) => {
+      const was = words(before, row.id, row.locale)
+      if (row.id === ids.hero) return Number(row.version) === Number(was.version)
+      return Number(row.version) === Number(was.version) + 1 && (row.locale === 'en' || same(row.reviewed, words(after, row.id, 'en').content))
+    }) && after.job.every((row, at) => Number(row.version) === Number(before.job[at].version) + 1),
+  )
+
+  await db.exec(file)
+  check('a second run of 0111 changes nothing', same(await state(), after))
+
+  await db.query(`update pages set deleted_at = now() where slug = 'work/fendr'`)
+  const withoutIt = JSON.stringify({ title: 'Products.', items: cases })
+  await db.query(`update block_translations set content = $1::jsonb where locale = 'en' and block_id = any($2::uuid[])`, [withoutIt, [ids.homeList, ids.workList]])
+  await db.exec(file)
+  check(
+    'a Fendr page in the Trash stays there, and no list names it',
+    (await state()).blocks.filter((row) => row.locale === 'en' && row.content.items).every((row) => row.content.items.length === cases.length),
+  )
+
+  await db.query(`delete from pages where slug = 'work/fendr'`)
+  await db.query(`update blocks set deleted_at = now() where type = 'hero' and deleted_at is null`)
+  await db.exec(file)
+  check('a database without the site gets no Fendr page', (await state()).page.length === 0)
+
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
