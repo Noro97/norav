@@ -3,13 +3,14 @@
 --
 -- Nothing here is live until a release publishes it. The owner asked on
 -- 2026-12-28 for Fendr among the work, second after Yerkir, with five desktop
--- and five phone screenshots.
+-- and five phone screenshots, saw the page and its screens in both languages, had
+-- the data on the screens blurred, and said yes to publishing them.
 --
 --   1. /work/fendr is a new page: the case study of its two web apps, and the
 --      ask. Its facts were read from the code on 2026-12-28 (docs/plan/facts.md).
 --      The screens were taken from a copy of the code with no server behind it,
---      on made-up data, blurred, and the page says so. It claims nothing about the backend
---      or the deploys, and says the product isn't public yet.
+--      on made-up data, blurred, and the page says so. It claims nothing about the
+--      backend or the deploys, and says the product isn't public yet.
 --   2. The case-study lists on / and /work name it right after Yerkir.
 --   3. /work's intro counts five projects and names it with the client work.
 --   4. The counts the site already gave for Fendr are what the code holds now:
