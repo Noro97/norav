@@ -1568,8 +1568,8 @@
     }
   ],
   "locale": "ru",
-  "version": 92,
-  "checksum": "f01960a984b8db240b3b67296ec90a2eac92336a204c789b6db06dfe23239077",
+  "version": 93,
+  "checksum": "5333934365ae4266bf69c4e7d8a4aa70c1afb045b3d2c2672f6b3fbde4424349",
   "settings": {
     "site": {},
     "theme": {
@@ -1981,6 +1981,18 @@
           "poster": "/assets/lab/chronos-v1.webp"
         },
         "slug": "chronos"
+      },
+      {
+        "id": "df53ac5c-1618-41ea-b260-993dd1f6b2d7",
+        "data": {
+          "clip": "",
+          "href": "/lab/aether",
+          "line": "Радиоспектакль без реквизита. Четыре ручки делают все звуки: комара, упавший стакан, соседей, дождь.",
+          "group": "projects",
+          "title": "There Is No Mosquito",
+          "poster": "/assets/lab/aether-v1.webp"
+        },
+        "slug": "aether"
       },
       {
         "id": "abd5bdad-9f26-4b9b-aced-ad995f3428e4",
@@ -2466,5 +2478,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-27T20:43:00.967Z"
+  "publishedAt": "2026-12-28T07:21:49.793Z"
 }
