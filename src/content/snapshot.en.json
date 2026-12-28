@@ -656,6 +656,30 @@
     {
       "seo": {
         "en": {
+          "title": "Combs Before Winter — Lab",
+          "description": "Build the comb in summer. In winter the bees have to walk it, and honey they can't reach won't save them."
+        }
+      },
+      "slug": "lab/combs",
+      "blocks": [
+        {
+          "id": "151d3e61-d79f-47b7-a686-1f129b6ea1d8",
+          "type": "lab_exhibit",
+          "content": {
+            "backLabel": "Lab",
+            "exitLabel": "Exit full screen",
+            "fullscreenLabel": "Full screen"
+          },
+          "anchorId": null,
+          "settings": {
+            "exhibit": "combs"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
           "title": "Hyper Conduit — Lab",
           "description": "Games usually draw one shape and check hits against a simpler one. Here both come from the same model, so you only crash into what you can see."
         }
@@ -1906,8 +1930,8 @@
     }
   ],
   "locale": "en",
-  "version": 93,
-  "checksum": "5333934365ae4266bf69c4e7d8a4aa70c1afb045b3d2c2672f6b3fbde4424349",
+  "version": 94,
+  "checksum": "e86ceaf213f6abca9bcf4d66f2c4ed47453343e0bfcb5f03f987bdc6c473193d",
   "settings": {
     "site": {},
     "theme": {
@@ -2355,6 +2379,18 @@
           "poster": "/assets/lab/arcade-v4.webp"
         },
         "slug": "arcade"
+      },
+      {
+        "id": "6b339975-de67-46a8-88af-338726825261",
+        "data": {
+          "clip": "",
+          "href": "/lab/combs",
+          "line": "Build the comb in summer. In winter the bees have to walk it, and honey they can't reach won't save them.",
+          "group": "games",
+          "title": "Combs Before Winter",
+          "poster": "/assets/lab/combs-v1.webp"
+        },
+        "slug": "combs"
       },
       {
         "id": "eed7cb8f-6575-4344-baf6-e964408ed9de",
@@ -2816,5 +2852,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-28T07:21:49.793Z"
+  "publishedAt": "2026-12-28T10:57:03.254Z"
 }
