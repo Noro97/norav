@@ -6,7 +6,7 @@
 -- progress is on yerkir-real.com now, with another home page than the one in
 -- the case.
 --
---   1. The case opens on the live home page, then the search and an estate's
+--   1. The case opens on the live home page, then the search and a property's
 --      page, each at desktop and phone width. The new CRM's list stays: it
 --      looks the same today.
 --   2. Yerkir's cards on / and /work show the live home page.
@@ -25,7 +25,7 @@ declare
       {"image": "/assets/case-studies/yerkir/site-home-phone-v1.webp", "video": "", "alt": "The same home page at phone width.", "caption": "", "portrait": true, "autoplay": false},
       {"image": "/assets/case-studies/yerkir/site-search-desktop-v1.webp", "video": "", "alt": "The search for apartments for sale: filters on the left, and cards with a photo, the price, rooms, area, floor and street.", "caption": "The public site: the search, with its filters, sorting, and cards or a list.", "portrait": false, "autoplay": false},
       {"image": "/assets/case-studies/yerkir/site-search-phone-v1.webp", "video": "", "alt": "The same search at phone width, its filters behind a button.", "caption": "", "portrait": true, "autoplay": false},
-      {"image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp", "video": "", "alt": "The page of one apartment: its street and code, a gallery of photos, the details, and the price in three currencies.", "caption": "The public site: an estate's own page, with its photos, details and price.", "portrait": false, "autoplay": false},
+      {"image": "/assets/case-studies/yerkir/site-estate-desktop-v1.webp", "video": "", "alt": "The page of one apartment: its street and code, a gallery of photos, the details, and the price in three currencies.", "caption": "The public site: a property's page, with its photos, details and price.", "portrait": false, "autoplay": false},
       {"image": "/assets/case-studies/yerkir/site-estate-phone-v1.webp", "video": "", "alt": "The same apartment at phone width, with the price and a Call button kept at the bottom.", "caption": "", "portrait": true, "autoplay": false}
     ],
     "ru": [
