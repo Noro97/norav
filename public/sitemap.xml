@@ -80,6 +80,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/chronos"/>
   </url>
   <url>
+    <loc>https://norav.dev/lab/combs</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/combs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://norav.dev/lab/combs"/>
+  </url>
+  <url>
     <loc>https://norav.dev/lab/hyper-conduit</loc>
     <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://norav.dev/lab/hyper-conduit"/>

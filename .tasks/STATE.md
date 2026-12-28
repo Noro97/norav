@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Combs Before Winter joins the Lab, 2026-12-28** (`.tasks/done/lab-combs-before-winter.md`): the fourteenth exhibit and the fourth game, at `/lab/combs`. A visitor builds a comb in summer, one cell a week, and in winter the bees have to walk it to eat. Five hives, each with a way through, and an end. Migration 0110, published as version 94.
+
 **There Is No Mosquito joins the Lab, 2026-12-28** (`.tasks/done/lab-there-is-no-mosquito.md`): the thirteenth exhibit, at `/lab/aether`. A radio play has lost its props, and a visitor makes four sounds with one knob each: a pigeon becomes a mosquito, a rubber cup a glass. Then the whole night plays by itself. Migration 0109, published as version 93.
 
 **Right Twice a Day joins the Lab, 2026-12-28** (`.tasks/done/lab-right-twice-a-day.md`): the twelfth exhibit, at `/lab/chronos`. Four watches are wrong for four reasons, and one small lever can make them all look right but cures only one. A visitor moves it, lets a day pass and sees whom the watch let down. Migration 0108, published as version 92.
