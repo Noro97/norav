@@ -8615,6 +8615,104 @@ await expectError(
 }
 
 // ---------------------------------------------------------------------------
+// 0112: Yerkir shows the site as it is live now
+// ---------------------------------------------------------------------------
+{
+  const file = readFileSync(join(root, 'migrations', '0112_yerkir_shows_the_live_site.sql'), 'utf8')
+  const at = (name) => `/assets/case-studies/yerkir/${name}-v1.webp`
+  // Rolled back at the end, so what the other tests left is there again.
+  await db.exec('begin')
+  await db.query(`update pages set slug = slug || '-aside' where slug in ('home', 'work', 'work/yerkir')`)
+  const share = (alt) => ({ title: 'Yerkir', ogImage: '/assets/share/yerkir-v1.jpg', ogImageAlt: alt })
+  const pageId = async (slug, seo = {}) =>
+    (await db.query(`insert into pages (slug, status, seo) values ($1, 'published', $2::jsonb) returning id`, [slug, JSON.stringify(seo)])).rows[0].id
+  const add = async (page, type, en, ru) => {
+    const { rows } = await db.query(`insert into blocks (page_id, type, position) values ($1, $2, 912) returning id`, [page, type])
+    await db.query(
+      `insert into block_translations (block_id, locale, content, status) values ($1, 'en', $2::jsonb, 'ready'), ($1, 'ru', $3::jsonb, 'ready')`,
+      [rows[0].id, JSON.stringify(en), JSON.stringify(ru)],
+    )
+    return rows[0].id
+  }
+  const cards = [{ page: 'work/yerkir', image: at('redesign-home-desktop') }, { page: 'work/fendr', image: '/fendr.webp' }]
+  const ids = {
+    study: await add(
+      await pageId('work/yerkir', { en: share('The old home page'), ru: share('Старая главная') }),
+      'case_study',
+      { title: 'Yerkir', figures: ['redesign-home-desktop', 'redesign-home-phone', 'crm-list-desktop', 'crm-list-phone'].map((name) => ({ image: at(name), alt: name })) },
+      // A Russian list may hold words alone, by place.
+      { title: 'Yerkir', figures: [{ alt: 'Новая главная' }, { alt: 'Она же' }, { alt: 'CRM' }, { alt: 'CRM на телефоне' }] },
+    ),
+    home: await add(await pageId('home'), 'work_index', { items: cards }, { title: 'Работы' }),
+    work: await add(await pageId('work'), 'work_index', { items: cards }, { title: 'Работы' }),
+  }
+  const state = async () => ({
+    blocks: (
+      await db.query(
+        `select b.id, b.version, t.locale, t.content, r.source as reviewed
+           from blocks b
+           join block_translations t on t.block_id = b.id
+           left join translation_reviews r on r.unit_type = 'block' and r.unit_id = b.id::text and r.locale = t.locale
+          where b.id = any($1::uuid[]) order by b.id, t.locale`,
+        [Object.values(ids)],
+      )
+    ).rows,
+    seo: (await db.query(`select seo, ctid::text as row from pages where slug = 'work/yerkir'`)).rows[0],
+  })
+  const words = (now, id, locale) => now.blocks.find((row) => row.id === id && row.locale === locale)
+  const before = await state()
+  await db.exec(file)
+  const after = await state()
+
+  const figures = (locale) => words(after, ids.study, locale).content.figures
+  const fresh = ['home', 'search', 'estate'].flatMap((name) => [`site-${name}-desktop`, `site-${name}-phone`])
+  check(
+    'the case opens on the live site, a desktop then a phone, and keeps the CRM after it',
+    JSON.stringify(figures('en').map((figure) => figure.image)) === JSON.stringify([...fresh, 'crm-list-desktop', 'crm-list-phone'].map(at)) &&
+      figures('en').slice(0, 6).every((figure, place) => figure.portrait === (place % 2 === 1)),
+    JSON.stringify(figures('en').map((figure) => figure.image)),
+  )
+  check(
+    'its Russian words stand at the same places',
+    figures('ru').length === 8 && /yerkir-real\.com/.test(figures('ru')[0].caption) && figures('ru')[6].alt === 'CRM' && figures('ru')[7].alt === 'CRM на телефоне',
+    JSON.stringify(figures('ru').map((figure) => figure.alt)),
+  )
+  check(
+    "Yerkir's cards show the live home page, and the others keep theirs",
+    [ids.home, ids.work].every((id) => {
+      const [first, second] = words(after, id, 'en').content.items
+      return first.image === at('site-home-desktop') && first.page === 'work/yerkir' && second.image === '/fendr.webp'
+    }),
+  )
+  check(
+    'a shared link shows the live home page in both languages, under the same title',
+    ['en', 'ru'].every(
+      (locale) =>
+        after.seo.seo[locale].ogImage === '/assets/share/yerkir-v2.jpg' &&
+        after.seo.seo[locale].ogImageAlt === figures(locale)[0].alt &&
+        after.seo.seo[locale].title === 'Yerkir',
+    ),
+  )
+  const files = [...figures('en').map((figure) => figure.image), after.seo.seo.en.ogImage]
+  check(
+    'every file 0112 names is in the repository',
+    files.every((path) => existsSync(join(root, '..', 'public', path))),
+    files.filter((path) => !existsSync(join(root, '..', 'public', path))).join(),
+  )
+  check(
+    'each changed row goes up by one version and is reviewed against its new English',
+    after.blocks.every(
+      (row) =>
+        Number(row.version) === Number(words(before, row.id, row.locale).version) + 1 &&
+        (row.locale === 'en' || JSON.stringify(row.reviewed) === JSON.stringify(words(after, row.id, 'en').content)),
+    ),
+  )
+  await db.exec(file)
+  check('a second run of 0112 changes nothing', JSON.stringify(await state()) === JSON.stringify(after))
+  await db.exec('rollback')
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const width = Math.max(...results.map(([, name]) => name.length))
