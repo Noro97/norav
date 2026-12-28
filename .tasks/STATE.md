@@ -21,6 +21,8 @@ See "A session's checks" in `CLAUDE.md` and "Session rules" in `docs/plan/README
 
 ## Current focus
 
+**Fendr is the second case study, 2026-12-28** (`.tasks/done/work-fendr.md`): `/work/fendr`, right after Yerkir on Home and Work, with five desktop and five phone screens on made-up data that is blurred in the pictures. The client allows them, on the owner's word. The old Fendr counts are corrected on the site and in the CV. Migration 0111, published as version 95. The owner wants nothing more added to the Lab. Next: new screenshots of Yerkir's live site, migration 0112, waiting for the owner's look.
+
 **Combs Before Winter joins the Lab, 2026-12-28** (`.tasks/done/lab-combs-before-winter.md`): the fourteenth exhibit and the fourth game, at `/lab/combs`. A visitor builds a comb in summer, one cell a week, and in winter the bees have to walk it to eat. Five hives, each with a way through, and an end. Migration 0110, published as version 94.
 
 **There Is No Mosquito joins the Lab, 2026-12-28** (`.tasks/done/lab-there-is-no-mosquito.md`): the thirteenth exhibit, at `/lab/aether`. A radio play has lost its props, and a visitor makes four sounds with one knob each: a pigeon becomes a mosquito, a rubber cup a glass. Then the whole night plays by itself. Migration 0109, published as version 93.

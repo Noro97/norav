@@ -349,6 +349,10 @@
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
               },
               {
+                "page": "work/fendr",
+                "image": "/assets/case-studies/fendr/request-desktop-v1.webp"
+              },
+              {
                 "page": "work/nova-prism",
                 "image": "/assets/case-studies/nova-prism/trading-desktop-v2.webp"
               },
@@ -392,7 +396,7 @@
               {
                 "body": "Библиотеки компонентов, на которых строят многие команды, и тесты, которые держат их стабильными.",
                 "icon": "layers",
-                "proof": "MTS Web Services: 200+ компонентов, 15+ команд · Fendr: 35 компонентов, 24 паттерна",
+                "proof": "MTS Web Services: 200+ компонентов, 15+ команд · Fendr: 35 компонентов, 35 паттернов",
                 "title": "Дизайн-системы"
               },
               {
@@ -614,8 +618,8 @@
           "id": "d3692245-3257-407e-8cac-69f3af292285",
           "type": "projects_intro",
           "content": {
-            "body": "Сначала коммерческие проекты: Yerkir и Nova Prism. За ними два моих: этот сайт и браузерная игра, которую я делаю с друзьями.",
-            "title": "Четыре проекта.",
+            "body": "Сначала коммерческие проекты: Yerkir, Fendr и Nova Prism. За ними два моих: этот сайт и браузерная игра, которую я делаю с друзьями.",
+            "title": "Пять проектов.",
             "linkLabel": ""
           },
           "anchorId": "work-intro",
@@ -633,6 +637,10 @@
               {
                 "page": "work/yerkir",
                 "image": "/assets/case-studies/yerkir/redesign-home-desktop-v1.webp"
+              },
+              {
+                "page": "work/fendr",
+                "image": "/assets/case-studies/fendr/request-desktop-v1.webp"
               },
               {
                 "page": "work/nova-prism",
@@ -764,6 +772,205 @@
           "anchorId": "work-cta",
           "settings": {
             "tone": "coral",
+            "primaryHref": "/contact",
+            "secondaryHref": "/cv"
+          }
+        }
+      ]
+    },
+    {
+      "seo": {
+        "en": {
+          "title": "Fendr — two web apps for a car-help service",
+          "ogImage": "/assets/share/fendr-v1.jpg",
+          "ogImageAlt": "The Partner Portal's page for one tow request: the pickup, destination, vehicle and reason on the left; the quote, a price choice, a driver and Accept tow on the right.",
+          "description": "The Partner Portal and the Admin Dashboard of a US car-help service: React and TypeScript in one monorepo, one design system, and API clients generated from OpenAPI."
+        },
+        "ru": {
+          "title": "Fendr — два веб-приложения для помощи с машиной",
+          "ogImage": "/assets/share/fendr-v1.jpg",
+          "ogImageAlt": "Страница одной заявки в Partner Portal: слева откуда, куда, машина и причина, справа расчёт, выбор цены, водитель и кнопка Accept tow.",
+          "description": "Partner Portal и Admin Dashboard сервиса помощи с машиной в США: React и TypeScript в одном монорепозитории, одна дизайн-система и клиенты API, сгенерированные из OpenAPI."
+        }
+      },
+      "slug": "work/fendr",
+      "blocks": [
+        {
+          "id": "8bd36040-dec0-4968-9962-888f6cac5106",
+          "type": "case_study",
+          "content": {
+            "links": [
+              {
+                "href": "https://www.fendr.us",
+                "label": "fendr.us"
+              }
+            ],
+            "retro": "",
+            "title": "Fendr",
+            "format": "Контракт, part-time",
+            "context": "Fendr — приложение помощи с машиной, которое ещё не вышло: эвакуатор, оценка ремонта и запчасти под одним номером дела. С сентября 2026 года я работаю над ним part-time, по контракту через TIRSoft LLC, фронтенд-инженером двух его веб-приложений. В Partner Portal эвакуаторная компания задаёт цены, добавляет водителей и принимает заявки. В Admin Dashboard сотрудники Fendr проверяют партнёров и водителей и следят за каждым делом. Монорепозиторий я настроил с нуля. Мобильное приложение и API делают другие люди.",
+            "figures": [
+              {
+                "alt": "Страница одной заявки в Partner Portal: слева откуда, куда, машина и причина, справа расчёт, выбор цены, водитель и кнопка Accept tow.",
+                "image": "/assets/case-studies/fendr/request-desktop-v1.webp",
+                "caption": "Partner Portal: заявка на эвакуатор с ценой по тарифам самой компании. Данные на всех экранах размыты.",
+                "portrait": false
+              },
+              {
+                "alt": "Та же заявка на ширине телефона: расчёт по строкам, выбор цены, водитель и кнопка Accept tow.",
+                "image": "/assets/case-studies/fendr/request-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Главная Partner Portal: шесть плиток — новые заявки, ожидание клиента, заказы в работе, водители на проверке, сумма за неделю и просроченные счета.",
+                "image": "/assets/case-studies/fendr/home-desktop-v1.webp",
+                "caption": "Partner Portal: что ждёт эвакуаторную компанию этим утром.",
+                "portrait": false
+              },
+              {
+                "alt": "Та же главная на ширине телефона, плитки в один столбец.",
+                "image": "/assets/case-studies/fendr/home-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Страница тарифов: тариф Self-pay с ценой погрузки, ценой за милю и бесплатными милями, ниже доп. услуги с переключателем и ценой у каждой.",
+                "image": "/assets/case-studies/fendr/rates-desktop-v1.webp",
+                "caption": "Partner Portal: тариф, по которому считается каждая цена.",
+                "portrait": false
+              },
+              {
+                "alt": "Тот же тариф на ширине телефона.",
+                "image": "/assets/case-studies/fendr/rates-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Одно дело в Admin Dashboard: клиент и машина, эвакуация с оператором, временем и ценой, страховой случай с номером.",
+                "image": "/assets/case-studies/fendr/case-desktop-v1.webp",
+                "caption": "Admin Dashboard: одно дело — клиент, эвакуация и страховой случай в одном месте.",
+                "portrait": false
+              },
+              {
+                "alt": "То же дело на ширине телефона.",
+                "image": "/assets/case-studies/fendr/case-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              },
+              {
+                "alt": "Запрос оценки ремонта в Admin Dashboard: что клиент написал о повреждениях, названный им сервис и ответы кузовных сервисов с ценами и сроками.",
+                "image": "/assets/case-studies/fendr/estimate-desktop-v1.webp",
+                "caption": "Admin Dashboard: запрос оценки ремонта и ответы кузовных сервисов.",
+                "portrait": false
+              },
+              {
+                "alt": "Тот же запрос на ширине телефона.",
+                "image": "/assets/case-studies/fendr/estimate-phone-v1.webp",
+                "caption": "",
+                "portrait": true
+              }
+            ],
+            "metrics": [
+              {
+                "label": "веб-приложения в одном монорепозитории",
+                "value": "2"
+              },
+              {
+                "label": "общих компонентов и паттернов",
+                "value": "70"
+              },
+              {
+                "label": "операций API с типами из OpenAPI",
+                "value": "157"
+              },
+              {
+                "label": "автотестов, из них 169 end-to-end",
+                "value": "2300+"
+              }
+            ],
+            "outcome": "Оба приложения в разработке вместе с остальным продуктом, и Fendr ещё не открыт для всех: на его сайте написано «Coming soon». На 28 декабря 2026 года в монорепозитории 2 156 юнит- и компонентных тестов и 169 end-to-end.",
+            "problem": "Заявка на эвакуатор уходит сразу нескольким операторам, и достаётся тому, кто принял первым. Поэтому список должен быть верным без обновления страницы, и на столе диспетчера, и на телефоне рядом с машиной. Приложения нужны очень разным людям, но должны выглядеть и вести себя как один продукт. А экраны не могут ждать каждого эндпоинта, так что фронтенд должен идти впереди API и заметить день, когда ответ изменит форму.",
+            "decisions": [
+              {
+                "body": "35 компонентов и 35 паттернов — тариф, строка водителя, загрузка файла — живут в одном пакете, и оба приложения собраны из них. У каждого есть истории в Storybook, и каждая история — ещё и тест: она должна отрисоваться, сделать то, что обещает, и пройти проверку доступности axe.",
+                "title": "Одна дизайн-система на оба приложения"
+              },
+              {
+                "body": "Orval генерирует оба клиента из OpenAPI-документов: хуки запросов, модели Zod и моки для 157 операций. Каждый JSON-ответ сверяется со своей схемой, как только приходит. Если API изменил форму ответа, ошибка называет запрос, а не прячется за пустым полем на экране.",
+                "title": "Источник — описание API"
+              },
+              {
+                "body": "169 тестов Playwright входят в систему, принимают заявку, добавляют водителя или исправляют номер страхового случая — на подставном API, который держит сессию и данные в памяти. Бэкенд им не нужен, поэтому они идут на любом ноутбуке. Так же сняты и экраны на этой странице.",
+                "title": "Целые сценарии, проверенные без сервера"
+              },
+              {
+                "body": "Открытые заявки перечитываются каждые десять секунд, пока страница на экране. Новая появляется сверху с уведомлением, а та, которую взял другой оператор, уходит из списка. На странице заявки видно, сколько она ещё открыта и сколько других операторов её видят. Цена: заявка может появиться с опозданием до десяти секунд.",
+                "title": "Заявки обновляются сами"
+              },
+              {
+                "body": "Фильтры, вкладки, поиск и номера страниц живут в URL, через один небольшой общий пакет. Админ может отправить коллеге ровно тот список, на который смотрит, а кнопка «Назад» возвращает к нему. Значение с опечаткой заменяется обычным и не ломает страницу.",
+                "title": "Состояние хранит адрес"
+              }
+            ],
+            "techStack": [
+              {
+                "name": "React"
+              },
+              {
+                "name": "TypeScript"
+              },
+              {
+                "name": "Vite"
+              },
+              {
+                "name": "Turborepo"
+              },
+              {
+                "name": "TanStack Query"
+              },
+              {
+                "name": "React Router"
+              },
+              {
+                "name": "Tailwind CSS"
+              },
+              {
+                "name": "shadcn/ui"
+              },
+              {
+                "name": "Storybook"
+              },
+              {
+                "name": "Orval"
+              },
+              {
+                "name": "Zod"
+              },
+              {
+                "name": "Playwright"
+              }
+            ],
+            "description": "Два веб-приложения для сервиса помощи с машиной в США: Partner Portal, где эвакуаторные компании принимают заявки, и Admin Dashboard, где сотрудники Fendr ведут сервис. React и TypeScript в одном монорепозитории, на одной дизайн-системе.",
+            "sectionLabel": "Кейс",
+            "diagramCaption": ""
+          },
+          "anchorId": null,
+          "settings": {}
+        },
+        {
+          "id": "7ea24dbe-8aa5-4096-b358-719075240fd2",
+          "type": "cta_banner",
+          "content": {
+            "body": "Напишите пару строк о команде и задаче. Быстрее всего я отвечаю на почту.",
+            "title": "Ищете fullstack-инженера?",
+            "backdrop": "Привет",
+            "primaryLabel": "Написать мне",
+            "secondaryLabel": "Скачать CV (PDF, на английском)"
+          },
+          "anchorId": "fendr-cta",
+          "settings": {
+            "tone": "raised",
             "primaryHref": "/contact",
             "secondaryHref": "/cv"
           }
@@ -1568,8 +1775,8 @@
     }
   ],
   "locale": "ru",
-  "version": 94,
-  "checksum": "e86ceaf213f6abca9bcf4d66f2c4ed47453343e0bfcb5f03f987bdc6c473193d",
+  "version": 95,
+  "checksum": "6e9844e00c84d0b2594e0e1db8e136a022fd6b654f7f5ae317197fb6fffe2277",
   "settings": {
     "site": {},
     "theme": {
@@ -1662,13 +1869,13 @@
               "text": "Two web apps in a Turborepo monorepo set up from scratch"
             },
             {
-              "text": "Design system of 35 components and 24 patterns"
+              "text": "Design system of 35 components and 35 patterns"
             },
             {
               "text": "Typed API clients generated from OpenAPI with Orval"
             },
             {
-              "text": "47 test files"
+              "text": "2300+ automated tests"
             }
           ]
         },
@@ -2159,13 +2366,13 @@
           "description": "Два веб-приложения в монорепозитории на Turborepo, настроенном с нуля.",
           "achievements": [
             {
-              "text": "Дизайн-система из 35 компонентов и 24 паттернов"
+              "text": "Дизайн-система из 35 компонентов и 35 паттернов"
             },
             {
               "text": "Типизированные API-клиенты, сгенерированные из OpenAPI через Orval"
             },
             {
-              "text": "47 тестовых файлов"
+              "text": "2300+ автотестов"
             }
           ]
         },
@@ -2490,5 +2697,5 @@
       }
     ]
   },
-  "publishedAt": "2026-12-28T10:57:03.254Z"
+  "publishedAt": "2026-12-28T12:35:52.925Z"
 }
